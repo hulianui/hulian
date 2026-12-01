@@ -1,5 +1,16 @@
 # @hulianui/ui
 
+## 0.82.0
+
+### Minor Changes
+
+- cbddf7e: feat(ui): close 6 consumer gaps across Tabs, Segmented, device frames, PreviewSandbox, LoginForm, and Input (#434–#439)
+
+  - **Tabs / Segmented** (#434): added `shape="pill"`, `indicator="dot"` (high-contrast `text-foreground font-semibold` active label with a leading 6px `tone` dot), and trackless floating `variant="pill"` (supporting both horizontal and `orientation="vertical"` category sidebars) to `TabsList`; added matching `indicator="dot"` and content-sized `equalWidth={false}` to `Segmented`.
+  - **PreviewSandbox** (#435 / #436 / #437 / #439): added hosted/external URL `src` mode with `allow`, `referrerPolicy`, and imperative `apiRef.current.reload()`; added `desktopFrame="safari" | "chrome" | "window" | "none"` with `frameUrl`, `frameTitle`, and `frameHeaderExtra` to wrap desktop and custom viewports in built-in browser/window shells with unified `frameScale` fitting; added `orientation="portrait" | "landscape"` to swap device viewports and forward orientation to device frames; added frameless `elevated` surface/shadow styling and `stageClassName`.
+  - **IPhone / Android / Tablet** (#437): added `orientation="portrait" | "landscape"` derived from `lib/device-metrics`, swapping inner screen dimensions and rotating the Dynamic Island, punch-hole camera, and front bezel camera to the left edge center while preserving exact screen-to-viewport aspect ratio.
+  - **LoginForm / Input** (#438): added `mode="password-only"` / `showUsername`, `submitLabel`, and `passwordToggle` to `LoginForm`; added `passwordToggle` to `Input` for built-in show/hide password toggling with localized accessible labels.
+
 ## 0.81.0
 
 ### Minor Changes
