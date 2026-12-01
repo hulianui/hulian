@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.84.0",
+    "date": "2026-12-01",
+    "entries": [
+      {
+        "sha": "1ea1195",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): add phone status bar and safe-area layout to IPhone, Android, and PreviewSandbox; fix CSS `var(--…)` color parsing in LightRays and sibling WebGL backgrounds (#444 / #447)\n\n- **IPhone / Android / PreviewSandbox** (#447): added `statusBar`, `statusBarTime`, `statusBarTone` (`\"auto\" | \"light\" | \"dark\"` using scoped `data-theme` tokens), and `homeIndicator` to `IPhone` and `Android` so screen content flows cleanly below the system status bar without being occluded by the Dynamic Island or punch-hole camera; `PreviewSandbox` forwards these props and deducts the exact safe-area height from the viewport to keep 1:1 edge-to-edge fitting.\n- **LightRays & sibling WebGL backgrounds** (#444): extracted shared `lib/css-color` utilities that resolve `var(--…)` (including chained tokens and fallbacks) against the mounted host element via `getComputedStyle` before offscreen 2D canvas conversion, with sentinel validation so invalid or unresolved values fall back cleanly instead of silently turning `[0, 0, 0]` black; migrated `LightRays`, `Beams`, `SoftAurora`, `Lightning`, `Silk`, `Plasma`, and 21 other WebGL/Canvas components."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.83.0",
     "date": "2026-12-01",
     "entries": [
