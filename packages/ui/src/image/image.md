@@ -34,7 +34,7 @@ import { Image, imageVariants } from "@hulianui/ui"
 | radius | `"none"｜"sm"｜"md"｜"lg"｜"full"` | `"md"` | 圆角刻度 |
 | isZoomed | boolean | false | hover 放大（外壳裁切溢出） |
 | fallbackSrc | string | - | 加载失败时回退图；缺省则显示占位底 |
-| preview | `boolean \| ImagePreviewConfig` | `false` | 内置点击大图预览（默认关闭零开销）；开启后提供可键盘聚焦触发器并直接唤起 [ImageViewer](../image-viewer/image-viewer.md)，支持传 `{ src?, images?, index?, caption?, label? }` |
+| preview | `boolean \| ImagePreviewConfig` | `false` | 内置点击大图预览（默认关闭零开销）；开启后提供可键盘聚焦触发器并直接唤起 [ImageViewer](../image-viewer/image-viewer.md)，支持传 `{ src?, images?, index?, caption?, label?, lens? }` |
 | className | string | - | 外壳 className（控制尺寸/圆角区域） |
 | imgClassName | string | - | `<img>` 自身 className |
 | ...img | Omit\<ImgHTMLAttributes, "width"｜"height"\> | - | 透传其余原生 img 属性 |

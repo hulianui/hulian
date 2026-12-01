@@ -23565,7 +23565,7 @@
           "kind": "other",
           "type": "boolean | ImagePreviewConfig",
           "default": "false",
-          "description": "内置点击大图预览（默认关闭零开销）；开启后提供可键盘聚焦触发器并直接唤起 [ImageViewer](../image-viewer/image-viewer.md)，支持传 `{ src?, images?, index?, caption?, label? }`"
+          "description": "内置点击大图预览（默认关闭零开销）；开启后提供可键盘聚焦触发器并直接唤起 [ImageViewer](../image-viewer/image-viewer.md)，支持传 `{ src?, images?, index?, caption?, label?, lens? }`"
         },
         {
           "name": "className",
@@ -23608,7 +23608,8 @@
       ],
       "types": [
         "ImageViewerProps",
-        "ImageViewerImage"
+        "ImageViewerImage",
+        "ImageViewerLensConfig"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/image-viewer/image-viewer.md",
       "props": [
@@ -23635,6 +23636,14 @@
           "type": "number",
           "default": null,
           "description": "受控当前页（组件不自管，翻页/点缩略图都回调出去）"
+        },
+        {
+          "name": "lens",
+          "required": false,
+          "kind": "other",
+          "type": "boolean | ImageViewerLensConfig",
+          "default": "false",
+          "description": "开启预览大图内的悬停圆形放大镜（1x 视图下生效，支持顶部按钮或按 `L` 键切换；可配 `{ zoom?: number; size?: number; defaultEnabled?: boolean }`）"
         },
         {
           "name": "className",

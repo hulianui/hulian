@@ -1,5 +1,5 @@
 import type { ImgHTMLAttributes } from "react";
-import type { ImageViewerImage } from "../image-viewer/image-viewer";
+import type { ImageViewerImage, ImageViewerLensConfig } from "../image-viewer/image-viewer";
 
 export interface ImagePreviewConfig {
   /** 大图预览地址（不传时沿用 `Image.src`，适合缩略图配原图 URL）。 */
@@ -12,6 +12,8 @@ export interface ImagePreviewConfig {
   caption?: string;
   /** 预览触发按钮的无障碍名（缺省取本地化「预览图片」或 `alt`）。 */
   label?: string;
+  /** 是否在打开的 `ImageViewer` 内启用悬停放大镜。 */
+  lens?: boolean | ImageViewerLensConfig;
 }
 
 export interface ImageProps

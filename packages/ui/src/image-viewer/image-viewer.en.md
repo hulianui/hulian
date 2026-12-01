@@ -28,6 +28,7 @@ import { ImageViewer } from "@hulianui/ui"
 | open* | `boolean` | - | Controlled visibility. |
 | images* | `ImageViewerImage[]` | - | `{src, alt?, caption?}` images. |
 | index* | `number` | - | Controlled current image index. |
+| lens | `boolean \| ImageViewerLensConfig` | `false` | Enables hover magnifier lens inside the viewer at 1x scale (toggle via top-bar button or `L` key; accepts `{ zoom?: number; size?: number; defaultEnabled?: boolean }`). |
 | className | `string` | - | Panel class name. |
 
 ## Events

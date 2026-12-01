@@ -29,12 +29,23 @@ export interface ImageViewerImage {
   caption?: string;
 }
 
+export interface ImageViewerLensConfig {
+  /** 放大镜倍率。@default 2 */
+  zoom?: number;
+  /** 圆形镜片直径（px）。@default 180 */
+  size?: number;
+  /** 打开查看器时是否默认开启放大镜。@default true */
+  defaultEnabled?: boolean;
+}
+
 export interface ImageViewerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   images: ImageViewerImage[];
   index: number;
   onIndexChange: (index: number) => void;
+  /** 开启预览大图内的悬停放大镜（1x 视图下生效，支持顶部按钮或按 L 键切换）。 */
+  lens?: boolean | ImageViewerLensConfig;
   className?: string;
 }
 
@@ -51,9 +62,16 @@ export function ImageViewer({
   images,
   index,
   onIndexChange,
+  lens = false,
   className,
 }: ImageViewerProps) {
   const [mounted, setMounted] = useState(false);
+  const lensConfig =
+    lens === true ? {} : lens && typeof lens === "object" ? lens : null;
+  const lensAvailable = Boolean(lensConfig);
+  const lensZoom = lensConfig?.zoom ?? 2;
+  const lensSize = lensConfig?.size ?? 180;
+  const lensDefaultEnabled = lensConfig?.defaultEnabled ?? true;
   // 缩放与平移是**同一件事的两半**（缩放要围绕锚点同时改 offset），所以合成一个 state（#223）。
   // 拆成两个 state 时唯一的写法是「在 setScale 的 updater 里派发 setOffset」——而 React 要求
   // updater 是纯函数，StrictMode 的 dev 检查正是靠**调用两次 updater** 来发现非纯性。
@@ -63,6 +81,15 @@ export function ImageViewer({
   const { scale } = view;
   // 大图加载态：切图时先置 false → 显示 spinner + 占位，onLoad 后淡入，消除「空白后突现」。
   const [loaded, setLoaded] = useState(false);
+  const [lensEnabled, setLensEnabled] = useState(lensDefaultEnabled);
+  const [lensPos, setLensPos] = useState<{
+    relX: number;
+    relY: number;
+    imgW: number;
+    imgH: number;
+    stageX: number;
+    stageY: number;
+  } | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -82,13 +109,24 @@ export function ImageViewer({
   // SSR 安全：仅浏览器侧 portal
   useEffect(() => setMounted(true), []);
 
-  // 切图 / 开关 → 重置缩放与平移（视图态归零）+ 重置加载态
+  // 切图 / 开关 → 重置缩放与平移（视图态归零）+ 重置加载态 + 复位放大镜坐标
   useLayoutEffect(() => {
     setView({ scale: 1, x: 0, y: 0 });
+    setLensPos(null);
     // 缓存命中时 onLoad 可能早于挂载，这里同步用 img.complete 兜底，避免 spinner 卡住。
     const el = imgRef.current;
     setLoaded(!!el && el.complete && el.naturalWidth > 0);
   }, [index, open]);
+
+  // 每次打开按配置复位放大镜开关态
+  useEffect(() => {
+    if (open) setLensEnabled(lensDefaultEnabled);
+  }, [open, lensDefaultEnabled]);
+
+  // 滚轮放大超过 1x 或关闭放大镜时清空镜片坐标，让位给拖拽平移
+  useEffect(() => {
+    if (scale > MIN_SCALE || !lensEnabled) setLensPos(null);
+  }, [scale, lensEnabled]);
 
   const close = useCallback(() => onOpenChange(false), [onOpenChange]);
 
@@ -157,13 +195,20 @@ export function ImageViewer({
           e.preventDefault();
           zoomBy(-SCALE_STEP);
           break;
+        case "l":
+        case "L":
+          if (lensAvailable) {
+            e.preventDefault();
+            setLensEnabled((v) => !v);
+          }
+          break;
         default:
           break;
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, close, goPrev, goNext, zoomBy]);
+  }, [open, close, goPrev, goNext, zoomBy, lensAvailable]);
 
   // 滚轮缩放 —— 以光标处为锚点（指针锚定）。非被动监听以便 preventDefault 阻止页面滚动。
   //
@@ -234,9 +279,28 @@ export function ImageViewer({
 
   const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
-    if (!d || d.pointerId !== e.pointerId) return;
-    // 增量从 pointerdown 时的快照算起（不依赖前一帧 state），所以是幂等的。
-    setView((v) => ({ ...v, x: d.ox + (e.clientX - d.startX), y: d.oy + (e.clientY - d.startY) }));
+    if (d && d.pointerId === e.pointerId) {
+      // 增量从 pointerdown 时的快照算起（不依赖前一帧 state），所以是幂等的。
+      setView((v) => ({ ...v, x: d.ox + (e.clientX - d.startX), y: d.oy + (e.clientY - d.startY) }));
+      return;
+    }
+    if (!lensAvailable || !lensEnabled || scale > MIN_SCALE || !loaded || e.pointerType === "touch") {
+      return;
+    }
+    const img = imgRef.current;
+    const stage = stageRef.current;
+    if (!img || !stage) return;
+    const imgRect = img.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    if (imgRect.width <= 0 || imgRect.height <= 0) return;
+    setLensPos({
+      relX: e.clientX - imgRect.left,
+      relY: e.clientY - imgRect.top,
+      imgW: imgRect.width,
+      imgH: imgRect.height,
+      stageX: e.clientX - stageRect.left,
+      stageY: e.clientY - stageRect.top,
+    });
   };
 
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -245,9 +309,18 @@ export function ImageViewer({
 
   if (!mounted || !open || total === 0 || !current) return null;
 
+  const lensActive = lensAvailable && lensEnabled && scale === MIN_SCALE && loaded;
+
   const imgStyle: CSSProperties = {
     transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
-    cursor: scale > MIN_SCALE ? (dragRef.current ? "grabbing" : "grab") : "zoom-in",
+    cursor:
+      scale > MIN_SCALE
+        ? dragRef.current
+          ? "grabbing"
+          : "grab"
+        : lensActive
+          ? "crosshair"
+          : "zoom-in",
     transition: dragRef.current ? "none" : "transform 160ms ease-out",
     touchAction: "none",
   };
@@ -271,16 +344,39 @@ export function ImageViewer({
             <p className="mt-0.5 truncate text-xs text-white/70">{current.caption ?? current.alt}</p>
           )}
         </div>
-        <button
-          type="button"
-          aria-label="关闭图片查看器"
-          onClick={close}
-          className="grid size-9 place-items-center rounded-[var(--hl-radius-control,var(--radius))] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-        >
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden>
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div className="flex shrink-0 items-center gap-1">
+          {lensAvailable && (
+            <button
+              type="button"
+              data-slot="image-viewer-lens-toggle"
+              aria-label={lensEnabled ? "关闭放大镜" : "开启放大镜"}
+              aria-pressed={lensEnabled}
+              title={lensEnabled ? "关闭放大镜 (L)" : "开启放大镜 (L)"}
+              onClick={() => setLensEnabled((v) => !v)}
+              className={cn(
+                "grid size-9 place-items-center rounded-[var(--hl-radius-control,var(--radius))] transition-colors",
+                lensEnabled
+                  ? "bg-white/20 text-white"
+                  : "text-white/80 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden>
+                <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+                <path d="M20 20l-3.5-3.5M11 8v6M8 11h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="关闭图片查看器"
+            onClick={close}
+            className="grid size-9 place-items-center rounded-[var(--hl-radius-control,var(--radius))] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden>
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {/* 舞台：点空白处关闭；图片区域阻止冒泡 */}
@@ -309,6 +405,7 @@ export function ImageViewer({
           onDoubleClick={onDoubleClick}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
+          onPointerLeave={() => setLensPos(null)}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
           style={imgStyle}
@@ -317,6 +414,34 @@ export function ImageViewer({
             loaded ? "opacity-100" : "opacity-0",
           )}
         />
+
+        {/* 悬停放大镜：仅 1x 加载完成态随指针出现，pointer-events-none 不拦点击/双击/滚轮 */}
+        {lensActive && lensPos && (
+          <div
+            data-slot="image-viewer-lens"
+            aria-hidden="true"
+            className="pointer-events-none absolute overflow-hidden rounded-full border-2 border-white/85 bg-black/90 shadow-2xl"
+            style={{
+              width: lensSize,
+              height: lensSize,
+              left: lensPos.stageX - lensSize / 2,
+              top: lensPos.stageY - lensSize / 2,
+            }}
+          >
+            <img
+              src={current.src}
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute max-w-none select-none"
+              style={{
+                width: lensPos.imgW * lensZoom,
+                height: lensPos.imgH * lensZoom,
+                left: lensSize / 2 - lensPos.relX * lensZoom,
+                top: lensSize / 2 - lensPos.relY * lensZoom,
+              }}
+            />
+          </div>
+        )}
 
         {/* 左右翻页 */}
         {total > 1 && (
