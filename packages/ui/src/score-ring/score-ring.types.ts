@@ -16,5 +16,18 @@ export interface ScoreRingProps {
   label?: ReactNode;
   /** 是否显示等级字。@default true */
   showGrade?: boolean;
+  /**
+   * 默认数值展示的小数位数（未传 `formatValue` 时生效）。
+   * 缺省沿用 `Math.round(value)` 取整。
+   */
+  decimals?: number;
+  /**
+   * 默认数值后缀（如 `"%"`、`"/100"`；未传 `formatValue` 时生效）。
+   */
+  suffix?: ReactNode;
+  /**
+   * 自定义环心主数值格式化函数；传入时接管中心数值渲染（优先于 `decimals` / `suffix`）。
+   */
+  formatValue?: (value: number) => ReactNode;
   className?: string;
 }

@@ -29,9 +29,10 @@ import { Calendar } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| value | `string \| null` | - | Controlled value. Its shape follows `picker`: `"YYYY-MM-DD"`, `"YYYY-MM"`, or `"YYYY"`. |
+| value | `string \| null` | - | Controlled value. Its shape follows `picker`: `"YYYY-MM-DD"`, `"YYYY-Www"`, `"YYYY-MM"`, or `"YYYY"`. |
 | defaultValue | `string \| null` | - | Initial value when uncontrolled, with the same shape as `value`. |
-| picker | `"date" \| "month" \| "year"` | `"date"` | Selection granularity; also determines the value shape and initial panel level. |
+| picker | `"date" \| "week" \| "month" \| "year"` | `"date"` | Selection granularity; also determines the value shape and initial panel level (`"week"` highlights and selects an entire 7-day week as `"YYYY-Www"`). |
+| weekStartsOn | `0 \| 1` | `1` for `week`, `0` otherwise | First day of the week (`0` = Sunday, `1` = Monday). |
 | defaultMonth | `string` | Follows `value` | Initial visible month as any parseable date string, independent of the selected value. Internal navigation takes over afterward. |
 | minDate | `string` | - | Earliest selectable date as any parseable date string; normalized internally. |
 | maxDate | `string` | - | Latest selectable date. |

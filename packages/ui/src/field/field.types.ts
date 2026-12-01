@@ -54,5 +54,7 @@ export interface FieldProps {
   descriptionClassName?: string;
   /** 追加到 error 上（默认 `text-xs text-danger`）。 */
   errorClassName?: string;
+  /** @internal 供上层复合件（如 SearchForm）定制 label 的 `data-slot`。 */
+  _labelSlot?: string;
   children: ReactNode; // 控件：hulian Input / Textarea（= Field.Control）
 }

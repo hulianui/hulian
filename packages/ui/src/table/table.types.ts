@@ -123,6 +123,16 @@ declare module "@tanstack/react-table" {
      * —— 否则一份旧的列偏好落库值就能把出口关掉，而界面上根本打不开。
      */
     lockVisible?: boolean;
+    /**
+     * 表头说明气泡（#416）：渲染在排序 `<button>` 外部的同级问号触发器，
+     * 保证合法 HTML（不产生 `<button>` 嵌套）、独立键盘聚焦且点击不误触列排序。
+     */
+    headerTooltip?: ReactNode;
+    /**
+     * 表头辅助槽位（#416）：渲染在排序 `<button>` 外部的同级区域（紧随 `headerTooltip` 之后），
+     * 用于放置需要独立交互的表头小控件而不与排序点击冲突。
+     */
+    headerExtra?: ReactNode;
   }
 }
 
@@ -359,6 +369,17 @@ export interface TableProps<TData> {
   // —— 树形（不传=关）——
   /** 提供则启用树形：从行取子行；展开器内联进展开器列、按 row.depth 缩进。 */
   getSubRows?: (row: TData) => TData[] | undefined;
+  /**
+   * 树形懒加载：声明该行是否有尚未加载的子节点（#417）。
+   * 返回 `true` 时，即便 `getSubRows(row)` 当前为空也会显示展开箭头，无需伪造占位子行。
+   */
+  getRowHasChildren?: (row: TData) => boolean;
+  /**
+   * 树形懒加载：首次展开尚无子节点的行时触发（#417）。
+   * 返回 Promise 期间该行展开按钮自动进入 loading 态并防重复点击；
+   * Promise resolve 后自动展开该行展示新子树；reject 时保持收起以便重试。
+   */
+  onLoadChildren?: (row: TData) => void | Promise<unknown>;
   /** 树形/明细的每级缩进像素，默认 16。 */
   indent?: number;
 

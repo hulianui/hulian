@@ -44,6 +44,7 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | series[].axis | `"left" \| "right"` | `"left"` | **ComposedChart only**: which value axis this series reads. |
 | leftAxisLabel / rightAxisLabel | `string` | - | **ComposedChart only**: axis titles. With two different units in play, unlabeled axes leave readers unable to tell which line reads which axis. |
 | leftAxisDomain / rightAxisDomain | `[number \| "auto", number \| "auto"]` | auto | **ComposedChart only**: per-axis domain, same semantics as `yAxisDomain`. The right axis' biggest user is a percentage axis (Pareto cumulative share, return rate, attainment); lock `rightAxisDomain={[0, 100]}` and `referenceLines={[{ y: 95, axis: "right" }]}` is no longer discarded for being out of range. |
+| getBarColor | `(datum, index, seriesKey) => string \| undefined` | - | **BarChart / ComposedChart only**: per-bar color resolver (renders recharts `<Cell />`). Return values go through `resolveTone` (semantic names like `"danger"`, `"warning"`, `"success"` or any CSS color); returning `undefined` falls back to the series color. |
 | axisMax | `Record<string, number>` | - | **RadarChart only**: full scale per angle axis, keyed by the angle-axis value. See "Radars with mismatched units". |
 | className | `string` | - | Custom class, commonly used for width. |
 

@@ -80,4 +80,46 @@ describe("Funnel 渲染", () => {
     expect(getByRole("list").getAttribute("aria-label")).toBe("Funnel chart");
     expect(getByText(/Conversion 80\.0%/)).toBeTruthy();
   });
+
+  it("renderStage 自动继承前景色并在 ctx 中透出 fgClassName / tone / displayRatio（#415）", () => {
+    const seen: string[] = [];
+    const { container } = render(
+      <Funnel
+        stages={[
+          { id: "a", label: "曝光", value: 839, tone: "brand" },
+          { id: "b", label: "点击", value: 42, tone: "warning" },
+        ]}
+        minSize={0.35}
+        renderStage={(s, ctx) => {
+          seen.push(`${s.id}:${ctx.tone}:${ctx.fgClassName}:${ctx.displayRatio.toFixed(2)}`);
+          return <span>{s.label}</span>;
+        }}
+      />,
+    );
+    expect(seen).toEqual([
+      "a:brand:text-primary-foreground:1.00",
+      "b:warning:text-warning-foreground:0.35",
+    ]);
+    const bars = container.querySelectorAll('[role="listitem"] .text-warning-foreground');
+    expect(bars.length).toBe(1);
+  });
+
+  it("shape=trapezoid + scale=uniform + conversionBase=first 渲染连续梯形与占首层转化率（#415）", () => {
+    const { container, getByText } = render(
+      <Funnel
+        stages={[
+          { id: "a", label: "顶层", value: 1000 },
+          { id: "b", label: "二层", value: 200 },
+          { id: "c", label: "三层", value: 50 },
+        ]}
+        shape="trapezoid"
+        scale="uniform"
+        conversionBase="first"
+      />,
+    );
+    const clips = [...container.querySelectorAll('[style*="clip-path"]')];
+    expect(clips.length).toBe(3);
+    expect(getByText(/20\.0%/)).toBeTruthy();
+    expect(getByText(/5\.0%/)).toBeTruthy();
+  });
 });

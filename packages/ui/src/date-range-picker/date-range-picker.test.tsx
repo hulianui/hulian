@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
-import { DateRangePicker } from "./date-range-picker";
+import { DateRangePicker, DateTimeRangePicker } from "./date-range-picker";
 import { inputShellVariants } from "../input/input";
 
 afterEach(cleanup);
@@ -221,5 +221,51 @@ describe("DateRangePicker 粒度", () => {
     expect(screen.getByText("最近 7 天")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("下个月"));
     expect(screen.getByText("2026 年 7 月")).toBeTruthy();
+  });
+
+  it("picker=\"week\"：支持周区间选择，提交排序后的 [YYYY-Www, YYYY-Www]（#422）", () => {
+    const onChange = vi.fn();
+    render(
+      <DateRangePicker
+        picker="week"
+        defaultValue={["2026-W23", "2026-W24"]}
+        onValueChange={onChange}
+      />,
+    );
+    expect(screen.getByText("2026-W23")).toBeTruthy();
+    expect(screen.getByText("2026-W24")).toBeTruthy();
+    fireEvent.click(screen.getByRole("combobox"));
+    fireEvent.click(screen.getByLabelText(/2026-06-17/)); // W25
+    fireEvent.click(screen.getByLabelText(/2026-06-03/)); // W23
+    expect(onChange).toHaveBeenCalledWith(["2026-W23", "2026-W25"]);
+  });
+
+  it("DateTimeRangePicker / showTime + withSeconds：选日期调时分秒后点确定，自动保证起止先后（#414）", () => {
+    const onChange = vi.fn();
+    render(
+      <DateTimeRangePicker
+        withSeconds
+        defaultValue={["2026-06-08 09:00:00", "2026-06-10 18:30:45"]}
+        onValueChange={onChange}
+      />,
+    );
+    expect(screen.getByText("2026-06-08 09:00:00")).toBeTruthy();
+    expect(screen.getByText("2026-06-10 18:30:45")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("combobox"));
+    // 选同一天，并故意把开始时间设晚于结束时间，验证自动排序
+    fireEvent.click(screen.getByLabelText("2026-06-12"));
+    fireEvent.click(screen.getByLabelText("2026-06-12"));
+    expect(onChange).not.toHaveBeenCalled(); // 未点确定前不提交
+
+    fireEvent.change(screen.getByLabelText("开始时间 时"), { target: { value: "20" } });
+    fireEvent.change(screen.getByLabelText("开始时间 分"), { target: { value: "15" } });
+    fireEvent.change(screen.getByLabelText("开始时间 秒"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("结束时间 时"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("结束时间 分"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("结束时间 秒"), { target: { value: "0" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    expect(onChange).toHaveBeenCalledWith(["2026-06-12 10:00:00", "2026-06-12 20:15:30"]);
   });
 });

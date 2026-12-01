@@ -213,6 +213,7 @@ export * from "./animated-theme-toggler";
 export * from "./animated-beam";
 export * from "./hero-video-dialog";
 export * from "./video";
+export * from "./audio";
 export * from "./tour";
 export * from "./world-map";
 // 布局/结构批（零依赖·RSC 友好）

@@ -5,7 +5,12 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { cva } from "class-variance-authority";
 import { Calendar as CalendarIcon, X } from "../_icons";
 import { Calendar } from "../calendar";
-import { PICKER_FORMAT, PICKER_PLACEHOLDER, parseValue } from "../calendar/calendar-core";
+import {
+  PICKER_PLACEHOLDER,
+  formatValue,
+  parseValue,
+  resolveWeekStartsOn,
+} from "../calendar/calendar-core";
 import { cn } from "../lib/cn";
 import { useComponentLocale } from "../config/locale-context";
 import { overlayTransitions } from "../motion";
@@ -41,6 +46,7 @@ function DatePickerImpl({
   defaultValue,
   onValueChange,
   picker = "date",
+  weekStartsOn: weekStartsOnProp,
   size = "md",
   minDate,
   maxDate,
@@ -60,10 +66,11 @@ function DatePickerImpl({
     ...PICKER_PLACEHOLDER,
     ...useComponentLocale().datePicker,
   };
+  const weekStartsOn = resolveWeekStartsOn(picker, weekStartsOnProp);
   const isControlled = valueProp !== undefined;
   const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
   const value = isControlled ? valueProp ?? null : internal;
-  const selected = parseValue(value, picker);
+  const selected = parseValue(value, picker, weekStartsOn);
 
   const [open, setOpen] = useState(false);
 
@@ -82,7 +89,11 @@ function DatePickerImpl({
     commit(null);
   }
 
-  const text = selected ? selected.format(displayFormat ?? PICKER_FORMAT[picker]) : "";
+  const text = selected
+    ? displayFormat
+      ? selected.format(displayFormat)
+      : formatValue(selected, picker, weekStartsOn)
+    : "";
   const showClear = clearable && value != null && !disabled && !readOnly;
 
   return (
@@ -146,6 +157,7 @@ function DatePickerImpl({
                 setOpen(false);
               }}
               picker={picker}
+              weekStartsOn={weekStartsOnProp}
               minDate={minDate}
               maxDate={maxDate}
               disabledDate={disabledDate}

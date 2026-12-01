@@ -32,7 +32,9 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | collapsible | `boolean` | `true` | 字段填不满一行时自动失效 |
 | defaultCollapsed | `boolean` | `true` | 初始折叠 |
 | loading | `boolean` | `false` | 查询按钮 loading 态 |
-| className | `string` | - | 根节点类名 |
+| labelClassName | `string` | - | 透传到每个筛选字段 `<label data-slot="search-form-label">` 的类名（如 `"font-normal"`） |
+| actionsClassName | `string` | - | 追加到操作按钮容器 `data-slot="search-form-actions"` 的类名 |
+| className | `string` | - | 根节点类名（根节点带 `data-slot="search-form"`，按钮带 `search-form-submit` / `search-form-reset` / `search-form-toggle`） |
 
 ## Events
 
@@ -59,7 +61,8 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "cascader"` + `options: TreeNode[]`（即 Cascader 的 `nodes`）+ `changeOnSelect?` / `showSearch?`（值是路径数组）
 - `type: "region"` + `level?: 2 | 3` + `changeOnSelect?` / `showSearch?`（省市区数据内置，不用喂 options；值是 code 路径数组）
 - `type: "date"` / `type: "date-range"`
-- `type: "datetime"` / `type: "datetime-range"`（原生 `datetime-local`）
+- `type: "datetime"`（原生 `datetime-local`）
+- `type: "datetime-range"` + `withSeconds?: boolean`（统一接入 `DateRangePicker showTime`，值为 `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`）
 
 **值形状按类型定**：`*-range` 恒为二元组 `[start, end]`（未填的那端是 `""`）；
 `multi-select` 与 `remote-select multiple` 是 `string[]`；其余是 `string`。

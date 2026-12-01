@@ -1,7 +1,10 @@
 import type { HTMLAttributes } from "react";
 
 /** 选择粒度。决定对外值的形状，以及面板点到哪一层算提交。 */
-export type CalendarPicker = "date" | "month" | "year";
+export type CalendarPicker = "date" | "week" | "month" | "year";
+
+/** 周起始日：0 = 周日，1 = 周一。 */
+export type CalendarWeekStartsOn = 0 | 1;
 
 /**
  * 继承根节点原生属性（`id` / `data-*` / `aria-*` / `onFocus` / `onBlur` …）。
@@ -11,7 +14,8 @@ export type CalendarPicker = "date" | "month" | "year";
 export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
   /**
    * 受控值。形状随 `picker` 变化：
-   * `"date"` → `"YYYY-MM-DD"`；`"month"` → `"YYYY-MM"`；`"year"` → `"YYYY"`。
+   * `"date"` → `"YYYY-MM-DD"`；`"week"` → `"YYYY-Www"`（ISO 周，如 `"2026-W24"`）；
+   * `"month"` → `"YYYY-MM"`；`"year"` → `"YYYY"`。
    * 定宽文本 → 字典序即时间序，区间比较可直接比字符串，避开时区/UTC 日界坑。
    */
   value?: string | null;
@@ -21,6 +25,11 @@ export interface CalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "onC
   onValueChange?: (value: string) => void;
   /** 选择粒度。@default "date" */
   picker?: CalendarPicker;
+  /**
+   * 周起始日（0 = 周日，1 = 周一，#422）。
+   * `picker="week"` 默认 `1`（自然周周一至周日）；其余粒度默认 `0`（周日起，保持历史版式）。
+   */
+  weekStartsOn?: CalendarWeekStartsOn;
   /** 面板初始停留的月份（任意可解析日期串）。不传时取 `value` ?? 今天。之后由内部导航接管。 */
   defaultMonth?: string;
   /** 可选最早日期（任意可解析日期串，内部规范化）。 */

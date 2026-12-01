@@ -32,6 +32,10 @@
       "square",
       "bar"
     ],
+    "AudioSize": [
+      "sm",
+      "md"
+    ],
     "AuthPanelGradient": [
       "radial",
       "linear",
@@ -95,8 +99,13 @@
     ],
     "CalendarPicker": [
       "date",
+      "week",
       "month",
       "year"
+    ],
+    "CalendarWeekStartsOn": [
+      "0",
+      "1"
     ],
     "CalloutTone": [
       "tip",
@@ -353,6 +362,18 @@
       "success",
       "warning",
       "danger"
+    ],
+    "FunnelShape": [
+      "bar",
+      "trapezoid"
+    ],
+    "FunnelScale": [
+      "proportional",
+      "uniform"
+    ],
+    "FunnelConversionBase": [
+      "previous",
+      "first"
     ],
     "GanttUnit": [
       "day",
@@ -774,6 +795,13 @@
       "neutral",
       "brand",
       "danger"
+    ],
+    "RowActionBadgeTone": [
+      "danger",
+      "brand",
+      "warning",
+      "success",
+      "neutral"
     ],
     "SafeAreaEdge": [
       "top",
@@ -1226,6 +1254,9 @@
     "buttonVariants": "button",
     "ButtonGroup": "button-group",
     "Calendar": "calendar",
+    "getWeekRange": "calendar",
+    "parseISOWeek": "calendar",
+    "toISOWeek": "calendar",
     "Cascader": "cascader",
     "flattenLeafPaths": "cascader",
     "filterLeafPaths": "cascader",
@@ -1275,6 +1306,7 @@
     "countries": "country-select",
     "DatePicker": "date-picker",
     "DateRangePicker": "date-range-picker",
+    "DateTimeRangePicker": "date-range-picker",
     "DateTimePicker": "date-time-picker",
     "ElasticSlider": "elastic-slider",
     "EmojiPicker": "emoji-picker",
@@ -1457,6 +1489,9 @@
     "annotationGeometry": "annotation",
     "isDiagonal": "annotation",
     "sideVector": "annotation",
+    "Audio": "audio",
+    "calcAudioProgress": "audio",
+    "formatAudioTime": "audio",
     "Avatar": "avatar",
     "AvatarCircles": "avatar-circles",
     "avatarCirclesItemVariants": "avatar-circles",
@@ -1560,6 +1595,7 @@
     "Folder": "folder",
     "Funnel": "funnel",
     "computeFunnel": "funnel",
+    "trapezoidClipPath": "funnel",
     "Gantt": "gantt",
     "GitCommit": "git-commit",
     "shortSha": "git-commit",
@@ -6980,13 +7016,17 @@
       "category": "forms",
       "group": "datetime",
       "status": "enriched",
-      "import": "import { Calendar } from \"@hulianui/ui\"",
+      "import": "import { Calendar, getWeekRange, parseISOWeek, toISOWeek } from \"@hulianui/ui\"",
       "exports": [
-        "Calendar"
+        "Calendar",
+        "getWeekRange",
+        "parseISOWeek",
+        "toISOWeek"
       ],
       "types": [
         "CalendarPicker",
-        "CalendarProps"
+        "CalendarProps",
+        "CalendarWeekStartsOn"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/calendar/calendar.md",
       "props": [
@@ -6996,7 +7036,7 @@
           "kind": "other",
           "type": "string | null",
           "default": null,
-          "description": "受控值。形状随 `picker`：`\"YYYY-MM-DD\"` / `\"YYYY-MM\"` / `\"YYYY\"`"
+          "description": "受控值。形状随 `picker`：`\"YYYY-MM-DD\"` / `\"YYYY-Www\"` / `\"YYYY-MM\"` / `\"YYYY\"`"
         },
         {
           "name": "defaultValue",
@@ -7010,15 +7050,29 @@
           "name": "picker",
           "required": false,
           "kind": "enum",
-          "type": "\"date\" | \"month\" | \"year\"",
+          "type": "\"date\" | \"week\" | \"month\" | \"year\"",
           "values": [
             "date",
+            "week",
             "month",
             "year"
           ],
           "valueType": "string",
           "default": "\"date\"",
-          "description": "选择粒度，同时决定值形状与面板起始层"
+          "description": "选择粒度，同时决定值形状与面板起始层（`week` 高亮并选中整周 7 天，提交 `\"YYYY-Www\"`）"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "kind": "enum",
+          "type": "0 | 1",
+          "values": [
+            "0",
+            "1"
+          ],
+          "valueType": "number",
+          "default": "picker=\"week\"` 为 `1`，其余为 `0",
+          "description": "周起始日：`0` = 周日，`1` = 周一"
         },
         {
           "name": "defaultMonth",
@@ -8942,7 +8996,7 @@
           "kind": "other",
           "type": "string | null",
           "default": null,
-          "description": "受控值。形状随 `picker`：`\"YYYY-MM-DD\"` / `\"YYYY-MM\"` / `\"YYYY\"`"
+          "description": "受控值。形状随 `picker`：`\"YYYY-MM-DD\"` / `\"YYYY-Www\"` / `\"YYYY-MM\"` / `\"YYYY\"`"
         },
         {
           "name": "defaultValue",
@@ -8956,15 +9010,29 @@
           "name": "picker",
           "required": false,
           "kind": "enum",
-          "type": "\"date\" | \"month\" | \"year\"",
+          "type": "\"date\" | \"week\" | \"month\" | \"year\"",
           "values": [
             "date",
+            "week",
             "month",
             "year"
           ],
           "valueType": "string",
           "default": "\"date\"",
-          "description": "选择粒度，同时决定值形状与面板起始层"
+          "description": "选择粒度，同时决定值形状与面板起始层（`week` 提交 `\"YYYY-Www\"`，可配合 `getWeekRange` 换算周起止 ISO 日期）"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "kind": "enum",
+          "type": "0 | 1",
+          "values": [
+            "0",
+            "1"
+          ],
+          "valueType": "number",
+          "default": "picker=\"week\"` 为 `1`，其余为 `0",
+          "description": "周起始日：`0` = 周日，`1` = 周一"
         },
         {
           "name": "size",
@@ -9087,14 +9155,16 @@
       "category": "forms",
       "group": "datetime",
       "status": "enriched",
-      "import": "import { DateRangePicker } from \"@hulianui/ui\"",
+      "import": "import { DateRangePicker, DateTimeRangePicker } from \"@hulianui/ui\"",
       "exports": [
-        "DateRangePicker"
+        "DateRangePicker",
+        "DateTimeRangePicker"
       ],
       "types": [
         "DateRangePickerProps",
         "DateRangePreset",
-        "DateRangeValue"
+        "DateRangeValue",
+        "DateTimeRangePickerProps"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/date-range-picker/date-range-picker.md",
       "props": [
@@ -9104,7 +9174,7 @@
           "kind": "other",
           "type": "[string, string] | null",
           "default": null,
-          "description": "受控值 `[start, end]`，形状随 `picker`（`YYYY-MM-DD` / `YYYY-MM` / `YYYY`）；`null` = 已清空；传入即受控"
+          "description": "受控值 `[start, end]`，形状随 `picker` 与 `showTime`（`YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`）；`null` = 已清空；传入即受控"
         },
         {
           "name": "defaultValue",
@@ -9118,15 +9188,61 @@
           "name": "picker",
           "required": false,
           "kind": "enum",
-          "type": "\"date\" | \"month\" | \"year\"",
+          "type": "\"date\" | \"week\" | \"month\" | \"year\"",
           "values": [
             "date",
+            "week",
             "month",
             "year"
           ],
           "valueType": "string",
           "default": "\"date\"",
-          "description": "选择粒度，与 [DatePicker](../date-picker/date-picker.md) 的同名 prop 同义。面板形态随之变化：两个月历 / 两个年份页（各 12 个月）/ 两个 12 年段"
+          "description": "选择粒度，与 [DatePicker](../date-picker/date-picker.md) 的同名 prop 同义。面板形态随之变化：两个月历（日/周）/ 两个年份页（各 12 个月）/ 两个 12 年段"
+        },
+        {
+          "name": "weekStartsOn",
+          "required": false,
+          "kind": "enum",
+          "type": "0 | 1",
+          "values": [
+            "0",
+            "1"
+          ],
+          "valueType": "number",
+          "default": "picker=\"week\"` 为 `1`，其余为 `0",
+          "description": "周起始日：`0` = 周日，`1` = 周一"
+        },
+        {
+          "name": "showTime",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "开启日期时间区间模式（对标 `datetimerange`，仅 `picker=\"date\"` 生效；也可直接使用导出的 `<DateTimeRangePicker />`），选完起止日期后在面板底部调整起止时间并点「确定」提交，自动保证起止先后"
+        },
+        {
+          "name": "withSeconds",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "`showTime` 模式下是否精确到秒（`HH:mm:ss`）"
+        },
+        {
+          "name": "minuteStep",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1",
+          "description": "`showTime` 模式下分钟步进（如 `5` / `15`）"
+        },
+        {
+          "name": "secondStep",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1",
+          "description": "`showTime` 模式下秒钟步进（`withSeconds` 开启时生效）"
         },
         {
           "name": "size",
@@ -14452,12 +14568,28 @@
           "description": "查询按钮 loading 态"
         },
         {
+          "name": "labelClassName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "透传到每个筛选字段 `<label data-slot=\"search-form-label\">` 的类名（如 `\"font-normal\"`）"
+        },
+        {
+          "name": "actionsClassName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "追加到操作按钮容器 `data-slot=\"search-form-actions\"` 的类名"
+        },
+        {
           "name": "className",
           "required": false,
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "根节点类名"
+          "description": "根节点类名（根节点带 `data-slot=\"search-form\"`，按钮带 `search-form-submit` / `search-form-reset` / `search-form-toggle`）"
         }
       ],
       "events": [
@@ -16581,14 +16713,15 @@
           "name": "variant",
           "required": false,
           "kind": "enum",
-          "type": "\"dropzone\" | \"button\"",
+          "type": "\"dropzone\" | \"button\" | \"picture-card\"",
           "values": [
             "dropzone",
-            "button"
+            "button",
+            "picture-card"
           ],
           "valueType": "string",
           "default": "\"dropzone\"",
-          "description": "形态：拖拽落区 / 单按钮"
+          "description": "形态：拖拽落区 / 单按钮 / 图片墙（平铺方格缩略图 + 末尾等大虚线触发卡，达到 `limit` 后自动隐藏）"
         },
         {
           "name": "size",
@@ -16602,7 +16735,7 @@
           ],
           "valueType": "string",
           "default": "\"md\"",
-          "description": "尺寸档：落区高度 / button 形态的按钮高度（button 形态与 `<Button>` 同名档等高）"
+          "description": "尺寸档：落区高度 / button 形态按钮高度 / picture-card 卡片边长（80 / 96 / 112px）"
         },
         {
           "name": "name",
@@ -16663,7 +16796,15 @@
           "kind": "function",
           "type": "(file: UploadFile) => ReactNode",
           "default": null,
-          "description": "缩略图渲染钩子；返回节点时列表项左侧变 40px 预览位（状态点降级为角标），返回 `null` 回落默认圆点"
+          "description": "缩略图渲染钩子；行列表左侧变 40px 预览位，图片墙替代默认 `<img>` 缩略图"
+        },
+        {
+          "name": "renderBadge",
+          "required": false,
+          "kind": "function",
+          "type": "(file: UploadFile, index: number) => ReactNode",
+          "default": null,
+          "description": "动态生成图片墙左上角角标（如首图 `\"封面\"`，优先于 `file.badge`）"
         },
         {
           "name": "sortable",
@@ -16671,7 +16812,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "false",
-          "description": "列表可拖拽调序（**需同时传 `onSort` 才生效**）"
+          "description": "列表/图片墙可拖拽调序（**需同时传 `onSort` 才生效**）"
         },
         {
           "name": "className",
@@ -16706,6 +16847,14 @@
           "type": "(id: string) => void",
           "default": null,
           "description": "列表项移除按钮点击"
+        },
+        {
+          "name": "onPreview",
+          "required": false,
+          "kind": "function",
+          "type": "(file: UploadFile, index: number) => void",
+          "default": null,
+          "description": "图片墙点击预览回调；不传时自动唤起内置 [ImageViewer](../image-viewer/image-viewer.md) 查看墙内全部图片"
         },
         {
           "name": "onRetry",
@@ -17069,6 +17218,151 @@
           "type": "0.3em",
           "default": null,
           "description": "荧光笔底色左右外扩量（模仿马克笔涂过头）。用 `className=\"[--hl-ann-spread:0.1em]\"` 单条覆盖。"
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "slug": "audio",
+      "name": "Audio",
+      "category": "data-display",
+      "group": "collection",
+      "status": "enriched",
+      "import": "import { Audio, calcAudioProgress, formatAudioTime } from \"@hulianui/ui\"",
+      "exports": [
+        "Audio",
+        "calcAudioProgress",
+        "formatAudioTime"
+      ],
+      "types": [
+        "AudioProps",
+        "AudioSize"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/audio/audio.md",
+      "props": [
+        {
+          "name": "src",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "音频源地址（浏览器原生支持的格式）"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选曲目标题（`size=\"md\"` 时显示在进度条上方，同时作无障碍名回退）"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "kind": "enum",
+          "type": "\"sm\" | \"md\"",
+          "values": [
+            "sm",
+            "md"
+          ],
+          "valueType": "string",
+          "default": "\"md\"",
+          "description": "`sm` 为 32px 单行紧凑形态（适配表格行内），`md` 为表单试听形态"
+        },
+        {
+          "name": "preload",
+          "required": false,
+          "kind": "enum",
+          "type": "\"none\" | \"metadata\" | \"auto\"",
+          "values": [
+            "none",
+            "metadata",
+            "auto"
+          ],
+          "valueType": "string",
+          "default": "\"metadata\"",
+          "description": "原生 `<audio preload>` 策略"
+        },
+        {
+          "name": "loop",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否循环播放"
+        },
+        {
+          "name": "autoPlay",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否自动播放（受浏览器策略约束）"
+        },
+        {
+          "name": "muted",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "初始静音状态"
+        },
+        {
+          "name": "defaultDuration",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "已知总时长（秒），在音频元数据到达前先行显示总时长"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "禁用播放与进度拖动"
+        },
+        {
+          "name": "onPlay",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "开始播放回调"
+        },
+        {
+          "name": "onPause",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "暂停播放回调"
+        },
+        {
+          "name": "onEnded",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "播放结束回调"
+        },
+        {
+          "name": "onTimeUpdate",
+          "required": false,
+          "kind": "function",
+          "type": "(currentTime: number, duration: number) => void",
+          "default": null,
+          "description": "进度更新回调（当前秒数、总秒数）"
+        },
+        {
+          "name": "onError",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "加载或解码失败回调"
         }
       ],
       "events": [],
@@ -18377,6 +18671,15 @@
           "type": "[number | \"auto\", number | \"auto\"]",
           "default": "自适应",
           "description": "**ComposedChart 专属**：逐轴 domain，语义同 `yAxisDomain`。右轴的第一大用户是百分比轴（帕累托累计占比、退货率、达成率），锁 `rightAxisDomain={[0, 100]}` 满量程后，`referenceLines={[{ y: 95, axis: \"right\" }]}` 不再因越界被丢弃"
+        },
+        {
+          "name": "getBarColor",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "function",
+          "type": "(datum, index, seriesKey) => string | undefined",
+          "default": null,
+          "description": "**BarChart / ComposedChart 专属**：逐柱着色回调（底层渲染 `<Cell />`）；返回值走 `resolveTone`（支持 `\"danger\"` / `\"warning\"` / `\"success\"` 等语义色名或任意 CSS 颜色），返回 `undefined` 回落序列色"
         },
         {
           "name": "axisMax",
@@ -22016,15 +22319,20 @@
       "category": "data-display",
       "group": "collection",
       "status": "enriched",
-      "import": "import { Funnel, computeFunnel } from \"@hulianui/ui\"",
+      "import": "import { Funnel, computeFunnel, trapezoidClipPath } from \"@hulianui/ui\"",
       "exports": [
         "Funnel",
-        "computeFunnel"
+        "computeFunnel",
+        "trapezoidClipPath"
       ],
       "types": [
+        "ComputeFunnelOptions",
         "FunnelDatum",
+        "FunnelConversionBase",
         "FunnelProps",
         "FunnelRenderCtx",
+        "FunnelScale",
+        "FunnelShape",
         "FunnelStage",
         "FunnelTone"
       ],
@@ -22050,6 +22358,53 @@
           "valueType": "string",
           "default": "\"vertical\"",
           "description": "vertical 每级一行按宽度比 / horizontal 每列按高度比"
+        },
+        {
+          "name": "shape",
+          "required": false,
+          "kind": "enum",
+          "type": "\"bar\" | \"trapezoid\"",
+          "values": [
+            "bar",
+            "trapezoid"
+          ],
+          "valueType": "string",
+          "default": "\"bar\"",
+          "description": "漏斗条形状：`bar` 圆角条 / `trapezoid` 上下底衔接的连续梯形（vertical 生效）"
+        },
+        {
+          "name": "scale",
+          "required": false,
+          "kind": "enum",
+          "type": "\"proportional\" | \"uniform\"",
+          "values": [
+            "proportional",
+            "uniform"
+          ],
+          "valueType": "string",
+          "default": "\"proportional\"",
+          "description": "缩放口径：`proportional` 按真实值比例 / `uniform` 按层级均匀收窄"
+        },
+        {
+          "name": "minSize",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "视觉最小宽度/高度占比下限（`0`–`1`），避免极小占比条把文字挤裂；`uniform` 默认 `0.36`"
+        },
+        {
+          "name": "conversionBase",
+          "required": false,
+          "kind": "enum",
+          "type": "\"previous\" | \"first\"",
+          "values": [
+            "previous",
+            "first"
+          ],
+          "valueType": "string",
+          "default": "\"previous\"",
+          "description": "转化率基准：`previous` 相对上一级 / `first` 相对首层（顶层）"
         },
         {
           "name": "showConversion",
@@ -22098,7 +22453,7 @@
         {
           "name": "renderStage",
           "type": "(stage, ctx: FunnelRenderCtx) => ReactNode",
-          "description": "渲染函数：自定义阶段内容（替换默认 label + value）。ctx 含 `widthRatio`/`conversion`(首级 null)/`index`"
+          "description": "渲染函数：自定义阶段内容（替换默认 label + value，容器自动继承对应前景色）。ctx 含 `widthRatio`/`displayRatio`/`conversion`(首级 null)/`index`/`tone`/`fgClassName`"
         }
       ]
     },
@@ -22569,6 +22924,7 @@
         "imageVariants"
       ],
       "types": [
+        "ImagePreviewConfig",
         "ImageProps"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/image/image.md",
@@ -22636,6 +22992,14 @@
           "type": "string",
           "default": null,
           "description": "加载失败时回退图；缺省则显示占位底"
+        },
+        {
+          "name": "preview",
+          "required": false,
+          "kind": "other",
+          "type": "boolean | ImagePreviewConfig",
+          "default": "false",
+          "description": "内置点击大图预览（默认关闭零开销）；开启后提供可键盘聚焦触发器并直接唤起 [ImageViewer](../image-viewer/image-viewer.md)，支持传 `{ src?, images?, index?, caption?, label? }`"
         },
         {
           "name": "className",
@@ -26091,7 +26455,8 @@
         "RowActionsProps",
         "RowActionItem",
         "RowActionConfirm",
-        "RowActionTone"
+        "RowActionTone",
+        "RowActionBadgeTone"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/row-actions/row-actions.md",
       "props": [
@@ -26167,6 +26532,14 @@
           "type": "boolean",
           "default": "false",
           "description": "平时隐去、悬浮该行才显现。**需要父级行元素带 `group/row`**；键盘聚焦时同样显现，触屏恒显"
+        },
+        {
+          "name": "itemClassName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "追加到每个露出动作按钮上的类名（如 `\"font-normal\"`）；组件同时暴露稳定 `data-slot`（`row-actions` / `row-actions-item` / `row-actions-more` / `row-actions-badge`）便于主题层统一覆写"
         },
         {
           "name": "key",
@@ -26253,6 +26626,30 @@
           "type": "ReactElement",
           "default": null,
           "description": "换元素渲染，典型是路由 `<Link>`"
+        },
+        {
+          "name": "badge",
+          "required": false,
+          "kind": "other",
+          "type": "number | string | boolean",
+          "default": null,
+          "description": "独立未读角标/红点（`true` 显示圆点，正整数/非空字符串显示胶囊，超过 99 显示 `99+`，`0`/`false` 隐藏）；溢出菜单中居右展示，不破坏 `label` 纯字符串契约"
+        },
+        {
+          "name": "badgeTone",
+          "required": false,
+          "kind": "enum",
+          "type": "\"danger\" | \"brand\" | \"warning\" | \"success\" | \"neutral\"",
+          "values": [
+            "danger",
+            "brand",
+            "warning",
+            "success",
+            "neutral"
+          ],
+          "valueType": "string",
+          "default": "\"danger\"",
+          "description": "角标语气色"
         }
       ],
       "events": [],
@@ -26624,6 +27021,30 @@
           "type": "boolean",
           "default": "true",
           "description": "是否显示等级字"
+        },
+        {
+          "name": "decimals",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "默认数值展示的小数位数（未传 `formatValue` 时生效；省略沿用 `Math.round(value)`）"
+        },
+        {
+          "name": "suffix",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "默认数值后缀（如 `\"%\"`；未传 `formatValue` 时生效）"
+        },
+        {
+          "name": "formatValue",
+          "required": false,
+          "kind": "function",
+          "type": "(value: number) => ReactNode",
+          "default": null,
+          "description": "自定义环心主数值格式化函数（优先于 `decimals` / `suffix`）"
         },
         {
           "name": "className",
@@ -28027,6 +28448,14 @@
           "description": "提供则启用树形（按 row.depth 缩进）"
         },
         {
+          "name": "getRowHasChildren",
+          "required": false,
+          "kind": "function",
+          "type": "(row: TData) => boolean",
+          "default": null,
+          "description": "树形懒加载：返回 `true` 时即便当前无子行也显示展开箭头，无需伪造占位子行"
+        },
+        {
           "name": "indent",
           "required": false,
           "kind": "number",
@@ -28273,6 +28702,14 @@
           "description": "展开变化回调（树形 + 明细共用）"
         },
         {
+          "name": "onLoadChildren",
+          "required": false,
+          "kind": "function",
+          "type": "(row: TData) => void | Promise<unknown>",
+          "default": null,
+          "description": "树形懒加载：首次展开尚无子节点的行时触发；返回 Promise 期间行展开钮自动进入 loading 态并防重复点击，resolve 后自动展开，reject 保持收起"
+        },
+        {
           "name": "onColumnFiltersChange",
           "required": false,
           "kind": "other",
@@ -28367,6 +28804,16 @@
           "name": "lockVisible",
           "type": "boolean",
           "description": "锁定显隐：该列不允许在 [ProTable](../pro-table/pro-table.md) 的「列设置」里被关掉（置灰 + 恒选中），受控的 `columnVisibility` 对它写 `false` 也不生效。身份列与操作列典型"
+        },
+        {
+          "name": "headerTooltip",
+          "type": "ReactNode",
+          "description": "表头说明 Tooltip：渲染在排序 `<button>` 外部的同级问号按钮，保证合法 HTML（不产生 `<button>` 嵌套）、独立聚焦且点击不误触排序"
+        },
+        {
+          "name": "headerExtra",
+          "type": "ReactNode",
+          "description": "表头辅助槽位：渲染在排序 `<button>` 外部的同级区域（紧随 `headerTooltip` 之后），用于放置独立交互控件"
         }
       ]
     },

@@ -97,6 +97,7 @@ export { headingShowcase } from "./heading/heading.showcase";
 export { sectionHeaderShowcase } from "./section-header/section-header.showcase";
 export { heroVideoDialogShowcase } from "./hero-video-dialog/hero-video-dialog.showcase";
 export { videoShowcase } from "./video/video.showcase";
+export { audioShowcase } from "./audio/audio.showcase";
 export { voiceRecordShowcase } from "./voice-record/voice-record.showcase";
 export { hoverCardShowcase } from "./hover-card/hover-card.showcase";
 export { imageShowcase } from "./image/image.showcase";

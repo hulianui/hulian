@@ -15,6 +15,9 @@ function ScoreRingImpl({
   thickness = 8,
   label,
   showGrade = true,
+  decimals,
+  suffix,
+  formatValue,
   className,
 }: ScoreRingProps) {
   const pct = Math.max(0, Math.min(1, value / max));
@@ -22,13 +25,34 @@ function ScoreRingImpl({
   const c = 2 * Math.PI * r;
   const grade = resolveGrade(value, grades);
   const toneColor = resolveTone(grade.tone);
+  const precision =
+    decimals !== undefined && Number.isFinite(decimals) ? Math.max(0, Math.floor(decimals)) : undefined;
+  const ariaValueNow = precision !== undefined ? Number(value.toFixed(precision)) : Math.round(value);
+  const formattedNumber = precision !== undefined ? value.toFixed(precision) : Math.round(value);
+  const renderedValue = formatValue ? (
+    formatValue(value)
+  ) : suffix !== undefined && suffix !== null ? (
+    <>
+      {formattedNumber}
+      <span className="ml-0.5 text-sm font-semibold">{suffix}</span>
+    </>
+  ) : (
+    formattedNumber
+  );
+  const ariaValueText =
+    typeof renderedValue === "string"
+      ? renderedValue
+      : !formatValue && typeof suffix === "string" && suffix.length > 0
+        ? `${formattedNumber}${suffix}`
+        : undefined;
 
   return (
     <div
       className={cn("relative inline-grid place-items-center", className)}
       style={{ width: size, height: size }}
       role="meter"
-      aria-valuenow={Math.round(value)}
+      aria-valuenow={ariaValueNow}
+      aria-valuetext={ariaValueText}
       aria-valuemin={0}
       aria-valuemax={max}
     >
@@ -55,7 +79,7 @@ function ScoreRingImpl({
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
         <div>
-          <div className="text-xl font-bold tabular-nums text-foreground">{Math.round(value)}</div>
+          <div className="text-xl font-bold tabular-nums text-foreground">{renderedValue}</div>
           {showGrade && (
             <div className="mt-0.5 text-xs font-semibold" style={{ color: toneColor }}>
               {grade.label}

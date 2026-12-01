@@ -157,6 +157,8 @@ export type SearchField =
     })
   | (SearchFieldBase & {
       type: "datetime-range";
+      /** 是否精确到秒（`HH:mm:ss`），透传给 `DateRangePicker`。@default false */
+      withSeconds?: boolean;
       inputType?: never;
       options?: never;
       fetcher?: never;
@@ -195,5 +197,13 @@ export interface SearchFormProps {
   resetText?: ReactNode;
   /** 查询按钮 loading 态。@default false */
   loading?: boolean;
+  /**
+   * 透传到每个筛选字段标签 `<label data-slot="search-form-label">` 的类名（经 `cn` 合并，如 `"font-normal"`，#413）。
+   */
+  labelClassName?: string;
+  /**
+   * 追加到操作按钮容器 `data-slot="search-form-actions"` 的类名（#413）。
+   */
+  actionsClassName?: string;
   className?: string;
 }

@@ -158,6 +158,12 @@ export interface ComposedChartProps<TDatum = Record<string, unknown>>
    * @example rightAxisDomain={[0, 100]}
    */
   rightAxisDomain?: ChartAxisDomain;
+  /**
+   * 柱状序列的逐柱着色回调（#423）：按单条数据与下标决定该柱填充色（底层渲染 `<Cell />`）。
+   * 返回值走 `resolveTone`（支持 `"danger" | "warning" | "success"` 等语义色名或任意 CSS 颜色）；
+   * 返回 `undefined` 时回落到该序列的默认颜色。
+   */
+  getBarColor?: (datum: TDatum, index: number, seriesKey: string) => string | undefined;
 }
 
 /** Bar 专属：横向柱状（layout=vertical） */
@@ -168,6 +174,12 @@ export interface BarChartProps<TDatum = Record<string, unknown>> extends Cartesi
    * （CJK 全角估宽，min 48 / max 160）；标签超长或要精确控制时显式传值覆盖。
    */
   yAxisWidth?: number;
+  /**
+   * 逐柱着色回调（#423）：按单条数据与下标决定该柱填充色（底层渲染 `<Cell />`）。
+   * 返回值走 `resolveTone`（支持 `"danger" | "warning" | "success"` 等语义色名或任意 CSS 颜色）；
+   * 返回 `undefined` 时回落到序列色 `series[i].color` 或默认 `chartColor(i)`。
+   */
+  getBarColor?: (datum: TDatum, index: number, seriesKey: string) => string | undefined;
 }
 
 /** 饼图/环形图/径向图的扁平数据点 */

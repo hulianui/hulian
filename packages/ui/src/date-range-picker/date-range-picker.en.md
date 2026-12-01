@@ -4,7 +4,7 @@ name: DateRangePicker
 category: forms
 group: datetime
 tags: []
-exports: [DateRangePicker]
+exports: [DateRangePicker, DateTimeRangePicker]
 status: enriched
 ---
 
@@ -25,9 +25,14 @@ import { DateRangePicker } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| value | `[string, string] \| null` | - | Controlled value `[start, end]`; the shape follows `picker` (`YYYY-MM-DD` / `YYYY-MM` / `YYYY`); `null` = cleared; controlled when passed in |
-| defaultValue | `[string, string] \| null` | - | uncontrolled initial value |
-| picker | `"date" \| "month" \| "year"` | `"date"` | Selection granularity, same meaning as the prop of the same name on [DatePicker](../date-picker/date-picker.md). The panels follow: two month calendars, two year pages (12 months each), or two 12-year pages. |
+| value | `[string, string] \| null` | - | Controlled value `[start, end]`; shape follows `picker` and `showTime` (`YYYY-MM-DD`, `YYYY-MM-DD HH:mm[:ss]`, `YYYY-Www`, `YYYY-MM`, or `YYYY`); `null` = cleared. |
+| defaultValue | `[string, string] \| null` | - | Uncontrolled initial value. |
+| picker | `"date" \| "week" \| "month" \| "year"` | `"date"` | Selection granularity, matching [DatePicker](../date-picker/date-picker.md): two month calendars (`date`/`week`), two year pages (`month`), or two 12-year pages (`year`). |
+| weekStartsOn | `0 \| 1` | `1` for `week`, `0` otherwise | First day of the week (`0` = Sunday, `1` = Monday). |
+| showTime | `boolean` | `false` | Enables date-time range selection (when `picker="date"`, also available as `<DateTimeRangePicker />`); pick start/end dates, adjust start/end time in the footer, and confirm with automatic start/end ordering. |
+| withSeconds | `boolean` | `false` | Includes seconds (`HH:mm:ss`) when `showTime` is enabled. |
+| minuteStep | `number` | `1` | Minute step interval when `showTime` is enabled. |
+| secondStep | `number` | `1` | Second step interval when `showTime` and `withSeconds` are enabled. |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | Trigger size, on the same scale as [Input](../input/input.md) (32 / 40 / 48px). Date-cell geometry inside the panel does not change with it. |
 | minDate | `string` | - | The earliest selectable date. Always an ISO `YYYY-MM-DD` string, **regardless of `picker`**; at month and year granularity a cell is disabled only when the whole month or year is out of bounds. |
 | maxDate | `string` | - | The latest selectable date, same convention as `minDate` |

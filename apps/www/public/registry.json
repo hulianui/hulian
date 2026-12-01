@@ -3023,13 +3023,17 @@
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
-        "import": "import { Calendar } from \"@hulianui/ui\"",
+        "import": "import { Calendar, getWeekRange, parseISOWeek, toISOWeek } from \"@hulianui/ui\"",
         "exports": [
-          "Calendar"
+          "Calendar",
+          "getWeekRange",
+          "parseISOWeek",
+          "toISOWeek"
         ],
         "types": [
           "CalendarPicker",
-          "CalendarProps"
+          "CalendarProps",
+          "CalendarWeekStartsOn"
         ],
         "group": "datetime",
         "tags": [],
@@ -3830,18 +3834,22 @@
         "https://hulianui.haloritual.com/zh/r/_icons.json",
         "https://hulianui.haloritual.com/zh/r/calendar.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/date-time-picker.json",
         "https://hulianui.haloritual.com/zh/r/lib.json",
-        "https://hulianui.haloritual.com/zh/r/motion.json"
+        "https://hulianui.haloritual.com/zh/r/motion.json",
+        "https://hulianui.haloritual.com/zh/r/time-picker.json"
       ],
       "meta": {
-        "import": "import { DateRangePicker } from \"@hulianui/ui\"",
+        "import": "import { DateRangePicker, DateTimeRangePicker } from \"@hulianui/ui\"",
         "exports": [
-          "DateRangePicker"
+          "DateRangePicker",
+          "DateTimeRangePicker"
         ],
         "types": [
           "DateRangePickerProps",
           "DateRangePreset",
-          "DateRangeValue"
+          "DateRangeValue",
+          "DateTimeRangePickerProps"
         ],
         "group": "datetime",
         "tags": [],
@@ -6164,6 +6172,7 @@
         "https://hulianui.haloritual.com/zh/r/button.json",
         "https://hulianui.haloritual.com/zh/r/cascader.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/date-range-picker.json",
         "https://hulianui.haloritual.com/zh/r/field.json",
         "https://hulianui.haloritual.com/zh/r/input.json",
         "https://hulianui.haloritual.com/zh/r/lib.json",
@@ -6995,7 +7004,9 @@
         "lucide-react"
       ],
       "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/_icons.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/image-viewer.json",
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
@@ -7210,6 +7221,63 @@
           "path": "components/hulianui/annotation/index.ts",
           "type": "registry:ui",
           "target": "components/hulianui/annotation/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "audio",
+      "type": "registry:ui",
+      "title": "Audio",
+      "description": "轻量、吃主题 token 的纯音频播放器，适配表单试听与表格行内紧凑播放",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/_icons.json",
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json"
+      ],
+      "meta": {
+        "import": "import { Audio, calcAudioProgress, formatAudioTime } from \"@hulianui/ui\"",
+        "exports": [
+          "Audio",
+          "calcAudioProgress",
+          "formatAudioTime"
+        ],
+        "types": [
+          "AudioProps",
+          "AudioSize"
+        ],
+        "group": "collection",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/audio/audio.md",
+        "docLocal": "packages/ui/src/audio/audio.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/audio/audio-core.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/audio/audio-core.ts"
+        },
+        {
+          "path": "components/hulianui/audio/audio.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/audio/audio.tsx"
+        },
+        {
+          "path": "components/hulianui/audio/audio.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/audio/audio.types.ts"
+        },
+        {
+          "path": "components/hulianui/audio/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/audio/index.ts"
         }
       ]
     },
@@ -9283,15 +9351,20 @@
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
-        "import": "import { Funnel, computeFunnel } from \"@hulianui/ui\"",
+        "import": "import { Funnel, computeFunnel, trapezoidClipPath } from \"@hulianui/ui\"",
         "exports": [
           "Funnel",
-          "computeFunnel"
+          "computeFunnel",
+          "trapezoidClipPath"
         ],
         "types": [
+          "ComputeFunnelOptions",
           "FunnelDatum",
+          "FunnelConversionBase",
           "FunnelProps",
           "FunnelRenderCtx",
+          "FunnelScale",
+          "FunnelShape",
           "FunnelStage",
           "FunnelTone"
         ],
@@ -9554,6 +9627,9 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/_icons.json",
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/image-viewer.json",
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
@@ -9563,6 +9639,7 @@
           "imageVariants"
         ],
         "types": [
+          "ImagePreviewConfig",
           "ImageProps"
         ],
         "group": "collection",
@@ -11348,7 +11425,8 @@
           "RowActionsProps",
           "RowActionItem",
           "RowActionConfirm",
-          "RowActionTone"
+          "RowActionTone",
+          "RowActionBadgeTone"
         ],
         "group": "collection",
         "tags": [],

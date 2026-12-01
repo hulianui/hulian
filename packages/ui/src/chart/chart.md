@@ -44,6 +44,7 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | series[].axis | `"left" \| "right"` | `"left"` | **ComposedChart 专属**：该序列吃哪根值轴 |
 | leftAxisLabel / rightAxisLabel | `string` | - | **ComposedChart 专属**：轴标题。左右各画各的量纲时不标名字，读者分不出哪条线读哪根轴 |
 | leftAxisDomain / rightAxisDomain | `[number \| "auto", number \| "auto"]` | 自适应 | **ComposedChart 专属**：逐轴 domain，语义同 `yAxisDomain`。右轴的第一大用户是百分比轴（帕累托累计占比、退货率、达成率），锁 `rightAxisDomain={[0, 100]}` 满量程后，`referenceLines={[{ y: 95, axis: "right" }]}` 不再因越界被丢弃 |
+| getBarColor | `(datum, index, seriesKey) => string \| undefined` | - | **BarChart / ComposedChart 专属**：逐柱着色回调（底层渲染 `<Cell />`）；返回值走 `resolveTone`（支持 `"danger"` / `"warning"` / `"success"` 等语义色名或任意 CSS 颜色），返回 `undefined` 回落序列色 |
 | axisMax | `Record<string, number>` | - | **RadarChart 专属**：每根角轴各自的满量程，键是角轴维度值。见下方「量纲差很多的雷达图」 |
 | className | `string` | - | 透传类名（宽度在此设，如 `w-[32rem]`） |
 

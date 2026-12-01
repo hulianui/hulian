@@ -247,6 +247,7 @@ export interface ComponentLocale {
     monthTitle: (year: number, month: number) => string;
     yearTitle: (year: number) => string;
     today: string;
+    thisWeek?: string;
     thisMonth: string;
     thisYear: string;
   };
@@ -352,6 +353,7 @@ export interface ComponentLocale {
     clear: string;
     /** Optional so dictionaries created before picker-specific placeholders remain compatible. */
     date?: string;
+    week?: string;
     month?: string;
     year?: string;
   };
@@ -542,6 +544,21 @@ export interface ComponentLocale {
     reorder: (name: string) => string;
     retry: (name: string) => string;
     selected: (count: number, limit: number) => string;
+    /** 图片墙触发卡默认文案（可选，保兼容）。 */
+    uploadImage?: string;
+    /** 图片墙预览按钮无障碍名（可选，保兼容）。 */
+    preview?: (name: string) => string;
+  };
+  image?: {
+    preview: string;
+  };
+  audio?: {
+    label: string;
+    play: string;
+    pause: string;
+    mute: string;
+    unmute: string;
+    progress: string;
   };
   jsonViewer?: { copy: string; copied: string };
   staggeredMenu?: {
@@ -649,6 +666,12 @@ export interface ComponentLocale {
     endMonth?: string;
     startYear?: string;
     endYear?: string;
+    startWeek?: string;
+    endWeek?: string;
+    startTime?: string;
+    endTime?: string;
+    confirm?: string;
+    lastWeeks?: (weeks: number) => string;
     lastMonths?: (months: number) => string;
     lastYears?: (years: number) => string;
   };
@@ -1178,6 +1201,7 @@ const zhComponents: ComponentLocale = {
     monthTitle: (year, month) => `${year} 年 ${month} 月`,
     yearTitle: (year) => `${year} 年`,
     today: "今天",
+    thisWeek: "本周",
     thisMonth: "本月",
     thisYear: "今年",
   },
@@ -1259,6 +1283,7 @@ const zhComponents: ComponentLocale = {
   datePicker: {
     clear: "清除",
     date: "选择日期",
+    week: "选择周",
     month: "选择月份",
     year: "选择年份",
   },
@@ -1427,6 +1452,19 @@ const zhComponents: ComponentLocale = {
     reorder: (name) => `拖拽排序 ${name}`,
     retry: (name) => `重新上传 ${name}`,
     selected: (count, limit) => `已选 ${count}/${limit}`,
+    uploadImage: "上传图片",
+    preview: (name) => `预览 ${name}`,
+  },
+  image: {
+    preview: "预览图片",
+  },
+  audio: {
+    label: "音频播放器",
+    play: "播放",
+    pause: "暂停",
+    mute: "静音",
+    unmute: "取消静音",
+    progress: "播放进度",
   },
   jsonViewer: { copy: "复制", copied: "已复制" },
   staggeredMenu: {
@@ -1554,6 +1592,12 @@ const zhComponents: ComponentLocale = {
     endMonth: "结束月份",
     startYear: "开始年份",
     endYear: "结束年份",
+    startWeek: "开始周",
+    endWeek: "结束周",
+    startTime: "开始时间",
+    endTime: "结束时间",
+    confirm: "确定",
+    lastWeeks: (weeks) => `最近 ${weeks} 周`,
     lastMonths: (months) => `最近 ${months} 个月`,
     lastYears: (years) => `最近 ${years} 年`,
   },
@@ -2040,6 +2084,7 @@ const enComponents: ComponentLocale = {
       } ${year}`,
     yearTitle: (year) => `${year}`,
     today: "Today",
+    thisWeek: "This week",
     thisMonth: "This month",
     thisYear: "This year",
   },
@@ -2163,6 +2208,7 @@ const enComponents: ComponentLocale = {
   datePicker: {
     clear: "Clear",
     date: "Select date",
+    week: "Select week",
     month: "Select month",
     year: "Select year",
   },
@@ -2342,6 +2388,19 @@ const enComponents: ComponentLocale = {
     reorder: (name) => `Reorder ${name}`,
     retry: (name) => `Retry ${name}`,
     selected: (count, limit) => `${count}/${limit} selected`,
+    uploadImage: "Upload",
+    preview: (name) => `Preview ${name}`,
+  },
+  image: {
+    preview: "Preview image",
+  },
+  audio: {
+    label: "Audio player",
+    play: "Play",
+    pause: "Pause",
+    mute: "Mute",
+    unmute: "Unmute",
+    progress: "Playback progress",
   },
   jsonViewer: { copy: "Copy", copied: "Copied" },
   staggeredMenu: {
@@ -2523,6 +2582,12 @@ const enComponents: ComponentLocale = {
     endMonth: "End month",
     startYear: "Start year",
     endYear: "End year",
+    startWeek: "Start week",
+    endWeek: "End week",
+    startTime: "Start time",
+    endTime: "End time",
+    confirm: "Confirm",
+    lastWeeks: (weeks) => `Last ${weeks} weeks`,
     lastMonths: (months) => `Last ${months} months`,
     lastYears: (years) => `Last ${years} years`,
   },

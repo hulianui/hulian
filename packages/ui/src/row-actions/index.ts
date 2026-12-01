@@ -4,4 +4,5 @@ export type {
   RowActionItem,
   RowActionConfirm,
   RowActionTone,
+  RowActionBadgeTone,
 } from "./row-actions.types";

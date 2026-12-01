@@ -50,6 +50,7 @@ import {
 | rowSelection | `RowSelectionState` | - | 受控选择态 |
 | getRowCanExpand | `(row: Row<TData>) => boolean` | - | 限定可展开行 |
 | getSubRows | `(row: TData) => TData[] \| undefined` | - | 提供则启用树形（按 row.depth 缩进） |
+| getRowHasChildren | `(row: TData) => boolean` | - | 树形懒加载：返回 `true` 时即便当前无子行也显示展开箭头，无需伪造占位子行 |
 | indent | `number` | `16` | 树形/明细每级缩进像素 |
 | expanded | `ExpandedState` | - | 受控展开态（树形 + 明细共用） |
 | columnFilters | `ColumnFiltersState` | - | 受控列筛选态 |
@@ -80,6 +81,7 @@ import {
 | onSortingChange | `OnChangeFn<SortingState>` | 排序变化回调 |
 | onRowSelectionChange | `OnChangeFn<RowSelectionState>` | 选择变化回调 |
 | onExpandedChange | `OnChangeFn<ExpandedState>` | 展开变化回调（树形 + 明细共用） |
+| onLoadChildren | `(row: TData) => void \| Promise<unknown>` | 树形懒加载：首次展开尚无子节点的行时触发；返回 Promise 期间行展开钮自动进入 loading 态并防重复点击，resolve 后自动展开，reject 保持收起 |
 | onColumnFiltersChange | `OnChangeFn<ColumnFiltersState>` | 列筛选变化回调 |
 | onColumnSizingChange | `OnChangeFn<ColumnSizingState>` | 列宽变化回调（拖拽调宽时按 `onChange` 逐帧触发） |
 | onRowDragEnd | `(e: RowDragEndEvent<TData>) => void` | 行拖拽结束（落点未变 / 越界不触发）。`e` = `{ activeId, overId, activeIndex, overIndex, position: "before" \| "after", activeRow, overRow, nextData }` |
@@ -107,6 +109,8 @@ import {
 | verticalAlign | `"top" ｜ "middle" ｜ "bottom"` | 单元格垂直对齐（表头不跟随，恒 middle）。允许换行的列几乎必然要 `top` | - |
 | whitespace | `"nowrap" ｜ "normal" ｜ "pre-wrap"` | 换行策略。`pre-wrap` 保留原文换行与空格并自动带 `break-words`。与 `ellipsis` 互斥（截断本身要求单行） | - |
 | lockVisible | `boolean` | 锁定显隐：该列不允许在 [ProTable](../pro-table/pro-table.md) 的「列设置」里被关掉（置灰 + 恒选中），受控的 `columnVisibility` 对它写 `false` 也不生效。身份列与操作列典型 | - |
+| headerTooltip | `ReactNode` | 表头说明 Tooltip：渲染在排序 `<button>` 外部的同级问号按钮，保证合法 HTML（不产生 `<button>` 嵌套）、独立聚焦且点击不误触排序 | - |
+| headerExtra | `ReactNode` | 表头辅助槽位：渲染在排序 `<button>` 外部的同级区域（紧随 `headerTooltip` 之后），用于放置独立交互控件 | - |
 
 列宽走 TanStack 原生的 `ColumnDef.size / minSize / maxSize`（不另发明 `width` / `min-width`）：
 `size` → `width`、`minSize` → `min-width`、`maxSize` → `max-width`，`th` 与 `td` 用同一口径的内联 style（不使用 `<colgroup>`）。

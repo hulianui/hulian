@@ -22,10 +22,14 @@ export interface UploadFile {
    */
   url?: string;
   /**
-   * 原始 File 句柄（若该项来自本次选择）。留给 `renderPreview` 生成本地缩略图
+   * 原始 File 句柄（若该项来自本次选择）。留给 `renderPreview` 或 `picture-card` 生成本地缩略图
    * （`URL.createObjectURL(raw)`）；服务端回填的历史文件没有此字段，用 `url` 即可。
    */
   raw?: File;
+  /**
+   * 图片墙卡片左上角角标（如 `"封面"` / `"主图"`，仅 `variant="picture-card"` 生效，#420）。
+   */
+  badge?: ReactNode;
 }
 
 export interface UploadRejection {
@@ -47,8 +51,12 @@ export interface UploadProps {
    * 本次选择中超出剩余名额的文件进 onReject(reason="limit")。不传则不限。
    */
   limit?: number;
-  /** 形态：拖拽落区 / 单按钮。@default "dropzone" */
-  variant?: "dropzone" | "button";
+  /**
+   * 形态：拖拽落区 / 单按钮 / 图片墙（#420）。
+   * `"picture-card"` 平铺方格缩略图并在末尾附等大虚线触发卡，达到 `limit` 后触发卡自动隐藏。
+   * @default "dropzone"
+   */
+  variant?: "dropzone" | "button" | "picture-card";
   /**
    * 尺寸档（落区高度 / button 形态的按钮高度）。button 形态与 `<Button>` 的同名档等高。
    * @default "md"
@@ -103,6 +111,15 @@ export interface UploadProps {
   onReject?: (rejections: UploadRejection[]) => void;
   /** 列表项移除按钮点击。 */
   onRemove?: (id: string) => void;
+  /**
+   * 图片墙点击查看大图回调（#420，仅 `variant="picture-card"` 生效）。
+   * 不传时点击预览自动唤起库内 `ImageViewer` 浏览墙内全部图片；传入后由消费方完全接管。
+   */
+  onPreview?: (file: UploadFile, index: number) => void;
+  /**
+   * 动态生成图片墙角标（如 `(file, i) => i === 0 ? "封面" : null`，优先于 `file.badge`，#420）。
+   */
+  renderBadge?: (file: UploadFile, index: number) => ReactNode;
   /**
    * 失败行的重试入口。**传了才渲染重试按钮**（与 onRemove 同口径：组件不偷偷替你决定有没有这个动作）。
    * 直接接 `useUpload` 的 `retry` 即可；自己管上传就把该项改回 `status="ready"` 再重发。

@@ -109,3 +109,32 @@ describe("缓存图片的淡入态", () => {
     }
   });
 });
+
+describe("内置大图预览（preview，#418）", () => {
+  it("默认 preview=false 不渲染预览触发按钮", () => {
+    const { container } = render(<Image src="/a.png" alt="图A" />);
+    expect(container.querySelector('[data-slot="image-preview-trigger"]')).toBeNull();
+  });
+
+  it("preview=true 点击唤起 ImageViewer 模态对话框", () => {
+    const { container, getByRole } = render(<Image src="/a.png" alt="商品图" preview />);
+    const btn = container.querySelector('[data-slot="image-preview-trigger"]') as HTMLButtonElement;
+    expect(btn).toBeTruthy();
+    expect(btn.getAttribute("aria-label")).toContain("商品图");
+    fireEvent.click(btn);
+    expect(getByRole("dialog")).toBeTruthy();
+  });
+
+  it("preview 支持对象配置（高清大图 src 与多图画廊 images/index）", () => {
+    const { container, getByRole } = render(
+      <Image
+        src="/thumb.png"
+        alt="门店图"
+        preview={{ images: ["/img-1.png", "/img-2.png"], index: 1 }}
+      />,
+    );
+    fireEvent.click(container.querySelector('[data-slot="image-preview-trigger"]')!);
+    const dialog = getByRole("dialog");
+    expect(dialog.textContent).toContain("2 / 2");
+  });
+});

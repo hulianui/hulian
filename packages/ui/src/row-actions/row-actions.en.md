@@ -34,6 +34,7 @@ import { RowActions } from "@hulianui/ui"
 | align | `"start" \| "center" \| "end"` | `"start"` | Alignment within the column. |
 | moreLabel | `string` | localised "More actions" | Accessible name for the overflow trigger. |
 | revealOnHover | `boolean` | `false` | Hidden until the row is hovered. **Requires `group/row` on the parent row element**; keyboard focus reveals it too, and it stays visible on touch devices. |
+| itemClassName | `string` | - | Additional class name merged onto each visible action button (e.g. `"font-normal"`). Stable `data-slot` hooks (`row-actions`, `row-actions-item`, `row-actions-more`, `row-actions-badge`) are also exposed for theme-level styling. |
 
 `RowActionItem`:
 
@@ -49,6 +50,8 @@ import { RowActions } from "@hulianui/ui"
 | hidden | `boolean` | `false` | Hide by permission. |
 | onSelect | `() => void \| Promise<unknown>` | - | Click callback; with `confirm` it runs only after confirmation. **Returning a Promise turns on loading** (see below). |
 | render | `ReactElement` | - | Render as another element, typically a router `<Link>`. |
+| badge | `number \| string \| boolean` | - | Independent unread dot/count badge (`true` renders a dot, positive numbers/non-empty strings render a pill capped at `99+`, `0`/`false` hides it). Right-aligned inside the overflow menu while keeping `label` a plain string. |
+| badgeTone | `"danger" \| "brand" \| "warning" \| "success" \| "neutral"` | `"danger"` | Semantic tone of the badge. |
 
 ## Examples
 

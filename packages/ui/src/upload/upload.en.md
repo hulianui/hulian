@@ -39,16 +39,17 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | disabled | `boolean` | `false` | Whether to disable file selection and dropping. |
 | maxSize | `number` | - | Maximum size of each file in bytes; oversized files are reported through `onReject` with reason `"size"`. |
 | limit | `number` | - | Maximum file count, based on `files.length`. At the limit, the trigger is disabled and shows “selected n/limit”; excess files are reported with reason `"limit"`. |
-| variant | `"dropzone" \| "button"` | `"dropzone"` | Presentation as either a drag-and-drop area or a compact button. |
-| size | `"sm" \| "md" \| "lg"` | `"md"` | Size step for the dropzone height, or the trigger height in button mode. Button mode matches the same step of `<Button>`. |
+| variant | `"dropzone" \| "button" \| "picture-card"` | `"dropzone"` | Presentation: drag-and-drop area, compact button, or square thumbnail wall with a trailing dashed trigger card that hides automatically at `limit`. |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | Size step for dropzone height, button height, or picture-card square size (80 / 96 / 112px). |
 | name | `string` | - | The `name` of the inner `<input type="file">`. **Only with a name is it a real form control**: a native `<form>` plus `new FormData(form)` can read the file, and `required` is validated by the browser. |
 | required | `boolean` | - | Native required validation, forwarded to the inner input. **Provide `name` as well**, otherwise the form never sees the control. It also attaches a screen-reader-only "required" note to the trigger. |
 | aria-required | `boolean \| "true" \| "false"` | - | The **semantic** required marker, normally injected by `<Field required>`. You rarely pass it yourself. It only turns on the accessibility half (the screen-reader-only note on the trigger); it does **not** enable native `required` validation. |
 | inputRef | `Ref<HTMLInputElement>` | - | Access to the inner input for custom validation, manual clearing, or registration with a third-party form library. |
 | resetInputAfterSelect | `boolean` | `true` without `name`, `false` with `name` | Whether to clear `input.value` after a selection. Clearing allows picking the same file twice; keeping the value is what lets FormData read it. |
 | files | `UploadFile[]` | - | Controlled display list, including status, progress, and URL metadata. Omit it to hide the list. |
-| renderPreview | `(file: UploadFile) => ReactNode` | - | Thumbnail renderer. A returned node occupies a 40 px preview area with the status dot shown as a corner badge; returning `null` uses the default status dot. |
-| sortable | `boolean` | `false` | Enables drag reordering when `onSort` is also provided. |
+| renderPreview | `(file: UploadFile) => ReactNode` | - | Thumbnail renderer. Uses a 40 px preview slot in list mode, or replaces the default `<img>` in `picture-card` mode. |
+| renderBadge | `(file: UploadFile, index: number) => ReactNode` | - | Dynamic top-left corner badge renderer for `picture-card` tiles (e.g. `"Cover"` for index 0; takes precedence over `file.badge`). |
+| sortable | `boolean` | `false` | Enables drag reordering in list and `picture-card` modes when `onSort` is also provided. |
 | className | `string` | - | Additional class name for the container. |
 
 ## Events
@@ -58,6 +59,7 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | onSelect | `(files: File[]) => void` | Called with files that pass validation. |
 | onReject | `(rejections: UploadRejection[]) => void` | Called for rejected files with reason `"type"`, `"size"`, or `"limit"`. |
 | onRemove | `(id: string) => void` | Called with the file ID when its remove button is clicked. |
+| onPreview | `(file: UploadFile, index: number) => void` | Preview callback for `picture-card` tiles; when omitted, clicking preview opens the built-in [ImageViewer](../image-viewer/image-viewer.md). |
 | onRetry | `(id: string) => void` | Called with the file ID when the retry button on a failed row is clicked. **The button renders only when this handler is provided**, matching `onRemove`; connect it to `retry` from `useUpload`. |
 | onSort | `(files: UploadFile[]) => void` | Called with the reordered list after a drag; write it back to controlled `files`. |
 

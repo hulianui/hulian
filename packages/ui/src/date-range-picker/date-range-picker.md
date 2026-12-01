@@ -4,7 +4,7 @@ name: DateRangePicker
 category: forms
 group: datetime
 tags: []
-exports: [DateRangePicker]
+exports: [DateRangePicker, DateTimeRangePicker]
 status: enriched
 ---
 
@@ -25,9 +25,14 @@ import { DateRangePicker } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| value | `[string, string] \| null` | - | 受控值 `[start, end]`，形状随 `picker`（`YYYY-MM-DD` / `YYYY-MM` / `YYYY`）；`null` = 已清空；传入即受控 |
+| value | `[string, string] \| null` | - | 受控值 `[start, end]`，形状随 `picker` 与 `showTime`（`YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`）；`null` = 已清空；传入即受控 |
 | defaultValue | `[string, string] \| null` | - | 非受控初始值 |
-| picker | `"date" \| "month" \| "year"` | `"date"` | 选择粒度，与 [DatePicker](../date-picker/date-picker.md) 的同名 prop 同义。面板形态随之变化：两个月历 / 两个年份页（各 12 个月）/ 两个 12 年段 |
+| picker | `"date" \| "week" \| "month" \| "year"` | `"date"` | 选择粒度，与 [DatePicker](../date-picker/date-picker.md) 的同名 prop 同义。面板形态随之变化：两个月历（日/周）/ 两个年份页（各 12 个月）/ 两个 12 年段 |
+| weekStartsOn | `0 \| 1` | `picker="week"` 为 `1`，其余为 `0` | 周起始日：`0` = 周日，`1` = 周一 |
+| showTime | `boolean` | `false` | 开启日期时间区间模式（对标 `datetimerange`，仅 `picker="date"` 生效；也可直接使用导出的 `<DateTimeRangePicker />`），选完起止日期后在面板底部调整起止时间并点「确定」提交，自动保证起止先后 |
+| withSeconds | `boolean` | `false` | `showTime` 模式下是否精确到秒（`HH:mm:ss`） |
+| minuteStep | `number` | `1` | `showTime` 模式下分钟步进（如 `5` / `15`） |
+| secondStep | `number` | `1` | `showTime` 模式下秒钟步进（`withSeconds` 开启时生效） |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸档，刻度与 [Input](../input/input.md) 一致（32 / 40 / 48px）；面板里日期格的几何不随之变化 |
 | minDate | `string` | - | 最早可选日，**恒为 ISO `YYYY-MM-DD`，不随 `picker` 变**；月/年粒度下按「整段都超界才禁」判定 |
 | maxDate | `string` | - | 最晚可选日，口径同 `minDate` |

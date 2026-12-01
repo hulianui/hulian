@@ -35,6 +35,9 @@ import { ScoreRing, resolveGrade, DEFAULT_GRADES } from "@hulianui/ui"
 | size | `number` | `96` | 直径 px |
 | thickness | `number` | `8` | 环宽 px |
 | showGrade | `boolean` | `true` | 是否显示等级字 |
+| decimals | `number` | - | 默认数值展示的小数位数（未传 `formatValue` 时生效；省略沿用 `Math.round(value)`） |
+| suffix | `ReactNode` | - | 默认数值后缀（如 `"%"`；未传 `formatValue` 时生效） |
+| formatValue | `(value: number) => ReactNode` | - | 自定义环心主数值格式化函数（优先于 `decimals` / `suffix`） |
 | className | `string` | - | 自定义类 |
 
 ## Slots

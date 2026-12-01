@@ -283,4 +283,39 @@ describe("RowActions", () => {
       expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
     });
   });
+
+  it("补齐稳定 data-slot 与 itemClassName 字重定制（#413）", () => {
+    const { container } = render(
+      <RowActions actions={base} max={2} itemClassName="font-normal" />,
+    );
+    expect(container.querySelector('[data-slot="row-actions"]')).toBeTruthy();
+    const item = container.querySelector('[data-slot="row-actions-item"]') as HTMLElement;
+    expect(item).toBeTruthy();
+    expect(item.className).toContain("font-normal");
+    expect(container.querySelector('[data-slot="row-actions-more"]')).toBeTruthy();
+  });
+
+  it("badge 支持计数、99+ 截断、圆点以及溢出菜单右侧展示（#421）", () => {
+    const { container } = render(
+      <RowActions
+        max={3}
+        actions={[
+          { key: "comment", label: "评论", badge: 5 },
+          { key: "alert", label: "提醒", badge: true, badgeTone: "warning" },
+          { key: "zero", label: "忽略", badge: 0 },
+          { key: "inbox", label: "消息", badge: 120, badgeTone: "brand" },
+        ]}
+      />,
+    );
+    const inlineBadges = container.querySelectorAll('[data-slot="row-actions-badge"]');
+    expect(inlineBadges).toHaveLength(2);
+    expect(inlineBadges[0].textContent).toBe("5");
+    expect(inlineBadges[1].className).toContain("bg-warning");
+    expect(container.querySelector('[data-slot="row-actions-more-dot"]')).toBeTruthy();
+
+    openMore();
+    const menu = screen.getByRole("menu");
+    expect(within(menu).getByText("99+")).toBeTruthy();
+    expect(within(menu).queryByText("0")).toBeNull();
+  });
 });

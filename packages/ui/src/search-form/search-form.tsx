@@ -3,6 +3,7 @@ import { lazy, Suspense, useState, type CSSProperties, type FormEvent, type Reac
 import { cn } from "../lib/cn";
 import { Button } from "../button";
 import { Cascader } from "../cascader";
+import { DateRangePicker } from "../date-range-picker";
 import { Field } from "../field";
 import { Input } from "../input";
 import { RemoteSelect } from "../remote-select";
@@ -214,7 +215,16 @@ function renderControl(
   }
 
   if (field.type === "datetime-range") {
-    return <RangeInputs type="datetime-local" value={value} onChange={onChange} />;
+    const [start, end] = rangePair(value);
+    return (
+      <DateRangePicker
+        showTime
+        withSeconds={field.withSeconds}
+        value={start && end ? [start, end] : null}
+        onValueChange={(range) => onChange(range ?? ["", ""])}
+        className="w-full [&>button]:w-full [&>button]:min-w-0"
+      />
+    );
   }
 
   if (field.type === "number-range") {
@@ -272,6 +282,8 @@ export function SearchForm({
   submitText,
   resetText,
   loading = false,
+  labelClassName,
+  actionsClassName,
   className,
 }: SearchFormProps) {
   const labels = useComponentLocale().searchForm ?? {
@@ -311,6 +323,7 @@ export function SearchForm({
 
   return (
     <form
+      data-slot="search-form"
       onSubmit={handleSubmit}
       // 与它下方的 ProTable 容器同档（border-hairline + shadow-sm）。此前查询区是纯 1px 平面、
       // 表格容器带阴影，同一个列表页上下两块落在不同平面上，中间那道缝一眼就能看出来。
@@ -325,6 +338,7 @@ export function SearchForm({
           在断点上覆盖。子项的 colSpan 也必须一起压掉：单列网格里 `span 2` 不会被夹到 1，
           而是创建隐式列，反而更溢出，所以 max-sm 下强制 col-auto。 */}
       <div
+        data-slot="search-form-grid"
         className="grid grid-cols-1 max-sm:[&>*]:!col-auto sm:[grid-template-columns:repeat(var(--hl-sf-cols),minmax(0,1fr))]"
         style={
           {
@@ -336,28 +350,35 @@ export function SearchForm({
         {visible.map((field) => (
           <div
             key={field.name}
+            data-slot="search-form-field"
             style={
               field.colSpan ? { gridColumn: `span ${Math.min(field.colSpan, columns)}` } : undefined
             }
           >
-            <Field label={field.label}>
+            <Field
+              label={field.label}
+              _labelSlot="search-form-label"
+              labelClassName={labelClassName}
+            >
               {renderControl(field, current[field.name], setValue, labels.selectPlaceholder)}
             </Field>
           </div>
         ))}
         <div
-          className="flex items-end justify-end gap-2"
+          data-slot="search-form-actions"
+          className={cn("flex items-end justify-end gap-2", actionsClassName)}
           style={{ gridColumn: `${actionStart} / -1` }}
         >
-          <Button type="submit" loading={loading}>
+          <Button type="submit" data-slot="search-form-submit" loading={loading}>
             {submitText ?? labels.submit}
           </Button>
-          <Button type="button" variant="ghost" onClick={handleReset}>
+          <Button type="button" data-slot="search-form-reset" variant="ghost" onClick={handleReset}>
             {resetText ?? labels.reset}
           </Button>
           {collapsibleActive && (
             <button
               type="button"
+              data-slot="search-form-toggle"
               onClick={() => setCollapsed((c) => !c)}
               className="inline-flex h-10 shrink-0 items-center gap-1 text-sm text-primary hover:underline"
             >

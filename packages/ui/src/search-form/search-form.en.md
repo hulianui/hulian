@@ -32,7 +32,9 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | collapsible | `boolean` | `true` | Enables one-row collapse when fields exceed one row; has no effect otherwise. |
 | defaultCollapsed | `boolean` | `true` | Initial collapsed state. |
 | loading | `boolean` | `false` | Whether the Search button is in a loading state. |
-| className | `string` | - | Additional class name for the root element. |
+| labelClassName | `string` | - | Class name forwarded to every field `<label data-slot="search-form-label">` (e.g. `"font-normal"`). |
+| actionsClassName | `string` | - | Additional class name merged onto the action container `data-slot="search-form-actions"`. |
+| className | `string` | - | Additional class name for the root element (`data-slot="search-form"`; buttons expose `search-form-submit`, `search-form-reset`, and `search-form-toggle`). |
 
 ## Events
 
@@ -59,7 +61,8 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "cascader"` + `options: TreeNode[]` (the `nodes` of Cascader) + `changeOnSelect?` / `showSearch?` (the value is a path array)
 - `type: "region"` + `level?: 2 | 3` + `changeOnSelect?` / `showSearch?` (Chinese administrative divisions are built in, so no options are needed; the value is an array of division codes)
 - `type: "date"` / `type: "date-range"`
-- `type: "datetime"`/`type: "datetime-range"` (native `datetime-local`)
+- `type: "datetime"` (native `datetime-local`)
+- `type: "datetime-range"` + `withSeconds?: boolean` (uses `DateRangePicker showTime`, producing `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`)
 
 **The field type determines the value shape**: every `*-range` value is a two-item tuple `[start, end]`, with `""` for an unfilled endpoint; `multi-select` and a multiple `remote-select` use `string[]`; `cascader` and `region` use a root-to-leaf path array, which is `[]` while nothing is selected; all other built-in fields use `string`.
 After reset, each field returns to its `defaultValue` or its type-specific empty shape. Do not assume every field resets to an empty string.

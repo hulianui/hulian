@@ -1,8 +1,11 @@
 "use client";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { cva } from "class-variance-authority";
+import { Eye } from "../_icons";
+import { useComponentLocale } from "../config/locale-context";
+import { ImageViewer, type ImageViewerImage } from "../image-viewer/image-viewer";
 import { cn } from "../lib/cn";
-import type { ImageProps } from "./image.types";
+import type { ImagePreviewConfig, ImageProps } from "./image.types";
 
 const radiusClass = {
   none: "rounded-none",
@@ -24,6 +27,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
     radius = "md",
     isZoomed = false,
     fallbackSrc,
+    preview = false,
     className,
     imgClassName,
     onLoad: userOnLoad,
@@ -32,12 +36,34 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
   },
   forwardedRef,
 ) {
+  const imageLocale = useComponentLocale().image ?? { preview: "预览图片" };
   const [loaded, setLoaded] = useState(false);
   // null = 仍用原图；string = 已切到回退图；"dead" = 无可显示图，仅留占位底。
   const [override, setOverride] = useState<string | null>(null);
   const dead = override === "dead";
   const currentSrc = override && override !== "dead" ? override : src;
   const imgRef = useRef<HTMLImageElement | null>(null);
+
+  const previewConfig: ImagePreviewConfig | null =
+    preview === true ? {} : preview && typeof preview === "object" ? preview : null;
+  const previewEnabled = Boolean(previewConfig) && !dead;
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+
+  const openPreview = () => {
+    if (!previewEnabled || !previewConfig) return;
+    const total = previewConfig.images?.length ?? 1;
+    const initial = previewConfig.index ?? 0;
+    setViewerIndex(Math.max(0, Math.min(total - 1, initial)));
+    setViewerOpen(true);
+  };
+
+  const viewerImages: ImageViewerImage[] = previewConfig?.images?.length
+    ? previewConfig.images.map((item) =>
+        typeof item === "string" ? { src: item, alt } : item,
+      )
+    : [{ src: previewConfig?.src ?? currentSrc, alt, caption: previewConfig?.caption }];
+  const previewAriaLabel = previewConfig?.label ?? (alt ? `${imageLocale.preview}: ${alt}` : imageLocale.preview);
 
   // 内部 ref（补查 complete 用）与外部 ref 合流：消费方要量 naturalWidth/滚进视野都得拿到 <img>。
   const setRefs = useCallback(
@@ -75,30 +101,52 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
   };
 
   return (
-    <span
-      className={cn(
-        "group relative inline-block overflow-hidden bg-surface-hover align-middle",
-        radiusClass[radius],
-        className,
-      )}
-      style={{ width, height }}
-    >
-      {!dead && (
-        <img
-          ref={setRefs}
-          src={currentSrc}
-          alt={alt}
-          onLoad={handleLoad}
-          onError={handleError}
-          className={cn(
-            imageVariants(),
-            loaded ? "opacity-100" : "opacity-0",
-            isZoomed && "group-hover:scale-110",
-            imgClassName,
-          )}
-          {...props}
+    <>
+      <span
+        className={cn(
+          "group relative inline-block overflow-hidden bg-surface-hover align-middle",
+          radiusClass[radius],
+          className,
+        )}
+        style={{ width, height }}
+      >
+        {!dead && (
+          <img
+            ref={setRefs}
+            src={currentSrc}
+            alt={alt}
+            onLoad={handleLoad}
+            onError={handleError}
+            className={cn(
+              imageVariants(),
+              loaded ? "opacity-100" : "opacity-0",
+              isZoomed && "group-hover:scale-110",
+              imgClassName,
+            )}
+            {...props}
+          />
+        )}
+        {previewEnabled && (
+          <button
+            type="button"
+            data-slot="image-preview-trigger"
+            aria-label={previewAriaLabel}
+            onClick={openPreview}
+            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 text-white opacity-0 transition-all hover:bg-black/35 hover:opacity-100 focus-visible:bg-black/35 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          >
+            <Eye className="size-4 drop-shadow-sm" aria-hidden />
+          </button>
+        )}
+      </span>
+      {previewEnabled && viewerOpen && (
+        <ImageViewer
+          open={viewerOpen}
+          onOpenChange={setViewerOpen}
+          images={viewerImages}
+          index={viewerIndex}
+          onIndexChange={setViewerIndex}
         />
       )}
-    </span>
+    </>
   );
 });

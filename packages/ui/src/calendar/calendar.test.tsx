@@ -192,4 +192,32 @@ describe("Calendar", () => {
       expect(screen.getByRole("button", { name: "本月" })).toBeTruthy();
     });
   });
+
+  describe("周粒度（picker=\"week\"，#422）", () => {
+    it("默认周一起始，点周内任意一天提交 YYYY-Www 并高亮整周 7 天", () => {
+      const onValueChange = vi.fn();
+      const { container } = render(
+        <Calendar picker="week" defaultMonth="2026-06-01" onValueChange={onValueChange} />,
+      );
+      // 星期头首列应为「一」
+      const headers = [...container.querySelectorAll(".grid.grid-cols-7 > div")].slice(0, 7);
+      expect(headers[0].textContent).toBe("一");
+      expect(headers[6].textContent).toBe("日");
+      expect(screen.getByRole("button", { name: "本周" })).toBeTruthy();
+
+      // 2026-06-10 是周三，属于 ISO 2026-W24（2026-06-08 ~ 2026-06-14）
+      fireEvent.click(screen.getByRole("button", { name: /2026-06-10/ }));
+      expect(onValueChange).toHaveBeenCalledWith("2026-W24");
+      const selectedCells = container.querySelectorAll('[data-week="2026-W24"][data-selected]');
+      expect(selectedCells).toHaveLength(7);
+    });
+
+    it("weekStartsOn={0} 切换周日起始", () => {
+      const { container } = render(
+        <Calendar picker="week" weekStartsOn={0} defaultMonth="2026-06-01" />,
+      );
+      const headers = [...container.querySelectorAll(".grid.grid-cols-7 > div")].slice(0, 7);
+      expect(headers[0].textContent).toBe("日");
+    });
+  });
 });

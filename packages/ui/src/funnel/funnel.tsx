@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { cn } from "../lib/cn";
-import { computeFunnel } from "./funnel-geometry";
+import { computeFunnel, trapezoidClipPath } from "./funnel-geometry";
 import type { FunnelProps, FunnelStage, FunnelTone } from "./funnel.types";
 
 // 条的填充色吃 token，按 per-stage tone 切换；缺省 brand。
@@ -32,6 +32,10 @@ function conversionText(conversion: number): string {
 function FunnelImpl<S extends FunnelStage>({
   stages,
   orientation = "vertical",
+  shape = "bar",
+  scale = "proportional",
+  minSize,
+  conversionBase = "previous",
   showConversion = true,
   ariaLabel = "漏斗图",
   conversionLabel = "转化",
@@ -39,7 +43,7 @@ function FunnelImpl<S extends FunnelStage>({
   onStageClick,
   className,
 }: FunnelProps<S>) {
-  const data = computeFunnel(stages);
+  const data = computeFunnel(stages, { scale, minSize, conversionBase });
   const clickable = typeof onStageClick === "function";
 
   if (orientation === "horizontal") {
@@ -49,14 +53,15 @@ function FunnelImpl<S extends FunnelStage>({
         role="list"
         aria-label={ariaLabel}
       >
-        {data.map(({ stage, widthRatio, conversion }, i) => {
+        {data.map(({ stage, widthRatio, displayRatio, conversion }, i) => {
           const tone = stage.tone ?? "brand";
+          const fgClassName = TONE_FG[tone];
           const content = renderStage ? (
-            renderStage(stage, { widthRatio, conversion, index: i })
+            renderStage(stage, { widthRatio, displayRatio, conversion, index: i, tone, fgClassName })
           ) : (
             <>
-              <span className={cn("text-sm font-semibold", TONE_FG[tone])}>{stage.value}</span>
-              <span className={cn("text-xs opacity-90", TONE_FG[tone])}>{stage.label}</span>
+              <span className="text-sm font-semibold">{stage.value}</span>
+              <span className="text-xs opacity-90">{stage.label}</span>
             </>
           );
           return (
@@ -73,20 +78,22 @@ function FunnelImpl<S extends FunnelStage>({
                   <button
                     type="button"
                     onClick={() => onStageClick?.(stage)}
-                    style={{ height: pct(widthRatio) }}
+                    style={{ height: pct(displayRatio) }}
                     className={cn(
                       "flex min-h-7 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius)] px-1 transition-opacity hover:opacity-85",
                       TONE_BAR[tone],
+                      fgClassName,
                     )}
                   >
                     {content}
                   </button>
                 ) : (
                   <div
-                    style={{ height: pct(widthRatio) }}
+                    style={{ height: pct(displayRatio) }}
                     className={cn(
                       "flex min-h-7 w-full flex-col items-center justify-center gap-0.5 rounded-[var(--radius)] px-1",
                       TONE_BAR[tone],
+                      fgClassName,
                     )}
                   >
                     {content}
@@ -100,37 +107,79 @@ function FunnelImpl<S extends FunnelStage>({
     );
   }
 
-  // vertical：每级一行，居中梯形条按宽度比，级间显转化率徽标。
+  const isTrapezoid = shape === "trapezoid";
+
+  // vertical：每级一行，bar 居中按宽度比 / trapezoid 按上下底宽衔接连续梯形；级间显转化率徽标。
   return (
-    <div className={cn("flex flex-col gap-2", className)} role="list" aria-label={ariaLabel}>
-      {data.map(({ stage, widthRatio, conversion }, i) => {
+    <div
+      className={cn("flex flex-col", isTrapezoid && !showConversion ? "gap-1" : "gap-2", className)}
+      role="list"
+      aria-label={ariaLabel}
+    >
+      {data.map(({ stage, widthRatio, displayRatio, bottomRatio, conversion }, i) => {
         const tone = stage.tone ?? "brand";
+        const fgClassName = TONE_FG[tone];
         const content = renderStage ? (
-          renderStage(stage, { widthRatio, conversion, index: i })
+          renderStage(stage, { widthRatio, displayRatio, conversion, index: i, tone, fgClassName })
         ) : (
           <>
-            <span className={cn("truncate text-sm font-medium", TONE_FG[tone])}>{stage.label}</span>
-            <span className={cn("text-sm font-semibold tabular-nums", TONE_FG[tone])}>{stage.value}</span>
+            <span className="truncate text-sm font-medium">{stage.label}</span>
+            <span className="shrink-0 text-sm font-semibold tabular-nums">{stage.value}</span>
           </>
         );
-        const bar = clickable ? (
+        const safeInnerWidth = pct(Math.min(displayRatio, bottomRatio));
+        const bar = isTrapezoid ? (
+          clickable ? (
+            <button
+              type="button"
+              onClick={() => onStageClick?.(stage)}
+              style={{ clipPath: trapezoidClipPath(displayRatio, bottomRatio) }}
+              className={cn(
+                "flex w-full justify-center py-2 transition-opacity hover:opacity-85",
+                TONE_BAR[tone],
+                fgClassName,
+              )}
+            >
+              <span
+                style={{ width: safeInnerWidth }}
+                className="flex min-w-[4rem] items-center justify-between gap-2 px-3"
+              >
+                {content}
+              </span>
+            </button>
+          ) : (
+            <div
+              style={{ clipPath: trapezoidClipPath(displayRatio, bottomRatio) }}
+              className={cn("flex w-full justify-center py-2", TONE_BAR[tone], fgClassName)}
+            >
+              <span
+                style={{ width: safeInnerWidth }}
+                className="flex min-w-[4rem] items-center justify-between gap-2 px-3"
+              >
+                {content}
+              </span>
+            </div>
+          )
+        ) : clickable ? (
           <button
             type="button"
             onClick={() => onStageClick?.(stage)}
-            style={{ width: pct(widthRatio) }}
+            style={{ width: pct(displayRatio) }}
             className={cn(
               "flex min-w-[4rem] items-center justify-between gap-3 rounded-[var(--radius)] px-3 py-2 transition-opacity hover:opacity-85",
               TONE_BAR[tone],
+              fgClassName,
             )}
           >
             {content}
           </button>
         ) : (
           <div
-            style={{ width: pct(widthRatio) }}
+            style={{ width: pct(displayRatio) }}
             className={cn(
               "flex min-w-[4rem] items-center justify-between gap-3 rounded-[var(--radius)] px-3 py-2",
               TONE_BAR[tone],
+              fgClassName,
             )}
           >
             {content}

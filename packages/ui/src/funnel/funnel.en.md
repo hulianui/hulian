@@ -27,6 +27,10 @@ import { Funnel, computeFunnel } from "@hulianui/ui"
 |------|------|------|------|
 | stages* | `FunnelStage[]` | - | `{id, label, value, tone?}` stages sized proportionally to value. |
 | orientation | `"vertical" \| "horizontal"` | `"vertical"` | Rows sized by width or columns sized by height. |
+| shape | `"bar" \| "trapezoid"` | `"bar"` | Stage bar shape: rounded bars (`"bar"`) or connected trapezoids (`"trapezoid"`, vertical only). |
+| scale | `"proportional" \| "uniform"` | `"proportional"` | Sizing mode: proportional to `value` (`"proportional"`) or evenly tapered per step (`"uniform"`). |
+| minSize | `number` | - | Minimum visual width/height ratio (`0`–`1`) so tiny stages keep readable labels; defaults to `0.36` in `"uniform"` mode. |
+| conversionBase | `"previous" \| "first"` | `"previous"` | Conversion denominator: adjacent previous stage (`"previous"`) or the top first stage (`"first"`). |
 | showConversion | `boolean` | `true` | Shows conversion between adjacent stages. |
 | ariaLabel | `string` | `"Funnel chart"` with `enUS` | Accessible chart name. Pass a localized value for other interfaces. |
 | conversionLabel | `string` | `"Conversion"` with `enUS` | Conversion badge prefix. Pass a localized value for other interfaces. |
@@ -44,7 +48,7 @@ import { Funnel, computeFunnel } from "@hulianui/ui"
 
 | Slot | Type | Description |
 |------|------|------|
-| renderStage | `(stage, ctx: FunnelRenderCtx) => ReactNode` | Replaces label and value; context contains `widthRatio`, nullable `conversion`, and `index`. |
+| renderStage | `(stage, ctx: FunnelRenderCtx) => ReactNode` | Replaces label and value (container inherits tone foreground automatically); context contains `widthRatio`, `displayRatio`, nullable `conversion`, `index`, `tone`, and `fgClassName`. |
 
 ## Example
 ```tsx

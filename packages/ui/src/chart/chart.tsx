@@ -339,6 +339,7 @@ export function BarChart<TDatum>({
   onPointClick,
   referenceLines,
   yAxisDomain,
+  getBarColor,
 }: BarChartProps<TDatum>) {
   const handleClick = cartesianPointClickHandler(data, onPointClick);
   return (
@@ -377,18 +378,28 @@ export function BarChart<TDatum>({
             labelStyle={tooltipLabelStyle}
             cursor={{ fill: "var(--color-surface-hover)" }}
           />
-          {series.map((s, i) => (
-            <Bar
-              key={s.key}
-              dataKey={s.key}
-              name={s.label ?? s.key}
-              stackId={stacked ? "a" : undefined}
-              fill={resolveTone(s.color) ?? chartColor(i)}
-              radius={
-                horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]
-              }
-            />
-          ))}
+          {series.map((s, i) => {
+            const seriesFill = resolveTone(s.color) ?? chartColor(i);
+            return (
+              <Bar
+                key={s.key}
+                dataKey={s.key}
+                name={s.label ?? s.key}
+                stackId={stacked ? "a" : undefined}
+                fill={seriesFill}
+                radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+              >
+                {getBarColor
+                  ? data.map((datum, idx) => (
+                      <Cell
+                        key={`${s.key}-${idx}`}
+                        fill={resolveTone(getBarColor(datum, idx, s.key)) ?? seriesFill}
+                      />
+                    ))
+                  : undefined}
+              </Bar>
+            );
+          })}
           {renderReferenceLines(referenceLines, false)}
         </ReBarChart>
       </ResponsiveContainer>
@@ -466,6 +477,7 @@ export function ComposedChart<TDatum>({
   rightAxisLabel,
   leftAxisDomain,
   rightAxisDomain,
+  getBarColor,
 }: ComposedChartProps<TDatum>) {
   const handleClick = cartesianPointClickHandler(data, onPointClick);
   const hasRight = series.some((s) => s.axis === "right");
@@ -575,7 +587,16 @@ export function ComposedChart<TDatum>({
                   stackId={stacked ? `a-${axis}` : undefined}
                   fill={color}
                   radius={[4, 4, 0, 0]}
-                />
+                >
+                  {getBarColor
+                    ? data.map((datum, idx) => (
+                        <Cell
+                          key={`${s.key}-${idx}`}
+                          fill={resolveTone(getBarColor(datum, idx, s.key)) ?? color}
+                        />
+                      ))
+                    : undefined}
+                </Bar>
               );
             })}
             {renderReferenceLines(referenceLines, true)}

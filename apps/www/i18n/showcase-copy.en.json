@@ -9143,6 +9143,20 @@
       "右侧淡出": "Fade out the right",
       "出血裁切的展示墙、截断的长列表：底部渐隐到透明，放在任何底色上都对。": "For a bleeding showcase wall or a truncated long list: the bottom fades to transparency and works on any background.",
       "direction=\"radial\" 从 at 处向四周渐隐：点阵 / 网格背景「中心亮、四周退」。": "direction=\"radial\" fades outward from at: a dot or grid background that is bright at the center and recedes toward the edges."
+    },
+    "packages/ui/src/audio/audio.showcase.tsx": {
+      "表单试听（md）": "Form preview (md)",
+      "默认形态适合表单上传后试听，支持曲目标题、播放/暂停、进度拖动与静音。": "Default layout for previewing uploaded audio in forms with title, play/pause, seek bar, and mute.",
+      "活动背景音乐.mp3": "campaign-bgm.mp3",
+      "<Audio src={url} title=\"活动背景音乐.mp3\" defaultDuration={125} />": "<Audio src={url} title=\"campaign-bgm.mp3\" defaultDuration={125} />",
+      "表格行内紧凑播放（sm）": "Compact table cell player (sm)",
+      "size=\"sm\" 高度 32px，单行紧凑，可直接放进后台表格单元格。": "size=\"sm\" is a 32px single-row bar that fits directly inside admin table cells.",
+      "尺寸": "Size",
+      "禁用": "Disabled",
+      "默认（md）": "Default (md)",
+      "示例音频": "Sample audio",
+      "紧凑（sm）": "Compact (sm)",
+      "不可播放": "Unavailable"
     }
   }
 }

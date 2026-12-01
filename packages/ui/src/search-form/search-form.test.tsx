@@ -125,13 +125,25 @@ describe("SearchForm 控件类型", () => {
     expect(submit(onSearch).price).toEqual(["10", "99"]);
   });
 
-  it("datetime / datetime-range：走原生 datetime-local", () => {
+  it("datetime 走原生 datetime-local，datetime-range 统一接入 DateRangePicker showTime（#414）", () => {
+    const onSearch = vi.fn();
     const fields: SearchField[] = [
       { name: "at", label: "时刻", type: "datetime" },
-      { name: "span", label: "区间", type: "datetime-range" },
+      { name: "span", label: "区间", type: "datetime-range", withSeconds: true },
     ];
-    const { container } = render(<SearchForm fields={fields} columns={1} collapsible={false} onSearch={() => {}} />);
-    expect(container.querySelectorAll('input[type="datetime-local"]')).toHaveLength(3);
+    const { container } = render(
+      <SearchForm fields={fields} columns={1} collapsible={false} onSearch={onSearch} />,
+    );
+    expect(container.querySelectorAll('input[type="datetime-local"]')).toHaveLength(1);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger).toBeTruthy();
+    fireEvent.click(trigger);
+    // 点默认预设「今天」提交完整带秒时间区间
+    fireEvent.click(screen.getByText("今天"));
+    const submitted = submit(onSearch);
+    const span = submitted.span as [string, string];
+    expect(span[0]).toMatch(/^\d{4}-\d{2}-\d{2} 00:00:00$/);
+    expect(span[1]).toMatch(/^\d{4}-\d{2}-\d{2} 23:59:59$/);
   });
 
   it("multi-select：初值是空数组而非空串", () => {
@@ -244,5 +256,24 @@ describe("SearchForm 控件类型", () => {
       fireEvent.click(screen.getByText("重置"));
       expect(onReset.mock.calls.at(-1)?.[0]).toEqual({ area: [] });
     });
+  });
+
+  it("暴露稳定 data-slot 并支持 labelClassName / actionsClassName（#413）", () => {
+    const { container } = render(
+      <SearchForm
+        fields={baseFields}
+        labelClassName="font-normal"
+        actionsClassName="gap-3"
+        onSearch={() => {}}
+      />,
+    );
+    expect(container.querySelector('[data-slot="search-form"]')).toBeTruthy();
+    const labels = container.querySelectorAll('[data-slot="search-form-label"]');
+    expect(labels).toHaveLength(2);
+    expect(labels[0].className).toContain("font-normal");
+    const actions = container.querySelector('[data-slot="search-form-actions"]') as HTMLElement;
+    expect(actions.className).toContain("gap-3");
+    expect(container.querySelector('[data-slot="search-form-submit"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="search-form-reset"]')).toBeTruthy();
   });
 });

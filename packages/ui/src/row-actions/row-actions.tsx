@@ -7,7 +7,12 @@ import { useComponentLocale } from "../config/locale-context";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "../menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
 import { cn } from "../lib/cn";
-import type { RowActionItem, RowActionTone, RowActionsProps } from "./row-actions.types";
+import type {
+  RowActionBadgeTone,
+  RowActionItem,
+  RowActionTone,
+  RowActionsProps,
+} from "./row-actions.types";
 
 // 表格行的操作区。
 //
@@ -25,6 +30,63 @@ const TONE_CLASS: Record<RowActionTone, "neutral" | "brand" | "danger"> = {
   danger: "danger",
 };
 
+const BADGE_PILL_TONE: Record<RowActionBadgeTone, string> = {
+  danger: "bg-danger text-danger-foreground",
+  brand: "bg-primary text-primary-foreground",
+  warning: "bg-warning text-warning-foreground",
+  success: "bg-success text-success-foreground",
+  neutral: "bg-muted-foreground/20 text-foreground",
+};
+
+const BADGE_DOT_TONE: Record<RowActionBadgeTone, string> = {
+  danger: "bg-danger",
+  brand: "bg-primary",
+  warning: "bg-warning",
+  success: "bg-success",
+  neutral: "bg-muted-foreground",
+};
+
+function hasActionBadge(badge: RowActionItem["badge"]): boolean {
+  if (badge === true) return true;
+  if (typeof badge === "number") return Number.isFinite(badge) && badge > 0;
+  if (typeof badge === "string") return badge.length > 0;
+  return false;
+}
+
+function renderActionBadge(
+  badge: RowActionItem["badge"],
+  badgeTone: RowActionBadgeTone = "danger",
+  floating = false,
+): ReactNode {
+  if (!hasActionBadge(badge)) return null;
+  if (badge === true) {
+    return (
+      <span
+        data-slot="row-actions-badge"
+        aria-hidden="true"
+        className={cn(
+          "inline-block size-1.5 shrink-0 rounded-full",
+          BADGE_DOT_TONE[badgeTone],
+          floating && "absolute right-0.5 top-0.5",
+        )}
+      />
+    );
+  }
+  const text = typeof badge === "number" && badge > 99 ? "99+" : String(badge);
+  return (
+    <span
+      data-slot="row-actions-badge"
+      className={cn(
+        "inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums",
+        BADGE_PILL_TONE[badgeTone],
+        floating && "absolute -right-1 -top-1",
+      )}
+    >
+      {text}
+    </span>
+  );
+}
+
 const LOCALE_FALLBACK = { more: "更多操作", confirm: "确定", cancel: "取消" };
 
 /** 待确认的动作：确认框是**组件自己持有**的一份，不依赖消费方在根上挂任何 Provider。 */
@@ -38,6 +100,7 @@ export function RowActions({
   align = "start",
   moreLabel,
   revealOnHover = false,
+  itemClassName,
   className,
   ...props
 }: RowActionsProps) {
@@ -104,6 +167,7 @@ export function RowActions({
     const running = runningKey === action.key;
     // 别人正在跑的时候本项也点不动，但**不显示成禁用态**：它没有被禁用，只是这一瞬间轮不到它。
     const held = runningKey != null && !running;
+    const hasBadge = hasActionBadge(action.badge);
     const button = (
       <Button
         // 导航型动作换成 <Link>：Cmd+点击开新标签、中键、右键复制链接这些原生能力
@@ -113,19 +177,25 @@ export function RowActions({
         variant={buttonVariant}
         tone={tone}
         size={buttonSize}
+        data-slot="row-actions-item"
         // 刻意不用原生 disabled：禁用的按钮既不可聚焦、也不派发指针事件，于是
         // 「为什么这个按钮是灰的」这条提示永远弹不出来——而那正是最需要它的时候。
         // aria-disabled 保住可聚焦与可读名，点击由下面的 run() 自己短路。
         loading={running}
         aria-disabled={action.disabled || held || undefined}
         // 按压反馈不在这里挂：它已经在 Button 底座里（BUTTON_BASE_CLASS）。
-        className={cn(action.disabled && "pointer-events-auto opacity-50")}
+        className={cn(
+          variant === "icon" && hasBadge && "relative",
+          action.disabled && "pointer-events-auto opacity-50",
+          itemClassName,
+        )}
         aria-label={variant === "icon" ? action.label : undefined}
         onClick={() => run(action)}
       >
         {action.icon}
         {/* 只有图标档不渲染文字（名字改由 aria-label 与提示承担），文字档与按钮档都要有可见名字 */}
         {variant === "icon" ? null : action.label}
+        {renderActionBadge(action.badge, action.badgeTone, variant === "icon")}
       </Button>
     );
 
@@ -145,28 +215,35 @@ export function RowActions({
   const overflowSafe = overflow.filter((a) => a.tone !== "danger");
   const overflowDanger = overflow.filter((a) => a.tone === "danger");
 
-  const renderMenuItem = (action: RowActionItem) => (
-    <MenuItem
-      key={action.key}
-      label={action.label}
-      disabled={action.disabled}
-      variant={action.tone === "danger" ? "danger" : "default"}
-      onClick={() => run(action)}
-    >
-      <span className="flex items-center gap-2">
-        {action.icon}
-        {action.label}
-        {/* 菜单里没有悬浮提示的位置（悬浮就要选中它），禁用原因直接写在名字后面 */}
-        {action.disabled && action.disabledReason ? (
-          <span className="text-xs text-muted-foreground">{action.disabledReason}</span>
-        ) : null}
-      </span>
-    </MenuItem>
-  );
+  const renderMenuItem = (action: RowActionItem) => {
+    const badgeEl = renderActionBadge(action.badge, action.badgeTone, false);
+    return (
+      <MenuItem
+        key={action.key}
+        label={action.label}
+        disabled={action.disabled}
+        variant={action.tone === "danger" ? "danger" : "default"}
+        onClick={() => run(action)}
+      >
+        <span className="flex w-full items-center gap-2">
+          {action.icon}
+          <span>{action.label}</span>
+          {/* 菜单里没有悬浮提示的位置（悬浮就要选中它），禁用原因直接写在名字后面 */}
+          {action.disabled && action.disabledReason ? (
+            <span className="text-xs text-muted-foreground">{action.disabledReason}</span>
+          ) : null}
+          {badgeEl ? <span className="ml-auto flex items-center">{badgeEl}</span> : null}
+        </span>
+      </MenuItem>
+    );
+  };
+
+  const overflowHasBadge = overflow.some((a) => hasActionBadge(a.badge));
 
   return (
     <>
       <div
+        data-slot="row-actions"
         className={cn(
           "flex items-center",
           // 间距按档给，不是一个常数。文字档的按钮是 `variant="link"`，而 link 在 Button 的
@@ -199,12 +276,21 @@ export function RowActions({
               render={
                 <Button
                   type="button"
+                  data-slot="row-actions-more"
                   variant={variant === "button" ? "outline" : "ghost"}
                   tone="neutral"
                   size={size === "sm" ? "iconSm" : "icon"}
                   aria-label={moreLabel ?? locale.more}
+                  className={cn(overflowHasBadge && "relative")}
                 >
                   <Ellipsis className="size-4" aria-hidden />
+                  {overflowHasBadge ? (
+                    <span
+                      data-slot="row-actions-more-dot"
+                      aria-hidden="true"
+                      className="absolute right-0.5 top-0.5 inline-block size-1.5 rounded-full bg-danger"
+                    />
+                  ) : null}
                 </Button>
               }
             />

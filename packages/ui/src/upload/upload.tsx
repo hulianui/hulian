@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { GripVertical, RotateCw } from "lucide-react";
 import {
@@ -14,13 +14,16 @@ import {
 import {
   SortableContext,
   arrayMove,
+  rectSortingStrategy,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+import { Eye, Plus, X } from "../_icons";
 import { useComponentLocale } from "../config/locale-context";
+import { ImageViewer, type ImageViewerImage } from "../image-viewer/image-viewer";
 import { cn } from "../lib/cn";
 import type { UploadFile, UploadProps, UploadRejection } from "./upload.types";
 
@@ -83,6 +86,8 @@ const LOCALE_FALLBACK = {
   retry: (name: string) => `重新上传 ${name}`,
   selected: (count: number, limit: number) => `已选 ${count}/${limit}`,
   required: "必填",
+  uploadImage: "上传图片",
+  preview: (name: string) => `预览 ${name}`,
 };
 
 // 尺寸档（#243）：落区高度此前写死，同一个应用里「页面主入口的大落区」与「弹窗里的小落区」
@@ -102,6 +107,7 @@ const BUTTON_SIZE_CLASS = {
 };
 const DROPZONE_ICON_CLASS = { sm: "size-6", md: "size-7", lg: "size-9" };
 const DROPZONE_LABEL_CLASS = { sm: "text-sm", md: "text-sm", lg: "text-base" };
+const PICTURE_CARD_SIZE_CLASS = { sm: "size-20", md: "size-24", lg: "size-28" };
 /**
  * 根节点恒 `relative`（#291）：藏起来的 file input 是 `sr-only`（`position:absolute` + clip），
  * 祖先链全 `static` 时它的包含块退到初始包含块，`offsetParent` 落到 `<body>` —— 于是它不受中间
@@ -259,6 +265,169 @@ function SortableRow(props: RowProps) {
   );
 }
 
+function useFileThumbUrl(file: UploadFile): string | undefined {
+  const [objectUrl, setObjectUrl] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    if (file.url || !file.raw || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+      setObjectUrl(undefined);
+      return;
+    }
+    const u = URL.createObjectURL(file.raw);
+    setObjectUrl(u);
+    return () => {
+      if (typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(u);
+    };
+  }, [file.url, file.raw]);
+  return file.url ?? objectUrl;
+}
+
+interface PictureCardItemProps {
+  file: UploadFile;
+  index: number;
+  size: "sm" | "md" | "lg";
+  renderPreview?: UploadProps["renderPreview"];
+  renderBadge?: UploadProps["renderBadge"];
+  onRemove?: (id: string) => void;
+  onRetry?: (id: string) => void;
+  onPreviewClick?: (file: UploadFile, index: number, resolvedUrl?: string) => void;
+  sortable?: boolean;
+}
+
+function PictureCardTile({
+  file: f,
+  index,
+  size,
+  renderPreview,
+  renderBadge,
+  onRemove,
+  onRetry,
+  onPreviewClick,
+  sortable,
+}: PictureCardItemProps) {
+  const locale = { ...LOCALE_FALLBACK, ...useComponentLocale().upload };
+  const thumbUrl = useFileThumbUrl(f);
+  const customPreview = renderPreview?.(f);
+  const badge = renderBadge ? renderBadge(f, index) : f.badge;
+  const pct = f.progress == null ? 0 : Math.min(100, Math.max(0, f.progress));
+  const canPreview = Boolean(thumbUrl || onPreviewClick);
+
+  const sortableHook = useSortable({ id: f.id, disabled: !sortable });
+  const dragStyle = sortable
+    ? {
+        transform: CSS.Translate.toString(sortableHook.transform),
+        transition: sortableHook.transition,
+      }
+    : undefined;
+
+  return (
+    <li
+      ref={sortable ? sortableHook.setNodeRef : undefined}
+      style={dragStyle}
+      data-slot="upload-picture-card"
+      className={cn(
+        "group relative shrink-0 overflow-hidden rounded-[var(--radius)] border bg-surface-hover select-none",
+        PICTURE_CARD_SIZE_CLASS[size],
+        f.status === "error" ? "border-danger" : "border-hairline",
+        sortable && sortableHook.isDragging && "z-10 shadow-lg ring-1 ring-border",
+      )}
+    >
+      {customPreview ? (
+        <span className="block size-full [&_img]:size-full [&_img]:object-cover">
+          {customPreview}
+        </span>
+      ) : thumbUrl ? (
+        <img src={thumbUrl} alt={f.name} className="block size-full object-cover" />
+      ) : (
+        <span className="flex size-full items-center justify-center px-1.5 text-center text-xs text-muted-foreground break-all">
+          {f.name}
+        </span>
+      )}
+
+      {badge != null && badge !== false && badge !== "" && (
+        <span
+          data-slot="upload-picture-badge"
+          className="pointer-events-none absolute left-1 top-1 z-[1] rounded bg-primary/90 px-1.5 py-0.5 text-[10px] font-medium leading-none text-primary-foreground shadow-sm"
+        >
+          {badge}
+        </span>
+      )}
+
+      {sortable && (
+        <button
+          type="button"
+          ref={sortableHook.setActivatorNodeRef}
+          {...sortableHook.attributes}
+          {...sortableHook.listeners}
+          aria-label={locale.reorder(f.name)}
+          className="absolute bottom-1 left-1 z-[2] rounded bg-black/55 p-0.5 text-white opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-grab active:cursor-grabbing"
+        >
+          <GripVertical className="size-3.5" aria-hidden />
+        </button>
+      )}
+
+      {f.status === "uploading" ? (
+        <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-1.5 bg-black/55 px-2 text-white">
+          <span className="text-xs font-medium tabular-nums">{Math.round(pct)}%</span>
+          <span
+            role="progressbar"
+            aria-label={locale.progress(f.name)}
+            aria-valuenow={Math.round(pct)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="block h-1 w-full overflow-hidden rounded-full bg-white/30"
+          >
+            <span
+              className="block h-full rounded-full bg-white transition-[width]"
+              style={{ width: `${pct}%` }}
+            />
+          </span>
+        </div>
+      ) : f.status === "error" ? (
+        <div className="absolute inset-0 z-[1] flex flex-col items-center justify-center gap-1 bg-danger/15 p-1.5 text-center">
+          <span className="line-clamp-2 text-[11px] font-medium text-danger">
+            {f.error ?? "Error"}
+          </span>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={() => onRetry(f.id)}
+              aria-label={locale.retry(f.name)}
+              className="rounded bg-surface/90 p-1 text-foreground shadow-sm outline-none hover:bg-surface focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <RotateCw className="size-3.5" aria-hidden />
+            </button>
+          )}
+        </div>
+      ) : canPreview ? (
+        <button
+          type="button"
+          data-slot="upload-picture-preview"
+          aria-label={locale.preview(f.name)}
+          onClick={() => onPreviewClick?.(f, index, thumbUrl)}
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/0 text-white opacity-0 transition-all group-hover:bg-black/35 group-hover:opacity-100 focus-visible:bg-black/35 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        >
+          <Eye className="size-4 drop-shadow-sm" aria-hidden />
+        </button>
+      ) : null}
+
+      {onRemove && (
+        <button
+          type="button"
+          data-slot="upload-picture-remove"
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove(f.id);
+          }}
+          aria-label={locale.remove(f.name)}
+          className="absolute right-1 top-1 z-[2] flex size-5 items-center justify-center rounded-full bg-black/60 text-white outline-none transition-colors hover:bg-danger focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <X className="size-3" aria-hidden />
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function Upload({
   accept,
   multiple = false,
@@ -274,19 +443,24 @@ export function Upload({
   resetInputAfterSelect,
   files,
   renderPreview,
+  renderBadge,
   sortable = false,
   onSort,
   onSelect,
   onReject,
   onRemove,
   onRetry,
+  onPreview,
   label,
   hint,
   buttonLabel,
   children,
   className,
 }: UploadProps) {
-  const locale = useComponentLocale().upload ?? LOCALE_FALLBACK;
+  const locale = { ...LOCALE_FALLBACK, ...useComponentLocale().upload };
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerImages, setViewerImages] = useState<ImageViewerImage[]>([]);
   const resolvedLabel = label ?? locale.dropLabel;
   const resolvedButtonLabel = buttonLabel ?? locale.buttonLabel;
   // 取消 aria-hidden 之后 input 就成了「暴露给辅助技术但没有名字」的表单控件。
@@ -463,6 +637,130 @@ export function Upload({
   const counter = limit != null && (
     <div className="mt-2 text-xs text-muted-foreground">{locale.selected(count, limit)}</div>
   );
+
+  if (variant === "picture-card") {
+    const handlePicturePreview = (file: UploadFile, index: number, resolvedUrl?: string) => {
+      if (onPreview) {
+        onPreview(file, index);
+        return;
+      }
+      const list = files ?? [];
+      const imgs: ImageViewerImage[] = [];
+      let targetIdx = 0;
+      list.forEach((item, i) => {
+        const src = item.id === file.id ? resolvedUrl ?? item.url : item.url;
+        if (!src) return;
+        if (i === index) targetIdx = imgs.length;
+        imgs.push({ src, alt: item.name });
+      });
+      if (imgs.length > 0) {
+        setViewerImages(imgs);
+        setViewerIndex(targetIdx);
+        setViewerOpen(true);
+      }
+    };
+
+    const triggerLabel = buttonLabel ?? label ?? locale.uploadImage;
+    const pictureTrigger = !atLimit && (
+      <li className="shrink-0">
+        <BaseField.Control
+          render={
+            <button
+              type="button"
+              data-slot="upload-picture-trigger"
+              disabled={disabled}
+              aria-describedby={describedBy}
+              onClick={openDialog}
+              onDragOver={(e) => {
+                if (blocked) return;
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                if (!blocked && e.dataTransfer.files) syncInputFiles(process(e.dataTransfer.files));
+              }}
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 rounded-[var(--radius)] border border-dashed text-xs text-muted-foreground outline-none transition-colors",
+                PICTURE_CARD_SIZE_CLASS[size],
+                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+                dragging
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-primary/35 bg-primary/[0.04] hover:border-primary/60 hover:bg-primary/[0.08] hover:text-foreground",
+                disabled && "pointer-events-none opacity-50",
+              )}
+            >
+              {children ?? (
+                <>
+                  <Plus className="size-5" aria-hidden />
+                  <span className="px-1 text-center leading-tight">{triggerLabel}</span>
+                </>
+              )}
+            </button>
+          }
+        />
+      </li>
+    );
+
+    const cardItems = (files ?? []).map((f, index) => (
+      <PictureCardTile
+        key={f.id}
+        file={f}
+        index={index}
+        size={size}
+        renderPreview={renderPreview}
+        renderBadge={renderBadge}
+        onRemove={onRemove}
+        onRetry={onRetry}
+        onPreviewClick={handlePicturePreview}
+        sortable={Boolean(sortable && onSort)}
+      />
+    ));
+
+    const wall = (
+      <ul
+        id={listId}
+        data-slot="upload-picture-list"
+        className="flex flex-wrap items-start gap-3"
+      >
+        {cardItems}
+        {pictureTrigger}
+      </ul>
+    );
+
+    return (
+      <div className={cn(ROOT_CLASS, className)}>
+        {input}
+        {requiredNote}
+        {sortable && onSort && files && files.length > 0 ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={files.map((f) => f.id)} strategy={rectSortingStrategy}>
+              {wall}
+            </SortableContext>
+          </DndContext>
+        ) : (
+          wall
+        )}
+        {hint && (
+          <div id={`${listId}-hint`} className="mt-2 text-xs text-muted-foreground">
+            {hint}
+          </div>
+        )}
+        {counter}
+        {viewerOpen && (
+          <ImageViewer
+            open={viewerOpen}
+            onOpenChange={setViewerOpen}
+            images={viewerImages}
+            index={viewerIndex}
+            onIndexChange={setViewerIndex}
+          />
+        )}
+      </div>
+    );
+  }
 
   if (variant === "button") {
     return (

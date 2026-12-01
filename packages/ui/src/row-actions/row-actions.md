@@ -34,6 +34,7 @@ import { RowActions } from "@hulianui/ui"
 | align | `"start" \| "center" \| "end"` | `"start"` | 列内对齐 |
 | moreLabel | `string` | 本地化「更多操作」 | 溢出菜单触发器的无障碍名 |
 | revealOnHover | `boolean` | `false` | 平时隐去、悬浮该行才显现。**需要父级行元素带 `group/row`**；键盘聚焦时同样显现，触屏恒显 |
+| itemClassName | `string` | - | 追加到每个露出动作按钮上的类名（如 `"font-normal"`）；组件同时暴露稳定 `data-slot`（`row-actions` / `row-actions-item` / `row-actions-more` / `row-actions-badge`）便于主题层统一覆写 |
 
 `RowActionItem`：
 
@@ -49,6 +50,8 @@ import { RowActions } from "@hulianui/ui"
 | hidden | `boolean` | `false` | 按权限藏起来 |
 | onSelect | `() => void \| Promise<unknown>` | - | 点击回调；有 `confirm` 时在确认之后才调。**返回 Promise 时自动进 loading**（见下） |
 | render | `ReactElement` | - | 换元素渲染，典型是路由 `<Link>` |
+| badge | `number \| string \| boolean` | - | 独立未读角标/红点（`true` 显示圆点，正整数/非空字符串显示胶囊，超过 99 显示 `99+`，`0`/`false` 隐藏）；溢出菜单中居右展示，不破坏 `label` 纯字符串契约 |
+| badgeTone | `"danger" \| "brand" \| "warning" \| "success" \| "neutral"` | `"danger"` | 角标语气色 |
 
 ## 示例
 

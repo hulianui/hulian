@@ -37,10 +37,12 @@ export const WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"] 
 /**
  * 月历格子：6 周 × 7 列 = 42 格，含本月前后补位。
  * 恒定 42 格（而非按需 35/42）是为了月份切换时面板高度不跳。
+ * `weekStartsOn`：0 = 周日（默认），1 = 周一。
  */
-export function monthMatrix(month: Dayjs): Dayjs[] {
+export function monthMatrix(month: Dayjs, weekStartsOn: 0 | 1 = 0): Dayjs[] {
   const first = month.startOf("month");
-  const gridStart = first.subtract(first.day(), "day"); // 回退到本周日
+  const offset = (first.day() - weekStartsOn + 7) % 7;
+  const gridStart = first.subtract(offset, "day");
   return Array.from({ length: 42 }, (_, i) => gridStart.add(i, "day"));
 }
 

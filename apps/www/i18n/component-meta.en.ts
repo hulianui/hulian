@@ -760,6 +760,12 @@ export const componentMetaEn: Record<string, LocalizedComponentMeta> = {
       "Plays file or HLS video with custom controls, chapters, resume, picture-in-picture, and fullscreen.",
     keywords: ["video", "data-display", "collection"],
   },
+  audio: {
+    shortName: "Audio",
+    description:
+      "Lightweight theme-tokenized audio player for form previews and compact inline table playback.",
+    keywords: ["audio", "player", "media", "data-display", "collection"],
+  },
   "bento-grid": {
     shortName: "BentoGrid",
     description:

@@ -50,4 +50,24 @@ describe("ScoreRing", () => {
     const { container } = render(<ScoreRing value={88} showGrade={false} />);
     expect(container.textContent).not.toContain("B");
   });
+  it("decimals + suffix 保留小数并展示后缀（#424）", () => {
+    const { container } = render(<ScoreRing value={5.9} decimals={1} suffix="%" showGrade={false} />);
+    expect(container.textContent).toContain("5.9%");
+    const m = container.querySelector('[role="meter"]')!;
+    expect(m.getAttribute("aria-valuenow")).toBe("5.9");
+    expect(m.getAttribute("aria-valuetext")).toBe("5.9%");
+  });
+  it("formatValue 接管环心主数值渲染（优先于 decimals/suffix）", () => {
+    const { container } = render(
+      <ScoreRing
+        value={5.94}
+        decimals={0}
+        suffix="分"
+        formatValue={(v) => `${v.toFixed(1)}%`}
+        showGrade={false}
+      />,
+    );
+    expect(container.textContent).toContain("5.9%");
+    expect(container.textContent).not.toContain("分");
+  });
 });

@@ -1,4 +1,12 @@
 export { Funnel } from "./funnel";
-export { computeFunnel } from "./funnel-geometry";
-export type { FunnelDatum } from "./funnel-geometry";
-export type { FunnelProps, FunnelRenderCtx, FunnelStage, FunnelTone } from "./funnel.types";
+export { computeFunnel, trapezoidClipPath } from "./funnel-geometry";
+export type { ComputeFunnelOptions, FunnelDatum } from "./funnel-geometry";
+export type {
+  FunnelConversionBase,
+  FunnelProps,
+  FunnelRenderCtx,
+  FunnelScale,
+  FunnelShape,
+  FunnelStage,
+  FunnelTone,
+} from "./funnel.types";

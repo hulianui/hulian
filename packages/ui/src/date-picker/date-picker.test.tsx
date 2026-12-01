@@ -229,4 +229,14 @@ describe("DatePicker", () => {
     const { container } = render(<DatePicker aria-label="选择日期" />);
     expect(container.querySelector("button")!.className).toContain("h-[var(--hl-control-h-md,2.5rem)]");
   });
+
+  it("picker=\"week\"：占位、展示与选周提交 YYYY-Www（#422）", () => {
+    const onValueChange = vi.fn();
+    render(<DatePicker picker="week" onValueChange={onValueChange} aria-label="选择周" />);
+    expect(screen.getByText("选择周")).toBeTruthy();
+    fireEvent.click(screen.getByRole("combobox", { name: "选择周" }));
+    fireEvent.click(screen.getByRole("button", { name: "本周" }));
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls[0][0]).toMatch(/^\d{4}-W\d{2}$/);
+  });
 });

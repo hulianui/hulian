@@ -291,6 +291,7 @@ export const manifest: ComponentMeta[] = [
   { slug: "card", name: "Card", shortName: "卡片", description: "把相关内容装进带页头、正文和页脚的卡片", category: "data-display", group: "collection", status: "new" },
   { slug: "carousel", name: "Carousel", shortName: "轮播", description: "轮播多张幻灯片，带箭头、圆点、自动播放和拖拽", category: "data-display", group: "collection", status: "new" },
   { slug: "video", name: "Video", shortName: "视频播放器", description: "播放本地或 HLS 视频，带自定义控件、章节和续播", category: "data-display", group: "collection", status: "new" },
+  { slug: "audio", name: "Audio", shortName: "音频播放器", description: "轻量音频播放器，适配表单试听与表格行内紧凑播放", category: "data-display", group: "collection", status: "new" },
   { slug: "bento-grid", name: "BentoGrid", shortName: "错落栅格", description: "用跨行跨列的卡片拼出错落有致的功能墙", category: "data-display", group: "collection", status: "new" },
   { slug: "image", name: "Image", shortName: "图片", description: "加载图片并处理淡入、失败回退和悬停放大", category: "data-display", group: "collection", status: "new" },
   { slug: "magic-card", name: "MagicCard", shortName: "魔法卡片", description: "让卡片跟随鼠标透出一片径向高光", category: "data-display", group: "collection", tags: ["animated"], status: "new" },

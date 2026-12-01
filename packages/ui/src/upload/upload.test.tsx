@@ -456,3 +456,55 @@ describe("必填的无障碍表达（#294）", () => {
     expect(container.querySelector('[role="button"]')!.getAttribute("aria-describedby")).toBeNull();
   });
 });
+
+describe('Upload · picture-card 图片墙（#420）', () => {
+  it("平铺渲染缩略图方格 + 末尾虚线触发卡 + 角标（file.badge / renderBadge）", () => {
+    const onRemove = vi.fn();
+    const files: UploadFile[] = [
+      { id: "1", name: "cover.jpg", url: "/cover.jpg", status: "success" },
+      { id: "2", name: "detail.jpg", url: "/detail.jpg", status: "success", badge: "细节" },
+    ];
+    const { container, getByLabelText } = render(
+      <Upload
+        variant="picture-card"
+        files={files}
+        limit={4}
+        renderBadge={(f, i) => (i === 0 ? "封面" : f.badge)}
+        onRemove={onRemove}
+      />,
+    );
+    expect(container.querySelectorAll('[data-slot="upload-picture-card"]')).toHaveLength(2);
+    expect(container.querySelector('[data-slot="upload-picture-trigger"]')).toBeTruthy();
+    const badges = [...container.querySelectorAll('[data-slot="upload-picture-badge"]')].map(
+      (b) => b.textContent,
+    );
+    expect(badges).toEqual(["封面", "细节"]);
+
+    fireEvent.click(getByLabelText("移除 cover.jpg"));
+    expect(onRemove).toHaveBeenCalledWith("1");
+  });
+
+  it("达到 limit 后自动隐藏末尾触发卡", () => {
+    const files: UploadFile[] = [
+      { id: "1", name: "a.jpg", url: "/a.jpg" },
+      { id: "2", name: "b.jpg", url: "/b.jpg" },
+    ];
+    const { container } = render(<Upload variant="picture-card" files={files} limit={2} />);
+    expect(container.querySelector('[data-slot="upload-picture-trigger"]')).toBeNull();
+  });
+
+  it("点击预览默认唤起内置 ImageViewer；传 onPreview 时由消费方接管", () => {
+    const files: UploadFile[] = [{ id: "1", name: "a.jpg", url: "/a.jpg" }];
+    const { getByLabelText, getByRole, unmount } = render(
+      <Upload variant="picture-card" files={files} />,
+    );
+    fireEvent.click(getByLabelText("预览 a.jpg"));
+    expect(getByRole("dialog")).toBeTruthy();
+    unmount();
+
+    const onPreview = vi.fn();
+    const r2 = render(<Upload variant="picture-card" files={files} onPreview={onPreview} />);
+    fireEvent.click(r2.getByLabelText("预览 a.jpg"));
+    expect(onPreview).toHaveBeenCalledWith(files[0], 0);
+  });
+});

@@ -1,2 +1,7 @@
-export { DateRangePicker } from "./date-range-picker";
-export type { DateRangePickerProps, DateRangePreset, DateRangeValue } from "./date-range-picker.types";
+export { DateRangePicker, DateTimeRangePicker } from "./date-range-picker";
+export type {
+  DateRangePickerProps,
+  DateRangePreset,
+  DateRangeValue,
+  DateTimeRangePickerProps,
+} from "./date-range-picker.types";

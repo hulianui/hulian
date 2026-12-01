@@ -6,6 +6,8 @@ import { cva } from "class-variance-authority";
 // 内部一律用 YYYY-MM-DD 文本作日期标识（toISO/normISO 出自 lib/date）：
 // 定宽 → 字典序即时间序，区间判定可直接字符串比较，避开时区/UTC 偏移日界坑。
 import {
+  DATE_TIME_FORMAT,
+  DATE_TIME_SEC_FORMAT,
   dayjs,
   type Dayjs,
   monthMatrix,
@@ -19,10 +21,16 @@ import {
   formatValue,
   isDisabledDay,
   isDisabledMonth,
+  isDisabledWeek,
   isDisabledYear,
+  orderedWeekdays,
   parseValue,
+  resolveWeekStartsOn,
+  toISOWeek,
 } from "../calendar/calendar-core";
 import type { CalendarPicker } from "../calendar/calendar.types";
+import { joinDateTime, splitDateTime } from "../date-time-picker/date-time-picker-core";
+import { buildOptions, formatTime, pad2, parseTime, type TimeParts } from "../time-picker/time-picker-core";
 import { Calendar, ChevronLeft, ChevronRight, X } from "../_icons";
 
 import { useComponentLocale } from "../config/locale-context";
@@ -32,6 +40,7 @@ import type {
   DateRangePickerProps,
   DateRangePreset,
   DateRangeValue,
+  DateTimeRangePickerProps,
 } from "./date-range-picker.types";
 
 // 触发器刻度与 Input 外壳逐字一致（32/40/48）：区间选择器几乎总是和 Input/Select 并排落在
@@ -68,16 +77,129 @@ const YEARS_PER_PAGE = 12;
 
 /** 把任意时刻对齐到它所在那一页的页首。 */
 function pageStart(d: Dayjs, picker: CalendarPicker): Dayjs {
-  if (picker === "date") return d.startOf("month");
+  if (picker === "date" || picker === "week") return d.startOf("month");
   if (picker === "month") return d.startOf("year");
   return d.startOf("year").year(Math.floor(d.year() / YEARS_PER_PAGE) * YEARS_PER_PAGE);
 }
 
-/** 翻页：日→月、月→年、年→12 年。 */
+/** 翻页：日/周→月、月→年、年→12 年。 */
 function pageStep(d: Dayjs, picker: CalendarPicker, dir: number): Dayjs {
-  if (picker === "date") return d.add(dir, "month");
+  if (picker === "date" || picker === "week") return d.add(dir, "month");
   if (picker === "month") return d.add(dir, "year");
   return d.add(dir * YEARS_PER_PAGE, "year");
+}
+
+function defaultStartTime(withSeconds: boolean): string {
+  return withSeconds ? "00:00:00" : "00:00";
+}
+
+function defaultEndTime(withSeconds: boolean): string {
+  return withSeconds ? "23:59:59" : "23:59";
+}
+
+function normalizeTime(time: string | null | undefined, fallback: string, withSeconds: boolean): string {
+  const parts = parseTime(time) ?? parseTime(fallback) ?? { h: 0, m: 0, s: 0 };
+  return formatTime(parts, withSeconds);
+}
+
+function normalizeDateTimeRange(
+  range: DateRangeValue,
+  withSeconds: boolean,
+): DateRangeValue {
+  const p0 = splitDateTime(range[0]);
+  const p1 = splitDateTime(range[1]);
+  const s = joinDateTime(p0.date, p0.time ?? defaultStartTime(withSeconds), withSeconds) ?? range[0];
+  const e = joinDateTime(p1.date, p1.time ?? defaultEndTime(withSeconds), withSeconds) ?? range[1];
+  return s <= e ? [s, e] : [e, s];
+}
+
+const timeSelectClass =
+  "h-7 rounded-md border border-border bg-bg px-1.5 text-xs tabular-nums text-foreground outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-[var(--hl-opacity-disabled,0.5)]";
+
+function TimeInlineEditor({
+  label,
+  value,
+  withSeconds,
+  minuteStep,
+  secondStep,
+  hourLabel,
+  minuteLabel,
+  secondLabel,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  withSeconds: boolean;
+  minuteStep: number;
+  secondStep: number;
+  hourLabel: string;
+  minuteLabel: string;
+  secondLabel: string;
+  disabled?: boolean;
+  onChange: (next: string) => void;
+}) {
+  const parts: TimeParts = parseTime(value) ?? { h: 0, m: 0, s: 0 };
+  const hours = buildOptions(23, 1);
+  const minutes = buildOptions(59, minuteStep);
+  const seconds = buildOptions(59, secondStep);
+  const ensureOption = (opts: number[], cur: number) =>
+    opts.includes(cur) ? opts : [...opts, cur].sort((a, b) => a - b);
+
+  const update = (patch: Partial<TimeParts>) => {
+    onChange(formatTime({ ...parts, ...patch }, withSeconds));
+  };
+
+  return (
+    <div className="flex items-center gap-1.5 text-xs">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <select
+        aria-label={`${label} ${hourLabel}`}
+        value={parts.h}
+        disabled={disabled}
+        onChange={(e) => update({ h: Number(e.target.value) })}
+        className={timeSelectClass}
+      >
+        {ensureOption(hours, parts.h).map((h) => (
+          <option key={h} value={h}>
+            {pad2(h)}
+          </option>
+        ))}
+      </select>
+      <span className="text-muted-foreground">:</span>
+      <select
+        aria-label={`${label} ${minuteLabel}`}
+        value={parts.m}
+        disabled={disabled}
+        onChange={(e) => update({ m: Number(e.target.value) })}
+        className={timeSelectClass}
+      >
+        {ensureOption(minutes, parts.m).map((m) => (
+          <option key={m} value={m}>
+            {pad2(m)}
+          </option>
+        ))}
+      </select>
+      {withSeconds && (
+        <>
+          <span className="text-muted-foreground">:</span>
+          <select
+            aria-label={`${label} ${secondLabel}`}
+            value={parts.s}
+            disabled={disabled}
+            onChange={(e) => update({ s: Number(e.target.value) })}
+            className={timeSelectClass}
+          >
+            {ensureOption(seconds, parts.s).map((s) => (
+              <option key={s} value={s}>
+                {pad2(s)}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+    </div>
+  );
 }
 
 export function DateRangePicker({
@@ -85,6 +207,11 @@ export function DateRangePicker({
   defaultValue,
   onValueChange,
   picker = "date",
+  weekStartsOn: weekStartsOnProp,
+  showTime = false,
+  withSeconds = false,
+  minuteStep = 1,
+  secondStep = 1,
   size = "md",
   minDate,
   maxDate,
@@ -97,6 +224,8 @@ export function DateRangePicker({
   className,
   ...rest
 }: DateRangePickerProps) {
+  const isDateTime = picker === "date" && showTime;
+  const weekStartsOn = resolveWeekStartsOn(picker, weekStartsOnProp);
   const componentLocale = useComponentLocale();
   const locale = componentLocale.dateRangePicker ?? {
     today: "今天",
@@ -108,6 +237,15 @@ export function DateRangePicker({
     clear: "清除",
     previousMonth: "上个月",
     nextMonth: "下个月",
+  };
+  const dtLabels = componentLocale.dateTimePicker ?? {
+    placeholder: "选择日期时间",
+    clear: "清除",
+    hour: "时",
+    minute: "分",
+    second: "秒",
+    now: "此刻",
+    confirm: "确定",
   };
   const calendarLocale = componentLocale.calendar ?? {
     label: "日历",
@@ -131,50 +269,75 @@ export function DateRangePicker({
     monthTitle: (year, month) => `${year} 年 ${month} 月`,
     yearTitle: (year) => `${year} 年`,
     today: "今天",
+    thisWeek: "本周",
     thisMonth: "本月",
     thisYear: "今年",
   };
+  const weekdays = orderedWeekdays(calendarLocale.weekdays, weekStartsOn);
   // 占位与预设的粒度分支：内置文案一律走 locale，别在这里硬编码中文——英文站会当场露馅。
   // 新词条在 locale 接口里是**可选**的（加必填会让自带 locale 的消费方 TS 报错），
   // 故此处保留一份与 zhCN 同文的兜底。
   const startLabel =
-    picker === "month"
-      ? locale.startMonth ?? "开始月份"
-      : picker === "year"
-      ? locale.startYear ?? "开始年份"
-      : locale.startDate;
+    picker === "week"
+      ? locale.startWeek ?? "开始周"
+      : picker === "month"
+        ? locale.startMonth ?? "开始月份"
+        : picker === "year"
+          ? locale.startYear ?? "开始年份"
+          : isDateTime
+            ? locale.startTime ?? "开始时间"
+            : locale.startDate;
   const endLabel =
-    picker === "month"
-      ? locale.endMonth ?? "结束月份"
-      : picker === "year"
-      ? locale.endYear ?? "结束年份"
-      : locale.endDate;
+    picker === "week"
+      ? locale.endWeek ?? "结束周"
+      : picker === "month"
+        ? locale.endMonth ?? "结束月份"
+        : picker === "year"
+          ? locale.endYear ?? "结束年份"
+          : isDateTime
+            ? locale.endTime ?? "结束时间"
+            : locale.endDate;
   const resolvedPlaceholder = placeholder ?? [startLabel, endLabel];
-  const fmt = (d: Dayjs) => formatValue(d, picker);
+  const fmt = (d: Dayjs) => formatValue(d, picker, weekStartsOn);
+  const lastWeeks = (n: number) => locale.lastWeeks?.(n) ?? `最近 ${n} 周`;
   const lastMonths = (n: number) => locale.lastMonths?.(n) ?? `最近 ${n} 个月`;
   const lastYears = (n: number) => locale.lastYears?.(n) ?? `最近 ${n} 年`;
+  const thisWeekLabel = calendarLocale.thisWeek ?? "本周";
   const thisYearLabel = calendarLocale.thisYear;
+  const wrapDatePreset = (start: string, end: string): DateRangeValue =>
+    isDateTime
+      ? [
+          `${start} ${defaultStartTime(withSeconds)}`,
+          `${end} ${defaultEndTime(withSeconds)}`,
+        ]
+      : [start, end];
   // 「最近 N 个月/年」含当前这一段（近 3 个月 = 本月与前两个月），与「最近 7 天」含今天同口径。
   const datePresets: DateRangePreset[] = [
     {
       label: locale.today,
       getValue: () => {
         const t = toISO(dayjs());
-        return [t, t];
+        return wrapDatePreset(t, t);
       },
     },
     {
       label: locale.lastDays(7),
-      getValue: () => [toISO(dayjs().subtract(6, "day")), toISO(dayjs())],
+      getValue: () => wrapDatePreset(toISO(dayjs().subtract(6, "day")), toISO(dayjs())),
     },
     {
       label: locale.lastDays(30),
-      getValue: () => [toISO(dayjs().subtract(29, "day")), toISO(dayjs())],
+      getValue: () => wrapDatePreset(toISO(dayjs().subtract(29, "day")), toISO(dayjs())),
     },
     {
       label: locale.thisMonth,
-      getValue: () => [toISO(dayjs().startOf("month")), toISO(dayjs().endOf("month"))],
+      getValue: () =>
+        wrapDatePreset(toISO(dayjs().startOf("month")), toISO(dayjs().endOf("month"))),
     },
+  ];
+  const weekPresets: DateRangePreset[] = [
+    { label: thisWeekLabel, getValue: () => [fmt(dayjs()), fmt(dayjs())] },
+    { label: lastWeeks(4), getValue: () => [fmt(dayjs().subtract(3, "week")), fmt(dayjs())] },
+    { label: lastWeeks(12), getValue: () => [fmt(dayjs().subtract(11, "week")), fmt(dayjs())] },
   ];
   const monthPresets: DateRangePreset[] = [
     {
@@ -194,7 +357,13 @@ export function DateRangePicker({
     { label: lastYears(5), getValue: () => [fmt(dayjs().subtract(4, "year")), fmt(dayjs())] },
   ];
   const defaultPresets: DateRangePreset[] =
-    picker === "month" ? monthPresets : picker === "year" ? yearPresets : datePresets;
+    picker === "week"
+      ? weekPresets
+      : picker === "month"
+        ? monthPresets
+        : picker === "year"
+          ? yearPresets
+          : datePresets;
   const isControlled = valueProp !== undefined;
   const [internal, setInternal] = useState<DateRangeValue | null>(defaultValue ?? null);
   const value = isControlled ? valueProp ?? null : internal;
@@ -203,10 +372,15 @@ export function DateRangePicker({
   // anchor = 选区起点（一次选择进行中），hover = 预览终点；二者都为 null 时显示已提交 value。
   const [anchor, setAnchor] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
-  // 视图停在哪一页。初值对齐到当前起点所在的页（日→该月、月→该年、年→该 12 年段）。
+  // showTime 模式的草稿态：选完起止日期不急着关弹层，留给用户调起止时分秒再点「确定」。
+  const [draftDates, setDraftDates] = useState<DateRangeValue | null>(null);
+  const [draftStartTime, setDraftStartTime] = useState<string>(() => defaultStartTime(withSeconds));
+  const [draftEndTime, setDraftEndTime] = useState<string>(() => defaultEndTime(withSeconds));
+
+  // 视图停在哪一页。初值对齐到当前起点所在的页（日/周→该月、月→该年、年→该 12 年段）。
   const [viewPage, setViewPage] = useState<Dayjs>(() => {
     const initial = (isControlled ? valueProp : defaultValue)?.[0];
-    return pageStart(parseValue(initial, picker) ?? dayjs(), picker);
+    return pageStart(parseValue(initial, picker, weekStartsOn) ?? dayjs(), picker);
   });
 
   const min = normISO(minDate);
@@ -215,7 +389,7 @@ export function DateRangePicker({
   const presetList: DateRangePreset[] | null =
     presets === false ? null : presets === true || presets === undefined ? defaultPresets : presets;
   const today = toISO(dayjs());
-  const todayValue = formatValue(dayjs(), picker);
+  const todayValue = formatValue(dayjs(), picker, weekStartsOn);
 
   function commit(next: DateRangeValue | null) {
     if (!isControlled) setInternal(next);
@@ -227,7 +401,22 @@ export function DateRangePicker({
     setOpen(next);
     if (next) {
       // 打开时把视图对齐到当前起点所在的页
-      if (value) setViewPage(pageStart(parseValue(value[0], picker) ?? dayjs(), picker));
+      if (value) {
+        setViewPage(pageStart(parseValue(value[0], picker, weekStartsOn) ?? dayjs(), picker));
+      }
+      if (isDateTime) {
+        if (value) {
+          const p0 = splitDateTime(value[0]);
+          const p1 = splitDateTime(value[1]);
+          setDraftDates(p0.date && p1.date ? [p0.date, p1.date] : null);
+          setDraftStartTime(normalizeTime(p0.time, defaultStartTime(withSeconds), withSeconds));
+          setDraftEndTime(normalizeTime(p1.time, defaultEndTime(withSeconds), withSeconds));
+        } else {
+          setDraftDates(null);
+          setDraftStartTime(defaultStartTime(withSeconds));
+          setDraftEndTime(defaultEndTime(withSeconds));
+        }
+      }
     } else {
       // 关闭时丢弃未完成的半选
       setAnchor(null);
@@ -235,7 +424,7 @@ export function DateRangePicker({
     }
   }
 
-  /** 选中一格。入参是该粒度的对外值（定宽文本），三种粒度共用同一套端点逻辑。 */
+  /** 选中一格。入参是该粒度的对外值（定宽文本），四种粒度共用同一套端点逻辑。 */
   function selectCell(cellValue: string, cellDisabled: boolean) {
     if (readOnly || cellDisabled) return;
     if (anchor == null) {
@@ -243,8 +432,25 @@ export function DateRangePicker({
       setHoverDate(cellValue);
       return;
     }
-    const next: DateRangeValue = anchor <= cellValue ? [anchor, cellValue] : [cellValue, anchor];
-    commit(next);
+    const ordered: DateRangeValue = anchor <= cellValue ? [anchor, cellValue] : [cellValue, anchor];
+    if (isDateTime) {
+      setDraftDates(ordered);
+      setAnchor(null);
+      setHoverDate(null);
+      return;
+    }
+    commit(ordered);
+    setAnchor(null);
+    setHoverDate(null);
+    setOpen(false);
+  }
+
+  function confirmDateTimeRange() {
+    if (readOnly || !draftDates) return;
+    const rawStart = joinDateTime(draftDates[0], draftStartTime, withSeconds)!;
+    const rawEnd = joinDateTime(draftDates[1], draftEndTime, withSeconds)!;
+    const finalRange: DateRangeValue = rawStart <= rawEnd ? [rawStart, rawEnd] : [rawEnd, rawStart];
+    commit(finalRange);
     setAnchor(null);
     setHoverDate(null);
     setOpen(false);
@@ -252,11 +458,12 @@ export function DateRangePicker({
 
   function applyPreset(p: DateRangePreset) {
     if (readOnly) return;
-    const r = p.getValue();
+    const raw = p.getValue();
+    const r = isDateTime ? normalizeDateTimeRange(raw, withSeconds) : raw;
     commit(r);
     setAnchor(null);
     setHoverDate(null);
-    setViewPage(pageStart(parseValue(r[0], picker) ?? dayjs(), picker));
+    setViewPage(pageStart(parseValue(r[0], picker, weekStartsOn) ?? dayjs(), picker));
     setOpen(false);
   }
 
@@ -265,27 +472,50 @@ export function DateRangePicker({
     commit(null);
     setAnchor(null);
     setHoverDate(null);
+    setDraftDates(null);
   }
 
-  // 当前要高亮的区间：选择进行中 → [min(anchor,hover), max]；否则已提交 value。
+  // 日历面板高亮用的纯日期/周/月/年区间（showTime 下取日期段）
+  const committedCellRange: DateRangeValue | null = value
+    ? isDateTime
+      ? (() => {
+          const d0 = splitDateTime(value[0]).date;
+          const d1 = splitDateTime(value[1]).date;
+          return d0 && d1 ? [d0, d1] : null;
+        })()
+      : value
+    : null;
+
+  // 当前要高亮的区间：选择进行中 → [min(anchor,hover), max]；否则草稿或已提交 value。
   const previewRange: DateRangeValue | null = (() => {
     if (anchor != null) {
       const end = hoverDate ?? anchor;
       return anchor <= end ? [anchor, end] : [end, anchor];
     }
-    return value;
+    if (isDateTime && open) return draftDates;
+    return committedCellRange;
   })();
 
-  const startText = value
-    ? (parseValue(value[0], picker) ?? dayjs(value[0])).format(
-        displayFormat ?? PICKER_FORMAT[picker],
-      )
-    : "";
-  const endText = value
-    ? (parseValue(value[1], picker) ?? dayjs(value[1])).format(
-        displayFormat ?? PICKER_FORMAT[picker],
-      )
-    : "";
+  const formatEndpointDisplay = (raw: string): string => {
+    if (isDateTime) {
+      if (displayFormat) return dayjs(raw).format(displayFormat);
+      const parsed = dayjs(raw);
+      return parsed.isValid()
+        ? parsed.format(withSeconds ? DATE_TIME_SEC_FORMAT : DATE_TIME_FORMAT)
+        : raw;
+    }
+    if (picker === "week") {
+      const parsed = parseValue(raw, "week", weekStartsOn);
+      if (!parsed) return raw;
+      return displayFormat ? parsed.format(displayFormat) : formatValue(parsed, "week", weekStartsOn);
+    }
+    return (parseValue(raw, picker, weekStartsOn) ?? dayjs(raw)).format(
+      displayFormat ?? PICKER_FORMAT[picker],
+    );
+  };
+
+  const startText = value ? formatEndpointDisplay(value[0]) : "";
+  const endText = value ? formatEndpointDisplay(value[1]) : "";
   const showClear = value != null && !disabled && !readOnly;
 
   /**
@@ -320,13 +550,14 @@ export function DateRangePicker({
   }
 
   function renderDayPage(month: Dayjs) {
+    const isWeekMode = picker === "week";
     return (
       <div>
         <div className="mb-2 text-center text-sm font-medium text-foreground">
           {locale.month(month.year(), month.month() + 1)}
         </div>
         <div className="grid grid-cols-7">
-          {calendarLocale.weekdays.map((w) => (
+          {weekdays.map((w) => (
             <div
               key={w}
               className="flex h-8 items-center justify-center text-xs text-muted-foreground"
@@ -334,33 +565,52 @@ export function DateRangePicker({
               {w}
             </div>
           ))}
-          {monthMatrix(month).map((d) => {
+          {monthMatrix(month, weekStartsOn).map((d, idx) => {
             const iso = toISO(d);
             const inMonth = d.month() === month.month();
-            const dis = isDisabledDay(iso, rules);
-            const { isEndpoint } = cellState(iso);
+            const cellVal = isWeekMode ? toISOWeek(d, weekStartsOn) : iso;
+            const dis = isWeekMode
+              ? isDisabledWeek(d, rules, weekStartsOn)
+              : isDisabledDay(iso, rules);
+            const { isEndpoint, inRange } = cellState(cellVal);
             const isToday = iso === today;
+            const col = idx % 7;
             return (
               <div
                 key={iso}
-                className={cn("flex h-9 items-center justify-center", bandClass(iso, "full"))}
+                className={cn(
+                  "flex h-9 items-center justify-center",
+                  isWeekMode
+                    ? cn(
+                        isEndpoint && "bg-primary text-primary-foreground",
+                        !isEndpoint && inRange && "bg-primary/10",
+                        (isEndpoint || inRange) && col === 0 && "rounded-l-full",
+                        (isEndpoint || inRange) && col === 6 && "rounded-r-full",
+                      )
+                    : bandClass(cellVal, "full"),
+                )}
               >
                 <button
                   type="button"
-                  disabled={dis || !inMonth}
-                  aria-label={iso}
+                  disabled={dis || (!isWeekMode && !inMonth)}
+                  aria-label={isWeekMode ? `${cellVal} (${iso})` : iso}
                   aria-pressed={isEndpoint}
                   data-selected={isEndpoint ? "" : undefined}
-                  onClick={() => selectCell(iso, dis)}
+                  onClick={() => selectCell(cellVal, dis)}
                   onMouseEnter={() => {
-                    if (anchor != null && inMonth && !dis) setHoverDate(iso);
+                    if (anchor != null && (isWeekMode || inMonth) && !dis) setHoverDate(cellVal);
                   }}
                   className={cn(
                     "flex size-9 items-center justify-center rounded-full text-sm transition-colors",
-                    !inMonth && "invisible",
+                    !isWeekMode && !inMonth && "invisible",
+                    isWeekMode && !inMonth && !isEndpoint && "text-muted-foreground/50",
                     isEndpoint
-                      ? "bg-primary font-medium text-primary-foreground"
-                      : "text-foreground hover:bg-surface-hover",
+                      ? isWeekMode
+                        ? "font-medium text-primary-foreground"
+                        : "bg-primary font-medium text-primary-foreground"
+                      : isWeekMode
+                        ? "text-foreground"
+                        : "text-foreground hover:bg-surface-hover",
                     isToday && !isEndpoint && "font-semibold text-primary",
                     dis && "cursor-not-allowed text-muted-foreground/40 hover:bg-transparent",
                   )}
@@ -553,10 +803,56 @@ export function DateRangePicker({
                 {renderPage(viewPage)}
                 {renderPage(pageStep(viewPage, picker, 1))}
               </div>
+              {isDateTime && (
+                <div
+                  data-slot="date-range-time-footer"
+                  className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-2.5"
+                >
+                  <div className="flex flex-wrap items-center gap-3">
+                    <TimeInlineEditor
+                      label={locale.startTime ?? "开始时间"}
+                      value={draftStartTime}
+                      withSeconds={withSeconds}
+                      minuteStep={minuteStep}
+                      secondStep={secondStep}
+                      hourLabel={dtLabels.hour}
+                      minuteLabel={dtLabels.minute}
+                      secondLabel={dtLabels.second}
+                      disabled={readOnly}
+                      onChange={setDraftStartTime}
+                    />
+                    <TimeInlineEditor
+                      label={locale.endTime ?? "结束时间"}
+                      value={draftEndTime}
+                      withSeconds={withSeconds}
+                      minuteStep={minuteStep}
+                      secondStep={secondStep}
+                      hourLabel={dtLabels.hour}
+                      minuteLabel={dtLabels.minute}
+                      secondLabel={dtLabels.second}
+                      disabled={readOnly}
+                      onChange={setDraftEndTime}
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={readOnly || !draftDates}
+                    onClick={confirmDateTimeRange}
+                    className="rounded-md bg-primary px-3 py-1 text-xs font-medium text-primary-foreground outline-none transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-[var(--hl-opacity-disabled,0.5)]"
+                  >
+                    {locale.confirm ?? dtLabels.confirm}
+                  </button>
+                </div>
+              )}
             </div>
           </BasePopover.Popup>
         </BasePopover.Positioner>
       </BasePopover.Portal>
     </BasePopover.Root>
   );
+}
+
+/** 日期时间区间选择器（#414）：等价于 `<DateRangePicker picker="date" showTime />`。 */
+export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
+  return <DateRangePicker {...props} picker="date" showTime />;
 }

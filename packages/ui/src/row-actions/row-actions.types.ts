@@ -3,6 +3,9 @@ import type { HTMLAttributes, ReactElement, ReactNode } from "react";
 /** 动作语气。层级靠它表达，而不是靠调用点自己涂色。 */
 export type RowActionTone = "neutral" | "brand" | "danger";
 
+/** 行操作角标语气。 */
+export type RowActionBadgeTone = "danger" | "brand" | "warning" | "success" | "neutral";
+
 /** 二次确认。给了就先弹确认，确认后才跑 `onSelect`。 */
 export interface RowActionConfirm {
   /** 确认框标题，一句话说清「要发生什么」。 */
@@ -53,6 +56,15 @@ export interface RowActionItem {
    * （Cmd+点击开新标签、中键、右键复制链接），而这些恰恰是后台用户天天用的。
    */
   render?: ReactElement;
+  /**
+   * 独立角标（#421）：用于未读数/提醒红点，避免被迫拼进纯文本 `label`。
+   * - `true`：渲染小圆点；
+   * - 正整数或非空字符串：渲染紧凑计数/文案胶囊（超过 99 显示 `99+`）；
+   * - `false` / `0` / `""` / `undefined`：不显示。
+   */
+  badge?: number | string | boolean;
+  /** 角标语气色。@default "danger" */
+  badgeTone?: RowActionBadgeTone;
 }
 
 export interface RowActionsProps extends Omit<HTMLAttributes<HTMLDivElement>, "onSelect"> {
@@ -87,4 +99,9 @@ export interface RowActionsProps extends Omit<HTMLAttributes<HTMLDivElement>, "o
    * 藏起来等于永远看不见。
    */
   revealOnHover?: boolean;
+  /**
+   * 追加到每个露出动作按钮上的类名（经 `cn` 合并，如 `"font-normal"`，#413）。
+   * 也可通过稳定属性 `[data-slot="row-actions"]` / `[data-slot="row-actions-item"]` 在主题层统一定制。
+   */
+  itemClassName?: string;
 }

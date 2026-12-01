@@ -34,6 +34,7 @@ Inherits `Omit<ImgHTMLAttributes<HTMLImageElement>, "width" | "height">`.
 | radius | `"none"\|"sm"\|"md"\|"lg"\|"full"` | `"md"` | Radius scale. |
 | isZoomed | boolean | false | Scales on hover within the clipped wrapper. |
 | fallbackSrc | string | - | Failure fallback URL; omission shows the placeholder surface. |
+| preview | `boolean \| ImagePreviewConfig` | `false` | Enables built-in click-to-preview via [ImageViewer](../image-viewer/image-viewer.md) with keyboard focus support; accepts `true` or `{ src?, images?, index?, caption?, label? }`. |
 | className | string | - | Wrapper class controlling dimensions and clipping. |
 | imgClassName | string | - | Inner `<img>` class. |
 | ...img | Omit\<ImgHTMLAttributes, "width"\|"height"\> | - | Remaining native image props. |

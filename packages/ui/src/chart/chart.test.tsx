@@ -84,6 +84,34 @@ describe("BarChart", () => {
     );
     expect(container.querySelector("svg")).toBeTruthy();
   });
+  it("getBarColor 逐柱着色走 resolveTone，返回 undefined 时回落序列色（#423）", () => {
+    vi.useFakeTimers();
+    try {
+      const rows = [
+        { field: "手机号", nullRate: 62 },
+        { field: "生日", nullRate: 30 },
+        { field: "姓名", nullRate: 5 },
+      ];
+      const { container } = render(
+        <BarChart
+          data={rows}
+          series={[{ key: "nullRate", label: "空值率", color: "primary" }]}
+          xKey="field"
+          getBarColor={(d) => (d.nullRate > 50 ? "danger" : d.nullRate > 20 ? "warning" : undefined)}
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      const paths = [...container.querySelectorAll(".recharts-bar-rectangle path")];
+      expect(paths.length).toBe(3);
+      expect(paths[0].getAttribute("fill")).toBe("var(--color-danger)");
+      expect(paths[1].getAttribute("fill")).toBe("var(--color-warning)");
+      expect(paths[2].getAttribute("fill")).toBe("var(--color-primary)");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("categoryAxisWidth（horizontal 类目轴自适应宽）", () => {

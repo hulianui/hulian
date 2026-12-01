@@ -2,6 +2,7 @@
 import {
   Fragment,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -18,6 +19,7 @@ import {
   type Column,
   type ColumnDef,
   type ColumnPinningState,
+  type Row,
   type SortingState,
   type RowSelectionState,
   type ExpandedState,
@@ -46,7 +48,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronUp, ChevronDown, ChevronsUpDown, ChevronRight, GripVertical } from "../_icons";
+import {
+  ChevronUp,
+  ChevronDown,
+  ChevronsUpDown,
+  ChevronRight,
+  CircleHelp,
+  GripVertical,
+  Loader2,
+} from "../_icons";
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { useComponentLocale, useLocaleValue } from "../config/locale-context";
@@ -63,6 +73,56 @@ import { TABLE_DENSITY_PAD, TABLE_WHITESPACE_CLASS } from "./table-primitives";
 const SELECT_COL = "__select__";
 const EXPANDER_COL = "__expander__";
 const DRAG_COL = "__drag__";
+
+/** 树形懒加载状态上下文：与 RowDragContext 同理，不把 loadingRowIds 塞进 finalColumns 依赖导致整表重建列模型。 */
+const TableLazyContext = createContext<{
+  loadingRowIds: Record<string, true>;
+  onToggleExpand: (row: Row<any>) => void;
+}>({
+  loadingRowIds: {},
+  onToggleExpand: (row) => row.toggleExpanded(),
+});
+
+function ExpanderCell({
+  row,
+  indent,
+  expandLabel,
+  collapseLabel,
+}: {
+  row: Row<any>;
+  indent: number;
+  expandLabel: string;
+  collapseLabel: string;
+}) {
+  const { loadingRowIds, onToggleExpand } = useContext(TableLazyContext);
+  if (!row.getCanExpand()) {
+    // 树形叶子：占位保持缩进对齐（明细模式 depth 恒 0 → 无缩进）
+    return <span style={{ marginLeft: row.depth * indent }} className="inline-block size-5" />;
+  }
+  const rowLoading = Boolean(loadingRowIds[row.id]);
+  return (
+    <Button
+      variant="ghost"
+      tone="neutral"
+      size="iconXs"
+      aria-label={row.getIsExpanded() ? collapseLabel : expandLabel}
+      aria-expanded={row.getIsExpanded()}
+      aria-busy={rowLoading || undefined}
+      disabled={rowLoading}
+      onClick={() => onToggleExpand(row)}
+      style={{ marginLeft: row.depth * indent }}
+      className="text-muted-foreground hover:text-foreground"
+    >
+      {rowLoading ? (
+        <Loader2 className="size-4 animate-spin" aria-hidden />
+      ) : (
+        <ChevronRight
+          className={cn("size-4 transition-transform", row.getIsExpanded() && "rotate-90")}
+        />
+      )}
+    </Button>
+  );
+}
 
 // 行点击冒泡隔离：点击落在行内交互元素（链接/按钮/表单控件，含前插的复选框/展开器）时
 // 不触发行级动作，各自的 onClick 照常工作。
@@ -499,6 +559,8 @@ export function Table<TData>({
   footer,
   // 树形
   getSubRows,
+  getRowHasChildren,
+  onLoadChildren,
   indent = 16,
   // 展开受控（树形 + 明细共用）
   expanded: expandedProp,
@@ -551,7 +613,7 @@ export function Table<TData>({
   // 不在 locale.table 下另开一条同义词条 —— 两条同义 key 迟早会翻译成两句话。
   const componentLocale = useComponentLocale();
   const selectionEnabled = Boolean(enableRowSelection);
-  const treeMode = Boolean(getSubRows);
+  const treeMode = Boolean(getSubRows || getRowHasChildren || onLoadChildren);
   const panelMode = Boolean(renderExpandedRow);
   const hasExpander = treeMode || panelMode;
   const dragEnabled = Boolean(rowDraggable);
@@ -561,8 +623,78 @@ export function Table<TData>({
   const dragHandleCol = dragEnabled && dragHandle === "cell";
   // 拖拽调宽必须有确定列宽，否则手柄拖了没处落 → 强制切 fixed 布局。
   const fixedLayout = layout === "fixed" || resizable;
-  // 任一列开 ellipsis 才挂 TooltipProvider（统一延迟分组，避免每格自带 600ms 默认延迟）
-  const hasEllipsis = useMemo(() => columns.some((c) => c.meta?.ellipsis), [columns]);
+  // 任一列（含分组子列）开 ellipsis 或 headerTooltip 才挂 TooltipProvider（统一延迟分组，避免每格自带 600ms 默认延迟）
+  const needsTooltipProvider = useMemo(() => {
+    const check = (cols: ColumnDef<TData, any>[]): boolean =>
+      cols.some((c) => {
+        if (c.meta?.ellipsis || c.meta?.headerTooltip != null) return true;
+        if ("columns" in c && Array.isArray(c.columns)) return check(c.columns);
+        return false;
+      });
+    return check(columns);
+  }, [columns]);
+
+  // 树形懒加载：按 row.id 记录正在拉取子节点的行，避免并发重复请求与卸载后写状态。
+  const [loadingRowIds, setLoadingRowIds] = useState<Record<string, true>>({});
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+  const onLoadChildrenRef = useRef(onLoadChildren);
+  onLoadChildrenRef.current = onLoadChildren;
+  const getRowHasChildrenRef = useRef(getRowHasChildren);
+  getRowHasChildrenRef.current = getRowHasChildren;
+  const loadingRowIdsRef = useRef(loadingRowIds);
+  loadingRowIdsRef.current = loadingRowIds;
+
+  const handleToggleExpand = useCallback((row: Row<any>) => {
+    if (loadingRowIdsRef.current[row.id]) return;
+    const willExpand = !row.getIsExpanded();
+    const loader = onLoadChildrenRef.current;
+    const hasChildrenPred = getRowHasChildrenRef.current;
+    const needsLoad =
+      willExpand &&
+      loader != null &&
+      row.subRows.length === 0 &&
+      (hasChildrenPred ? Boolean(hasChildrenPred(row.original)) : true);
+    if (!needsLoad) {
+      row.toggleExpanded();
+      return;
+    }
+    const res = loader(row.original);
+    if (typeof (res as Promise<unknown> | undefined)?.then !== "function") {
+      row.toggleExpanded(true);
+      return;
+    }
+    setLoadingRowIds((prev) => ({ ...prev, [row.id]: true }));
+    Promise.resolve(res as Promise<unknown>).then(
+      () => {
+        if (!mountedRef.current) return;
+        setLoadingRowIds((prev) => {
+          const next = { ...prev };
+          delete next[row.id];
+          return next;
+        });
+        row.toggleExpanded(true);
+      },
+      () => {
+        if (!mountedRef.current) return;
+        setLoadingRowIds((prev) => {
+          const next = { ...prev };
+          delete next[row.id];
+          return next;
+        });
+      },
+    );
+  }, []);
+
+  const lazyContextValue = useMemo(
+    () => ({ loadingRowIds, onToggleExpand: handleToggleExpand }),
+    [loadingRowIds, handleToggleExpand],
+  );
 
   // 受控/非受控对称：传 state+onChange 即受控，否则内部 useState（家风同 sorting/Tabs/Slider）
   const [internalSorting, setInternalSorting] = useState<SortingState>([]);
@@ -619,26 +751,14 @@ export function Table<TData>({
         size: 44,
         enableSorting: false,
         header: () => null,
-        cell: ({ row }) =>
-          row.getCanExpand() ? (
-            <Button
-              variant="ghost"
-              tone="neutral"
-              size="iconXs"
-              aria-label={row.getIsExpanded() ? loc.collapse ?? "收起" : loc.expand ?? "展开"}
-              aria-expanded={row.getIsExpanded()}
-              onClick={row.getToggleExpandedHandler()}
-              style={{ marginLeft: row.depth * indent }}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <ChevronRight
-                className={cn("size-4 transition-transform", row.getIsExpanded() && "rotate-90")}
-              />
-            </Button>
-          ) : (
-            // 树形叶子：占位保持缩进对齐（明细模式 depth 恒 0 → 无缩进）
-            <span style={{ marginLeft: row.depth * indent }} className="inline-block size-5" />
-          ),
+        cell: ({ row }) => (
+          <ExpanderCell
+            row={row}
+            indent={indent}
+            expandLabel={loc.expand ?? "展开"}
+            collapseLabel={loc.collapse ?? "收起"}
+          />
+        ),
       });
     }
     return [...lead, ...columns];
@@ -683,7 +803,13 @@ export function Table<TData>({
     // onChange：拖拽过程中实时改宽，固定列 offset 跟着 getStart/getAfter 同帧重算
     columnResizeMode: "onChange",
     onColumnSizingChange: onColumnSizingChange ?? setInternalSizing,
-    getRowCanExpand: panelMode && !treeMode ? getRowCanExpand ?? (() => true) : getRowCanExpand,
+    getRowCanExpand:
+      getRowCanExpand ??
+      (panelMode && !treeMode
+        ? () => true
+        : treeMode && getRowHasChildren
+          ? (row) => row.subRows.length > 0 || Boolean(getRowHasChildren(row.original))
+          : undefined),
     getSubRows,
     onSortingChange: onSortingChange ?? setInternalSorting,
     onRowSelectionChange: onRowSelectionChange ?? setInternalSelection,
@@ -1312,7 +1438,8 @@ export function Table<TData>({
           {componentLocale.spinner?.loading ?? "加载中"}
         </span>
       )}
-      <MaybeTooltipProvider enabled={hasEllipsis}>
+      <MaybeTooltipProvider enabled={needsTooltipProvider}>
+        <TableLazyContext.Provider value={lazyContextValue}>
         <table
           // fixed 布局：表宽 = 各列 getSize() 之和；窄于容器时 min-w-full 兜底撑满
           // （撑满时列宽被浏览器按比例放大，但那种情况下没有横滚，固定列 offset 也就无从体现）
@@ -1417,7 +1544,57 @@ export function Table<TData>({
                             headerAlign !== "left" && ALIGN_ITEMS[headerAlign],
                           )}
                         >
-                          {canSort ? (
+                          {meta?.headerTooltip != null || meta?.headerExtra != null ? (
+                            <div className="inline-flex min-w-0 max-w-full items-center gap-1">
+                              {canSort ? (
+                                <button
+                                  type="button"
+                                  onClick={header.column.getToggleSortingHandler()}
+                                  className="inline-flex min-w-0 max-w-full items-center gap-1 transition-colors hover:text-foreground"
+                                >
+                                  {labelNode}
+                                  {sorted === "asc" ? (
+                                    <ChevronUp className="size-3.5 shrink-0" />
+                                  ) : sorted === "desc" ? (
+                                    <ChevronDown className="size-3.5 shrink-0" />
+                                  ) : (
+                                    <ChevronsUpDown className="size-3.5 shrink-0 opacity-50" />
+                                  )}
+                                </button>
+                              ) : (
+                                labelNode
+                              )}
+                              {meta?.headerTooltip != null && (
+                                <Tooltip>
+                                  <TooltipTrigger
+                                    render={
+                                      <button
+                                        type="button"
+                                        data-slot="table-header-tooltip-trigger"
+                                        aria-label={
+                                          typeof header.column.columnDef.header === "string"
+                                            ? header.column.columnDef.header
+                                            : header.column.id
+                                        }
+                                        className="inline-flex shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                      >
+                                        <CircleHelp className="size-3.5" aria-hidden />
+                                      </button>
+                                    }
+                                  />
+                                  <TooltipContent>{meta.headerTooltip}</TooltipContent>
+                                </Tooltip>
+                              )}
+                              {meta?.headerExtra != null && (
+                                <span
+                                  data-slot="table-header-extra"
+                                  className="inline-flex shrink-0 items-center"
+                                >
+                                  {meta.headerExtra}
+                                </span>
+                              )}
+                            </div>
+                          ) : canSort ? (
                             <button
                               type="button"
                               onClick={header.column.getToggleSortingHandler()}
@@ -1483,6 +1660,7 @@ export function Table<TData>({
             </tfoot>
           )}
         </table>
+        </TableLazyContext.Provider>
       </MaybeTooltipProvider>
     </div>
   );

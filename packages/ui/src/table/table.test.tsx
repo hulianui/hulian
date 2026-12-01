@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { createRef } from "react";
-import { render, fireEvent } from "@testing-library/react";
+import { act, render, fireEvent } from "@testing-library/react";
 import { ConfigProvider } from "../config/config-provider";
 import { enUS } from "../config/locale";
 import { Table, resolveRowDragEnd } from "./table";
@@ -2239,5 +2239,130 @@ describe("加载态：内建前插列的骨架块", () => {
     expect(blocks[0]!.className).toContain("size-4");
     expect(blocks[0]!.className).not.toContain("h-4");
     expect(blocks[1]!.className).toContain("h-4");
+  });
+});
+
+describe("表头说明 Tooltip 与辅助槽位（#416）", () => {
+  it("可排序列头配 meta.headerTooltip 时不产生 button > button 嵌套，点击问号不误触排序", () => {
+    const cols: ColumnDef<Row, any>[] = [
+      {
+        accessorKey: "age",
+        header: "客单价",
+        meta: {
+          headerTooltip: "成交金额 / 支付订单数",
+          headerExtra: <span data-testid="hdr-extra">元</span>,
+        },
+      },
+    ];
+    const onSortingChange = vi.fn();
+    const { container } = render(
+      <Table columns={cols} data={data} onSortingChange={onSortingChange} />,
+    );
+    const th = container.querySelector("thead th")!;
+    // 绝不出现 <button> 嵌套 <button>
+    expect(th.querySelector("button button")).toBeNull();
+    const trigger = th.querySelector('[data-slot="table-header-tooltip-trigger"]') as HTMLButtonElement;
+    expect(trigger).toBeTruthy();
+    expect(th.querySelector('[data-testid="hdr-extra"]')).toBeTruthy();
+    // 点击问号不触发排序
+    fireEvent.click(trigger);
+    expect(onSortingChange).not.toHaveBeenCalled();
+    // 点击列头排序按钮仍正常触发排序
+    const sortBtn = th.querySelector("button:not([data-slot])") as HTMLButtonElement;
+    fireEvent.click(sortBtn);
+    expect(onSortingChange).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("树形表格异步懒加载（#417）", () => {
+  type AreaNode = { id: string; name: string; hasChildren?: boolean; children?: AreaNode[] };
+  const areaCols: ColumnDef<AreaNode, any>[] = [{ accessorKey: "name", header: "地区" }];
+
+  it("getRowHasChildren 显示展开箭头；点击触发 onLoadChildren 进入 loading，resolve 后自动展开", async () => {
+    let resolveLoad!: () => void;
+    const onLoadChildren = vi.fn(
+      () =>
+        new Promise<void>((r) => {
+          resolveLoad = r;
+        }),
+    );
+
+    const initial: AreaNode[] = [
+      { id: "zj", name: "浙江省", hasChildren: true },
+      { id: "leaf", name: "直辖街道", hasChildren: false },
+    ];
+
+    const { container, rerender } = render(
+      <Table
+        columns={areaCols}
+        data={initial}
+        getRowId={(r) => r.id}
+        getSubRows={(r) => r.children}
+        getRowHasChildren={(r) => Boolean(r.hasChildren)}
+        onLoadChildren={onLoadChildren}
+      />,
+    );
+
+    const getExpandBtn = () =>
+      container.querySelector('tbody button[aria-expanded]') as HTMLButtonElement;
+    expect(container.querySelectorAll('tbody button[aria-expanded]')).toHaveLength(1); // 只有浙江省有展开按钮
+
+    fireEvent.click(getExpandBtn());
+    expect(onLoadChildren).toHaveBeenCalledTimes(1);
+    expect(onLoadChildren).toHaveBeenCalledWith(initial[0]);
+    // loading 态：aria-busy 且禁用防重复点击
+    expect(getExpandBtn().getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(getExpandBtn());
+    expect(onLoadChildren).toHaveBeenCalledTimes(1);
+
+    // 数据更新 + resolve 后展开子树
+    const loaded: AreaNode[] = [
+      { id: "zj", name: "浙江省", hasChildren: true, children: [{ id: "hz", name: "杭州市" }] },
+      { id: "leaf", name: "直辖街道", hasChildren: false },
+    ];
+    rerender(
+      <Table
+        columns={areaCols}
+        data={loaded}
+        getRowId={(r) => r.id}
+        getSubRows={(r) => r.children}
+        getRowHasChildren={(r) => Boolean(r.hasChildren)}
+        onLoadChildren={onLoadChildren}
+      />,
+    );
+    await act(async () => {
+      resolveLoad();
+    });
+    expect(container.textContent).toContain("杭州市");
+    expect(container.querySelector('tbody button[aria-expanded="true"]')).toBeTruthy();
+  });
+
+  it("onLoadChildren reject 时退出 loading 且保持收起，允许重试", async () => {
+    let rejectLoad!: (e: Error) => void;
+    const onLoadChildren = vi.fn(
+      () =>
+        new Promise<void>((_, rej) => {
+          rejectLoad = rej;
+        }),
+    );
+    const initial: AreaNode[] = [{ id: "zj", name: "浙江省", hasChildren: true }];
+    const { container } = render(
+      <Table
+        columns={areaCols}
+        data={initial}
+        getRowId={(r) => r.id}
+        getSubRows={(r) => r.children}
+        getRowHasChildren={(r) => Boolean(r.hasChildren)}
+        onLoadChildren={onLoadChildren}
+      />,
+    );
+    const getBtn = () => container.querySelector('tbody button[aria-expanded]') as HTMLButtonElement;
+    fireEvent.click(getBtn());
+    expect(getBtn().getAttribute("aria-busy")).toBe("true");
+    await act(async () => {
+      rejectLoad(new Error("fail"));
+    });
+    expect(getBtn().getAttribute("aria-busy")).toBeNull();
+    expect(getBtn().getAttribute("aria-expanded")).toBe("false");
   });
 });

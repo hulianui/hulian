@@ -1,2 +1,3 @@
 export { Calendar } from "./calendar";
-export type { CalendarPicker, CalendarProps } from "./calendar.types";
+export { getWeekRange, parseISOWeek, toISOWeek } from "./calendar-core";
+export type { CalendarPicker, CalendarProps, CalendarWeekStartsOn } from "./calendar.types";

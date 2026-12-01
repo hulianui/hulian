@@ -33,9 +33,10 @@ import { DatePicker } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| value | `string \| null` | - | 受控值。形状随 `picker`：`"YYYY-MM-DD"` / `"YYYY-MM"` / `"YYYY"` |
+| value | `string \| null` | - | 受控值。形状随 `picker`：`"YYYY-MM-DD"` / `"YYYY-Www"` / `"YYYY-MM"` / `"YYYY"` |
 | defaultValue | `string \| null` | - | 非受控初始值，形状同上 |
-| picker | `"date" \| "month" \| "year"` | `"date"` | 选择粒度，同时决定值形状与面板起始层 |
+| picker | `"date" \| "week" \| "month" \| "year"` | `"date"` | 选择粒度，同时决定值形状与面板起始层（`week` 提交 `"YYYY-Www"`，可配合 `getWeekRange` 换算周起止 ISO 日期） |
+| weekStartsOn | `0 \| 1` | `picker="week"` 为 `1`，其余为 `0` | 周起始日：`0` = 周日，`1` = 周一 |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸档，刻度与 [Input](../input/input.md) 一致（32 / 40 / 48px），同一行表单里高度天然对齐 |
 | minDate | `string` | - | 最早可选日期（任意可解析日期串，内部规范化） |
 | maxDate | `string` | - | 最晚可选日期 |

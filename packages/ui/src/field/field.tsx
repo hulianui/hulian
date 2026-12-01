@@ -21,6 +21,7 @@ export function Field({
   labelClassName,
   descriptionClassName,
   errorClassName,
+  _labelSlot,
   children,
 }: FieldProps) {
   const isInvalid = invalid ?? Boolean(error); // error 非空隐含 invalid
@@ -44,7 +45,7 @@ export function Field({
   // （Select / DatePicker / Cascader …）就是「浮层凭空弹开」。w-fit 只收盒子，文字区照常可点，
   // 键盘与读屏路径不变。需要满宽 label 的传 `labelClassName="w-full"` 顶掉（走 twMerge）。
   const labelNode = label ? (
-    <BaseField.Label className={cn(labelClass, "w-fit", labelClassName)}>
+    <BaseField.Label data-slot={_labelSlot ?? "field-label"} className={cn(labelClass, "w-fit", labelClassName)}>
       {requiredMarkNode}
       {label}
     </BaseField.Label>

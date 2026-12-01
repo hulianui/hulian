@@ -15,10 +15,14 @@ import {
   formatValue,
   isDisabledDay,
   isDisabledMonth,
+  isDisabledWeek,
   isDisabledYear,
+  orderedWeekdays,
   parseValue,
+  resolveWeekStartsOn,
+  toISOWeek,
 } from "./calendar-core";
-import type { CalendarPicker, CalendarProps } from "./calendar.types";
+import type { CalendarProps } from "./calendar.types";
 
 // 零依赖常驻日历面板。三种粒度共用一套面板：内部 view 在 date → month → year 之间
 // 下钻/上卷，picker 决定「点到哪一层就提交」。
@@ -31,11 +35,14 @@ const navBtn =
 
 const cellBase = "flex items-center justify-center rounded-md text-sm transition-colors";
 
+type CalendarView = "date" | "month" | "year";
+
 function CalendarImpl({
   value: valueProp,
   defaultValue,
   onValueChange,
   picker = "date",
+  weekStartsOn: weekStartsOnProp,
   defaultMonth,
   minDate,
   maxDate,
@@ -69,21 +76,27 @@ function CalendarImpl({
     monthTitle: (year: number, month: number) => `${year} 年 ${month} 月`,
     yearTitle: (year: number) => `${year} 年`,
     today: "今天",
+    thisWeek: "本周",
     thisMonth: "本月",
     thisYear: "今年",
   };
   const ariaLabel = ariaLabelProp ?? locale.label;
+  const weekStartsOn = resolveWeekStartsOn(picker, weekStartsOnProp);
+  const weekdays = orderedWeekdays(locale.weekdays, weekStartsOn);
   const isControlled = valueProp !== undefined;
   const [internal, setInternal] = useState<string | null>(defaultValue ?? null);
   const value = isControlled ? valueProp ?? null : internal;
-  const selected = parseValue(value, picker);
+  const selected = parseValue(value, picker, weekStartsOn);
+  const selectedWeek = selected && picker === "week" ? toISOWeek(selected, weekStartsOn) : null;
+  const [hoveredWeek, setHoveredWeek] = useState<string | null>(null);
 
-  // 面板当前展示的层级。picker 决定它的起点与「点了就提交」的那一层。
-  const [view, setView] = useState<CalendarPicker>(picker);
+  // 面板当前展示的层级。picker 决定它的起点与「点了就提交」的那一层（week 落在日历网格层）。
+  const initialView: CalendarView = picker === "week" ? "date" : picker;
+  const [view, setView] = useState<CalendarView>(initialView);
   const [cursor, setCursor] = useState<Dayjs>(() => {
     const from = defaultMonth ? dayjs(defaultMonth) : null;
     if (from?.isValid()) return from;
-    return parseValue(valueProp ?? defaultValue, picker) ?? dayjs();
+    return parseValue(valueProp ?? defaultValue, picker, weekStartsOn) ?? dayjs();
   });
 
   const rules = { min: normISO(minDate), max: normISO(maxDate), disabledDate };
@@ -98,16 +111,22 @@ function CalendarImpl({
   }
 
   function pickDay(d: Dayjs) {
-    if (locked || isDisabledDay(toISO(d), rules)) return;
-    commit(formatValue(d, picker));
+    if (locked) return;
+    if (picker === "week") {
+      if (isDisabledWeek(d, rules, weekStartsOn)) return;
+      commit(formatValue(d, "week", weekStartsOn));
+      return;
+    }
+    if (isDisabledDay(toISO(d), rules)) return;
+    commit(formatValue(d, picker, weekStartsOn));
   }
 
   function pickMonth(m: Dayjs) {
     if (locked || isDisabledMonth(m, picker, rules)) return;
     setCursor(m);
-    // month 粒度到此为止；date 粒度只是下钻一层
+    // month 粒度到此为止；date/week 粒度只是下钻一层
     if (picker === "month") {
-      commit(formatValue(m, picker));
+      commit(formatValue(m, picker, weekStartsOn));
       return;
     }
     setView("date");
@@ -118,7 +137,7 @@ function CalendarImpl({
     const next = cursor.year(y);
     setCursor(next);
     if (picker === "year") {
-      commit(formatValue(next, picker));
+      commit(formatValue(next, picker, weekStartsOn));
       return;
     }
     setView("month");
@@ -127,9 +146,10 @@ function CalendarImpl({
   function goToday() {
     if (locked) return;
     if (picker === "date" && isDisabledDay(todayISO, rules)) return;
+    if (picker === "week" && isDisabledWeek(today, rules, weekStartsOn)) return;
     setCursor(today);
-    setView(picker);
-    commit(formatValue(today, picker));
+    setView(initialView);
+    commit(formatValue(today, picker, weekStartsOn));
   }
 
   // 上/下翻：date 层翻月，month 层翻年，year 层翻一个十年段。
@@ -196,34 +216,62 @@ function CalendarImpl({
       </div>
 
       {view === "date" && (
-        <div className="grid w-[15.75rem] grid-cols-7">
-          {locale.weekdays.map((w) => (
+        <div
+          className="grid w-[15.75rem] grid-cols-7"
+          onMouseLeave={picker === "week" ? () => setHoveredWeek(null) : undefined}
+        >
+          {weekdays.map((w) => (
             <div key={w} className="flex h-8 items-center justify-center text-xs text-muted-foreground">
               {w}
             </div>
           ))}
-          {monthMatrix(cursor).map((d) => {
+          {monthMatrix(cursor, weekStartsOn).map((d, idx) => {
             const iso = toISO(d);
             const inMonth = d.month() === cursor.month();
-            const dis = isDisabledDay(iso, rules);
-            const isSelected = selected != null && picker === "date" && iso === toISO(selected);
+            const isWeekMode = picker === "week";
+            const weekVal = isWeekMode ? toISOWeek(d, weekStartsOn) : null;
+            const dis = isWeekMode
+              ? isDisabledWeek(d, rules, weekStartsOn)
+              : isDisabledDay(iso, rules);
+            const isSelected = isWeekMode
+              ? selectedWeek != null && weekVal === selectedWeek
+              : selected != null && picker === "date" && iso === toISO(selected);
+            const isHoveredWeek = isWeekMode && !dis && hoveredWeek != null && weekVal === hoveredWeek;
             const isToday = iso === todayISO;
+            const col = idx % 7;
             return (
-              <div key={iso} className="flex h-9 items-center justify-center">
+              <div
+                key={iso}
+                data-week={weekVal ?? undefined}
+                data-selected={isWeekMode && isSelected ? "" : undefined}
+                onMouseEnter={isWeekMode && !dis ? () => setHoveredWeek(weekVal) : undefined}
+                className={cn(
+                  "flex h-9 items-center justify-center",
+                  isWeekMode && isSelected && "bg-primary text-primary-foreground",
+                  isWeekMode && !isSelected && isHoveredWeek && "bg-surface-hover",
+                  isWeekMode && (isSelected || isHoveredWeek) && col === 0 && "rounded-l-full",
+                  isWeekMode && (isSelected || isHoveredWeek) && col === 6 && "rounded-r-full",
+                )}
+              >
                 <button
                   type="button"
-                  disabled={dis || !inMonth || disabled}
-                  aria-label={iso}
+                  disabled={dis || (!isWeekMode && !inMonth) || disabled}
+                  aria-label={isWeekMode ? `${weekVal} (${iso})` : iso}
                   aria-pressed={isSelected}
                   data-selected={isSelected ? "" : undefined}
                   onClick={() => pickDay(d)}
                   className={cn(
                     cellBase,
                     "size-9 rounded-full",
-                    !inMonth && "invisible",
+                    !isWeekMode && !inMonth && "invisible",
+                    isWeekMode && !inMonth && !isSelected && "text-muted-foreground/50",
                     isSelected
-                      ? "bg-primary font-medium text-primary-foreground"
-                      : "text-foreground hover:bg-surface-hover",
+                      ? isWeekMode
+                        ? "font-medium text-primary-foreground"
+                        : "bg-primary font-medium text-primary-foreground"
+                      : isWeekMode
+                        ? "text-foreground"
+                        : "text-foreground hover:bg-surface-hover",
                     isToday && !isSelected && "font-semibold text-primary",
                     dis && "cursor-not-allowed text-muted-foreground/40 hover:bg-transparent",
                   )}
@@ -311,6 +359,8 @@ function CalendarImpl({
           >
             {picker === "date"
               ? locale.today
+              : picker === "week"
+              ? locale.thisWeek ?? "本周"
               : picker === "month"
               ? locale.thisMonth
               : locale.thisYear}

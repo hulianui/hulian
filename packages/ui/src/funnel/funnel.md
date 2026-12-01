@@ -27,6 +27,10 @@ import { Funnel, computeFunnel } from "@hulianui/ui"
 |------|------|------|------|
 | stages* | `FunnelStage[]` | - | 阶段数组。`{id, label, value, tone?}`；漏斗宽/高按 value 比例缩放 |
 | orientation | `"vertical" \| "horizontal"` | `"vertical"` | vertical 每级一行按宽度比 / horizontal 每列按高度比 |
+| shape | `"bar" \| "trapezoid"` | `"bar"` | 漏斗条形状：`bar` 圆角条 / `trapezoid` 上下底衔接的连续梯形（vertical 生效） |
+| scale | `"proportional" \| "uniform"` | `"proportional"` | 缩放口径：`proportional` 按真实值比例 / `uniform` 按层级均匀收窄 |
+| minSize | `number` | - | 视觉最小宽度/高度占比下限（`0`–`1`），避免极小占比条把文字挤裂；`uniform` 默认 `0.36` |
+| conversionBase | `"previous" \| "first"` | `"previous"` | 转化率基准：`previous` 相对上一级 / `first` 相对首层（顶层） |
 | showConversion | `boolean` | `true` | 是否显示级间转化率徽标 |
 | ariaLabel | `string` | `"漏斗图"` | 图表无障碍名称；非中文界面应显式传入本地化文案 |
 | conversionLabel | `string` | `"转化"` | 转化率徽标前缀；非中文界面应显式传入本地化文案 |
@@ -44,7 +48,7 @@ FunnelStage.tone：`"neutral" \| "brand" \| "success" \| "warning" \| "danger"`�
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| renderStage | `(stage, ctx: FunnelRenderCtx) => ReactNode` | 渲染函数：自定义阶段内容（替换默认 label + value）。ctx 含 `widthRatio`/`conversion`(首级 null)/`index` |
+| renderStage | `(stage, ctx: FunnelRenderCtx) => ReactNode` | 渲染函数：自定义阶段内容（替换默认 label + value，容器自动继承对应前景色）。ctx 含 `widthRatio`/`displayRatio`/`conversion`(首级 null)/`index`/`tone`/`fgClassName` |
 
 ## 示例
 ```tsx

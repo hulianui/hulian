@@ -19,6 +19,7 @@ export * from "./app-launcher.showcase";
 export * from "./artifact.showcase";
 export * from "./ascii-text.showcase";
 export * from "./aspect-ratio.showcase";
+export * from "./audio.showcase";
 export * from "./aurora-text.showcase";
 export * from "./aurora.showcase";
 export * from "./auth-panel.showcase";

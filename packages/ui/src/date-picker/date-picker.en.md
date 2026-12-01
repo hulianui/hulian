@@ -29,9 +29,10 @@ import { DatePicker } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| value | `string \| null` | - | controlled value. Shape varies with `picker`: `"YYYY-MM-DD"` / `"YYYY-MM"` / `"YYYY"` |
-| defaultValue | `string \| null` | - | Uncontrolled initial value, the shape is the same as above |
-| picker | `"date" \| "month" \| "year"` | `"date"` | Select the granularity and determine the value shape and panel starting layer |
+| value | `string \| null` | - | Controlled value. Shape varies with `picker`: `"YYYY-MM-DD"` / `"YYYY-Www"` / `"YYYY-MM"` / `"YYYY"`. |
+| defaultValue | `string \| null` | - | Uncontrolled initial value, same shape as `value`. |
+| picker | `"date" \| "week" \| "month" \| "year"` | `"date"` | Selection granularity, determining the value shape and initial panel level (`"week"` emits `"YYYY-Www"`, convertible via `getWeekRange`). |
+| weekStartsOn | `0 \| 1` | `1` for `week`, `0` otherwise | First day of the week (`0` = Sunday, `1` = Monday). |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | Trigger size, on the same scale as [Input](../input/input.md) (32 / 40 / 48px), so controls on one form row line up. |
 | minDate | `string` | - | Earliest selectable date as any parseable date string; normalized internally. |
 | maxDate | `string` | - | Latest selectable date. |

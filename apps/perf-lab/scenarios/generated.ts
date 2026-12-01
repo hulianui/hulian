@@ -72,6 +72,8 @@ export const scenarioLoaders = {
   "aspect-ratio": async () =>
     (await import("@hulianui/ui-internal/aspect-ratio/aspect-ratio.showcase"))
       .aspectRatioShowcase,
+  audio: async () =>
+    (await import("@hulianui/ui-internal/audio/audio.showcase")).audioShowcase,
   aurora: async () =>
     (await import("@hulianui/ui-internal/aurora/aurora.showcase"))
       .auroraShowcase,
@@ -1602,6 +1604,17 @@ export const scenarioMetadata = {
     animated: false,
     webgl: false,
     source: "packages/ui/src/aspect-ratio/index.ts",
+  },
+  audio: {
+    id: "audio",
+    scenarioId: "audio/basic",
+    component: "Audio",
+    entry: "@hulianui/ui/audio",
+    category: "standard",
+    categories: ["collection", "data-display"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/audio/index.ts",
   },
   aurora: {
     id: "aurora",

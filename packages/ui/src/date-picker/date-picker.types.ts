@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
-import type { CalendarPicker } from "../calendar/calendar.types";
+import type { CalendarPicker, CalendarWeekStartsOn } from "../calendar/calendar.types";
 
 /**
  * 未列出的原生属性（`aria-*` / `data-*` / `id` / `title` / `onBlur` …）落到**触发器按钮**上 ——
@@ -22,6 +22,10 @@ export interface DatePickerProps
   onValueChange?: (value: string | null) => void;
   /** 选择粒度。@default "date" */
   picker?: CalendarPicker;
+  /**
+   * 周起始日（0 = 周日，1 = 周一，#422）。`picker="week"` 默认 `1`，其余粒度默认 `0`。
+   */
+  weekStartsOn?: CalendarWeekStartsOn;
   /** 触发器尺寸档，刻度与 `Input` 一致（32 / 40 / 48px）。@default "md" */
   size?: "sm" | "md" | "lg";
   /** 可选最早日期（任意可解析日期串，内部规范化）。 */

@@ -36,6 +36,9 @@ color value (`#hex`, `var(--color-success)`). Both are typed `string` and both a
 | size | `number` | `96` | Diameter in pixels. |
 | thickness | `number` | `8` | Ring thickness in pixels. |
 | showGrade | `boolean` | `true` | Shows the grade letter. |
+| decimals | `number` | - | Decimal places for the default formatted center value (when `formatValue` is omitted; defaults to `Math.round(value)`). |
+| suffix | `ReactNode` | - | Suffix rendered after the default formatted center value, such as `"%"`. |
+| formatValue | `(value: number) => ReactNode` | - | Custom center value formatter; takes precedence over `decimals` and `suffix`. |
 | className | `string` | - | Custom class name. |
 
 ## Slots

@@ -50,6 +50,7 @@ import {
 | rowSelection | `RowSelectionState` | - | Controlled selection state. |
 | getRowCanExpand | `(row: Row<TData>) => boolean` | - | Limits expandable rows. |
 | getSubRows | `(row: TData) => TData[] \| undefined` | - | Enables a tree with indentation by depth. |
+| getRowHasChildren | `(row: TData) => boolean` | - | Lazy tree mode: shows an expander arrow even before child rows are loaded, removing the need for placeholder children. |
 | indent | `number` | `16` | Tree and detail indentation per level in pixels. |
 | expanded | `ExpandedState` | - | Controlled state shared by tree and detail expansion. |
 | columnFilters | `ColumnFiltersState` | - | Controlled column filters. |
@@ -80,6 +81,7 @@ import {
 | onSortingChange | `OnChangeFn<SortingState>` | Sorting change. |
 | onRowSelectionChange | `OnChangeFn<RowSelectionState>` | Selection change. |
 | onExpandedChange | `OnChangeFn<ExpandedState>` | Tree or detail expansion change. |
+| onLoadChildren | `(row: TData) => void \| Promise<unknown>` | Lazy tree callback fired when expanding a row with no loaded children; shows a row-level loading spinner while the returned Promise settles, expands on resolve, and stays collapsed on reject. |
 | onColumnFiltersChange | `OnChangeFn<ColumnFiltersState>` | Column-filter change. |
 | onColumnSizingChange | `OnChangeFn<ColumnSizingState>` | Column widths, updated continuously during resize. |
 | onRowDragEnd | `(e: RowDragEndEvent<TData>) => void` | Valid changed drop result with ids, indices, `position: "before" \| "after"`, rows, and `nextData`. |
@@ -107,6 +109,8 @@ Additional `ColumnDef.meta` fields:
 | verticalAlign | `"top" \| "middle" \| "bottom"` | Vertical alignment of the cell; header cells stay `middle`. A column that wraps almost always wants `top`. | - |
 | whitespace | `"nowrap" \| "normal" \| "pre-wrap"` | Wrapping strategy. `pre-wrap` keeps the author's line breaks and spaces and adds `break-words`. Mutually exclusive with `ellipsis`, which requires a single line. | - |
 | lockVisible | `boolean` | Locks visibility: the column cannot be switched off from the [ProTable](../pro-table/pro-table.md) column-setting popover (its checkbox is checked and disabled), and a controlled `columnVisibility` entry of `false` does not apply to it either. Identity and action columns are the typical case. | - |
+| headerTooltip | `ReactNode` | Header explanation tooltip rendered as a sibling help button outside the sort `<button>`, preventing invalid `<button>` nesting and accidental sort toggles. | - |
+| headerExtra | `ReactNode` | Extra header slot rendered as a sibling outside the sort `<button>` (after `headerTooltip`) for independent interactive controls. | - |
 
 Column geometry uses TanStack `ColumnDef.size`, `minSize`, and `maxSize` directly. Headers and cells receive matching inline width styles without a `<colgroup>`.
 

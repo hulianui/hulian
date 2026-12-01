@@ -39,16 +39,17 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | disabled | `boolean` | `false` | 禁用 |
 | maxSize | `number` | - | 单文件字节上限；超限进 `onReject(reason="size")` |
 | limit | `number` | - | 文件数量上限（按 `files.length` 计）；达标后触发器自动禁用并显示「已选 n/limit」，超额进 `onReject(reason="limit")` |
-| variant | `"dropzone" \| "button"` | `"dropzone"` | 形态：拖拽落区 / 单按钮 |
-| size | `"sm" \| "md" \| "lg"` | `"md"` | 尺寸档：落区高度 / button 形态的按钮高度（button 形态与 `<Button>` 同名档等高） |
+| variant | `"dropzone" \| "button" \| "picture-card"` | `"dropzone"` | 形态：拖拽落区 / 单按钮 / 图片墙（平铺方格缩略图 + 末尾等大虚线触发卡，达到 `limit` 后自动隐藏） |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | 尺寸档：落区高度 / button 形态按钮高度 / picture-card 卡片边长（80 / 96 / 112px） |
 | name | `string` | - | 内层 `<input type="file">` 的 name。**给了它才是真表单控件**：原生 `<form>` + `new FormData(form)` 读得到文件，`required` 才会被浏览器校验 |
 | required | `boolean` | - | 原生必填校验，透传到内层 input（**需同时给 `name`**）；同时给触发器挂上 sr-only 的「必填」说明 |
 | aria-required | `boolean \| "true" \| "false"` | - | 必填的**语义标记**，通常由 `<Field required>` 自动注入，不用自己传。只开无障碍那一半（触发器上的 sr-only「必填」说明），**不**打开原生 `required` 校验 |
 | inputRef | `Ref<HTMLInputElement>` | - | 拿到内层 input 的引用（自定义校验、手动清空、第三方表单库注册） |
 | resetInputAfterSelect | `boolean` | 无 `name` 时 `true`；有 `name` 时 `false` | 选完是否清空 `input.value`。清了才能重复选同一个文件，清了 FormData 就读不到 |
 | files | `UploadFile[]` | - | 受控展示的文件列表（含状态/进度/url）；不传则不渲染列表 |
-| renderPreview | `(file: UploadFile) => ReactNode` | - | 缩略图渲染钩子；返回节点时列表项左侧变 40px 预览位（状态点降级为角标），返回 `null` 回落默认圆点 |
-| sortable | `boolean` | `false` | 列表可拖拽调序（**需同时传 `onSort` 才生效**） |
+| renderPreview | `(file: UploadFile) => ReactNode` | - | 缩略图渲染钩子；行列表左侧变 40px 预览位，图片墙替代默认 `<img>` 缩略图 |
+| renderBadge | `(file: UploadFile, index: number) => ReactNode` | - | 动态生成图片墙左上角角标（如首图 `"封面"`，优先于 `file.badge`） |
+| sortable | `boolean` | `false` | 列表/图片墙可拖拽调序（**需同时传 `onSort` 才生效**） |
 | className | `string` | - | 容器类名 |
 
 ## Events
@@ -58,6 +59,7 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | onSelect | `(files: File[]) => void` | 通过校验的文件被选中（点击选择或拖入） |
 | onReject | `(rejections: UploadRejection[]) => void` | 被校验拒绝的文件（`reason`: `"type"` / `"size"` / `"limit"`） |
 | onRemove | `(id: string) => void` | 列表项移除按钮点击 |
+| onPreview | `(file: UploadFile, index: number) => void` | 图片墙点击预览回调；不传时自动唤起内置 [ImageViewer](../image-viewer/image-viewer.md) 查看墙内全部图片 |
 | onRetry | `(id: string) => void` | 失败行重试按钮点击。**传了才渲染这个按钮**（同 `onRemove` 的口径）；直接接 `useUpload` 的 `retry` |
 | onSort | `(files: UploadFile[]) => void` | 拖拽调序后的新顺序（组件不偷存顺序，由你写回 `files`） |
 
