@@ -1,5 +1,22 @@
 # @hulianui/ui
 
+## 0.80.0
+
+### Minor Changes
+
+- 6078bc9: feat(ui): close 12 admin-dashboard consumer gaps (#413–#424)
+
+  - **Audio** (#419): new lightweight, theme-tokenized `<Audio />` player with `size="sm" | "md"` for compact inline table playback and form previews, supporting play/pause, seek bar, duration display (`defaultDuration`), and mute.
+  - **Upload** (#420): new `variant="picture-card"` thumbnail wall with a trailing dashed trigger card (auto-hidden at `limit`), corner badges (`file.badge` / `renderBadge`), built-in `ImageViewer` preview (overridable via `onPreview`), removal, and drag reordering.
+  - **Image** (#418): new `preview?: boolean | ImagePreviewConfig` built-in click-to-preview (zero overhead when off) with keyboard-accessible trigger launching `ImageViewer`.
+  - **Calendar / DatePicker / DateRangePicker** (#422): new `picker="week"` and `weekStartsOn` with full-week highlighting and `YYYY-Www` values, plus exported `getWeekRange`, `parseISOWeek`, and `toISOWeek` helpers.
+  - **DateRangePicker / DateTimeRangePicker / SearchForm** (#414): added `showTime`, `withSeconds`, `minuteStep`, and `secondStep` to `DateRangePicker`, exported `<DateTimeRangePicker />`, and upgraded `SearchForm` `datetime-range` fields from native `datetime-local`.
+  - **Table** (#416 / #417): added `ColumnMeta.headerTooltip` and `headerExtra` rendered as siblings outside the sort `<button>` (preventing nested `<button>` errors and accidental sort toggles), plus lazy tree loading via `getRowHasChildren` and `onLoadChildren` with row-level loading state.
+  - **RowActions / SearchForm** (#413 / #421): added stable `data-slot` hooks plus `itemClassName` / `labelClassName` / `actionsClassName`; added `RowActionItem.badge` and `badgeTone` for both visible buttons and overflow menu items without breaking the plain-string `label` contract.
+  - **Funnel** (#415): added `shape="trapezoid"`, `scale="uniform"`, `minSize`, and `conversionBase="previous" | "first"`; `renderStage` now inherits the tone foreground color and receives `fgClassName`, `tone`, and `displayRatio` in context.
+  - **Chart** (#423): added `getBarColor` to `BarChart` and `ComposedChart` for per-bar coloring via recharts `<Cell />` and `resolveTone`.
+  - **ScoreRing** (#424): added `decimals`, `suffix`, and `formatValue` while keeping `Math.round(value)` as the default.
+
 ## 0.79.0
 
 ### Minor Changes
