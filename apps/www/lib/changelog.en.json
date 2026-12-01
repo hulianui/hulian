@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.85.0",
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "sha": "4e0d683",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): add hover magnifier `lens` mode to ImageViewer and Image.preview\n\n- **ImageViewer**: added optional `lens?: boolean | ImageViewerLensConfig` (`zoom`, `size`, `defaultEnabled`) with a top-bar toggle button and `L` keyboard shortcut; shows a circular pointer-following magnifier over the loaded image at 1x scale and automatically yields to drag-to-pan when zoomed above 1x.\n- **Image**: added `lens` to `ImagePreviewConfig` and forwarded it to the built-in `ImageViewer`."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.84.0",
     "date": "2026-12-01",
     "entries": [
