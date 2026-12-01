@@ -12,6 +12,7 @@ function Stage({
 }) {
   return (
     <div
+      data-theme="dark"
       className="relative h-64 w-full max-w-xl overflow-hidden rounded-xl border border-border"
       style={{ background: "oklch(0.14 0.02 285)" }}
     >

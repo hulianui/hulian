@@ -3,7 +3,7 @@ import { StarBorder } from "../../../../packages/ui/src/star-border/star-border"
 function Stage({ children }: {
     children: React.ReactNode;
 }) {
-    return (<div className="flex h-40 w-full max-w-xl items-center justify-center rounded-xl border border-border" style={{ background: "oklch(0.14 0.02 255)" }}>
+    return (<div data-theme="dark" className="flex h-40 w-full max-w-xl items-center justify-center rounded-xl border border-border" style={{ background: "oklch(0.14 0.02 255)" }}>
       {children}
     </div>);
 }

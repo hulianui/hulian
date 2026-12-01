@@ -120,6 +120,23 @@ describe("GridScan · 正常路径（WebGL 分支）", () => {
     ).resolves.not.toThrow();
   });
 
+  it("传入 children 时画布层独立绝对定位，不会被 h-full children 顶出可视区", async () => {
+    const { container, getByText } = render(
+      <GridScan>
+        <div className="h-full">内容层</div>
+      </GridScan>,
+    );
+    await act(async () => {});
+    const canvas = container.querySelector("canvas");
+    expect(canvas).not.toBeNull();
+    const canvasHost = canvas!.parentElement as HTMLElement;
+    const contentEl = getByText("内容层");
+    expect(canvasHost.className).toContain("absolute");
+    expect(canvasHost.className).toContain("inset-0");
+    // 画布容器与内容容器彼此独立，不共享同一个流式父级被顶下去
+    expect(canvasHost.contains(contentEl)).toBe(false);
+  });
+
   it("卸载不崩", async () => {
     const { unmount } = render(<GridScan />);
     await act(async () => {});

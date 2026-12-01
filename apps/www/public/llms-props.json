@@ -46841,7 +46841,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": "700",
+          "default": "560",
           "description": "椭圆/矩形/无穷/波浪 的横向半径（px·基于 baseWidth）"
         },
         {

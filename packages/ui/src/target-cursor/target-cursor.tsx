@@ -6,15 +6,15 @@ import { cn } from "../lib/cn";
 import type { TargetCursorProps } from "./target-cursor.types";
 
 // 吸取自 React Bits TargetCursor：一个跟随鼠标的自定义光标——中心一颗圆点 + 四角「准星括号」，
-// 空闲时四角绕中心持续自转；悬停到命中元素（targetSelector）时四角展开包裹其包围盒，形成瞄准框。
+// 空闲时四角绕中心持续自转；悬停到命中元素（targetSelector）时四角平滑回正并展开包裹其包围盒，形成瞄准框。
 // 瑚琏化：
-// 1. 去 gsap 依赖——自转用纯 CSS 关键帧 hulian-target-cursor（落 preset.css），
-//    位置/包裹跟随用裸 requestAnimationFrame 做 lerp 缓动插值（零运行时依赖）。
-// 2. 颜色全吃 token（默认 var(--color-foreground)，dot 背景 / 四角描边同源），替原始写死 #fff。
-// 3. reduced-motion：useReducedMotion 关掉自转 CSS 动画（DOM 结构两态一致），跟随直接置位不插值。
-// 4. RSC：副作用全在 useEffect 内、SSR/jsdom 下一律 guard，根节点恒定渲染（含移动端，仅隐藏）。
-// 5. mix-blend-difference 保留（让光标在明暗底上都可见），但描边/圆点走 token 而非硬编码白。
-// 6. 作用域：默认**容器作用域**——根节点 absolute 锚到父容器、pointer 事件只听容器、
+// 1. 去 gsap 依赖——位置、自转与包裹跟随统一在单个 requestAnimationFrame 循环内做 lerp 插值（零运行时依赖），
+//    彻底避免 CSS 独立 rotate 与 transform translate 叠乘导致绕原点公转、或暂停在随机角导致框体歪斜。
+// 2. 颜色全吃 token（默认 var(--color-foreground)，dot 背景 / 四角描边同源），替原始写死 #fff；
+//    去掉 mix-blend-difference（它在亮色主题下对深色 foreground 会与明暗底色双向抵消隐身）。
+// 3. reduced-motion：useReducedMotion 关掉自转与插值（DOM 结构两态一致），跟随与包裹直接置位。
+// 4. RSC：副作用全在 useEffect 内、SSR/jsdom 下一律 guard，根节点恒定渲染（含纯触屏端，仅隐藏）。
+// 5. 作用域：默认**容器作用域**——根节点 absolute 锚到父容器、pointer 事件只听容器、
 //    指针离开容器即隐藏，多实例（文档画廊多 state 并排）互不干扰；
 //    fullScreen=true 才回到原始整页 fixed 模式（事件挂 window、接管 body 光标）。
 
@@ -35,16 +35,19 @@ export function TargetCursor({
   const rootRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const cornersRef = useRef<HTMLDivElement[]>([]);
+  const visibleRef = useRef(fullScreen);
+  const cfgRef = useRef({ spinDuration, hoverDuration });
+  cfgRef.current = { spinDuration, hoverDuration };
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root || typeof window === "undefined") return;
 
-    // 移动端 / 触屏：不接管光标，保持 DOM 但停所有监听
-    const isTouch =
-      "ontouchstart" in window ||
-      (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0);
-    if (isTouch) return;
+    // 纯触屏设备（无精细悬停指针）：不接管光标，保持 DOM 但停所有监听；
+    // 避免用 "ontouchstart" in window 误伤带触屏的笔记本桌面鼠标。
+    const isTouchOnly =
+      window.matchMedia?.("(hover: none) and (pointer: coarse)").matches ?? false;
+    if (isTouchOnly) return;
 
     const corners = cornersRef.current;
     const dot = dotRef.current;
@@ -90,18 +93,23 @@ export function TargetCursor({
     let mx = px;
     let my = py;
 
-    let visible = !container; // 容器模式初始隐藏，指针进入容器才现身
+    let visible = !container; // 容器模式初始隐藏，指针进入/移动于容器内即现身
+    visibleRef.current = visible;
     let activeTarget: Element | null = null;
     let strength = 0; // 0=空闲(四角默认位) 1=完全包裹目标
+    let spinAngle = 0; // 空闲态自转角度（deg）
+    let clickScale = 1; // 按下缩放，直接合入 translate3d 后保证绕光标自身中心缩放
     let targetCorners: Array<{ x: number; y: number }> | null = null; // viewport 坐标
     let raf = 0;
+    let lastTime = 0;
 
-    // 四角空闲态相对中心的偏移（构成一个十字准星方框）
-    const idleCorners = [
-      { x: -CORNER_SIZE * 1.5, y: -CORNER_SIZE * 1.5 },
-      { x: CORNER_SIZE * 0.5, y: -CORNER_SIZE * 1.5 },
-      { x: CORNER_SIZE * 0.5, y: CORNER_SIZE * 0.5 },
-      { x: -CORNER_SIZE * 1.5, y: CORNER_SIZE * 0.5 },
+    // 四角空闲态相对光标中心的「中心点」坐标（每角 12×12，角中心距光标中心 ±12px → 外框 36×36）
+    const HALF = CORNER_SIZE / 2;
+    const idleCenters = [
+      { x: -CORNER_SIZE, y: -CORNER_SIZE },
+      { x: CORNER_SIZE, y: -CORNER_SIZE },
+      { x: CORNER_SIZE, y: CORNER_SIZE },
+      { x: -CORNER_SIZE, y: CORNER_SIZE },
     ];
 
     const computeTargetCorners = (el: Element) => {
@@ -117,47 +125,94 @@ export function TargetCursor({
       ];
     };
 
-    // lerp 系数：hoverDuration→包裹缓动，跟随固定较快；reduced 时直接置位
+    const normalizeSignedDeg = (deg: number) => {
+      const m = ((deg + 180) % 360 + 360) % 360 - 180;
+      return m;
+    };
+
+    // lerp 系数：跟随固定较快；reduced 时直接置位
     const followK = reduce ? 1 : 0.18;
-    const strengthK = reduce ? 1 : Math.min(1, 0.08 / Math.max(hoverDuration, 0.01));
 
-    const tick = () => {
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min((now - lastTime) * 0.001, 0.1) : 0;
+      lastTime = now;
       const o = origin();
+      const { spinDuration: curSpin, hoverDuration: curHover } = cfgRef.current;
+      const strengthK = reduce ? 1 : Math.min(1, 0.08 / Math.max(curHover, 0.01));
 
-      // 光标中心跟随鼠标（局部坐标）
+      // 光标中心跟随鼠标（局部坐标）；translate3d 在前、scale 在后，绕光标自身中心缩放
       px += (mx - o.x - px) * followK;
       py += (my - o.y - py) * followK;
-      root.style.transform = `translate(${px}px, ${py}px)`;
+      root.style.transform = `translate3d(${px}px, ${py}px, 0) scale(${clickScale})`;
+
+      // 悬停目标时每帧同步包围盒，滚动/动画位移动态贴合
+      if (activeTarget && visible) {
+        targetCorners = computeTargetCorners(activeTarget);
+      }
 
       // 包裹强度趋向目标态
       const wantStrength = activeTarget && visible ? 1 : 0;
       strength += (wantStrength - strength) * strengthK;
+      if (wantStrength === 1 && strength > 0.995) {
+        strength = 1;
+        // 完全锁定后归零自转基角，移出目标时从 0° 平滑恢复自转，无 ±180° 跳变
+        spinAngle = 0;
+      } else if (wantStrength === 0 && strength < 0.005) {
+        strength = 0;
+      }
 
-      // 四角插值：空闲偏移 ↔ 目标包围盒（相对光标中心）
-      if (targetCorners) {
-        for (let i = 0; i < corners.length; i++) {
-          const node = corners[i];
-          if (!node) continue;
-          const idle = idleCorners[i]!;
+      // 空闲自转：reduced-motion 停转；悬停目标时暂停推进，角朝向随 (1 - strength) 回正到 0°
+      if (!reduce && !activeTarget && curSpin > 0) {
+        spinAngle = (spinAngle + (360 / curSpin) * dt * (1 - strength)) % 360;
+      } else if (reduce) {
+        spinAngle = 0;
+      }
+
+      const rad = (spinAngle * Math.PI) / 180;
+      const cosA = Math.cos(rad);
+      const sinA = Math.sin(rad);
+      const cornerDeg = reduce ? 0 : normalizeSignedDeg(spinAngle) * (1 - strength);
+
+      // 四角插值：空闲旋转刚体 ↔ 目标包围盒（相对光标中心，回正到 0deg）
+      for (let i = 0; i < corners.length; i++) {
+        const node = corners[i];
+        if (!node) continue;
+        const ic = idleCenters[i]!;
+        const rcx = ic.x * cosA - ic.y * sinA;
+        const rcy = ic.x * sinA + ic.y * cosA;
+
+        let cx = rcx;
+        let cy = rcy;
+        if (targetCorners && strength > 0) {
           const tgt = targetCorners[i]!;
-          const wx = idle.x + (tgt.x - o.x - px - idle.x) * strength;
-          const wy = idle.y + (tgt.y - o.y - py - idle.y) * strength;
-          node.style.transform = `translate(${wx}px, ${wy}px)`;
+          const tcx = tgt.x - o.x - px + HALF;
+          const tcy = tgt.y - o.y - py + HALF;
+          cx = rcx + (tcx - rcx) * strength;
+          cy = rcy + (tcy - rcy) * strength;
         }
-      } else {
-        for (let i = 0; i < corners.length; i++) {
-          const node = corners[i];
-          if (!node) continue;
-          const idle = idleCorners[i]!;
-          node.style.transform = `translate(${idle.x}px, ${idle.y}px)`;
-        }
+        node.style.transform = `translate3d(${cx - HALF}px, ${cy - HALF}px, 0) rotate(${cornerDeg}deg)`;
       }
 
       raf = window.requestAnimationFrame(tick);
     };
     raf = window.requestAnimationFrame(tick);
 
+    const revealAt = (clientX: number, clientY: number) => {
+      visible = true;
+      visibleRef.current = true;
+      root.style.opacity = "1";
+      const o = origin();
+      mx = clientX;
+      my = clientY;
+      px = mx - o.x;
+      py = my - o.y;
+    };
+
     const onMove = (e: MouseEvent) => {
+      if (container && !visible) {
+        revealAt(e.clientX, e.clientY);
+        return;
+      }
       mx = e.clientX;
       my = e.clientY;
     };
@@ -168,14 +223,19 @@ export function TargetCursor({
       const scoped = el && container && !container.contains(el) ? null : el;
       if (scoped === activeTarget) return;
       activeTarget = scoped;
-      // 自转交给 CSS（含目标态暂停），位置在 tick 内插值
       root.dataset.active = scoped ? "true" : "false";
-      targetCorners = scoped ? computeTargetCorners(scoped) : targetCorners;
+      if (scoped) {
+        // 锁定瞬间将自转角归一化到 [-180, 180)，沿最短角弧平滑回正到 0°
+        spinAngle = normalizeSignedDeg(spinAngle);
+        targetCorners = computeTargetCorners(scoped);
+      }
     };
 
     const onOut = (e: MouseEvent) => {
       const related = e.relatedTarget as Element | null;
-      if (activeTarget && (!related || !related.closest?.(targetSelector))) {
+      const next = related?.closest?.(targetSelector) ?? null;
+      const nextScoped = next && container && !container.contains(next) ? null : next;
+      if (activeTarget && !nextScoped) {
         activeTarget = null;
         root.dataset.active = "false";
         // 保留 targetCorners 让强度回落动画平滑，下次悬停再覆盖
@@ -183,28 +243,24 @@ export function TargetCursor({
     };
 
     const onDown = () => {
+      clickScale = 0.9;
       if (dot) dot.style.transform = "translate(-50%, -50%) scale(0.7)";
-      root.style.setProperty("--hulian-tc-scale", "0.9");
     };
     const onUp = () => {
+      clickScale = 1;
       if (dot) dot.style.transform = "translate(-50%, -50%) scale(1)";
-      root.style.setProperty("--hulian-tc-scale", "1");
     };
 
     // 容器模式：进入容器现身（贴位到当前指针，避免从旧位置飞入）；离开即隐藏并清目标
     const onEnter = (e: MouseEvent) => {
-      visible = true;
-      root.style.opacity = "1";
-      const o = origin();
-      mx = e.clientX;
-      my = e.clientY;
-      px = mx - o.x;
-      py = my - o.y;
+      revealAt(e.clientX, e.clientY);
     };
     const onLeave = () => {
       visible = false;
+      visibleRef.current = false;
       root.style.opacity = "0";
       activeTarget = null;
+      clickScale = 1;
       root.dataset.active = "false";
     };
 
@@ -243,17 +299,12 @@ export function TargetCursor({
       restoreCursor?.();
       restorePosition?.();
     };
-  }, [targetSelector, hideDefaultCursor, hoverDuration, fullScreen, reduce]);
+  }, [targetSelector, hideDefaultCursor, fullScreen, reduce]);
 
-  // 自转动画类（空闲转、悬停目标时暂停）；reduced-motion 全停
-  const spinClass = cn(
-    "[animation:hulian-target-cursor_var(--hulian-tc-spin,2s)_linear_infinite]",
-    "data-[active=true]:[animation-play-state:paused]",
-    "motion-reduce:[animation:none]",
-  );
-
+  // 不用 border 简写再清两边（CSS 生成顺序里 border 简写会覆写 border-right/bottom 导致变成封闭小方块），
+  // 改为显式只给每角需要的两条相邻边设 3px 描边，构成利落的 L 形准星括号。
   const cornerBase =
-    "absolute left-1/2 top-1/2 h-3 w-3 will-change-transform [border:3px_solid_var(--hulian-tc-color)]";
+    "absolute left-0 top-0 h-3 w-3 will-change-transform [border-color:var(--hulian-tc-color)]";
 
   const setCorner = (i: number) => (el: HTMLDivElement | null) => {
     if (el) cornersRef.current[i] = el;
@@ -265,19 +316,16 @@ export function TargetCursor({
       aria-hidden
       data-active="false"
       className={cn(
-        "pointer-events-none left-0 top-0 h-0 w-0",
+        "pointer-events-none left-0 top-0 h-0 w-0 will-change-transform",
         fullScreen ? "fixed z-[9999]" : "absolute z-50",
-        "-translate-x-1/2 -translate-y-1/2 [mix-blend-mode:difference]",
-        spinClass,
         className,
       )}
       style={
         {
           "--hulian-tc-color": color,
           "--hulian-tc-spin": `${spinDuration}s`,
-          scale: "var(--hulian-tc-scale, 1)",
-          // 容器模式初始隐藏（指针进入容器才现身）；全屏模式恒显
-          opacity: fullScreen ? undefined : 0,
+          // 容器模式初始隐藏（指针进入容器才现身）；用 ref 保持重渲染不覆写可见态
+          opacity: fullScreen ? undefined : visibleRef.current ? 1 : 0,
           ...style,
         } as CSSProperties
       }
@@ -285,13 +333,13 @@ export function TargetCursor({
       {/* 中心圆点 */}
       <div
         ref={dotRef}
-        className="absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full [background:var(--hulian-tc-color)] will-change-transform"
+        className="absolute left-0 top-0 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full [background:var(--hulian-tc-color)] will-change-transform"
       />
-      {/* 四角括号：仅留两条相邻边，构成 L 形准星角 */}
-      <div ref={setCorner(0)} className={cn(cornerBase, "[border-right:none] [border-bottom:none]")} />
-      <div ref={setCorner(1)} className={cn(cornerBase, "[border-left:none] [border-bottom:none]")} />
-      <div ref={setCorner(2)} className={cn(cornerBase, "[border-left:none] [border-top:none]")} />
-      <div ref={setCorner(3)} className={cn(cornerBase, "[border-right:none] [border-top:none]")} />
+      {/* 四角括号：仅设两条相邻边，构成 L 形准星角 */}
+      <div ref={setCorner(0)} className={cn(cornerBase, "border-l-[3px] border-t-[3px]")} />
+      <div ref={setCorner(1)} className={cn(cornerBase, "border-r-[3px] border-t-[3px]")} />
+      <div ref={setCorner(2)} className={cn(cornerBase, "border-b-[3px] border-r-[3px]")} />
+      <div ref={setCorner(3)} className={cn(cornerBase, "border-b-[3px] border-l-[3px]")} />
     </div>
   );
 }

@@ -305,7 +305,6 @@ export function LightRays({
 
   return (
     <div
-      ref={ref}
       className={cn(
         "pointer-events-none absolute inset-0 z-0 block h-full w-full overflow-hidden",
         className,
@@ -313,7 +312,10 @@ export function LightRays({
       style={style as CSSProperties}
       aria-hidden
     >
-      {children}
+      <div ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      {children != null && (
+        <div className="pointer-events-auto relative z-10 h-full w-full">{children}</div>
+      )}
     </div>
   );
 }

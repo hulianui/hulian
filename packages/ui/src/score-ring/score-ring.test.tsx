@@ -70,4 +70,18 @@ describe("ScoreRing", () => {
     expect(container.textContent).toContain("5.9%");
     expect(container.textContent).not.toContain("分");
   });
+
+  it("小尺寸未传 thickness 时自动缩小环宽与环心字号，避免内容撑破圆环", () => {
+    const { container: small } = render(<ScoreRing value={96} size={40} showGrade={false} />);
+    const smallCircle = small.querySelector("circle")!;
+    const smallValue = small.querySelector(".tabular-nums") as HTMLElement;
+    expect(Number(smallCircle.getAttribute("stroke-width"))).toBeLessThanOrEqual(4);
+    expect(parseFloat(smallValue.style.fontSize)).toBeLessThanOrEqual(13);
+
+    const { container: large } = render(<ScoreRing value={96} size={96} label="质量分" />);
+    const largeCircle = large.querySelector("circle")!;
+    const largeValue = large.querySelector(".tabular-nums") as HTMLElement;
+    expect(Number(largeCircle.getAttribute("stroke-width"))).toBe(8);
+    expect(parseFloat(largeValue.style.fontSize)).toBe(20);
+  });
 });

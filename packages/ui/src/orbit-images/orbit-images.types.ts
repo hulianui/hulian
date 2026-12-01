@@ -35,7 +35,7 @@ export interface OrbitImagesProps {
    */
   baseWidth?: number;
   /**
-   * 椭圆 / 矩形 / 无穷 / 波浪 的横向半径（px·基于 baseWidth），默认 700。
+   * 椭圆 / 矩形 / 无穷 / 波浪 的横向半径（px·基于 baseWidth），默认 560（左右各留安全边距避免子项被裁切）。
    */
   radiusX?: number;
   /**

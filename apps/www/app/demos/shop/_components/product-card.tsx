@@ -46,7 +46,7 @@ export function ProductCard({ product }: { product: Product }) {
     <Link href={`${SHOP_BASE}/product/${product.id}`} className="group block focus:outline-none">
       <Card
         variant="elevated"
-        className="h-full overflow-hidden transition-transform group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-ring"
+        className="flex h-full flex-col overflow-hidden transition-transform group-hover:-translate-y-0.5 group-focus-visible:ring-2 group-focus-visible:ring-ring"
       >
         <div className="relative aspect-square overflow-hidden bg-surface-hover">
           {/* 程序化生成 data-URI 图，离线零素材 */}
@@ -71,7 +71,7 @@ export function ProductCard({ product }: { product: Product }) {
           </button>
         </div>
 
-        <CardBody className="flex flex-col gap-2 p-3">
+        <CardBody className="flex flex-1 flex-col gap-2 p-3">
           <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium text-foreground">{product.name}</h3>
           <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
             <span className="shrink-0">

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent } from "@testing-library/react";
 import { ConfigProvider, enUS } from "../config";
 import { ModelViewer } from "./model-viewer";
 
@@ -103,5 +103,70 @@ describe("ModelViewer", () => {
       </ConfigProvider>,
     );
     expect(getByRole("button", { name: "Reset view" })).toBeTruthy();
+  });
+
+  it("拖拽上下旋转与指针方向一致（向上拖 rotateX 增大、向下拖 rotateX 减小，且松手惯性同向）", () => {
+    const rafQueue: FrameRequestCallback[] = [];
+    const rafSpy = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      rafQueue.push(cb);
+      return rafQueue.length;
+    });
+    const cafSpy = vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const flushFrame = (t: number) => {
+      const cb = rafQueue.pop();
+      expect(cb).toBeDefined();
+      cb?.(t);
+    };
+
+    try {
+      const { container } = render(
+        <ModelViewer
+          defaultRotationX={0}
+          defaultRotationY={0}
+          enableHoverRotation={false}
+          enableMouseParallax={false}
+        />,
+      );
+      const model = container.querySelector(".\\[transform-style\\:preserve-3d\\]") as HTMLElement;
+      const stage = model.parentElement as HTMLElement;
+
+      const parseAngles = () => {
+        const rx = Number(model.style.transform.match(/rotateX\((-?[\d.]+)deg\)/)?.[1]);
+        const ry = Number(model.style.transform.match(/rotateY\((-?[\d.]+)deg\)/)?.[1]);
+        return { rx, ry };
+      };
+
+      // 向下拖动 (dy = +40) + 向右拖动 (dx = +40)
+      fireEvent.pointerDown(stage, { clientX: 100, clientY: 100, pointerId: 1 });
+      fireEvent.pointerMove(stage, { clientX: 140, clientY: 140, pointerId: 1 });
+      fireEvent.pointerUp(stage, { clientX: 140, clientY: 140, pointerId: 1 });
+
+      flushFrame(16);
+      const afterDown = parseAngles();
+      expect(afterDown.rx).toBeLessThan(0);
+      expect(afterDown.ry).toBeGreaterThan(0);
+
+      // 松手后的惯性继续朝相同方向推进
+      flushFrame(32);
+      const afterDownInertia = parseAngles();
+      expect(afterDownInertia.rx).toBeLessThan(afterDown.rx);
+      expect(afterDownInertia.ry).toBeGreaterThan(afterDown.ry);
+
+      // 向上拖动 (dy = -200) 应让 rotateX 增大
+      fireEvent.pointerDown(stage, { clientX: 140, clientY: 200, pointerId: 2 });
+      fireEvent.pointerMove(stage, { clientX: 140, clientY: 0, pointerId: 2 });
+      fireEvent.pointerUp(stage, { clientX: 140, clientY: 0, pointerId: 2 });
+
+      flushFrame(48);
+      const afterUp = parseAngles();
+      expect(afterUp.rx).toBeGreaterThan(afterDownInertia.rx);
+
+      flushFrame(64);
+      const afterUpInertia = parseAngles();
+      expect(afterUpInertia.rx).toBeGreaterThan(afterUp.rx);
+    } finally {
+      rafSpy.mockRestore();
+      cafSpy.mockRestore();
+    }
   });
 });

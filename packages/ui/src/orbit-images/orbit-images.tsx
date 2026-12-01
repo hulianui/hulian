@@ -138,7 +138,8 @@ export function OrbitImages({
   shape = "ellipse",
   customPath,
   baseWidth = 1400,
-  radiusX = 700,
+  // 默认留出 10% 左右呼吸边距（原 700 顶死画布边界，子项行至左右端点会被外层裁切）
+  radiusX = 560,
   radiusY = 170,
   radius = 300,
   starPoints = 5,

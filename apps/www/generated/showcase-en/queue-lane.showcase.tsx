@@ -45,7 +45,7 @@ function JobCard({ job, index }: {
     job: Job;
     index: number;
 }) {
-    return (<div className="rounded-[var(--radius)] border border-border bg-bg px-3 py-2 transition-colors hover:border-primary/40">
+    return (<div className="rounded-[var(--radius)] border border-border bg-surface px-3 py-2 shadow-xs transition-colors hover:border-primary/40">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-[13px] font-medium text-foreground">{job.title}</span>
 

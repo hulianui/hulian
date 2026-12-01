@@ -10,7 +10,7 @@ export interface ScoreRingProps {
   grades?: Grade[];
   /** 直径 px。@default 96 */
   size?: number;
-  /** 环宽 px。@default 8 */
+  /** 环宽 px。未传时随 size 等比缩放（size=96 时默认 8）。 */
   thickness?: number;
   /** 环心副标签（如「质量分」）。 */
   label?: ReactNode;

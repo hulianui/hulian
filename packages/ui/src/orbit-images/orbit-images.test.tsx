@@ -117,4 +117,13 @@ describe("OrbitImages", () => {
     expect(layer?.className).toContain("z-10");
     expect(layer?.className).toContain("items-center");
   });
+
+  it("默认椭圆路径左右留有安全边距，不顶死 baseWidth 边缘导致子项被裁切", () => {
+    const { container } = render(<OrbitImages items={sample(2)} showPath />);
+    const d = container.querySelector("svg path")?.getAttribute("d") ?? "";
+    // M (cx - radiusX) cy A ...
+    const startX = Number(d.match(/^M\s+([\d.]+)/)?.[1]);
+    expect(startX).toBeGreaterThanOrEqual(100);
+    expect(startX).toBeLessThan(700);
+  });
 });

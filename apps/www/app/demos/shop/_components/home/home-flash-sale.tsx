@@ -53,10 +53,10 @@ export function HomeFlashSale({ products, deadline, loading }: Props) {
         </Link>
       </div>
 
-      {/* 商品卡片区 */}
+      {/* 商品卡片区：与全站商品网格统一 4 列比例，避免 6 列把卡片挤扁 */}
       {loading ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex flex-col gap-2">
               <Skeleton className="aspect-square w-full rounded-[var(--radius)]" />
               <Skeleton className="h-4 w-3/4" />
@@ -65,8 +65,8 @@ export function HomeFlashSale({ products, deadline, loading }: Props) {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          {products.map((p) => (
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          {products.slice(0, 4).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
         </div>

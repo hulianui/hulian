@@ -164,14 +164,14 @@ export function ModelViewer({
       tPar.current = { x: nx * PARALLAX_MAG, y: ny * PARALLAX_MAG };
       tHov.current = { x: nx * HOVER_MAG, y: -ny * HOVER_MAG };
     }
-    // 拖拽旋转
+    // 拖拽旋转：CSS rotateX 正角会让正面朝上翻，故纵向拖拽取 -dy 与指针移动方向一致
     if (dragging.current && enableManualRotation) {
       const dx = e.clientX - last.current.x;
       const dy = e.clientY - last.current.y;
       last.current = { x: e.clientX, y: e.clientY };
       yaw.current += dx * ROTATE_SPEED;
-      pitch.current += dy * ROTATE_SPEED;
-      vel.current = { x: dx * ROTATE_SPEED, y: dy * ROTATE_SPEED };
+      pitch.current -= dy * ROTATE_SPEED;
+      vel.current = { x: dx * ROTATE_SPEED, y: -dy * ROTATE_SPEED };
     }
   };
 
