@@ -1,5 +1,18 @@
 # @hulianui/ui
 
+## 0.81.0
+
+### Minor Changes
+
+- 73c4da4: feat(ui): close 7 presentation and visual-editor gaps with 4 new components (#426–#432)
+
+  - **DesignCanvas** (#426 / #427): added multi-select (`selectedElements`, `onSelectionChange`, `multiSelect`, empty-space `marquee` drag selection, Shift/Cmd toggle, batch drag and `onItemsDelete`), item `rotation` with top rotation handle (Shift 15° snap), `zIndex` and `groupId`, Smart Guides (`smartGuides`), alignment/distribution helpers and `apiRef` methods, plus fixed `artboard` mode (frame, background, label, overflow clip/veil, `fitView` priority) and dynamic world-coordinate `rulers`.
+  - **FitScreen** (#428): added `interactive` (`false` applies `inert`, `pointer-events-none`, and `select-none` for static slide thumbnails), `onScaleChange`, `forwardRef`, `background`, and controlled/imperative browser Fullscreen API support (`fullscreen`, `onFullscreenChange`, `apiRef`).
+  - **SlideDeck** (#429): new fullscreen presentation player `<SlideDeck />` (with `<SlideFragment />` and `useSlideStep`) built on `FitScreen`, featuring 5 reduced-motion-safe transitions, incremental fragment reveals, overview thumbnail grid (`G`), keyboard/wheel/swipe navigation, auto-hiding floating controls, and `BroadcastChannel` multi-window sync.
+  - **PresenterView** (#430): new dual-screen presenter console `<PresenterView />` with live current-slide and next-slide/step previews, resizable speaker notes, wall clock and elapsed/countdown timer, jump controls, keyboard shortcuts, and bidirectional `BroadcastChannel` sync with `SlideDeck`.
+  - **StageDraw** (#431): new lightweight transparent annotation and fading laser-pointer overlay `<StageDraw />` using native Pointer Events + SVG, supporting `none` (full pass-through), `pen`, `highlighter`, `laser` (auto-decaying trail), and `eraser`, with normalized 0–1 controlled strokes and undo/redo/clear.
+  - **LayerTree** (#432): new visual-editor layer panel `<LayerTree />` with nested group collapse/expand, drag-and-drop z-order and group reparenting with insertion indicators, built-in type icons, hover visibility/lock toggles, inline double-click/F2 rename, and multi-select/hover synchronization.
+
 ## 0.80.0
 
 ### Minor Changes
