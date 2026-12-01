@@ -3149,6 +3149,7 @@
       "types": [
         "BuildSrcDocOptions",
         "PreviewScaleInput",
+        "PreviewSandboxChromeOptions",
         "PreviewSandboxApi",
         "PreviewSandboxDesktopFrame",
         "PreviewSandboxDevice",
@@ -3159,7 +3160,8 @@
         "PreviewSandboxFrameKind",
         "PreviewSandboxProps",
         "PreviewSandboxViewport",
-        "DeviceOrientation"
+        "DeviceOrientation",
+        "DeviceStatusBarTone"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/preview-sandbox/preview-sandbox.md",
       "props": [
@@ -3223,6 +3225,44 @@
           "type": "boolean",
           "default": "false",
           "description": "是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳）"
+        },
+        {
+          "name": "statusBar",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在顶部渲染系统状态栏，并同步从视口高度扣除状态栏安全区以避让灵动岛/打孔（#447）"
+        },
+        {
+          "name": "statusBarTime",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"9:41\"",
+          "description": "手机系统状态栏时间文案（透传给 `IPhone` / `Android`，#447）"
+        },
+        {
+          "name": "statusBarTone",
+          "required": false,
+          "kind": "enum",
+          "type": "\"auto\" | \"light\" | \"dark\"",
+          "values": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "valueType": "string",
+          "default": "\"auto\"",
+          "description": "手机系统状态栏与 Home Indicator 配色主题（#447）"
+        },
+        {
+          "name": "homeIndicator",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在底部渲染 Home Indicator 安全区条，并同步从视口高度扣除指示条高度（#447）"
         },
         {
           "name": "desktopFrame",
@@ -50147,6 +50187,44 @@
           "description": "横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。"
         },
         {
+          "name": "statusBar",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让打孔摄像头（#447）。"
+        },
+        {
+          "name": "statusBarTime",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"9:41\"",
+          "description": "状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。"
+        },
+        {
+          "name": "statusBarTone",
+          "required": false,
+          "kind": "enum",
+          "type": "\"auto\" | \"light\" | \"dark\"",
+          "values": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "valueType": "string",
+          "default": "\"auto\"",
+          "description": "状态栏与底部指示条配色主题：`\"auto\"` 跟随当前页面主题，`\"light\"` / `\"dark\"` 强制浅色或深色系统栏（#447）。"
+        },
+        {
+          "name": "homeIndicator",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在屏幕底部渲染系统手势指示条（Home Indicator）安全区（#447）。"
+        },
+        {
           "name": "imageSrc",
           "required": false,
           "kind": "string",
@@ -50275,6 +50353,44 @@
           "valueType": "string",
           "default": "\"portrait\"",
           "description": "横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。"
+        },
+        {
+          "name": "statusBar",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让灵动岛（#447）。"
+        },
+        {
+          "name": "statusBarTime",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"9:41\"",
+          "description": "状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。"
+        },
+        {
+          "name": "statusBarTone",
+          "required": false,
+          "kind": "enum",
+          "type": "\"auto\" | \"light\" | \"dark\"",
+          "values": [
+            "auto",
+            "light",
+            "dark"
+          ],
+          "valueType": "string",
+          "default": "\"auto\"",
+          "description": "状态栏与底部指示条配色主题：`\"auto\"` 跟随当前页面主题，`\"light\"` / `\"dark\"` 强制浅色或深色系统栏（#447）。"
+        },
+        {
+          "name": "homeIndicator",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在屏幕底部渲染系统 Home Indicator 安全区条（#447）。"
         },
         {
           "name": "imageSrc",

@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { LightPillarProps } from "./light-pillar.types";
 
 // 吸取自 React Bits LightPillar：正交相机 + 全屏 raymarch 片元 shader，沿 y 轴
@@ -116,25 +117,6 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 由浏览器负责全格式解析
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.32, 0.15, 1.0]; // 兜底：接近原版顶色 #5227FF
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.32, 0.15, 1.0];
-  }
-}
-
 // 从 canvas 计算样式读 chart token（挂载时已在 DOM，可拿当前主题值）
 function resolveToken(
   canvas: HTMLCanvasElement,
@@ -143,7 +125,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue(token).trim();
   if (!raw) return fallback;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.32, 0.15, 1.0]);
 }
 
 /**
@@ -188,10 +170,10 @@ export function LightPillar({
 
       // 解析顶/底色：显式 prop 优先；否则读 canvas 计算样式里的 chart token
       const top = topColor
-        ? cssColorToRgb01(topColor)
+        ? cssColorToRgb01(topColor, canvas, [0.32, 0.15, 1.0])
         : resolveToken(canvas, "--color-chart-2", [0.32, 0.15, 1.0]);
       const bottom = bottomColor
-        ? cssColorToRgb01(bottomColor)
+        ? cssColorToRgb01(bottomColor, canvas, [0.32, 0.15, 1.0])
         : resolveToken(canvas, "--color-chart-1", [1.0, 0.62, 0.99]);
 
       const pillarRotRad = (pillarRotation * Math.PI) / 180;

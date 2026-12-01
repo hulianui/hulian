@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { RippleGridProps } from "./ripple-grid.types";
 
 // 吸取自 React Bits RippleGrid：全屏 OGL Triangle 跑一支 GLSL shader，绘制一张随时间
@@ -126,30 +127,11 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 解析，全格式（hex/oklch/rgb/var 计算后值）
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从挂载的 canvas 计算样式读 chart-1 token（当前主题色）
 function resolveChartToken(canvas: HTMLCanvasElement): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [1, 1, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas);
 }
 
 /**
@@ -197,7 +179,7 @@ export function RippleGrid({
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
       // 网格主色：显式 color 优先；否则读 chart-1 token
-      const [r, g, b] = color ? cssColorToRgb01(color) : resolveChartToken(canvas);
+      const [r, g, b] = color ? cssColorToRgb01(color, canvas) : resolveChartToken(canvas);
 
       const program = new Program(gl, {
         vertex: VERT,

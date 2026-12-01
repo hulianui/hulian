@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { GrainientProps } from "./grainient.types";
 
 // 吸取自 React Bits Grainient：三色域扭曲（domain-warp）渐变 + 噪声驱动旋转 +
@@ -131,25 +132,6 @@ void main(){
 `.trim();
 
 // ---------------------------------------------------------------------------
-// CSS 颜色 → [r,g,b]（0..1）：离屏 1×1 canvas 让浏览器负责所有颜色空间转换。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
-// ---------------------------------------------------------------------------
 // 解析某 chart token（挂载时 canvas 在 DOM，可拿到当前主题下的真实值）
 // ---------------------------------------------------------------------------
 function resolveToken(
@@ -159,7 +141,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue(token).trim();
   if (!raw) return fallback;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, fallback);
 }
 
 /**
@@ -216,13 +198,13 @@ export function Grainient({
 
       // 三色：显式 prop 优先；否则读 canvas 计算样式里的 chart token
       const c1 = color1
-        ? cssColorToRgb01(color1)
+        ? cssColorToRgb01(color1, canvas)
         : resolveToken(canvas, "--color-chart-1", [1, 0.62, 0.99]);
       const c2 = color2
-        ? cssColorToRgb01(color2)
+        ? cssColorToRgb01(color2, canvas)
         : resolveToken(canvas, "--color-chart-2", [0.32, 0.15, 1]);
       const c3 = color3
-        ? cssColorToRgb01(color3)
+        ? cssColorToRgb01(color3, canvas)
         : resolveToken(canvas, "--color-chart-4", [0.71, 0.59, 0.81]);
 
       const program = new Program(gl, {

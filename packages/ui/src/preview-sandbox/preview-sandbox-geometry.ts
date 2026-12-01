@@ -1,6 +1,7 @@
 import {
   DEVICE_KINDS,
   DEVICE_METRICS,
+  phoneChromeHeights,
   resolveDeviceScreen,
   type DeviceKind,
   type DeviceOrientation,
@@ -45,10 +46,16 @@ function positiveInt(value: number, fallback: number): number {
   return Math.max(1, Math.round(value));
 }
 
-/** device prop + orientation → 视口尺寸。自由尺寸会取整并夹到 ≥1（0 或负数会让 scale 计算退化成 Infinity）。 */
+export interface PreviewSandboxChromeOptions {
+  statusBar?: boolean;
+  homeIndicator?: boolean;
+}
+
+/** device prop + orientation (+ 手机外壳系统栏扣除) → 视口尺寸。自由尺寸会取整并夹到 ≥1（0 或负数会让 scale 计算退化成 Infinity）。 */
 export function resolveViewport(
   device: PreviewSandboxDeviceProp | undefined,
   orientation: DeviceOrientation = "portrait",
+  chrome?: PreviewSandboxChromeOptions,
 ): PreviewSandboxViewport {
   if (device && typeof device === "object") {
     return {
@@ -58,10 +65,15 @@ export function resolveViewport(
   }
   const key = device ?? "desktop";
   const base = PREVIEW_SANDBOX_DEVICES[key] ?? PREVIEW_SANDBOX_DEVICES.desktop;
-  if (orientation === "landscape" && ORIENTABLE_DEVICES.has(key)) {
-    return { width: base.height, height: base.width };
+  const oriented =
+    orientation === "landscape" && ORIENTABLE_DEVICES.has(key)
+      ? { width: base.height, height: base.width }
+      : base;
+  if ((key === "iphone" || key === "android") && (chrome?.statusBar || chrome?.homeIndicator)) {
+    const deducted = phoneChromeHeights(key, orientation, chrome).total;
+    return { width: oriented.width, height: Math.max(1, oriented.height - deducted) };
   }
-  return base;
+  return oriented;
 }
 
 /** device prop → 设备外框类型；desktop 与自由尺寸没有对应机型外框，返回 null。 */

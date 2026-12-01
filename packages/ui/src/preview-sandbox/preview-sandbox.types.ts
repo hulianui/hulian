@@ -4,7 +4,7 @@ import type {
   MutableRefObject,
   ReactNode,
 } from "react";
-import type { DeviceKind, DeviceOrientation } from "../lib/device-metrics";
+import type { DeviceKind, DeviceOrientation, DeviceStatusBarTone } from "../lib/device-metrics";
 
 /**
  * 内置设备档位。自由尺寸直接传 `{ width, height }`。
@@ -90,6 +90,22 @@ export interface PreviewSandboxProps
   orientation?: DeviceOrientation;
   /** 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳）。@default false */
   showDeviceFrame?: boolean;
+  /**
+   * 手机外框（`device="iphone" | "android"` 且 `showDeviceFrame={true}`）是否在顶部渲染系统状态栏
+   * （时间 / 信号 / Wi-Fi / 电量），并同步从预览视口高度中扣除状态栏安全区，避免灵动岛/打孔遮挡原型顶栏（#447）。
+   * @default false
+   */
+  statusBar?: boolean;
+  /** 手机系统状态栏时间文案（透传给 `IPhone` / `Android`，#447）。@default "9:41" */
+  statusBarTime?: string;
+  /** 手机系统状态栏与 Home Indicator 配色主题（`"auto"` 随宿主主题，`"light"` / `"dark"` 强制浅/深色系统栏，#447）。@default "auto" */
+  statusBarTone?: DeviceStatusBarTone;
+  /**
+   * 手机外框（`device="iphone" | "android"` 且 `showDeviceFrame={true}`）是否在底部渲染 Home Indicator 安全区条，
+   * 并同步从预览视口高度中扣除指示条高度（#447）。
+   * @default false
+   */
+  homeIndicator?: boolean;
   /**
    * 桌面视口（`device="desktop"` 或自由尺寸）在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）。
    * 默认 `"none"` 保持向后兼容；可选 `"safari"` / `"chrome"` / `"window"`，统一参与 `frameScale` 自适应缩放。

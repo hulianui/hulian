@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { DitherProps } from "./dither.types";
 
 // 吸取自 React Bits Dither：Perlin/fbm 波纹噪声场 + 8×8 Bayer 有序抖动（ordered dithering）
@@ -146,30 +147,11 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 解析任意 CSS 颜色（hex / oklch / rgb / 计算后 var）
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.5, 0.5, 0.5];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.5, 0.5, 0.5];
-  }
-}
-
 // 从挂载后的元素计算样式读 chart-1 token（随当前明暗主题）
 function resolveChartToken(el: HTMLElement): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [0.5, 0.5, 0.5];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, [0.5, 0.5, 0.5]);
 }
 
 /**
@@ -211,7 +193,7 @@ export function Dither({
 
       // 解析波纹主色：显式 waveColor 优先；否则读 chart-1 token
       const [r, g, b] = waveColor
-        ? cssColorToRgb01(waveColor)
+        ? cssColorToRgb01(waveColor, canvas, [0.5, 0.5, 0.5])
         : resolveChartToken(canvas);
 
       const program = new Program(gl, {

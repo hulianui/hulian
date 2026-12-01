@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01OrNull } from "../lib/css-color";
 import type { PlasmaProps } from "./plasma.types";
 
 // 吸取自 React Bits Plasma：WebGL2 片元 shader 对一束等离子流场做 60 步光线步进
@@ -93,28 +94,9 @@ void main() {
 // ---------------------------------------------------------------------------
 // CSS 颜色 → [r,g,b]（0–1）。离屏 1×1 canvas 让浏览器负责所有颜色空间转换。
 // ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] | null {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return null;
-    ctx.fillStyle = "#000";
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return null;
-  }
-}
-
 // 从 canvas 计算样式读取 chart token（当前主题）。
 function resolveChartToken(canvas: HTMLCanvasElement): [number, number, number] | null {
-  const raw = getComputedStyle(canvas).getPropertyValue("--color-chart-1").trim();
-  if (!raw) return null;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01OrNull("var(--color-chart-1)", canvas);
 }
 
 /**
@@ -154,7 +136,7 @@ export function Plasma({
       const gl = renderer.gl;
 
       // 解析主色：显式 color 优先；否则读 chart token；都无 → 不染色（用 shader 原生彩）。
-      const resolved = color ? cssColorToRgb01(color) : resolveChartToken(canvas);
+      const resolved = color ? cssColorToRgb01OrNull(color, canvas) : resolveChartToken(canvas);
       const useCustomColor = resolved ? 1.0 : 0.0;
       const rgb = resolved ?? [1, 1, 1];
 

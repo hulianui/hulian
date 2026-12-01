@@ -502,6 +502,7 @@
         "types": [
           "BuildSrcDocOptions",
           "PreviewScaleInput",
+          "PreviewSandboxChromeOptions",
           "PreviewSandboxApi",
           "PreviewSandboxDesktopFrame",
           "PreviewSandboxDevice",
@@ -512,7 +513,8 @@
           "PreviewSandboxFrameKind",
           "PreviewSandboxProps",
           "PreviewSandboxViewport",
-          "DeviceOrientation"
+          "DeviceOrientation",
+          "DeviceStatusBarTone"
         ],
         "group": "container",
         "tags": [],
@@ -22815,6 +22817,11 @@
           "target": "components/hulianui/lib/cn.ts"
         },
         {
+          "path": "components/hulianui/lib/css-color.ts",
+          "type": "registry:lib",
+          "target": "components/hulianui/lib/css-color.ts"
+        },
+        {
           "path": "components/hulianui/lib/date.ts",
           "type": "registry:lib",
           "target": "components/hulianui/lib/date.ts"
@@ -22828,6 +22835,11 @@
           "path": "components/hulianui/lib/demo-image.ts",
           "type": "registry:lib",
           "target": "components/hulianui/lib/demo-image.ts"
+        },
+        {
+          "path": "components/hulianui/lib/device-chrome.tsx",
+          "type": "registry:lib",
+          "target": "components/hulianui/lib/device-chrome.tsx"
         },
         {
           "path": "components/hulianui/lib/device-metrics.ts",

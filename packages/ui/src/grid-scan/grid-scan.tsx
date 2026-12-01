@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { GridScanProps } from "./grid-scan.types";
 
 // 吸取自 React Bits GridScan：透视射线投射出的无限网格地面 + 沿纵深推进的发光扫描带
@@ -170,23 +171,6 @@ void main() {
 }
 `.trim();
 
-// CSS 颜色 → [r,g,b]（0–1）：离屏 1×1 canvas 让浏览器负责一切颜色空间转换。
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.5, 0.5, 0.5];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.5, 0.5, 0.5];
-  }
-}
-
 // 从已挂载 canvas 的计算样式里取 token 当前主题值。
 function resolveToken(
   canvas: HTMLCanvasElement,
@@ -195,7 +179,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue(varName).trim();
   if (!raw) return fallback;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.5, 0.5, 0.5]);
 }
 
 function styleToCode(s: string): number {
@@ -251,10 +235,10 @@ export function GridScan({
       const gl = renderer.gl;
 
       const [lr, lg, lb] = linesColor
-        ? cssColorToRgb01(linesColor)
+        ? cssColorToRgb01(linesColor, canvas, [0.5, 0.5, 0.5])
         : resolveToken(canvas, "--color-border", [0.3, 0.3, 0.35]);
       const [sr, sg, sb] = scanColor
-        ? cssColorToRgb01(scanColor)
+        ? cssColorToRgb01(scanColor, canvas, [0.5, 0.5, 0.5])
         : resolveToken(canvas, "--color-primary", [0.5, 0.6, 1.0]);
 
       const program = new Program(gl, {

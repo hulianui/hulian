@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { RadarProps } from "./radar.types";
 
 // 吸取自 React Bits Radar：OGL/WebGL 片元 shader 绘制的雷达盘背景——同心环波纹由
@@ -103,30 +104,11 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（各值 0..1）：离屏 1×1 canvas 解析，全格式安全
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.62, 0.16, 1]; // 兜底：接近原版 #9f29ff
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.62, 0.16, 1];
-  }
-}
-
 // 从 canvas 计算样式读取 chart token 颜色（挂载时已在 DOM，可拿当前主题值）
 function resolveChartToken(canvas: HTMLCanvasElement): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [0.62, 0.16, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.62, 0.16, 1]);
 }
 
 /**
@@ -181,9 +163,9 @@ export function Radar({
       gl.clearColor(0, 0, 0, 0);
 
       // 主色：显式 color 优先；否则读 canvas 计算样式里的 chart-1 token
-      const [cr, cg, cb] = color ? cssColorToRgb01(color) : resolveChartToken(canvas);
+      const [cr, cg, cb] = color ? cssColorToRgb01(color, canvas, [0.62, 0.16, 1]) : resolveChartToken(canvas);
       // 底色：默认透明（[0,0,0]，叠加为常驻基色），显式传入则解析
-      const [br, bg, bb] = backgroundColor ? cssColorToRgb01(backgroundColor) : [0, 0, 0];
+      const [br, bg, bb] = backgroundColor ? cssColorToRgb01(backgroundColor, canvas, [0.62, 0.16, 1]) : [0, 0, 0];
 
       const program = new Program(gl, {
         vertex: VERT,

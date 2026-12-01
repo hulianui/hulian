@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { MetallicPaintProps } from "./metallic-paint.types";
 
 // 吸取自 React Bits MetallicPaint：用 WebGL 片元 shader 把一张图形 alpha 蒙版渲染成
@@ -172,25 +173,6 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）—— 离屏 1×1 canvas 让浏览器负责全格式颜色空间转换
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.85, 0.85, 0.9];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.85, 0.85, 0.9];
-  }
-}
-
 // 从容器计算样式读取 token 颜色（挂载时已在 DOM 中，getComputedStyle 拿当前主题值）
 function resolveToken(
   el: HTMLElement,
@@ -199,7 +181,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue(name).trim();
   if (!raw) return fallbackRgb;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, fallbackRgb);
 }
 
 /**
@@ -243,10 +225,10 @@ export function MetallicPaint({
 
       // 高光：显式 lightColor 优先，否则读 chart-1 token；暗部：darkColor 优先否则 foreground
       const [lr, lg, lb] = lightColor
-        ? cssColorToRgb01(lightColor)
+        ? cssColorToRgb01(lightColor, canvas, [0.85, 0.85, 0.9])
         : resolveToken(canvas, "--color-chart-1", [0.85, 0.85, 0.9]);
       const [dr, dg, db] = darkColor
-        ? cssColorToRgb01(darkColor)
+        ? cssColorToRgb01(darkColor, canvas, [0.85, 0.85, 0.9])
         : resolveToken(canvas, "--color-foreground", [0.1, 0.1, 0.12]);
 
       const program = new Program(gl, {

@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { FaultyTerminalProps } from "./faulty-terminal.types";
 
 // 吸取自 React Bits FaultyTerminal：用 fbm 噪声驱动的"字符雨"点阵 +
@@ -219,30 +220,11 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（各值 0–1）。离屏 1×1 canvas 2D 解析，全格式安全。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从 DOM 元素计算样式读取 chart token（当前主题下的实际值）。
 function resolveTintToken(el: HTMLElement): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue("--color-chart-2").trim();
   if (!raw) return [1, 1, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el);
 }
 
 const DEFAULT_GRID_MUL: [number, number] = [2, 1];
@@ -290,7 +272,7 @@ export function FaultyTerminal({
       // 着色：显式 tint 优先；否则读宿主容器的 --color-chart-2 token。
       const container = canvas.parentElement ?? canvas;
       const [tr, tg, tb] = tint
-        ? cssColorToRgb01(tint)
+        ? cssColorToRgb01(tint, container)
         : resolveTintToken(container as HTMLElement);
 
       const loadStart =

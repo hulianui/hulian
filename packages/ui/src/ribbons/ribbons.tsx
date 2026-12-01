@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { RibbonsProps } from "./ribbons.types";
 
 // 吸取自 React Bits Ribbons：用 ogl Polyline 画多条「弹簧追随鼠标」的飘带，
@@ -83,25 +84,6 @@ void main() {
   gl_FragColor = vec4(uColor, uOpacity * fadeFactor);
 }
 `.trim();
-
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r,g,b]（0–1）：离屏 1×1 canvas 解析任意 CSS 颜色（hex/oklch/rgb/var 计算值）
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.99, 0.56, 0.67]; // 兜底接近原版 #FC8EAC
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.99, 0.56, 0.67];
-  }
-}
 
 // 从容器计算样式取 chart token（挂载时已在 DOM，能拿到当前主题值）
 function resolveChartTokens(el: HTMLElement): string[] {
@@ -189,7 +171,7 @@ export function Ribbons({
         const points: InstanceType<typeof Vec3>[] = [];
         for (let i = 0; i < count; i++) points.push(new Vec3());
 
-        const [r, g, b] = cssColorToRgb01(css);
+        const [r, g, b] = cssColorToRgb01(css, canvas);
         const polyline = new Polyline(gl, {
           points,
           vertex: VERT,

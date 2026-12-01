@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { SideRaysOrigin, SideRaysProps } from "./side-rays.types";
 
 // 吸取自 React Bits SideRays：从屏幕一角（默认右上）发散两束体积感光束，
@@ -111,26 +112,6 @@ function originToFlip(origin: SideRaysOrigin): [number, number] {
   }
 }
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 让浏览器负责所有颜色空间转换，
-// 支持 hex / oklch / rgb / color() / 解析后的 CSS 变量值。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从已挂载的 canvas 计算样式里读 chart token（当前主题真值），失败兜底白。
 function resolveToken(
   canvas: HTMLCanvasElement,
@@ -138,7 +119,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue(token).trim();
   if (!raw) return [1, 1, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas);
 }
 
 /**
@@ -184,10 +165,10 @@ export function SideRays({
 
       // 主/辅色：显式 prop 优先；否则读 canvas 计算样式里的 chart token。
       const [r1, g1, b1] = rayColor1
-        ? cssColorToRgb01(rayColor1)
+        ? cssColorToRgb01(rayColor1, canvas)
         : resolveToken(canvas, "--color-chart-1");
       const [r2, g2, b2] = rayColor2
-        ? cssColorToRgb01(rayColor2)
+        ? cssColorToRgb01(rayColor2, canvas)
         : resolveToken(canvas, "--color-chart-2");
 
       const [flipX, flipY] = originToFlip(origin);

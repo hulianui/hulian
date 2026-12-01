@@ -7,6 +7,7 @@ import {
   bodyHeightPx,
   defaultBodyWidthPx,
   innerScreenPx,
+  phoneChromeHeights,
   resolveDeviceScreen,
   type DeviceKind,
 } from "./device-metrics";
@@ -98,5 +99,37 @@ describe("设备真源 · 边框宽度与组件里的 border 类一致", () => {
     const match = source.match(/border-\[(\d+)px\]/);
     expect(match, `${COMPONENT_FILE[kind]} 里找不到 border-[Npx]`).not.toBeNull();
     expect(Number(match![1])).toBe(DEVICE_METRICS[kind].border);
+  });
+});
+
+describe("手机系统栏安全区高度（#447）", () => {
+  it("竖屏与横屏按开关精确累加 top / bottom / total", () => {
+    expect(phoneChromeHeights("iphone", "portrait")).toEqual({ top: 0, bottom: 0, total: 0 });
+    expect(phoneChromeHeights("iphone", "portrait", { statusBar: true })).toEqual({
+      top: 48,
+      bottom: 0,
+      total: 48,
+    });
+    expect(
+      phoneChromeHeights("iphone", "portrait", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      top: 48,
+      bottom: 20,
+      total: 68,
+    });
+    expect(
+      phoneChromeHeights("android", "portrait", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      top: 44,
+      bottom: 20,
+      total: 64,
+    });
+    expect(
+      phoneChromeHeights("iphone", "landscape", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      top: 28,
+      bottom: 14,
+      total: 42,
+    });
   });
 });

@@ -713,6 +713,10 @@ import {
 | device | "desktop" \| "iphone" \| "android" \| "tablet" \| "watch" \| { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
 | orientation | "portrait" \| "landscape" | "portrait" | 设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效，`"landscape"` 时交换视口宽高并透传给对应设备外壳 |
 | showDeviceFrame | boolean | false | 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳） |
+| statusBar | boolean | false | 手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在顶部渲染系统状态栏，并同步从视口高度扣除状态栏安全区以避让灵动岛/打孔（#447） |
+| statusBarTime | string | "9:41" | 手机系统状态栏时间文案（透传给 `IPhone` / `Android`，#447） |
+| statusBarTone | "auto" \| "light" \| "dark" | "auto" | 手机系统状态栏与 Home Indicator 配色主题（#447） |
+| homeIndicator | boolean | false | 手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在底部渲染 Home Indicator 安全区条，并同步从视口高度扣除指示条高度（#447） |
 | desktopFrame | "safari" \| "chrome" \| "window" \| "none" | "none" | `device="desktop"` 或自由尺寸在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）：复用库内 [Safari](https://hulianui.haloritual.com/zh/components/safari) / [Chrome](https://hulianui.haloritual.com/zh/components/chrome) / [WindowFrame](https://hulianui.haloritual.com/zh/components/window-frame) 并统一参与 `frameScale` 自适应缩放 |
 | frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
 | frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |
@@ -30729,6 +30733,10 @@ import { Android, ANDROID_MODELS } from "@hulianui/ui"
 | model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | `"pixel-9-pro"`(showcase) | 预设机型，决定默认宽度。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。 |
+| statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让打孔摄像头（#447）。 |
+| statusBarTime | `string` | `"9:41"` | 状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。 |
+| statusBarTone | `"auto" \| "light" \| "dark"` | `"auto"` | 状态栏与底部指示条配色主题：`"auto"` 跟随当前页面主题，`"light"` / `"dark"` 强制浅色或深色系统栏（#447）。 |
+| homeIndicator | `boolean` | `false` | 是否在屏幕底部渲染系统手势指示条（Home Indicator）安全区（#447）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots
@@ -30843,6 +30851,10 @@ import { IPhone, IPHONE_MODELS } from "@hulianui/ui"
 | model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | 预设机型，决定默认宽度。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。 |
+| statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让灵动岛（#447）。 |
+| statusBarTime | `string` | `"9:41"` | 状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。 |
+| statusBarTone | `"auto" \| "light" \| "dark"` | `"auto"` | 状态栏与底部指示条配色主题：`"auto"` 跟随当前页面主题，`"light"` / `"dark"` 强制浅色或深色系统栏（#447）。 |
+| homeIndicator | `boolean` | `false` | 是否在屏幕底部渲染系统 Home Indicator 安全区条（#447）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots

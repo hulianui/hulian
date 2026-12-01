@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { LightningProps } from "./lightning.types";
 
 // 吸取自 React Bits Lightning：fbm 噪声扭曲全屏 uv + abs(uv.x) 距离场反比辉光，
@@ -108,26 +109,6 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）。离屏 1×1 canvas 让浏览器负责所有色彩空间转换，
-// 兼容 hex / oklch / rgb / color() / 解析后的 CSS 变量值。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.4, 0.5, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.4, 0.5, 1];
-  }
-}
-
 /**
  * Lightning — fbm 噪声电弧/极光柱 WebGL 背景。
  *
@@ -165,7 +146,7 @@ export function Lightning({
       const gl = renderer.gl;
 
       // 解析主色：显式 color prop 优先；否则用占位（uUseColor=0，shader 走 hue 路径）
-      const [r, g, b] = color ? cssColorToRgb01(color) : [0, 0, 0];
+      const [r, g, b] = color ? cssColorToRgb01(color, canvas, [0.4, 0.5, 1]) : [0, 0, 0];
 
       const program = new Program(gl, {
         vertex: VERT,

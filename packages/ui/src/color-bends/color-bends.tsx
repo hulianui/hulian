@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { ColorBendsProps } from "./color-bends.types";
 
 // 吸取自 React Bits ColorBends：多色 GLSL 流场背景——UV 经旋转/缩放后送入正弦折叠
@@ -135,33 +136,13 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 当解析器，浏览器负责所有色彩空间转换，
-// 安全支持 hex / rgb / oklch / color() / CSS 变量计算值等任意格式。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.5, 0.5, 0.5];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.5, 0.5, 0.5];
-  }
-}
-
 // 不传 colors 时，从 canvas 计算样式读 chart token（当前主题下的真实值）。
 function resolveChartTokens(canvas: HTMLCanvasElement): [number, number, number][] {
   const cs = getComputedStyle(canvas);
   const out: [number, number, number][] = [];
   for (let i = 1; i <= 5; i++) {
     const raw = cs.getPropertyValue(`--color-chart-${i}`).trim();
-    if (raw) out.push(cssColorToRgb01(raw));
+    if (raw) out.push(cssColorToRgb01(raw, canvas, [0.5, 0.5, 0.5]));
   }
   return out.length > 0 ? out : [[0.5, 0.5, 0.5]];
 }
@@ -221,7 +202,7 @@ export function ColorBends({
         ? colors
             .filter(Boolean)
             .slice(0, MAX_COLORS)
-            .map((c) => cssColorToRgb01(c))
+            .map((c) => cssColorToRgb01(c, canvas, [0.5, 0.5, 0.5]))
         : resolveChartTokens(canvas).slice(0, MAX_COLORS)) as [
         number,
         number,

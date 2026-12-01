@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { GridDistortionProps } from "./grid-distortion.types";
 
 // 吸取自 React Bits GridDistortion：用一张 grid×grid 的 DataTexture 记录每格 rg 位移，鼠标移动时
@@ -65,28 +66,11 @@ void main() {
 }
 `.trim();
 
-// CSS 颜色 → [r,g,b] 0..1：用离屏 1×1 canvas 让浏览器解析任意 CSS 颜色（hex/oklch/rgb/var 计算值）。
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.55, 0.55, 0.62];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.55, 0.55, 0.62];
-  }
-}
-
 // 从挂载后的元素读取 --color-chart-1（当前主题下的 token 值）。
 function resolveChartToken(el: HTMLElement): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [0.55, 0.55, 0.62];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, [0.55, 0.55, 0.62]);
 }
 
 /**
@@ -163,7 +147,7 @@ export function GridDistortion({
       // 主色：显式 color 优先，否则读 token（在 setup 时 canvas 已挂载，可拿当前主题值）。
       const parent = (canvas.parentElement as HTMLElement | null) ?? canvas;
       const [r, g, b] = color
-        ? cssColorToRgb01(color)
+        ? cssColorToRgb01(color, parent, [0.55, 0.55, 0.62])
         : resolveChartToken(parent);
 
       const program = new Program(gl, {

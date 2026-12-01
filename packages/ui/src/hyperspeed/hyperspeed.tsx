@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { HyperspeedProps } from "./hyperspeed.types";
 
 // 吸取自 React Bits Hyperspeed：原版用 three.js + postprocessing 渲染一条无尽公路 —
@@ -93,28 +94,11 @@ const FRAG = /* glsl */ `
   }
 `;
 
-// 把任意 CSS 颜色解析成 0..1 sRGB —— 浏览器负责所有色彩空间换算（hex/oklch/rgb/var() 计算值皆可）。
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.5, 0.5, 0.5];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.5, 0.5, 0.5];
-  }
-}
-
 // 读 canvas 计算样式里的 chart token（挂载时 canvas 已在 DOM，能拿到当前主题值）
 function resolveToken(canvas: HTMLCanvasElement, name: string, fb: [number, number, number]) {
   const raw = getComputedStyle(canvas).getPropertyValue(name).trim();
   if (!raw) return fb;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.5, 0.5, 0.5]);
 }
 
 export function Hyperspeed({
@@ -149,10 +133,10 @@ export function Hyperspeed({
 
       // 左右车灯色：显式 prop 优先，否则吃 chart token（chart-4 紫红 / chart-2 青蓝）
       const [lr, lg, lb] = leftColor
-        ? cssColorToRgb01(leftColor)
+        ? cssColorToRgb01(leftColor, canvas, [0.5, 0.5, 0.5])
         : resolveToken(canvas, "--color-chart-4", [0.82, 0.34, 0.75]);
       const [rr, rg, rb] = rightColor
-        ? cssColorToRgb01(rightColor)
+        ? cssColorToRgb01(rightColor, canvas, [0.5, 0.5, 0.5])
         : resolveToken(canvas, "--color-chart-2", [0.01, 0.7, 0.76]);
 
       const program = new Program(gl, {

@@ -40,6 +40,37 @@ describe("resolveViewport", () => {
     expect(resolveViewport("desktop", "landscape")).toEqual({ width: 1280, height: 800 });
     expect(resolveViewport({ width: 500, height: 700 }, "landscape")).toEqual({ width: 500, height: 700 });
   });
+  it("手机外壳开启 statusBar / homeIndicator 时同步扣除安全区高度（#447）", () => {
+    expect(resolveViewport("iphone", "portrait", { statusBar: true })).toEqual({
+      width: 390,
+      height: 844 - 48,
+    });
+    expect(
+      resolveViewport("iphone", "portrait", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      width: 390,
+      height: 844 - 48 - 20,
+    });
+    expect(
+      resolveViewport("android", "portrait", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      width: 412,
+      height: 915 - 44 - 20,
+    });
+    expect(
+      resolveViewport("iphone", "landscape", { statusBar: true, homeIndicator: true }),
+    ).toEqual({
+      width: 844,
+      height: 390 - 28 - 14,
+    });
+    // tablet / desktop 不受手机系统栏扣除影响
+    expect(resolveViewport("tablet", "portrait", { statusBar: true, homeIndicator: true })).toEqual(
+      { width: 834, height: 1112 },
+    );
+    expect(
+      resolveViewport("desktop", "portrait", { statusBar: true, homeIndicator: true }),
+    ).toEqual({ width: 1280, height: 800 });
+  });
 });
 
 describe("resolveFrameKind", () => {

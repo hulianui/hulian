@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { BeamsProps } from "./beams.types";
 
 // 吸取自 React Bits Beams：一束束沿轴流动的体积光柱，由 perlin 噪声扰动起伏 +
@@ -165,28 +166,11 @@ void main() {
 }
 `.trim();
 
-// CSS 颜色 → [r,g,b]（0..1），借离屏 canvas 让浏览器解析任意颜色空间
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从挂载后的 canvas 读取当前主题下的 --color-chart-1
 function resolveChartToken(canvas: HTMLCanvasElement): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [1, 1, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas);
 }
 
 /**
@@ -220,7 +204,7 @@ export function Beams({
       const gl = renderer.gl;
 
       const [r, g, b] = lightColor
-        ? cssColorToRgb01(lightColor)
+        ? cssColorToRgb01(lightColor, canvas)
         : resolveChartToken(canvas);
 
       const program = new Program(gl, {
