@@ -152,3 +152,96 @@ describe("ImageViewer 滚轮缩放（#223）", () => {
     ).toBe(true);
   });
 });
+
+describe("ImageViewer 放大镜（lens）", () => {
+  function mockRect(el: HTMLElement, rect: { left: number; top: number; width: number; height: number }) {
+    vi.spyOn(el, "getBoundingClientRect").mockReturnValue({
+      ...rect,
+      right: rect.left + rect.width,
+      bottom: rect.top + rect.height,
+      x: rect.left,
+      y: rect.top,
+      toJSON: () => ({}),
+    } as DOMRect);
+  }
+
+  it("默认不渲染放大镜按钮；传 lens 开启后悬停大图出现圆形镜片并在离开/切按钮/缩放后收起", () => {
+    const { rerender } = render(
+      <ImageViewer open images={images} index={0} onOpenChange={vi.fn()} onIndexChange={vi.fn()} />,
+    );
+    expect(document.querySelector('[data-slot="image-viewer-lens-toggle"]')).toBeNull();
+
+    rerender(
+      <ImageViewer
+        open
+        lens={{ zoom: 2, size: 160 }}
+        images={images}
+        index={0}
+        onOpenChange={vi.fn()}
+        onIndexChange={vi.fn()}
+      />,
+    );
+    const toggle = document.querySelector<HTMLButtonElement>('[data-slot="image-viewer-lens-toggle"]');
+    expect(toggle).not.toBeNull();
+    expect(toggle?.getAttribute("aria-pressed")).toBe("true");
+
+    const img = stageImg()!;
+    const stage = img.parentElement as HTMLElement;
+    mockRect(stage, { left: 0, top: 60, width: 1000, height: 700 });
+    mockRect(img, { left: 200, top: 160, width: 600, height: 400 });
+
+    fireEvent.load(img);
+    fireEvent.pointerMove(img, { clientX: 500, clientY: 360, pointerType: "mouse" });
+
+    const lens = document.querySelector<HTMLElement>('[data-slot="image-viewer-lens"]');
+    expect(lens).not.toBeNull();
+    expect(lens?.style.width).toBe("160px");
+    expect(lens?.style.left).toBe("420px");
+    expect(lens?.style.top).toBe("220px");
+
+    const zoomedImg = lens?.querySelector("img");
+    expect(zoomedImg?.style.width).toBe("1200px");
+    expect(zoomedImg?.style.left).toBe("-520px");
+    expect(zoomedImg?.style.top).toBe("-320px");
+
+    // 移出图片隐藏镜片
+    fireEvent.pointerLeave(img);
+    expect(document.querySelector('[data-slot="image-viewer-lens"]')).toBeNull();
+
+    // 重新悬停后按 L 键关闭放大镜
+    fireEvent.pointerMove(img, { clientX: 500, clientY: 360, pointerType: "mouse" });
+    expect(document.querySelector('[data-slot="image-viewer-lens"]')).not.toBeNull();
+    fireEvent.keyDown(window, { key: "l" });
+    expect(toggle?.getAttribute("aria-pressed")).toBe("false");
+    expect(document.querySelector('[data-slot="image-viewer-lens"]')).toBeNull();
+  });
+
+  it("defaultEnabled=false 时初始关闭，点击按钮开启后悬停生效", () => {
+    render(
+      <ImageViewer
+        open
+        lens={{ defaultEnabled: false }}
+        images={images}
+        index={0}
+        onOpenChange={vi.fn()}
+        onIndexChange={vi.fn()}
+      />,
+    );
+    const toggle = document.querySelector<HTMLButtonElement>('[data-slot="image-viewer-lens-toggle"]')!;
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+
+    const img = stageImg()!;
+    const stage = img.parentElement as HTMLElement;
+    mockRect(stage, { left: 0, top: 60, width: 1000, height: 700 });
+    mockRect(img, { left: 200, top: 160, width: 600, height: 400 });
+    fireEvent.load(img);
+
+    fireEvent.pointerMove(img, { clientX: 500, clientY: 360, pointerType: "mouse" });
+    expect(document.querySelector('[data-slot="image-viewer-lens"]')).toBeNull();
+
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.pointerMove(img, { clientX: 500, clientY: 360, pointerType: "mouse" });
+    expect(document.querySelector('[data-slot="image-viewer-lens"]')).not.toBeNull();
+  });
+});

@@ -28,6 +28,7 @@ import { ImageViewer } from "@hulianui/ui"
 | open* | `boolean` | - | 受控开关 |
 | images* | `ImageViewerImage[]` | - | 图片数组。`{src, alt?, caption?}` |
 | index* | `number` | - | 受控当前页（组件不自管，翻页/点缩略图都回调出去） |
+| lens | `boolean \| ImageViewerLensConfig` | `false` | 开启预览大图内的悬停圆形放大镜（1x 视图下生效，支持顶部按钮或按 `L` 键切换；可配 `{ zoom?: number; size?: number; defaultEnabled?: boolean }`） |
 | className | `string` | - | 面板类名 |
 
 ## Events

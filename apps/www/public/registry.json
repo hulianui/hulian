@@ -9719,7 +9719,8 @@
         ],
         "types": [
           "ImageViewerProps",
-          "ImageViewerImage"
+          "ImageViewerImage",
+          "ImageViewerLensConfig"
         ],
         "group": "info",
         "tags": [],
