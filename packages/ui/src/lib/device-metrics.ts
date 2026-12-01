@@ -12,6 +12,8 @@
 // 解法：只声明**内屏逻辑分辨率 + 边框宽度**这两个物理量，机身尺寸一律由它们推导。
 // 这样「内屏比例 == 视口比例」就不是需要维护的巧合，而是算出来的恒等式。
 
+export type DeviceOrientation = "portrait" | "landscape";
+
 export interface DeviceMetrics {
   /**
    * 内屏逻辑分辨率（CSS px），同时也是 PreviewSandbox 的视口尺寸。
@@ -35,8 +37,18 @@ export type DeviceKind = keyof typeof DEVICE_METRICS;
 
 export const DEVICE_KINDS = Object.keys(DEVICE_METRICS) as DeviceKind[];
 
+/** 按方向取内屏逻辑尺寸：`landscape` 时交换宽与高（#437）。 */
+export function resolveDeviceScreen(
+  metrics: DeviceMetrics,
+  orientation: DeviceOrientation = "portrait",
+): { width: number; height: number } {
+  return orientation === "landscape"
+    ? { width: metrics.screen.height, height: metrics.screen.width }
+    : metrics.screen;
+}
+
 /**
- * 由机身宽度反推机身高度，使内屏比例严格等于 `screen` 的比例。
+ * 由机身宽度反推机身高度，使内屏比例严格等于 `screen`（按方向翻转后）的比例。
  *
  * 为什么不用 `aspectRatio`：边框是**固定 px**而内屏随宽度缩放，所以机身比例并不是常数
  * ——同一台设备画成 280px 宽和 360px 宽，机身比例不一样。写死一个 aspectRatio 就必然
@@ -44,17 +56,39 @@ export const DEVICE_KINDS = Object.keys(DEVICE_METRICS) as DeviceKind[];
  *
  * 机身宽度小于两条边框时内屏会退化为 0，此处夹到 0 而不是让它变负数。
  */
-export function bodyHeightPx(metrics: DeviceMetrics, bodyWidth: number): number {
-  const { screen, border } = metrics;
+export function bodyHeightPx(
+  metrics: DeviceMetrics,
+  bodyWidth: number,
+  orientation: DeviceOrientation = "portrait",
+): number {
+  const screen = resolveDeviceScreen(metrics, orientation);
+  const { border } = metrics;
   const innerWidth = Math.max(0, bodyWidth - border * 2);
   return innerWidth * (screen.height / screen.width) + border * 2;
+}
+
+/**
+ * 未显式传 `width` 时的默认机身宽度：
+ * - `portrait` 直接用竖屏默认宽度；
+ * - `landscape` 等价于把同一台竖屏设备旋转 90°（宽 = 竖屏高度），避免横屏整机被压成半大缩略图（#437）。
+ */
+export function defaultBodyWidthPx(
+  metrics: DeviceMetrics,
+  orientation: DeviceOrientation = "portrait",
+  portraitWidth: number = metrics.defaultWidth,
+): number {
+  return orientation === "landscape"
+    ? Math.round(bodyHeightPx(metrics, portraitWidth, "portrait"))
+    : portraitWidth;
 }
 
 /** 内屏尺寸（px）——给需要按真实内屏排版的消费方用，同样由机身宽度推导。 */
 export function innerScreenPx(
   metrics: DeviceMetrics,
   bodyWidth: number,
+  orientation: DeviceOrientation = "portrait",
 ): { width: number; height: number } {
+  const screen = resolveDeviceScreen(metrics, orientation);
   const innerWidth = Math.max(0, bodyWidth - metrics.border * 2);
-  return { width: innerWidth, height: innerWidth * (metrics.screen.height / metrics.screen.width) };
+  return { width: innerWidth, height: innerWidth * (screen.height / screen.width) };
 }

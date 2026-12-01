@@ -1,7 +1,9 @@
+import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";
 import { PreviewSandbox } from "./preview-sandbox";
 import { PREVIEW_SANDBOX_MESSAGE_KEY } from "./preview-sandbox-bridge";
+import type { PreviewSandboxApi } from "./preview-sandbox.types";
 
 const HTML = "<html><head></head><body><h1>hello</h1></body></html>";
 
@@ -243,5 +245,182 @@ describe("PreviewSandbox · 设备外框", () => {
     const { container } = render(<PreviewSandbox code={HTML} device="iphone" />);
     await settle();
     expect(container.querySelector('div[style*="aspect-ratio"]')).toBeNull();
+  });
+
+  it("desktop + showDeviceFrame + desktopFrame=\"safari\" / \"chrome\" / \"window\" 套对应桌面外壳且不告警（#436）", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { container, getByText, rerender } = render(
+      <PreviewSandbox
+        code={HTML}
+        device="desktop"
+        showDeviceFrame
+        desktopFrame="safari"
+        frameUrl="demo.example.com"
+        frameHeaderExtra={<span>操作</span>}
+      />,
+    );
+    await settle();
+    expect(container.querySelector('[data-desktop-frame="safari"]')).toBeTruthy();
+    expect(getByText("demo.example.com")).toBeTruthy();
+    expect(getByText("操作")).toBeTruthy();
+    expect(warn).not.toHaveBeenCalled();
+
+    rerender(
+      <PreviewSandbox
+        code={HTML}
+        device={{ width: 1440, height: 900 }}
+        showDeviceFrame
+        desktopFrame="chrome"
+        frameUrl="proto.hulian.design"
+        frameTitle="首页原型"
+      />,
+    );
+    await settle();
+    expect(container.querySelector('[data-desktop-frame="chrome"]')).toBeTruthy();
+    expect(getByText("首页原型")).toBeTruthy();
+    expect(getByText("proto.hulian.design")).toBeTruthy();
+
+    rerender(
+      <PreviewSandbox
+        code={HTML}
+        device="desktop"
+        showDeviceFrame
+        desktopFrame="window"
+        frameTitle="预览窗口"
+        frameHeaderExtra={<button type="button">刷新</button>}
+      />,
+    );
+    await settle();
+    expect(container.querySelector('[data-desktop-frame="window"]')).toBeTruthy();
+    expect(getByText("预览窗口")).toBeTruthy();
+    expect(getByText("刷新")).toBeTruthy();
+  });
+
+  it("orientation=\"landscape\" 翻转视口尺寸并透传给 Tablet / IPhone / Android 外壳（#437）", async () => {
+    const { container } = render(
+      <PreviewSandbox code={HTML} device="tablet" orientation="landscape" showDeviceFrame />,
+    );
+    await settle();
+    const deviceFrame = container.querySelector('[data-orientation="landscape"]') as HTMLElement;
+    expect(deviceFrame).toBeTruthy();
+    expect(Number.parseFloat(deviceFrame.style.width)).toBeGreaterThan(
+      Number.parseFloat(deviceFrame.style.height),
+    );
+    const stage = frameOf(container).parentElement as HTMLElement;
+    expect(stage.style.width).toBe("1112px");
+    expect(stage.style.height).toBe("834px");
+  });
+});
+
+describe("PreviewSandbox · src 模式与 apiRef（#435）", () => {
+  it("src 模式渲染 <iframe src>，透传 allow / referrerPolicy，触发 onLoadingChange 与 onReady", async () => {
+    const onReady = vi.fn();
+    const onLoadingChange = vi.fn();
+    const { container } = render(
+      <PreviewSandbox
+        src="https://example.com/prototype/index.html"
+        allow="clipboard-write; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        onReady={onReady}
+        onLoadingChange={onLoadingChange}
+      />,
+    );
+    const frame = frameOf(container);
+    expect(frame.getAttribute("src")).toBe("https://example.com/prototype/index.html");
+    expect(frame.getAttribute("srcdoc")).toBeNull();
+    expect(frame.getAttribute("allow")).toBe("clipboard-write; fullscreen");
+    expect(frame.getAttribute("referrerpolicy")).toBe("strict-origin-when-cross-origin");
+    expect(onLoadingChange).toHaveBeenCalledWith(true);
+
+    fireEvent.load(frame);
+    expect(onReady).toHaveBeenCalledTimes(1);
+    expect(onLoadingChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it("src 模式下 desktopFrame 未显式传 frameUrl 时自动回退显示 src", () => {
+    const { getByText } = render(
+      <PreviewSandbox
+        src="https://proto.example.com/v1"
+        device="desktop"
+        showDeviceFrame
+        desktopFrame="safari"
+      />,
+    );
+    expect(getByText("https://proto.example.com/v1")).toBeTruthy();
+  });
+
+  it("apiRef.current.reload() 在 code / src / children 三种模式下均可命令式重载", async () => {
+    // 1) code 模式：递增 reloadNonce 重载 srcDoc
+    const codeApi = createRef<PreviewSandboxApi | null>();
+    const codeView = render(<PreviewSandbox code={HTML} apiRef={codeApi} />);
+    await settle();
+    const srcDocBefore = frameOf(codeView.container).getAttribute("srcdoc");
+    act(() => {
+      codeApi.current?.reload();
+    });
+    expect(frameOf(codeView.container).getAttribute("srcdoc")).not.toBe(srcDocBefore);
+
+    // 2) src 模式：重建 iframe 重载外部 URL 并进入 loading
+    const srcApi = createRef<PreviewSandboxApi | null>();
+    const onLoadingChange = vi.fn();
+    const srcView = render(
+      <PreviewSandbox
+        src="https://example.com/app"
+        apiRef={srcApi}
+        onLoadingChange={onLoadingChange}
+      />,
+    );
+    const iframeBefore = frameOf(srcView.container);
+    fireEvent.load(iframeBefore);
+    expect(onLoadingChange).toHaveBeenLastCalledWith(false);
+    act(() => {
+      srcApi.current?.reload();
+    });
+    expect(frameOf(srcView.container)).not.toBe(iframeBefore);
+    expect(onLoadingChange).toHaveBeenLastCalledWith(true);
+
+    // 3) children 模式：重置错误边界并再次触发 onReady
+    const childApi = createRef<PreviewSandboxApi | null>();
+    const onReady = vi.fn();
+    render(
+      <PreviewSandbox apiRef={childApi} onReady={onReady}>
+        <p>hello</p>
+      </PreviewSandbox>,
+    );
+    expect(onReady).toHaveBeenCalledTimes(1);
+    act(() => {
+      childApi.current?.reload();
+    });
+    expect(onReady).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("PreviewSandbox · 无设备框浮层阴影 elevated / stageClassName（#439）", () => {
+  it("showDeviceFrame={false} + elevated 给视口舞台自身加圆角、描边与悬浮阴影", async () => {
+    const { container, rerender } = render(
+      <PreviewSandbox code={HTML} device="iphone" showDeviceFrame={false} elevated />,
+    );
+    await settle();
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(stage.className).toContain("rounded-2xl");
+    expect(stage.className).toContain("border-border");
+    expect(stage.className).toContain("bg-surface");
+    expect(stage.className).toContain("shadow-2xl");
+
+    // 切回带设备外框模式时自动静默，不叠加双重边框与阴影
+    rerender(<PreviewSandbox code={HTML} device="iphone" showDeviceFrame elevated />);
+    const framedStage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(framedStage.className).not.toContain("shadow-2xl");
+    expect(framedStage.className).not.toContain("border-border");
+  });
+
+  it("stageClassName 直接落到内部缩放视口矩形上", async () => {
+    const { container } = render(
+      <PreviewSandbox code={HTML} device="iphone" stageClassName="ring-1 ring-border" />,
+    );
+    await settle();
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(stage.className).toContain("ring-1");
+    expect(stage.className).toContain("ring-border");
   });
 });

@@ -474,11 +474,14 @@
         "https://hulianui.haloritual.com/zh/r/alert.json",
         "https://hulianui.haloritual.com/zh/r/android.json",
         "https://hulianui.haloritual.com/zh/r/button.json",
+        "https://hulianui.haloritual.com/zh/r/chrome.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
         "https://hulianui.haloritual.com/zh/r/iphone.json",
         "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/safari.json",
         "https://hulianui.haloritual.com/zh/r/tablet.json",
-        "https://hulianui.haloritual.com/zh/r/watch.json"
+        "https://hulianui.haloritual.com/zh/r/watch.json",
+        "https://hulianui.haloritual.com/zh/r/window-frame.json"
       ],
       "meta": {
         "import": "import { PreviewSandbox, PREVIEW_SANDBOX_SAME_ORIGIN_SANDBOX, bootstrapScript, buildSrcDoc, normalizeIframeMessage, normalizeReactError, PREVIEW_SANDBOX_DEFAULT_SANDBOX, PREVIEW_SANDBOX_MESSAGE_KEY, computePreviewScale, PREVIEW_SANDBOX_DEVICES, resolveFrameKind, resolveViewport } from \"@hulianui/ui\"",
@@ -499,6 +502,8 @@
         "types": [
           "BuildSrcDocOptions",
           "PreviewScaleInput",
+          "PreviewSandboxApi",
+          "PreviewSandboxDesktopFrame",
           "PreviewSandboxDevice",
           "PreviewSandboxDeviceProp",
           "PreviewSandboxError",
@@ -506,7 +511,8 @@
           "PreviewSandboxErrorSource",
           "PreviewSandboxFrameKind",
           "PreviewSandboxProps",
-          "PreviewSandboxViewport"
+          "PreviewSandboxViewport",
+          "DeviceOrientation"
         ],
         "group": "container",
         "tags": [],
@@ -4299,6 +4305,7 @@
         "class-variance-authority"
       ],
       "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/config.json",
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
@@ -4749,6 +4756,7 @@
           "LoginForm"
         ],
         "types": [
+          "LoginFormMode",
           "LoginFormProps",
           "LoginValues",
           "LoginFormRules",
@@ -6300,7 +6308,9 @@
         ],
         "types": [
           "SegmentedProps",
-          "SegmentedItem"
+          "SegmentedItem",
+          "SegmentedTone",
+          "SegmentedIndicator"
         ],
         "group": "basic",
         "tags": [],
@@ -14961,7 +14971,11 @@
           "TabsProps",
           "TabsListProps",
           "TabsTabProps",
-          "TabsPanelProps"
+          "TabsPanelProps",
+          "TabsSize",
+          "TabsTone",
+          "TabsShape",
+          "TabsIndicator"
         ],
         "group": "inpage",
         "tags": [],

@@ -1,7 +1,8 @@
 "use client";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { cva } from "class-variance-authority";
-import { forwardRef } from "react";
+import { forwardRef, useState } from "react";
+import { useComponentLocale } from "../config/locale-context";
 import { cn } from "../lib/cn";
 import type { InputProps } from "./input.types";
 
@@ -59,18 +60,82 @@ export const inputShellVariants = cva(
   },
 );
 
+/** 密码显隐切换按钮：仅在 `passwordToggle && type === "password"` 时挂载，避免普通 Input 触发无用的 locale 读取。 */
+function PasswordToggleButton({
+  visible,
+  disabled,
+  onToggle,
+}: {
+  visible: boolean;
+  disabled?: boolean;
+  onToggle: () => void;
+}) {
+  const labels = useComponentLocale().input ?? {
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
+  };
+  return (
+    <button
+      type="button"
+      data-slot="input-password-toggle"
+      disabled={disabled}
+      aria-label={visible ? labels.hidePassword : labels.showPassword}
+      aria-pressed={visible}
+      onClick={onToggle}
+      className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none"
+    >
+      {visible ? (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4"
+          aria-hidden="true"
+        >
+          <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" />
+          <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+          <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+          <path d="m2 2 20 20" />
+        </svg>
+      ) : (
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-4"
+          aria-hidden="true"
+        >
+          <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 // ref 转发到真正的 <input>（不是外壳 span）：focus()/select()/取 .value、以及 react-hook-form
 // 的 register() 都指望拿到原生控件。此前不转发，消费方只能「受控值 + 包一层容器查询 DOM」绕。
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, size, variant, invalid, prefix, suffix, value, ...props },
+  { className, size, variant, invalid, passwordToggle, type, prefix, suffix, value, ...props },
   ref,
 ) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const canTogglePassword = Boolean(passwordToggle) && type === "password";
+  const resolvedType = canTogglePassword ? (passwordVisible ? "text" : "password") : type;
+
   return (
     <span className={cn(inputShellVariants({ size, variant }), className)}>
       {prefix != null && <span className="shrink-0 text-muted-foreground">{prefix}</span>}
       <BaseInput
         ref={ref}
         {...props}
+        type={resolvedType}
         // null 当空串（#220）。`useForm` 的 `register().value` 现在会把 `null` 原样给出来
         // （它是「显式清空」这个业务值，不能塌成 ""），而文档推荐的绑法正是把它直接交给本组件。
         // 原生 `<input value={null}>` 会被 React 判成非受控并打告警，故在这里收口。
@@ -79,6 +144,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {...(invalid && { "data-invalid": "", "aria-invalid": true })}
         className="w-full bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
       />
+      {canTogglePassword && (
+        <PasswordToggleButton
+          visible={passwordVisible}
+          disabled={props.disabled}
+          onToggle={() => setPasswordVisible((v) => !v)}
+        />
+      )}
       {suffix != null && <span className="shrink-0 text-muted-foreground">{suffix}</span>}
     </span>
   );

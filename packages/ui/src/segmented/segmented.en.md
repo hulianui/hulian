@@ -33,7 +33,9 @@ import { Segmented } from "@hulianui/ui"
 | disabled | `boolean` | `false` | Whether to disable the entire control. |
 | size | `"sm"\|"md"` | `"md"` | Visual size. |
 | shape | `"rounded"\|"pill"` | `"rounded"` | `rounded` matches the control radius; `pill` makes the track, slider, and segments fully rounded (navbars, marketing pages). |
-| tone | `"brand"\|"success"\|"warning"\|"danger"\|"neutral"` | `"brand"` | Semantic colour of the selected segment. Only the label is coloured; the slider stays a white pill. The default is `brand`, matching both the values and the default of `tone` on `TabsList` in [Tabs](../tabs/tabs.md). Pass `neutral` for the earlier neutral selected state (`text-foreground`). |
+| tone | `"brand"\|"success"\|"warning"\|"danger"\|"neutral"` | `"brand"` | Semantic colour of the selected segment. Tints the active label under `indicator="text"` or the leading 6px dot under `indicator="dot"`; the slider stays a white pill. The default is `brand`, matching `TabsList` in [Tabs](../tabs/tabs.md). Pass `neutral` for the earlier neutral selected state (`text-foreground`). |
+| indicator | `"text"\|"dot"` | `"text"` | Active indicator mode shared with [Tabs](../tabs/tabs.md) (#434). `text` tints the active label; `dot` keeps the active label high-contrast (`text-foreground font-semibold`) with a leading 6px `tone` dot and dims inactive labels to `text-muted-foreground`. |
+| equalWidth | `boolean` | `true` | Whether segments share equal width via grid tracks. Set `false` for content-sized segments (`inline-flex`), useful when short and long labels sit inline next to a search input (#434). |
 | className | `string` | - | Additional class name for the root element. |
 | aria-label | `string` | - | Accessible label for the control when no visible title is present. |
 

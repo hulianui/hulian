@@ -28,7 +28,8 @@ import { IPhone, IPHONE_MODELS } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | 预设机型，决定默认宽度。 |
-| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。 |
+| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots

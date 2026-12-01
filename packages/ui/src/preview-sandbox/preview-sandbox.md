@@ -45,14 +45,25 @@ import {
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| code | string | - | iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 iframe 模式 |
-| children | ReactNode | - | 同文档模式内容：直接渲染的 React 子树。`code` 存在时被忽略 |
-| device | "desktop" ｜ "iphone" ｜ "android" ｜ "tablet" ｜ { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
-| showDeviceFrame | boolean | false | 是否套设备外框（仅三个机型档位有外框，desktop / 自由尺寸无效并开发期告警） |
-| frameWidth | number | - | 设备外框机身宽度 px；不传用对应外框组件的默认宽度 |
+| code | string | - | iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 `srcDoc` iframe 模式 |
+| src | string | - | 外部或本地托管 URL 模式（`<iframe src={src} />`，#435）：适合多文件静态原型包与在线链接。与 `code` / `children` 互斥，优先级 `code` > `src` > `children` |
+| children | ReactNode | - | 同文档模式内容：直接渲染的 React 子树。`code` 或 `src` 存在时被忽略 |
+| device | "desktop" ｜ "iphone" ｜ "android" ｜ "tablet" ｜ "watch" ｜ { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
+| orientation | "portrait" ｜ "landscape" | "portrait" | 设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效，`"landscape"` 时交换视口宽高并透传给对应设备外壳 |
+| showDeviceFrame | boolean | false | 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳） |
+| desktopFrame | "safari" ｜ "chrome" ｜ "window" ｜ "none" | "none" | `device="desktop"` 或自由尺寸在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）：复用库内 [Safari](../safari/safari.md) / [Chrome](../chrome/chrome.md) / [WindowFrame](../window-frame/window-frame.md) 并统一参与 `frameScale` 自适应缩放 |
+| frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
+| frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |
+| frameHeaderExtra | ReactNode | - | 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`） |
+| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度 |
+| elevated | boolean | false | 无设备框模式下给内部视口舞台矩形附加圆角、描边、底色与悬浮阴影（`rounded-2xl border border-border bg-surface shadow-2xl`），套用设备外框或桌面外壳时自动静默（#439） |
+| stageClassName | string | - | 内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439） |
 | scale | "fit" ｜ number | "fit" | 内容缩放。`fit` 等比缩到装得下且**不放大**；给数字则原样使用 |
 | sandbox | string | "allow-scripts" | iframe 的 `sandbox` 属性（默认不给 `allow-same-origin`，取舍见「禁忌 / 坑」） |
-| instrument | boolean | true | 是否注入错误转发引导脚本。关掉后 iframe 内的运行时错误收不到 |
+| allow | string | - | iframe 的 Permissions Policy `allow` 属性（如 `"clipboard-write; fullscreen"`，#435） |
+| referrerPolicy | HTMLAttributeReferrerPolicy | "no-referrer" | iframe 的 `referrerPolicy` 属性（#435） |
+| instrument | boolean | true | 是否注入错误转发引导脚本（仅 `code` 模式生效）。关掉后 iframe 内的运行时错误收不到 |
+| apiRef | MutableRefObject<PreviewSandboxApi \| null> | - | 命令式控制句柄，暴露 `reload()` 方法（`code` 重载 srcDoc、`src` 重载 iframe、`children` 重置错误边界，#435） |
 | title | string | 取自 locale | iframe 的无障碍名称；不传则跟随 ConfigProvider（内置中文兜底「预览沙箱」） |
 | errorTitle | string | 取自 locale | 内置错误态标题；不传则跟随 ConfigProvider（内置中文兜底「预览渲染失败」） |
 | retryLabel | string | 取自 locale | 重试按钮文案；不传则跟随 ConfigProvider（内置中文兜底「重试」） |

@@ -1,4 +1,9 @@
-import { DEVICE_KINDS, DEVICE_METRICS, type DeviceKind } from "../lib/device-metrics";
+import {
+  DEVICE_KINDS,
+  DEVICE_METRICS,
+  type DeviceKind,
+  type DeviceOrientation,
+} from "../lib/device-metrics";
 import type {
   PreviewSandboxDevice,
   PreviewSandboxDeviceProp,
@@ -31,20 +36,31 @@ const FRAME_KINDS = Object.fromEntries(DEVICE_KINDS.map((kind) => [kind, true]))
   true
 >;
 
+/** 支持横竖屏翻转的内置机型（watch 为手表表盘不参与横竖屏旋转，#437）。 */
+const ORIENTABLE_DEVICES: ReadonlySet<string> = new Set<DeviceKind>(["iphone", "android", "tablet"]);
+
 function positiveInt(value: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.max(1, Math.round(value));
 }
 
-/** device prop → 视口尺寸。自由尺寸会取整并夹到 ≥1（0 或负数会让 scale 计算退化成 Infinity）。 */
-export function resolveViewport(device: PreviewSandboxDeviceProp | undefined): PreviewSandboxViewport {
+/** device prop + orientation → 视口尺寸。自由尺寸会取整并夹到 ≥1（0 或负数会让 scale 计算退化成 Infinity）。 */
+export function resolveViewport(
+  device: PreviewSandboxDeviceProp | undefined,
+  orientation: DeviceOrientation = "portrait",
+): PreviewSandboxViewport {
   if (device && typeof device === "object") {
     return {
       width: positiveInt(device.width, PREVIEW_SANDBOX_DEVICES.desktop.width),
       height: positiveInt(device.height, PREVIEW_SANDBOX_DEVICES.desktop.height),
     };
   }
-  return PREVIEW_SANDBOX_DEVICES[device ?? "desktop"] ?? PREVIEW_SANDBOX_DEVICES.desktop;
+  const key = device ?? "desktop";
+  const base = PREVIEW_SANDBOX_DEVICES[key] ?? PREVIEW_SANDBOX_DEVICES.desktop;
+  if (orientation === "landscape" && ORIENTABLE_DEVICES.has(key)) {
+    return { width: base.height, height: base.width };
+  }
+  return base;
 }
 
 /** device prop → 设备外框类型；desktop 与自由尺寸没有对应机型外框，返回 null。 */

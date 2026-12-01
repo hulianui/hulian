@@ -28,7 +28,8 @@ Inherited from `ComponentPropsWithoutRef<"div">`. `IPHONE_MODELS` Export modelâ†
 | Name | Type | Default | Description |
 |------|------|------|------|
 | model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | Default model, determines the default width. |
-| width | `number` | model default, if there is no model, `280` | Device width (px), when passed in explicitly, it takes precedence over model. |
+| width | `number` | model default, if there is no model, `280` | Device width (px); takes precedence over model. In landscape, defaults to the 90-degree rotated portrait width. |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | Device orientation; `landscape` swaps inner screen dimensions and moves the Dynamic Island to the left edge center (#437). |
 | imageSrc | `string` | - | Screen content image address, taking precedence over children. |
 
 ## Slots

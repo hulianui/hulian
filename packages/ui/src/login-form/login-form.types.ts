@@ -7,6 +7,13 @@ export interface LoginValues {
   remember: boolean;
 }
 
+/**
+ * 表单认证模式（#438）：
+ * - `credentials`：标准账号 + 密码登录（默认）；
+ * - `password-only`：仅密码门禁模式，隐藏账号输入框并跳过 `username` 必填校验（如客户凭访问密码解锁原型/分享文档）。
+ */
+export type LoginFormMode = "credentials" | "password-only";
+
 /** 字段级校验规则（沿用 useForm / Form 的 FormRule 形状）。内置必填规则始终先跑，这里的规则在其后追加。 */
 export interface LoginFormRules {
   username?: FormRule[];
@@ -46,6 +53,17 @@ export interface LoginFormProps {
   onFinish?: (values: LoginValues) => void | Promise<void>;
   /** 外部 loading 覆盖（如父层托管提交态）。 */
   loading?: boolean;
+  /** 认证模式：`credentials`（账号+密码，默认）或 `password-only`（仅密码门禁，#438）。@default "credentials" */
+  mode?: LoginFormMode;
+  /** 显式控制是否显示账号字段；传入时优先于 `mode`，隐藏时同步跳过 `username` 必填校验（#438）。 */
+  showUsername?: boolean;
+  /** 提交按钮文案，覆盖 locale 默认的「登录」（如「验证并查看」「解锁」，#438）。 */
+  submitLabel?: ReactNode;
+  /**
+   * 密码框是否内置显隐明文切换按钮（#438）。
+   * 未显式传入时，只要未通过 `fields.password.suffix` 自定义后缀就默认开启；传 `false` 可关闭。
+   */
+  passwordToggle?: boolean;
   /** 显示「记住我」，默认 true。 */
   showRemember?: boolean;
   /**

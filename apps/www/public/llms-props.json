@@ -552,6 +552,10 @@
       "success",
       "command"
     ],
+    "LoginFormMode": [
+      "credentials",
+      "password-only"
+    ],
     "MathFieldKeyboardPolicy": [
       "auto",
       "manual",
@@ -697,6 +701,12 @@
     "PresenterTimerMode": [
       "elapsed",
       "countdown"
+    ],
+    "PreviewSandboxDesktopFrame": [
+      "safari",
+      "chrome",
+      "window",
+      "none"
     ],
     "PreviewSandboxErrorSource": [
       "iframe",
@@ -864,6 +874,10 @@
       "warning",
       "danger",
       "neutral"
+    ],
+    "SegmentedIndicator": [
+      "text",
+      "dot"
     ],
     "SelectSize": [
       "xs",
@@ -1081,6 +1095,14 @@
       "warning",
       "danger",
       "neutral"
+    ],
+    "TabsShape": [
+      "rounded",
+      "pill"
+    ],
+    "TabsIndicator": [
+      "text",
+      "dot"
     ],
     "TagTone": [
       "neutral",
@@ -3127,6 +3149,8 @@
       "types": [
         "BuildSrcDocOptions",
         "PreviewScaleInput",
+        "PreviewSandboxApi",
+        "PreviewSandboxDesktopFrame",
         "PreviewSandboxDevice",
         "PreviewSandboxDeviceProp",
         "PreviewSandboxError",
@@ -3134,7 +3158,8 @@
         "PreviewSandboxErrorSource",
         "PreviewSandboxFrameKind",
         "PreviewSandboxProps",
-        "PreviewSandboxViewport"
+        "PreviewSandboxViewport",
+        "DeviceOrientation"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/preview-sandbox/preview-sandbox.md",
       "props": [
@@ -3144,7 +3169,15 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 iframe 模式"
+          "description": "iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 `srcDoc` iframe 模式"
+        },
+        {
+          "name": "src",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外部或本地托管 URL 模式（`<iframe src={src} />`，#435）：适合多文件静态原型包与在线链接。与 `code` / `children` 互斥，优先级 `code` > `src` > `children`"
         },
         {
           "name": "children",
@@ -3152,22 +3185,36 @@
           "kind": "node",
           "type": "ReactNode",
           "default": null,
-          "description": "同文档模式内容：直接渲染的 React 子树。`code` 存在时被忽略"
+          "description": "同文档模式内容：直接渲染的 React 子树。`code` 或 `src` 存在时被忽略"
         },
         {
           "name": "device",
           "required": false,
           "kind": "union",
-          "type": "\"desktop\" | \"iphone\" | \"android\" | \"tablet\" | { width, height }",
+          "type": "\"desktop\" | \"iphone\" | \"android\" | \"tablet\" | \"watch\" | { width, height }",
           "values": [
             "desktop",
             "iphone",
             "android",
-            "tablet"
+            "tablet",
+            "watch"
           ],
           "valueType": "string",
           "default": "\"desktop\"",
           "description": "预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它）"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "kind": "enum",
+          "type": "\"portrait\" | \"landscape\"",
+          "values": [
+            "portrait",
+            "landscape"
+          ],
+          "valueType": "string",
+          "default": "\"portrait\"",
+          "description": "设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效，`\"landscape\"` 时交换视口宽高并透传给对应设备外壳"
         },
         {
           "name": "showDeviceFrame",
@@ -3175,7 +3222,46 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "false",
-          "description": "是否套设备外框（仅三个机型档位有外框，desktop / 自由尺寸无效并开发期告警）"
+          "description": "是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳）"
+        },
+        {
+          "name": "desktopFrame",
+          "required": false,
+          "kind": "enum",
+          "type": "\"safari\" | \"chrome\" | \"window\" | \"none\"",
+          "values": [
+            "safari",
+            "chrome",
+            "window",
+            "none"
+          ],
+          "valueType": "string",
+          "default": "\"none\"",
+          "description": "`device=\"desktop\"` 或自由尺寸在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）：复用库内 [Safari](../safari/safari.md) / [Chrome](../chrome/chrome.md) / [WindowFrame](../window-frame/window-frame.md) 并统一参与 `frameScale` 自适应缩放"
+        },
+        {
+          "name": "frameUrl",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src`"
+        },
+        {
+          "name": "frameTitle",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串）"
+        },
+        {
+          "name": "frameHeaderExtra",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`）"
         },
         {
           "name": "frameWidth",
@@ -3183,7 +3269,23 @@
           "kind": "number",
           "type": "number",
           "default": null,
-          "description": "设备外框机身宽度 px；不传用对应外框组件的默认宽度"
+          "description": "设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度"
+        },
+        {
+          "name": "elevated",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "无设备框模式下给内部视口舞台矩形附加圆角、描边、底色与悬浮阴影（`rounded-2xl border border-border bg-surface shadow-2xl`），套用设备外框或桌面外壳时自动静默（#439）"
+        },
+        {
+          "name": "stageClassName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439）"
         },
         {
           "name": "scale",
@@ -3206,12 +3308,36 @@
           "description": "iframe 的 `sandbox` 属性（默认不给 `allow-same-origin`，取舍见「禁忌 / 坑」）"
         },
         {
+          "name": "allow",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "iframe 的 Permissions Policy `allow` 属性（如 `\"clipboard-write; fullscreen\"`，#435）"
+        },
+        {
+          "name": "referrerPolicy",
+          "required": false,
+          "kind": "other",
+          "type": "HTMLAttributeReferrerPolicy",
+          "default": "\"no-referrer\"",
+          "description": "iframe 的 `referrerPolicy` 属性（#435）"
+        },
+        {
           "name": "instrument",
           "required": false,
           "kind": "boolean",
           "type": "boolean",
           "default": "true",
-          "description": "是否注入错误转发引导脚本。关掉后 iframe 内的运行时错误收不到"
+          "description": "是否注入错误转发引导脚本（仅 `code` 模式生效）。关掉后 iframe 内的运行时错误收不到"
+        },
+        {
+          "name": "apiRef",
+          "required": false,
+          "kind": "other",
+          "type": "MutableRefObject<PreviewSandboxApi | null>",
+          "default": null,
+          "description": "命令式控制句柄，暴露 `reload()` 方法（`code` 重载 srcDoc、`src` 重载 iframe、`children` 重置错误边界，#435）"
         },
         {
           "name": "title",
@@ -10407,6 +10533,14 @@
           "description": "独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传"
         },
         {
+          "name": "passwordToggle",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "`type=\"password\"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438）"
+        },
+        {
           "name": "disabled",
           "required": false,
           "kind": "boolean",
@@ -11350,6 +11484,7 @@
         "LoginForm"
       ],
       "types": [
+        "LoginFormMode",
         "LoginFormProps",
         "LoginValues",
         "LoginFormRules",
@@ -11358,6 +11493,43 @@
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/login-form/login-form.md",
       "props": [
+        {
+          "name": "mode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"credentials\" | \"password-only\"",
+          "values": [
+            "credentials",
+            "password-only"
+          ],
+          "valueType": "string",
+          "default": "\"credentials\"",
+          "description": "认证模式：`password-only` 隐藏账号输入框并跳过 `username` 必填校验，适合仅密码门禁场景（#438）"
+        },
+        {
+          "name": "showUsername",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "跟随 `mode`",
+          "description": "显式控制是否显示账号字段；传入时优先于 `mode`，隐藏时同步跳过 `username` 必填校验（#438）"
+        },
+        {
+          "name": "submitLabel",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": "取自 locale",
+          "description": "提交按钮文案，覆盖 locale 默认的「登录」（如「验证并查看」「解锁」，#438）"
+        },
+        {
+          "name": "passwordToggle",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "未传自定义密码后缀时为 `true`",
+          "description": "密码框是否内置显隐明文切换按钮（带无障碍 `aria-label`）；传 `false` 可关闭（#438）"
+        },
         {
           "name": "loading",
           "required": false,
@@ -14894,7 +15066,9 @@
       ],
       "types": [
         "SegmentedProps",
-        "SegmentedItem"
+        "SegmentedItem",
+        "SegmentedTone",
+        "SegmentedIndicator"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/segmented/segmented.md",
       "props": [
@@ -14970,7 +15144,28 @@
           ],
           "valueType": "string",
           "default": "\"brand\"",
-          "description": "选中段的语义色档：只染选中段文字，滑块仍是白药丸。默认 `brand`，与 [Tabs](../tabs/tabs.md) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral`"
+          "description": "选中段的语义色档：`indicator=\"text\"` 时染选中段文字，`indicator=\"dot\"` 时染前置 6px 圆点，滑块仍是白药丸。默认 `brand`，与 [Tabs](../tabs/tabs.md) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral`"
+        },
+        {
+          "name": "indicator",
+          "required": false,
+          "kind": "enum",
+          "type": "\"text\" | \"dot\"",
+          "values": [
+            "text",
+            "dot"
+          ],
+          "valueType": "string",
+          "default": "\"text\"",
+          "description": "选中指示模式（与 [Tabs](../tabs/tabs.md) 同源，#434）。`text` 染选中段文字；`dot` 保持选中段 `text-foreground font-semibold` 高对比并前置 6px `tone` 圆点，未选中段降级为 `text-muted-foreground`"
+        },
+        {
+          "name": "equalWidth",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "各段是否等宽平分；设为 `false` 按各段内容自适应宽度，适合字数不等且与搜索框同行的窄屏场景（#434）"
         },
         {
           "name": "className",
@@ -35999,7 +36194,11 @@
         "TabsProps",
         "TabsListProps",
         "TabsTabProps",
-        "TabsPanelProps"
+        "TabsPanelProps",
+        "TabsSize",
+        "TabsTone",
+        "TabsShape",
+        "TabsIndicator"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/tabs/tabs.md",
       "props": [
@@ -36049,15 +36248,16 @@
           "owner": "TabsList",
           "required": false,
           "kind": "enum",
-          "type": "\"underline\" | \"solid\" | \"card\"",
+          "type": "\"underline\" | \"solid\" | \"pill\" | \"card\"",
           "values": [
             "underline",
             "solid",
+            "pill",
             "card"
           ],
           "valueType": "string",
           "default": "\"underline\"",
-          "description": "皮肤：下划滑块 / 实心药丸 / 卡片。`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底；竖排时纵向堆叠，展示型 tab（产品线、功能介绍）用"
+          "description": "皮肤：下划滑块 / 实心药丸轨道 / 无凹槽浮块 / 卡片。`pill` 无外层凹槽底，选中项浮起纯白圆角块（`bg-surface shadow-sm`），适配横向轻切换与竖排窄侧栏分类导航（#434）；`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底，展示型 tab 用"
         },
         {
           "name": "size",
@@ -36089,6 +36289,34 @@
           "valueType": "string",
           "default": "\"brand\"",
           "description": "选中态的语义色档，下发给 `TabsTab`（不必逐个传）。见「语义色档」"
+        },
+        {
+          "name": "shape",
+          "owner": "TabsList",
+          "required": false,
+          "kind": "enum",
+          "type": "\"rounded\" | \"pill\"",
+          "values": [
+            "rounded",
+            "pill"
+          ],
+          "valueType": "string",
+          "default": "\"rounded\"",
+          "description": "圆角轮廓，下发给 `TabsTab`。`pill` 让轨道、滑块、tab 均为全圆胶囊（`rounded-full`）；`variant=\"pill\"` 在 `rounded` 下为 `rounded-xl` 浮块（#434）"
+        },
+        {
+          "name": "indicator",
+          "owner": "TabsList",
+          "required": false,
+          "kind": "enum",
+          "type": "\"text\" | \"dot\"",
+          "values": [
+            "text",
+            "dot"
+          ],
+          "valueType": "string",
+          "default": "\"text\"",
+          "description": "选中指示模式，下发给 `TabsTab`。`text` 染选中文字色；`dot` 保持选中文字 `text-foreground font-semibold` 高对比，并在文字左侧渲染一颗 6px `tone` 强调圆点（#434）"
         },
         {
           "name": "className",
@@ -49849,7 +50077,20 @@
           "kind": "number",
           "type": "number",
           "default": "model 预设，无 model 则 `280`",
-          "description": "设备宽度(px)，显式传入时优先于 model。"
+          "description": "设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "kind": "enum",
+          "type": "\"portrait\" | \"landscape\"",
+          "values": [
+            "portrait",
+            "landscape"
+          ],
+          "valueType": "string",
+          "default": "\"portrait\"",
+          "description": "横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。"
         },
         {
           "name": "imageSrc",
@@ -49966,7 +50207,20 @@
           "kind": "number",
           "type": "number",
           "default": "model 预设，无 model 则 `280`",
-          "description": "设备宽度(px)，显式传入时优先于 model。"
+          "description": "设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "kind": "enum",
+          "type": "\"portrait\" | \"landscape\"",
+          "values": [
+            "portrait",
+            "landscape"
+          ],
+          "valueType": "string",
+          "default": "\"portrait\"",
+          "description": "横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。"
         },
         {
           "name": "imageSrc",
@@ -50074,7 +50328,20 @@
           "kind": "number",
           "type": "number",
           "default": "model 预设，无 model 则 `320`",
-          "description": "设备宽度(px)，显式传入时优先覆盖宽度。"
+          "description": "设备宽度(px)，显式传入时优先覆盖宽度。横屏未传时等价于竖屏旋转 90° 后的宽度。"
+        },
+        {
+          "name": "orientation",
+          "required": false,
+          "kind": "enum",
+          "type": "\"portrait\" | \"landscape\"",
+          "values": [
+            "portrait",
+            "landscape"
+          ],
+          "valueType": "string",
+          "default": "\"portrait\"",
+          "description": "横竖屏方向：`landscape` 时交换内屏宽高（或翻转 `model` 比例）并将前置摄像头旋转至左侧边框居中（#437）。"
         },
         {
           "name": "imageSrc",

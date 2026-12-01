@@ -14,10 +14,14 @@ import {
 import { Alert } from "../alert";
 import { Android } from "../android";
 import { Button } from "../button";
+import { Chrome } from "../chrome";
 import { IPhone } from "../iphone";
+import { Safari } from "../safari";
 import { Tablet } from "../tablet";
 import { Watch } from "../watch";
+import { WindowFrame } from "../window-frame";
 import { cn } from "../lib/cn";
+import type { DeviceOrientation } from "../lib/device-metrics";
 import { warnOnce } from "../lib/warn-once";
 import { useComponentLocale } from "../config/locale-context";
 import {
@@ -34,6 +38,7 @@ import {
   resolveViewport,
 } from "./preview-sandbox-geometry";
 import type {
+  PreviewSandboxApi,
   PreviewSandboxError,
   PreviewSandboxFrameKind,
   PreviewSandboxProps,
@@ -90,23 +95,36 @@ class PreviewErrorBoundary extends Component<BoundaryProps, { failed: boolean }>
  * 键集由 PreviewSandboxFrameKind 约束，而它来自设备真源 —— 真源里加一个机型，
  * 这里漏接就是编译错误，不会再出现「清单里有、这里没有」的静默不同步（#139）。
  */
-const FRAMES: Record<PreviewSandboxFrameKind, ComponentType<{ width?: number; children: ReactNode }>> =
-  {
-    iphone: IPhone,
-    android: Android,
-    tablet: Tablet,
-    watch: Watch,
-  };
+const FRAMES: Record<
+  PreviewSandboxFrameKind,
+  ComponentType<{ width?: number; orientation?: DeviceOrientation; children: ReactNode }>
+> = {
+  iphone: IPhone,
+  android: Android,
+  tablet: Tablet,
+  watch: Watch,
+};
 
 export function PreviewSandbox({
   code,
+  src,
   children,
   device = "desktop",
+  orientation = "portrait",
   showDeviceFrame = false,
+  desktopFrame = "none",
+  frameUrl,
+  frameTitle,
+  frameHeaderExtra,
   frameWidth,
+  elevated = false,
+  stageClassName,
   scale = "fit",
   sandbox = PREVIEW_SANDBOX_DEFAULT_SANDBOX,
+  allow,
+  referrerPolicy = "no-referrer",
   instrument = true,
+  apiRef,
   title: titleProp,
   errorTitle: errorTitleProp,
   retryLabel: retryLabelProp,
@@ -138,21 +156,38 @@ export function PreviewSandbox({
     [labels.iframeError, labels.iframeRejection, labels.reactError, labels.reactEmpty],
   );
 
-  const isIframe = typeof code === "string";
-  const viewport = resolveViewport(device);
+  const hasCode = typeof code === "string";
+  const hasSrc = typeof src === "string" && src.length > 0;
+  const mode: "code" | "src" | "children" = hasCode ? "code" : hasSrc ? "src" : "children";
+  const isIframe = mode !== "children";
+  const viewport = resolveViewport(device, orientation);
   const frameKind = resolveFrameKind(device);
-  const framed = showDeviceFrame && frameKind !== null;
+  const mobileFramed = showDeviceFrame && frameKind !== null;
+  const desktopFramed = showDeviceFrame && frameKind === null && desktopFrame !== "none";
+  const framed = mobileFramed || desktopFramed;
 
-  if (isIframe && children != null) {
+  if (hasCode && hasSrc) {
+    warnOnce(
+      "preview-sandbox/code-and-src",
+      "[PreviewSandbox] 同时传了 code 与 src：code（srcDoc）模式优先，src 被忽略。两种模式请二选一。",
+    );
+  }
+  if (hasCode && children != null) {
     warnOnce(
       "preview-sandbox/code-and-children",
       "[PreviewSandbox] 同时传了 code 与 children：iframe 模式优先，children 被忽略。两种模式请二选一。",
     );
   }
-  if (showDeviceFrame && frameKind === null) {
+  if (!hasCode && hasSrc && children != null) {
+    warnOnce(
+      "preview-sandbox/src-and-children",
+      "[PreviewSandbox] 同时传了 src 与 children：iframe 模式优先，children 被忽略。两种模式请二选一。",
+    );
+  }
+  if (showDeviceFrame && !framed) {
     warnOnce(
       "preview-sandbox/frame-unavailable",
-      "[PreviewSandbox] showDeviceFrame 只对 iphone / android / tablet 生效；desktop 与自由尺寸没有对应机型外框。",
+      "[PreviewSandbox] showDeviceFrame 对 desktop 与自由尺寸默认无外框；如需浏览器/窗口外壳请配合 desktopFrame=\"safari\" | \"chrome\" | \"window\"。",
     );
   }
 
@@ -181,8 +216,8 @@ export function PreviewSandbox({
   const frameId = useId();
 
   const srcDoc = useMemo(
-    () => (isIframe ? buildSrcDoc(code as string, { frameId, instrument, reloadNonce }) : ""),
-    [isIframe, code, frameId, instrument, reloadNonce],
+    () => (mode === "code" ? buildSrcDoc(code as string, { frameId, instrument, reloadNonce }) : ""),
+    [mode, code, frameId, instrument, reloadNonce],
   );
 
   // 尺寸测量。一律读 offsetWidth / offsetHeight 而不是 getBoundingClientRect：
@@ -224,12 +259,20 @@ export function PreviewSandbox({
       if (el) ro.observe(el);
     }
     return () => ro.disconnect();
-  }, [viewport.width, viewport.height, scale, framed, frameWidth]);
+  }, [viewport.width, viewport.height, scale, framed, desktopFrame, orientation, frameWidth]);
 
-  // iframe 内容变了（改 code / 点重试）→ 回到加载中。设备切换不在依赖里，所以切设备不会重载。
+  // iframe 内容变了（改 code / 改 src / 点重试）→ 回到加载中。设备与方向切换不在依赖里，不重载。
   useEffect(() => {
-    if (isIframe) setLoading(true);
-  }, [isIframe, srcDoc]);
+    if (mode === "code") setLoading(true);
+  }, [mode, srcDoc]);
+
+  useEffect(() => {
+    if (mode === "src") setLoading(true);
+  }, [mode, src, reloadNonce]);
+
+  useEffect(() => {
+    if (mode === "children") setLoading(false);
+  }, [mode]);
 
   useEffect(() => {
     onLoadingChangeRef.current?.(loading);
@@ -237,13 +280,13 @@ export function PreviewSandbox({
 
   // 同文档模式没有 load 事件，挂载即就绪；重试后重新触发一次，与 iframe 模式对齐。
   useEffect(() => {
-    if (!isIframe) onReadyRef.current?.();
-  }, [isIframe, reloadNonce]);
+    if (mode === "children") onReadyRef.current?.();
+  }, [mode, reloadNonce]);
 
-  // 错误回传监听。校验两道：消息里的实例 id + 来源窗口就是自家 iframe。
+  // 错误回传监听（仅 code 模式注入了引导脚本）。校验两道：消息里的实例 id + 来源窗口就是自家 iframe。
   // 不校验 event.origin —— 不透明源的 iframe 发出的 origin 恒为 "null"，拿它当条件等于永远不通过。
   useEffect(() => {
-    if (!isIframe || !instrument || typeof window === "undefined") return;
+    if (mode !== "code" || !instrument || typeof window === "undefined") return;
     const onMessage = (event: MessageEvent) => {
       const frame = iframeRef.current;
       if (frame && event.source && event.source !== frame.contentWindow) return;
@@ -255,7 +298,7 @@ export function PreviewSandbox({
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [isIframe, instrument, frameId]);
+  }, [mode, instrument, frameId, errorFallbacks]);
 
   const handleLoad = useCallback(() => {
     setLoading(false);
@@ -270,27 +313,58 @@ export function PreviewSandbox({
 
   const retry = useCallback(() => {
     setError(null);
-    // iframe 模式：nonce 进 srcDoc → 同一个 iframe 节点重新载入文档。
-    // 同文档模式：nonce 作为错误边界的 key → 边界与子树一起重建（不重建的话 failed 状态会粘住）。
+    // code 模式：nonce 进 srcDoc → 同一个 iframe 节点重新载入文档。
+    // src 模式：nonce 作 key → 跨域/带 hash 的外链也能可靠重载并走完 onLoad → onReady。
+    // children 模式：nonce 作错误边界 key → 边界与子树一起重建（不重建的话 failed 状态会粘住）。
     setReloadNonce((n) => n + 1);
   }, []);
 
+  // 暴露命令式 apiRef 句柄（#435）
+  useEffect(() => {
+    if (!apiRef) return;
+    apiRef.current = {
+      reload: retry,
+    } satisfies PreviewSandboxApi;
+    return () => {
+      apiRef.current = null;
+    };
+  }, [apiRef, retry]);
+
   const stage = (
     <div
-      className="absolute left-1/2 top-1/2 origin-center"
+      data-slot="preview-sandbox-stage"
+      className={cn(
+        "absolute left-1/2 top-1/2 origin-center",
+        !framed && elevated && "overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl",
+        stageClassName,
+      )}
       style={{
         width: viewport.width,
         height: viewport.height,
         transform: `translate(-50%, -50%) scale(${contentScale})`,
       }}
     >
-      {isIframe ? (
+      {mode === "code" ? (
         <iframe
           ref={iframeRef}
           title={title}
           srcDoc={srcDoc}
           sandbox={sandbox}
-          referrerPolicy="no-referrer"
+          allow={allow}
+          referrerPolicy={referrerPolicy}
+          onLoad={handleLoad}
+          data-frame-id={frameId}
+          className="block h-full w-full border-0"
+        />
+      ) : mode === "src" ? (
+        <iframe
+          key={`src-${reloadNonce}`}
+          ref={iframeRef}
+          title={title}
+          src={src}
+          sandbox={sandbox}
+          allow={allow}
+          referrerPolicy={referrerPolicy}
           onLoad={handleLoad}
           data-frame-id={frameId}
           className="block h-full w-full border-0"
@@ -304,12 +378,41 @@ export function PreviewSandbox({
   );
 
   const screen = (
-    <div ref={screenRef} className="relative h-full w-full overflow-hidden">
+    <div
+      ref={screenRef}
+      className={cn("relative h-full w-full", framed || !elevated ? "overflow-hidden" : "overflow-visible")}
+    >
       {stage}
     </div>
   );
 
   const Frame = frameKind ? FRAMES[frameKind] : null;
+  const resolvedDesktopUrl = frameUrl ?? (mode === "src" ? src : undefined);
+  const desktopScreenW = frameWidth ?? viewport.width;
+  const desktopScreenH =
+    frameWidth != null
+      ? Math.max(1, Math.round(frameWidth * (viewport.height / viewport.width)))
+      : viewport.height;
+
+  const desktopShell = desktopFramed ? (
+    desktopFrame === "safari" ? (
+      <Safari url={resolvedDesktopUrl} headerExtra={frameHeaderExtra}>
+        <div style={{ width: desktopScreenW, height: desktopScreenH }}>{screen}</div>
+      </Safari>
+    ) : desktopFrame === "chrome" ? (
+      <Chrome
+        url={resolvedDesktopUrl}
+        title={typeof frameTitle === "string" ? frameTitle : undefined}
+        headerExtra={frameHeaderExtra}
+      >
+        <div style={{ width: desktopScreenW, height: desktopScreenH }}>{screen}</div>
+      </Chrome>
+    ) : (
+      <WindowFrame title={frameTitle} toolbar={frameHeaderExtra}>
+        <div style={{ width: desktopScreenW, height: desktopScreenH }}>{screen}</div>
+      </WindowFrame>
+    )
+  ) : null;
 
   return (
     <div
@@ -320,13 +423,27 @@ export function PreviewSandbox({
         className,
       )}
     >
-      {framed && Frame ? (
+      {mobileFramed && Frame ? (
         <div
           ref={frameRef}
           className="shrink-0 origin-center"
           style={{ transform: `scale(${frameScale})` }}
         >
-          <Frame width={frameWidth}>{screen}</Frame>
+          <Frame
+            width={frameWidth}
+            {...(frameKind !== "watch" ? { orientation } : undefined)}
+          >
+            {screen}
+          </Frame>
+        </div>
+      ) : desktopShell ? (
+        <div
+          ref={frameRef}
+          data-desktop-frame={desktopFrame}
+          className="shrink-0 origin-center"
+          style={{ transform: `scale(${frameScale})` }}
+        >
+          {desktopShell}
         </div>
       ) : (
         screen

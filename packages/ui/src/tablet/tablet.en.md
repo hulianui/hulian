@@ -28,7 +28,8 @@ Inherited from `ComponentPropsWithoutRef<"div">`. `TABLET_MODELS` export modelâ†
 | Name | Type | Default | Description |
 |------|------|------|------|
 | model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | - | Optional model used to select a predefined width and aspect ratio; the showcase uses `"ipad-pro-11"` |
-| width | `number` | Model width or `320` | Device width in pixels; an explicit value overrides the selected model's width |
+| width | `number` | Model width or `320` | Device width in pixels; an explicit value overrides the selected model's width. In landscape, defaults to the 90-degree rotated portrait width. |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | Device orientation; `landscape` swaps inner screen dimensions (or flips the `model` ratio) and moves the front camera to the left bezel center (#437). |
 | imageSrc | `string` | - | Screen image URL; takes precedence over `children` |
 
 ## Slots

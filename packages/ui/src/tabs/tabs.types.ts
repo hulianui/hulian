@@ -29,8 +29,20 @@ export type TabsSize = "sm" | "md";
  */
 export type TabsTone = "brand" | "success" | "warning" | "danger" | "neutral";
 
+/** 轮廓圆角档：`rounded` 与控件同档圆角；`pill` 轨道、滑块、tab 全圆胶囊（#434）。 */
+export type TabsShape = "rounded" | "pill";
+
 /**
- * tab 条：皮肤变体在此（underline / solid / card），underline 与 solid 自动内嵌 Indicator。
+ * 选中态指示模式（#434）：
+ * - `text`：选中文字吃 `tone` 语义色（默认，存量行为不变）；
+ * - `dot`：选中文字保持 `text-foreground font-semibold` 高对比，在文字左侧渲染一颗 6px `tone` 强调圆点，
+ *   适合高饱和品牌色下的轻克制消费级胶囊 / 竖排分类栏。
+ */
+export type TabsIndicator = "text" | "dot";
+
+/**
+ * tab 条：皮肤变体在此（underline / solid / pill / card），underline / solid / pill 自动内嵌 Indicator。
+ * `pill`：无凹槽透明画布，选中项浮起纯白圆角块（`bg-surface shadow-sm`）；横向或竖排（`Tabs orientation="vertical"`）分类栏皆适用。
  * `card`：每个 tab 是一张带描述的卡，选中卡铺主色浅底；竖排（`Tabs orientation="vertical"`）时纵向堆叠。
  * className 收窄成 string 便于 cn()。
  */
@@ -46,17 +58,31 @@ export interface TabsListProps
    */
   size?: TabsSize;
   /**
-   * 选中态的语义色档，下发给 `TabsTab`（不必逐个传）。@default "neutral"
+   * 选中态的语义色档，下发给 `TabsTab`（不必逐个传）。@default "brand"
    *
-   * 只描述「选中意味着什么」：选中文字（两种皮肤都吃）与 underline 的下划线跟着这一档走；
-   * solid 的药丸底保持 `bg-surface` 不变，未选中态也不受影响（仍是 `text-muted-foreground`）。
+   * 只描述「选中意味着什么」：`indicator="text"` 时选中文字（与 underline 下划线）跟这一档走；
+   * `indicator="dot"` 时前置圆点跟这一档走，文字保持 `text-foreground` 高对比。
+   * solid / pill 的药丸底始终保持 `bg-surface` 不变，未选中态也不受影响（仍是 `text-muted-foreground`）。
    *
    * 默认 `brand`：选中文字吃品牌色（solid 即「白药丸 + 品牌蓝字」），underline 下划线同色。
    * `neutral` = 加 tone 之前的渲染（选中文字 `text-foreground`、underline 下划线 `bg-primary`），
    * 要旧观感的调用点显式传它。
-   * @default "brand"
    */
   tone?: TabsTone;
+  /**
+   * 轨道、滑块与 tab 的圆角轮廓，下发给 `TabsTab`。
+   * - `rounded`：跟随控件圆角令牌（`variant="pill"` 下为 `rounded-xl` 浮块）；
+   * - `pill`：轨道、滑块、tab 全圆胶囊（`rounded-full`）。
+   * @default "rounded"
+   */
+  shape?: TabsShape;
+  /**
+   * 选中指示模式，下发给 `TabsTab`。
+   * - `text`：选中文字吃 `tone` 语义色（默认）；
+   * - `dot`：选中文字保持 `text-foreground font-semibold`，文字前置一颗随 `tone` 联动的 6px 圆点。
+   * @default "text"
+   */
+  indicator?: TabsIndicator;
   className?: string;
 }
 

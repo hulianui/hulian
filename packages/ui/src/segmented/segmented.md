@@ -33,7 +33,9 @@ import { Segmented } from "@hulianui/ui"
 | disabled | `boolean` | `false` | 整体禁用 |
 | size | `"sm"｜"md"` | `"md"` | - |
 | shape | `"rounded"｜"pill"` | `"rounded"` | `rounded` 与控件同档圆角；`pill` 轨道、滑块、段都全圆（顶栏 / 营销页） |
-| tone | `"brand"｜"success"｜"warning"｜"danger"｜"neutral"` | `"brand"` | 选中段的语义色档：只染选中段文字，滑块仍是白药丸。默认 `brand`，与 [Tabs](../tabs/tabs.md) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral` |
+| tone | `"brand"｜"success"｜"warning"｜"danger"｜"neutral"` | `"brand"` | 选中段的语义色档：`indicator="text"` 时染选中段文字，`indicator="dot"` 时染前置 6px 圆点，滑块仍是白药丸。默认 `brand`，与 [Tabs](../tabs/tabs.md) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral` |
+| indicator | `"text"｜"dot"` | `"text"` | 选中指示模式（与 [Tabs](../tabs/tabs.md) 同源，#434）。`text` 染选中段文字；`dot` 保持选中段 `text-foreground font-semibold` 高对比并前置 6px `tone` 圆点，未选中段降级为 `text-muted-foreground` |
+| equalWidth | `boolean` | `true` | 各段是否等宽平分；设为 `false` 按各段内容自适应宽度，适合字数不等且与搜索框同行的窄屏场景（#434） |
 | className | `string` | - | - |
 | aria-label | `string` | - | 无可见标题时提供 |
 

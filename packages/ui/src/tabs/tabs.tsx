@@ -15,9 +15,11 @@ import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
 import { motionDurationCss, motionEaseCss } from "../motion";
 import type {
+  TabsIndicator,
   TabsListProps,
   TabsPanelProps,
   TabsProps,
+  TabsShape,
   TabsSize,
   TabsTabProps,
   TabsTone,
@@ -215,20 +217,28 @@ export const tabsListVariants = cva("relative inline-flex items-center", {
     variant: {
       underline: "border-b border-border",
       // bg-track 而非 bg-surface-hover：后者与药丸的 bg-surface 亮色下只差 3.3%、暗色下方向还是反的（#152）。
-      solid: "rounded-[var(--hl-radius-control,var(--radius))] bg-track",
+      solid:
+        "rounded-[var(--hl-radius-control,var(--radius))] bg-track data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+      // 浮块档（#434）：无外层凹槽底（透明画布），选中项浮起纯白圆角块（bg-surface + 轻阴影），
+      // 适配横向轻切换与竖排窄侧栏分类导航（如移动端 82px 分类栏）。
+      pill: "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
       // 卡片档：每个 tab 是一张带描述的卡（图标 + 标题 + 一行说明），竖排时纵向堆叠。
       // 展示型 tab（营销页的产品线、功能介绍）用；选中卡自己铺主色浅底，不另画滑块。
       card: "gap-2 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
     },
     size: { sm: "gap-0.5", md: "gap-1" },
+    shape: { rounded: "", pill: "" },
   },
   // solid 的轨道内边距跟着尺寸走；md 逐字保持改动前的 p-1。
   compoundVariants: [
     { variant: "solid", size: "sm", class: "p-0.5" },
     { variant: "solid", size: "md", class: "p-1" },
+    { variant: "solid", shape: "pill", class: "rounded-full" },
+    { variant: "pill", size: "sm", class: "gap-1" },
+    { variant: "pill", size: "md", class: "gap-1.5" },
     { variant: "card", class: "gap-2" },
   ],
-  defaultVariants: { variant: "underline", size: "md" },
+  defaultVariants: { variant: "underline", size: "md", shape: "rounded" },
 });
 
 /**
@@ -245,8 +255,14 @@ const TabsSizeContext = createContext<TabsSize>("md");
  */
 const TabsToneContext = createContext<TabsTone>("brand");
 
-/** 皮肤也下发：card 档的 tab 自己画卡皮，不吃 underline / solid 那套选中文字色。 */
-const TabsVariantContext = createContext<"underline" | "solid" | "card">("underline");
+/** 皮肤也下发：card 档的 tab 自己画卡皮，pill 档有独立圆角与竖排布局。 */
+const TabsVariantContext = createContext<"underline" | "solid" | "pill" | "card">("underline");
+
+/** 圆角轮廓档由 TabsList 下发给 TabsTab。 */
+const TabsShapeContext = createContext<TabsShape>("rounded");
+
+/** 选中指示模式由 TabsList 下发给 TabsTab。 */
+const TabsIndicatorContext = createContext<TabsIndicator>("text");
 
 /**
  * 选中文字色（皮肤无关，solid 与 underline 吃同一档 —— #316 要抹平的正是这两个皮肤对色的态度不一致）。
@@ -266,10 +282,19 @@ const activeTextByTone: Record<TabsTone, string> = {
   danger: "data-[active]:text-danger",
 };
 
+/** `indicator="dot"` 模式下前置 6px 指示圆点的底色（#434）。 */
+const dotBgByTone: Record<TabsTone, string> = {
+  neutral: "bg-foreground",
+  brand: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+};
+
 /**
  * 滑块的 tone 生效面**按皮肤分叉**，这不是漏做：
  * - underline 的下划线是"哪一段被选中"的主要色载体，必须跟 tone；
- * - solid 的药丸底保持 `bg-surface`（白药丸 + 语义字，即 #316 截图那个形态）。语义色铺满药丸
+ * - solid / pill 的药丸底保持 `bg-surface`（白药丸 + 语义字或前置圆点）。语义色铺满药丸
  *   会把 tab 文字自身的语义盖掉，且那一档（浅语义底，对齐 Button 的 `soft`）是留给后续的，
  *   现在就把 tone 钉死成"连底一起染"会堵死那条路。
  *
@@ -290,10 +315,18 @@ const indicatorTransition: CSSProperties = {
   transitionTimingFunction: motionEaseCss.out,
 };
 
+const boxIndicatorStyle: CSSProperties = {
+  ...indicatorTransition,
+  transitionProperty: "transform, width, height",
+  width: "var(--active-tab-width)",
+  height: "var(--active-tab-height)",
+  transform: "translate(var(--active-tab-left), var(--active-tab-top))",
+};
+
 // Indicator 绑 Base UI 测好的 6 个几何变量 → 纯 CSS 平滑滑动。
-// underline 只动 width + translateX；solid 动 width/height + translate(x,y)。
+// underline 只动 width + translateX；solid / pill 动 width/height + translate(x,y)。
 const indicatorByVariant: Record<
-  "underline" | "solid",
+  "underline" | "solid" | "pill",
   { className: string; style: CSSProperties }
 > = {
   underline: {
@@ -308,36 +341,55 @@ const indicatorByVariant: Record<
   solid: {
     className:
       "pointer-events-none absolute left-0 top-0 rounded-[calc(var(--hl-radius-control,var(--radius))-0.25rem)] bg-surface shadow-sm",
-    style: {
-      ...indicatorTransition,
-      transitionProperty: "transform, width, height",
-      width: "var(--active-tab-width)",
-      height: "var(--active-tab-height)",
-      transform: "translate(var(--active-tab-left), var(--active-tab-top))",
-    },
+    style: boxIndicatorStyle,
+  },
+  pill: {
+    className: "pointer-events-none absolute left-0 top-0 rounded-xl bg-surface shadow-sm",
+    style: boxIndicatorStyle,
   },
 };
 
-export function TabsList({ className, variant, size, tone, children, ...props }: TabsListProps) {
+export function TabsList({
+  className,
+  variant,
+  size,
+  tone,
+  shape,
+  indicator,
+  children,
+  ...props
+}: TabsListProps) {
   const v = variant ?? "underline";
   const s = size ?? "md";
   const t = tone ?? "brand";
+  const sh = shape ?? "rounded";
+  const ind = indicator ?? "text";
+
+  const indicatorClassName =
+    v === "card"
+      ? ""
+      : v === "underline"
+        ? cn(indicatorByVariant.underline.className, underlineIndicatorByTone[t])
+        : sh === "pill"
+          ? cn(indicatorByVariant[v].className, "rounded-full")
+          : indicatorByVariant[v].className;
+
   return (
-    <BaseTabs.List {...props} className={cn(tabsListVariants({ variant: v, size: s }), className)}>
+    <BaseTabs.List
+      {...props}
+      className={cn(tabsListVariants({ variant: v, size: s, shape: sh }), className)}
+    >
       {/* card 档没有滑块：选中卡自己铺底。 */}
       {v !== "card" && (
-        <BaseTabs.Indicator
-          className={
-            v === "underline"
-              ? cn(indicatorByVariant[v].className, underlineIndicatorByTone[t])
-              : indicatorByVariant[v].className
-          }
-          style={indicatorByVariant[v].style}
-        />
+        <BaseTabs.Indicator className={indicatorClassName} style={indicatorByVariant[v].style} />
       )}
       <TabsVariantContext.Provider value={v}>
         <TabsSizeContext.Provider value={s}>
-          <TabsToneContext.Provider value={t}>{children}</TabsToneContext.Provider>
+          <TabsToneContext.Provider value={t}>
+            <TabsShapeContext.Provider value={sh}>
+              <TabsIndicatorContext.Provider value={ind}>{children}</TabsIndicatorContext.Provider>
+            </TabsShapeContext.Provider>
+          </TabsToneContext.Provider>
         </TabsSizeContext.Provider>
       </TabsVariantContext.Provider>
     </BaseTabs.List>
@@ -368,10 +420,16 @@ const tabsTabVariants = cva(
 const CARD_TAB =
   "relative flex w-full items-start gap-3.5 overflow-hidden rounded-xl border border-transparent p-4 text-left font-normal text-foreground hover:bg-surface-hover data-[active]:border-primary-border data-[active]:bg-primary-subtle data-[active]:text-foreground data-[active]:shadow-sm data-[active]:hover:bg-primary-subtle";
 
+// pill 浮块档的 tab 布局：横向自适应、竖排撑满宽左对齐，配合无凹槽的 TabsList variant="pill"（#434）。
+const PILL_TAB =
+  "inline-flex items-center justify-center rounded-xl data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-[orientation=vertical]:py-2.5 data-[orientation=vertical]:text-left";
+
 export function TabsTab({ className, children, value, ...props }: TabsTabProps) {
   const size = useContext(TabsSizeContext);
   const tone = useContext(TabsToneContext);
   const variant = useContext(TabsVariantContext);
+  const shape = useContext(TabsShapeContext);
+  const indicator = useContext(TabsIndicatorContext);
   const autoPlay = useContext(TabsAutoPlayContext);
   const elRef = useRef<HTMLElement | null>(null);
   const register = autoPlay?.register;
@@ -382,6 +440,7 @@ export function TabsTab({ className, children, value, ...props }: TabsTabProps) 
   }, [register, value]);
 
   const selected = autoPlay != null && Object.is(autoPlay.current, value);
+  const isDot = indicator === "dot" && variant !== "card";
   // tone 类排在 className 之前：消费方的 className 仍然是最后一道，能继续盖住库给的选中色。
   return (
     <BaseTabs.Tab
@@ -390,10 +449,28 @@ export function TabsTab({ className, children, value, ...props }: TabsTabProps) 
       ref={elRef}
       className={cn(
         tabsTabVariants({ size }),
-        variant === "card" ? CARD_TAB : activeTextByTone[tone],
+        variant === "card"
+          ? CARD_TAB
+          : cn(
+              variant === "pill" && PILL_TAB,
+              shape === "pill" && (size === "sm" ? "rounded-full px-3" : "rounded-full px-3.5"),
+              isDot
+                ? "group inline-flex items-center justify-center gap-1.5 font-normal data-[active]:font-semibold data-[active]:text-foreground"
+                : activeTextByTone[tone],
+            ),
         className,
       )}
     >
+      {isDot && (
+        <span
+          aria-hidden
+          data-slot="tabs-dot"
+          className={cn(
+            "hidden size-1.5 shrink-0 rounded-full group-data-[active]:inline-block",
+            dotBgByTone[tone],
+          )}
+        />
+      )}
       {children}
       {/* key 换档时重挂载：新选中的那一档从 0 重新走。 */}
       {selected && <AutoPlayProgress key={String(value)} ctx={autoPlay} />}

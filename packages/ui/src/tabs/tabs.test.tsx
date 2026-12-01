@@ -306,3 +306,67 @@ describe("Tabs · card / autoPlay", () => {
     expect(container.querySelector("[data-slot=tabs-autoplay-progress]")).toBeNull();
   });
 });
+
+describe("Tabs · shape / indicator / pill 浮块（#434）", () => {
+  it("solid + shape=\"pill\"：轨道、滑块、tab 均为全圆胶囊", () => {
+    const { container } = render(
+      <Tabs defaultValue="in_store">
+        <TabsList variant="solid" shape="pill" size="sm" tone="brand" indicator="dot">
+          <TabsTab value="in_store">到店</TabsTab>
+          <TabsTab value="delivery">外卖送</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const list = container.querySelector('[role="tablist"]')!;
+    const slider = container.querySelector('[role="tablist"] > span')!;
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+    expect(list.className).toContain("rounded-full");
+    expect(list.className).toContain("bg-track");
+    expect(slider.className).toContain("rounded-full");
+    expect(slider.className).toContain("bg-surface");
+    expect(tabs[0].className).toContain("rounded-full");
+  });
+
+  it("indicator=\"dot\"：前置 6px tone 圆点，选中文字保持 text-foreground font-semibold（不整段染色）", () => {
+    const { container } = render(
+      <Tabs defaultValue="in_store">
+        <TabsList variant="solid" shape="pill" tone="success" indicator="dot">
+          <TabsTab value="in_store">到店</TabsTab>
+          <TabsTab value="delivery">外卖送</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+    expect(tabs[0].className).toContain("data-[active]:text-foreground");
+    expect(tabs[0].className).toContain("data-[active]:font-semibold");
+    expect(tabs[0].className).not.toContain("data-[active]:text-success");
+    const dots = container.querySelectorAll('[data-slot="tabs-dot"]');
+    expect(dots).toHaveLength(2);
+    expect(dots[0].className).toContain("bg-success");
+    expect(dots[0].className).toContain("group-data-[active]:inline-block");
+    expect(dots[0].className).toContain("hidden");
+  });
+
+  it("variant=\"pill\" + orientation=\"vertical\"：无凹槽底、纵向堆叠、浮块滑块 rounded-xl", () => {
+    const { container } = render(
+      <Tabs defaultValue="fruit" orientation="vertical">
+        <TabsList variant="pill" size="sm" tone="brand" indicator="dot" className="w-[82px]">
+          <TabsTab value="fruit">当季鲜果</TabsTab>
+          <TabsTab value="milk">轻乳茶</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const list = container.querySelector('[role="tablist"]')!;
+    const slider = container.querySelector('[role="tablist"] > span')!;
+    const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+    expect(list.className).not.toContain("bg-track");
+    expect(list.className).not.toContain("border-b");
+    expect(list.className).toContain("data-[orientation=vertical]:flex-col");
+    expect(list.getAttribute("data-orientation")).toBe("vertical");
+    expect(slider.className).toContain("bg-surface");
+    expect(slider.className).toContain("rounded-xl");
+    expect(tabs[0].className).toContain("data-[orientation=vertical]:w-full");
+    expect(tabs[0].className).toContain("data-[orientation=vertical]:justify-start");
+    expect(tabs[0].querySelector('[data-slot="tabs-dot"]')?.className).toContain("bg-primary");
+  });
+});

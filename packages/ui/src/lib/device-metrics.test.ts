@@ -5,7 +5,9 @@ import {
   DEVICE_KINDS,
   DEVICE_METRICS,
   bodyHeightPx,
+  defaultBodyWidthPx,
   innerScreenPx,
+  resolveDeviceScreen,
   type DeviceKind,
 } from "./device-metrics";
 import { PREVIEW_SANDBOX_DEVICES } from "../preview-sandbox/preview-sandbox-geometry";
@@ -45,6 +47,30 @@ describe("设备真源 · 内屏比例恒等于视口比例", () => {
     expect(innerScreenPx(metrics, 4)).toEqual({ width: 0, height: 0 });
     expect(bodyHeightPx(metrics, 4)).toBe(metrics.border * 2);
   });
+
+  it.each(["iphone", "android", "tablet"] as const)(
+    "%s：landscape 横屏时交换内屏宽高且内屏比例恒等于翻转后的 screen 比例（#437）",
+    (kind) => {
+      const metrics = DEVICE_METRICS[kind];
+      const landscapeScreen = resolveDeviceScreen(metrics, "landscape");
+      expect(landscapeScreen).toEqual({
+        width: metrics.screen.height,
+        height: metrics.screen.width,
+      });
+      const target = landscapeScreen.width / landscapeScreen.height;
+      for (const bodyWidth of [360, 560, 720]) {
+        const inner = innerScreenPx(metrics, bodyWidth, "landscape");
+        expect(inner.width / inner.height).toBeCloseTo(target, 10);
+        expect(bodyHeightPx(metrics, bodyWidth, "landscape")).toBeCloseTo(
+          inner.height + metrics.border * 2,
+          10,
+        );
+      }
+      // 默认横屏宽度 = 竖屏高度（等价 90° 旋转，不缩水）
+      const defaultLandscapeW = defaultBodyWidthPx(metrics, "landscape");
+      expect(defaultLandscapeW).toBe(Math.round(bodyHeightPx(metrics, metrics.defaultWidth, "portrait")));
+    },
+  );
 });
 
 describe("设备真源 · 两份清单不再各写各的", () => {
