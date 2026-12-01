@@ -1,6 +1,7 @@
 import {
   DEVICE_KINDS,
   DEVICE_METRICS,
+  resolveDeviceScreen,
   type DeviceKind,
   type DeviceOrientation,
 } from "../lib/device-metrics";
@@ -69,6 +70,22 @@ export function resolveFrameKind(
 ): PreviewSandboxFrameKind | null {
   if (!device || typeof device === "object") return null;
   return device in FRAME_KINDS ? (device as PreviewSandboxFrameKind) : null;
+}
+
+/**
+ * PreviewSandbox 外框模式的默认机身宽度（px，#441）：
+ * 取「1:1 逻辑屏宽 + 双侧边框」（如 iphone 410 / android 428 / tablet 862，横屏同步翻转），
+ * 而非静态展示用的小缩略图宽（`DEVICE_METRICS[kind].defaultWidth`）。
+ * 容器空间不足时由外层 `frameScale` 自动等比缩小，宽屏下则可呈现真实 1:1 尺寸。
+ */
+export function resolveDefaultFrameWidth(
+  frameKind: PreviewSandboxFrameKind,
+  orientation: DeviceOrientation = "portrait",
+): number {
+  const metrics = DEVICE_METRICS[frameKind];
+  const effectiveOrientation = ORIENTABLE_DEVICES.has(frameKind) ? orientation : "portrait";
+  const screen = resolveDeviceScreen(metrics, effectiveOrientation);
+  return screen.width + metrics.border * 2;
 }
 
 export interface PreviewScaleInput {

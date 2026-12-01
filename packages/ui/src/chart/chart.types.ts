@@ -190,10 +190,8 @@ export interface ChartDatum {
   color?: string;
 }
 
-export interface PieChartProps {
+export interface RadialChartProps {
   data: ChartDatum[];
-  /** 环形图（中心挖空） */
-  donut?: boolean;
   /** 默认 280 */
   height?: number;
   className?: string;
@@ -213,4 +211,37 @@ export interface PieChartProps {
   onPointClick?: (info: ChartDatumClickInfo) => void;
 }
 
-export type RadialChartProps = PieChartProps;
+export interface PieChartProps extends RadialChartProps {
+  /** 环形图（中心挖空） */
+  donut?: boolean;
+  /**
+   * 内半径（像素数或百分比字符串，如 `"75%"`），用于控制环形粗细（#442）。
+   * 未显式传入时默认沿用 `donut ? "55%" : 0`。
+   */
+  innerRadius?: number | string;
+  /**
+   * 外半径（像素数或百分比字符串，如 `"90%"`），默认 `"80%"`（#442）。
+   * @default "80%"
+   */
+  outerRadius?: number | string;
+  /**
+   * 起始角度（度），遵循 Recharts 极坐标约定（`0` 为 3 点钟方向、逆时针为正，#442）。
+   * 传 `startAngle={90}` 搭配 `endAngle={-270}` 即可从 12 点钟方向顺时针绘制。
+   * @default 0
+   */
+  startAngle?: number;
+  /**
+   * 结束角度（度），默认 `360`（#442）。
+   * @default 360
+   */
+  endAngle?: number;
+  /**
+   * 扇区之间的间隔角度（度），未显式传入时默认沿用 `donut ? 2 : 0`；传 `0` 可消除扇区缝隙（#442）。
+   */
+  paddingAngle?: number;
+  /**
+   * 扇区描边宽度（px），默认 `2`；传 `0` 去掉扇区描边白缝（#442）。
+   * @default 2
+   */
+  strokeWidth?: number;
+}

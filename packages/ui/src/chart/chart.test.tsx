@@ -150,6 +150,78 @@ describe("PieChart", () => {
     const { container } = render(<PieChart data={flat} donut />);
     expect(container.querySelector("svg")).toBeTruthy();
   });
+
+  it("支持自定义 innerRadius / outerRadius / startAngle / endAngle / paddingAngle / strokeWidth（#442）", () => {
+    vi.useFakeTimers();
+    try {
+      const progress = [
+        { name: "采用率", value: 75, color: "primary" },
+        { name: "剩余", value: 25, color: "muted" },
+      ];
+      // 1) 默认 donut：保持原描边（strokeWidth=2）与 3 点钟逆时针起点
+      const defaultView = render(<PieChart data={progress} donut legend={false} />);
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      const defaultSectors = [...defaultView.container.querySelectorAll(".recharts-sector")];
+      expect(defaultSectors).toHaveLength(2);
+      expect(defaultSectors[0].getAttribute("stroke")).toBe("var(--color-surface)");
+      expect(defaultSectors[0].getAttribute("stroke-width")).toBe("2");
+      defaultView.unmount();
+
+      // 2) 12 点钟顺时针细环 + 零缝隙 + 零描边
+      const customView = render(
+        <PieChart
+          data={progress}
+          donut
+          legend={false}
+          innerRadius="75%"
+          outerRadius="90%"
+          startAngle={90}
+          endAngle={-270}
+          paddingAngle={0}
+          strokeWidth={0}
+        />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      const sectors = [...customView.container.querySelectorAll(".recharts-sector")];
+      expect(sectors).toHaveLength(2);
+      expect(sectors[0].getAttribute("stroke")).toBe("none");
+      expect(sectors[0].getAttribute("stroke-width")).toBe("0");
+
+      // 容器 mock 为 600×300，RePieChart 默认 margin=5，故 cx=300, cy=150, maxR=145：
+      // outerRadius="90%" -> 130.5, innerRadius="75%" -> 108.75；
+      // startAngle=90 对应 12 点钟 (300, 150 - 130.5 = 19.5)，endAngle=-270 顺时针绘制。
+      const d0 = (sectors[0].getAttribute("d") ?? "").replace(/\s+/g, " ");
+      const d1 = (sectors[1].getAttribute("d") ?? "").replace(/\s+/g, " ");
+      const startMatch = d0.match(/^M\s*([-\d.]+),([-\d.]+)/);
+      expect(startMatch).toBeTruthy();
+      expect(Number(startMatch![1])).toBeCloseTo(300, 0);
+      expect(Number(startMatch![2])).toBeCloseTo(19.5, 0);
+      // 外弧半径 130.5、内弧半径 108.75，75% 顺时针（large-arc=1, sweep=1）到 9 点钟 (169.5, 150)
+      expect(d0).toContain("A 130.5,130.5,0, 1,1, 169.5,150");
+      expect(d0).toContain("A 108.75,108.75,0, 1,0,");
+      // paddingAngle=0 无缝隙：第二段起点紧贴第一段终点 (169.5, 150)
+      expect(d1).toMatch(/^M\s*169\.5,150\b/);
+      customView.unmount();
+
+      // 3) 显式 innerRadius={0} 与 paddingAngle={0} 不被 donut={true} 的默认值覆盖
+      const overrideZeroView = render(
+        <PieChart data={progress} donut legend={false} innerRadius={0} paddingAngle={0} />,
+      );
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      const zeroSectors = [...overrideZeroView.container.querySelectorAll(".recharts-sector")];
+      // innerRadius=0 时只有外弧，扇区收口回圆心 L 300,150（没有内圆弧）
+      expect(zeroSectors[0].getAttribute("d")).toContain("L 300,150");
+      overrideZeroView.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("RadarChart", () => {

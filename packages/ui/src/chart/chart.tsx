@@ -613,12 +613,20 @@ export function ComposedChart<TDatum>({
 export function PieChart({
   data,
   donut,
+  innerRadius,
+  outerRadius = "80%",
+  startAngle = 0,
+  endAngle = 360,
+  paddingAngle,
+  strokeWidth = 2,
   height = 280,
   className,
   legend = true,
   legendScroll,
   onPointClick,
 }: PieChartProps) {
+  const resolvedInnerRadius = innerRadius ?? (donut ? "55%" : 0);
+  const resolvedPaddingAngle = paddingAngle ?? (donut ? 2 : 0);
   return (
     <ChartFrame
       height={height}
@@ -636,11 +644,13 @@ export function PieChart({
             nameKey="name"
             cx="50%"
             cy="50%"
-            innerRadius={donut ? "55%" : 0}
-            outerRadius="80%"
-            paddingAngle={donut ? 2 : 0}
-            stroke="var(--color-surface)"
-            strokeWidth={2}
+            innerRadius={resolvedInnerRadius}
+            outerRadius={outerRadius}
+            startAngle={startAngle}
+            endAngle={endAngle}
+            paddingAngle={resolvedPaddingAngle}
+            stroke={strokeWidth <= 0 ? "none" : "var(--color-surface)"}
+            strokeWidth={strokeWidth}
             // 扇区级 onClick（#275）：比图表根的活跃类目精确 —— 一片就是一个数据点，
             // 且点在留白处不会误触发。index 直接对应 data 的下标。
             onClick={onPointClick ? (_, index) => onPointClick({ datum: data[index]!, index }) : undefined}

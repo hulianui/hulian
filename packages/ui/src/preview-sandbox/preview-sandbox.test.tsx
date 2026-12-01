@@ -303,12 +303,69 @@ describe("PreviewSandbox · 设备外框", () => {
     await settle();
     const deviceFrame = container.querySelector('[data-orientation="landscape"]') as HTMLElement;
     expect(deviceFrame).toBeTruthy();
-    expect(Number.parseFloat(deviceFrame.style.width)).toBeGreaterThan(
-      Number.parseFloat(deviceFrame.style.height),
-    );
+    expect(deviceFrame.style.width).toBe("1140px");
+    expect(deviceFrame.style.height).toBe("862px");
     const stage = frameOf(container).parentElement as HTMLElement;
     expect(stage.style.width).toBe("1112px");
     expect(stage.style.height).toBe("834px");
+  });
+
+  it("未传 frameWidth 时默认取 1:1 逻辑屏宽 + 双侧边框；显式 frameWidth 仍可覆盖（#441）", async () => {
+    const { container, rerender } = render(
+      <PreviewSandbox code={HTML} device="iphone" showDeviceFrame />,
+    );
+    await settle();
+    const iphoneBody = container.querySelector('[data-orientation="portrait"]') as HTMLElement;
+    expect(iphoneBody.style.width).toBe("410px");
+    expect(iphoneBody.style.height).toBe("864px");
+
+    rerender(<PreviewSandbox code={HTML} device="android" showDeviceFrame />);
+    const androidBody = container.querySelector('[data-orientation="portrait"]') as HTMLElement;
+    expect(androidBody.style.width).toBe("428px");
+    expect(androidBody.style.height).toBe("931px");
+
+    rerender(<PreviewSandbox code={HTML} device="tablet" showDeviceFrame />);
+    const tabletBody = container.querySelector('[data-orientation="portrait"]') as HTMLElement;
+    expect(tabletBody.style.width).toBe("862px");
+    expect(tabletBody.style.height).toBe("1140px");
+
+    rerender(<PreviewSandbox code={HTML} device="iphone" showDeviceFrame frameWidth={300} />);
+    const customBody = container.querySelector('[data-orientation="portrait"]') as HTMLElement;
+    expect(customBody.style.width).toBe("300px");
+  });
+
+  it("showDeviceFrame 下的数值 scale 作用于整机 frameScale，内屏 contentScale 保持铺满不留边（#441）", async () => {
+    const { container, rerender } = render(
+      <PreviewSandbox code={HTML} device="iphone" showDeviceFrame scale={0.75} />,
+    );
+    await settle();
+    const deviceBody = container.querySelector('[data-orientation="portrait"]') as HTMLElement;
+    const frameWrapper = deviceBody.parentElement as HTMLElement;
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(frameWrapper.style.transform).toBe("scale(0.75)");
+    expect(stage.style.transform).toBe("translate(-50%, -50%) scale(1)");
+
+    // 桌面外壳（desktopFrame）同样把数值 scale 作用在整机外框上
+    rerender(
+      <PreviewSandbox
+        code={HTML}
+        device="desktop"
+        showDeviceFrame
+        desktopFrame="safari"
+        scale={1.25}
+      />,
+    );
+    await settle();
+    const desktopWrapper = container.querySelector('[data-desktop-frame="safari"]') as HTMLElement;
+    const desktopStage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(desktopWrapper.style.transform).toBe("scale(1.25)");
+    expect(desktopStage.style.transform).toBe("translate(-50%, -50%) scale(1)");
+
+    // 关闭外框后数值 scale 照旧直接作用在内屏 stage 上
+    rerender(<PreviewSandbox code={HTML} device="iphone" showDeviceFrame={false} scale={0.75} />);
+    await settle();
+    const framelessStage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(framelessStage.style.transform).toBe("translate(-50%, -50%) scale(0.75)");
   });
 });
 
