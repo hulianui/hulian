@@ -653,6 +653,9 @@ export const scenarioLoaders = {
   "laser-flow": async () =>
     (await import("@hulianui/ui-internal/laser-flow/laser-flow.showcase"))
       .laserFlowShowcase,
+  "layer-tree": async () =>
+    (await import("@hulianui/ui-internal/layer-tree/layer-tree.showcase"))
+      .layerTreeShowcase,
   layout: async () =>
     (await import("@hulianui/ui-internal/layout/layout.showcase"))
       .layoutShowcase,
@@ -884,6 +887,12 @@ export const scenarioLoaders = {
   popover: async () =>
     (await import("@hulianui/ui-internal/popover/popover.showcase"))
       .popoverShowcase,
+  "presenter-view": async () =>
+    (
+      await import(
+        "@hulianui/ui-internal/presenter-view/presenter-view.showcase"
+      )
+    ).presenterViewShowcase,
   "preview-sandbox": async () =>
     (
       await import(
@@ -1143,6 +1152,9 @@ export const scenarioLoaders = {
   skeleton: async () =>
     (await import("@hulianui/ui-internal/skeleton/skeleton.showcase"))
       .skeletonShowcase,
+  "slide-deck": async () =>
+    (await import("@hulianui/ui-internal/slide-deck/slide-deck.showcase"))
+      .slideDeckShowcase,
   slider: async () =>
     (await import("@hulianui/ui-internal/slider/slider.showcase"))
       .sliderShowcase,
@@ -1183,6 +1195,9 @@ export const scenarioLoaders = {
       .spotlightShowcase,
   stack: async () =>
     (await import("@hulianui/ui-internal/stack/stack.showcase")).stackShowcase,
+  "stage-draw": async () =>
+    (await import("@hulianui/ui-internal/stage-draw/stage-draw.showcase"))
+      .stageDrawShowcase,
   "staggered-menu": async () =>
     (
       await import(
@@ -3486,6 +3501,17 @@ export const scenarioMetadata = {
     webgl: false,
     source: "packages/ui/src/laser-flow/index.ts",
   },
+  "layer-tree": {
+    id: "layer-tree",
+    scenarioId: "layer-tree/basic",
+    component: "LayerTree",
+    entry: "@hulianui/ui/layer-tree",
+    category: "standard",
+    categories: ["collection", "data-display"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/layer-tree/index.ts",
+  },
   layout: {
     id: "layout",
     scenarioId: "layout/basic",
@@ -4267,6 +4293,17 @@ export const scenarioMetadata = {
     webgl: false,
     source: "packages/ui/src/popover/index.ts",
   },
+  "presenter-view": {
+    id: "presenter-view",
+    scenarioId: "presenter-view/basic",
+    component: "PresenterView",
+    entry: "@hulianui/ui/presenter-view",
+    category: "standard",
+    categories: ["collection", "data-display"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/presenter-view/index.ts",
+  },
   "preview-sandbox": {
     id: "preview-sandbox",
     scenarioId: "preview-sandbox/basic",
@@ -5037,6 +5074,17 @@ export const scenarioMetadata = {
     webgl: false,
     source: "packages/ui/src/skeleton/index.ts",
   },
+  "slide-deck": {
+    id: "slide-deck",
+    scenarioId: "slide-deck/basic",
+    component: "SlideDeck",
+    entry: "@hulianui/ui/slide-deck",
+    category: "standard",
+    categories: ["collection", "data-display"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/slide-deck/index.ts",
+  },
   slider: {
     id: "slider",
     scenarioId: "slider/basic",
@@ -5190,6 +5238,17 @@ export const scenarioMetadata = {
     animated: false,
     webgl: false,
     source: "packages/ui/src/stack/index.ts",
+  },
+  "stage-draw": {
+    id: "stage-draw",
+    scenarioId: "stage-draw/basic",
+    component: "StageDraw",
+    entry: "@hulianui/ui/stage-draw",
+    category: "standard",
+    categories: ["collection", "data-display"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/stage-draw/index.ts",
   },
   "staggered-menu": {
     id: "staggered-menu",

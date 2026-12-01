@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`)
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 410 个组件 · v0.80.0
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 414 个组件 · v0.80.0
 
 AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（自包含）或各组件源码旁 `<slug>.md`。
 安装 `npm i @hulianui/ui`，默认从根 barrel 导入：`import { X } from "@hulianui/ui"`；只用少数几个组件时可改子路径 `@hulianui/ui/<slug>`（见 docs/consuming.md §3）。
@@ -13,7 +13,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [AspectRatio](https://github.com/hulianui/hulian/blob/master/packages/ui/src/aspect-ratio/aspect-ratio.md): 把图片、视频或任意内容锁在固定的宽高比里
 - [Container](https://github.com/hulianui/hulian/blob/master/packages/ui/src/container/container.md): 给页面内容限定最大宽度并居中，留出左右安全边距
 - [Divider](https://github.com/hulianui/hulian/blob/master/packages/ui/src/divider/divider.md): 用一条分隔线把内容切开，线上可以带文字
-- [FitScreen](https://github.com/hulianui/hulian/blob/master/packages/ui/src/fit-screen/fit-screen.md): 把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕
+- [FitScreen](https://github.com/hulianui/hulian/blob/master/packages/ui/src/fit-screen/fit-screen.md): 把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕，支持缩略图非交互预览与 Fullscreen API 封装
 - [Grid](https://github.com/hulianui/hulian/blob/master/packages/ui/src/grid/grid.md): 按栅格排列内容，子项可跨列跨行
 - [Layout](https://github.com/hulianui/hulian/blob/master/packages/ui/src/layout/layout.md): 把页面拆成页头、侧栏、内容和页脚四块，侧栏可折叠
 - [Masonry](https://github.com/hulianui/hulian/blob/master/packages/ui/src/masonry/masonry.md): 把长短不一的卡片分列排成瀑布流，列数随屏幕宽度变化
@@ -138,7 +138,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [Upload](https://github.com/hulianui/hulian/blob/master/packages/ui/src/upload/upload.md): 文件上传 · 拖拽落区/按钮形态 + accept/maxSize/limit 校验 + 受控列表(缩略图/进度/拖拽调序)，传输层拆成 useUpload
 - [VoiceRecord](https://github.com/hulianui/hulian/blob/master/packages/ui/src/voice-record/voice-record.md): 语音录制触发器 — 带光环脉动 + 波形动画的圆形录音按钮
 
-## 数据展示 data-display（100）
+## 数据展示 data-display（104）
 - [AnimatedList](https://github.com/hulianui/hulian/blob/master/packages/ui/src/animated-list/animated-list.md): 动效列表 · 子项逐个淡入上移入场(motion + 进入视口) · data-display/collection · #animated
 - [Annotation](https://github.com/hulianui/hulian/blob/master/packages/ui/src/annotation/annotation.md): 手写风格标注 · 荧光笔底色 + 手绘箭头 + 手写旁注就地讲解行内内容 · 八方位 + 6 语气 + 只圈不注
 - [Audio](https://github.com/hulianui/hulian/blob/master/packages/ui/src/audio/audio.md): 轻量、吃主题 token 的纯音频播放器，适配表单试听与表格行内紧凑播放
@@ -166,7 +166,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [DecayCard](https://github.com/hulianui/hulian/blob/master/packages/ui/src/decay-card/decay-card.md): 湍流溶解卡 · 鼠标驱动的「湍流溶解」图片卡 · SVG feTurbulence+feDisplacementMap 随鼠标速度融化图像 + 带阻尼的视差倾斜平移（零依赖去 gsap·RAF 缓动·reduced-m…
 - [DeployStatus](https://github.com/hulianui/hulian/blob/master/packages/ui/src/deploy-status/deploy-status.md): 部署状态 · 部署/构建生命周期态 · 排队/构建中(转圈)/已上线/失败/已取消/已跳过 六态(→success/danger/primary/neutral 软填充) · badge 徽标/dot 圆点(build…
 - [Descriptions](https://github.com/hulianui/hulian/blob/master/packages/ui/src/descriptions/descriptions.md): 在详情页里成组展示只读的键值对字段
-- [DesignCanvas](https://github.com/hulianui/hulian/blob/master/packages/ui/src/design-canvas/design-canvas.md): 视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放（滚轮以指针为锚点/空格·中键·右键拖拽）+ 元素选择框 + 拖拽移动 + 八向 resize（越过锚定边自动翻转）· 受控 items 托管…
+- [DesignCanvas](https://github.com/hulianui/hulian/blob/master/packages/ui/src/design-canvas/design-canvas.md): 视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放 + 固定画板（Artboard）+ 动态坐标标尺 + 框选/Shift 多选 + 旋转手柄 + z-index 层级 + 智能对齐参考线（S…
 - [DiffStat](https://github.com/hulianui/hulian/blob/master/packages/ui/src/diff-stat/diff-stat.md): 改动统计条 · +N −M 绿红格子条按比例填充(纯函数 splitBlocks 可测) + A/M/D/R 状态徽标 · 代码审查/PR 列表刚需·零依赖
 - [DocumentSheet](https://github.com/hulianui/hulian/blob/master/packages/ui/src/document-sheet/document-sheet.md): 把单据排在 A4 纸面上，带页眉页脚和打印支持
 - [DomeGallery](https://github.com/hulianui/hulian/blob/master/packages/ui/src/dome-gallery/dome-gallery.md): 球面图库 · ：图片瓦片贴在 CSS 3D 半球内壁，拖拽旋转浏览、点击放大查看 · 原生 PointerEvents 自搓拖拽+RAF 惯性 + motion 灯箱(零依赖·token·reduced-motion)…
@@ -190,6 +190,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [InfiniteScroll](https://github.com/hulianui/hulian/blob/master/packages/ui/src/infinite-scroll/infinite-scroll.md): 滚到接近底部时自动加载下一批内容
 - [JsonViewer](https://github.com/hulianui/hulian/blob/master/packages/ui/src/json-viewer/json-viewer.md): 折叠查看 JSON，带语法着色、复制和层级控制
 - [Kanban](https://github.com/hulianui/hulian/blob/master/packages/ui/src/kanban/kanban.md): 把卡片在多个状态列之间拖动流转
+- [LayerTree](https://github.com/hulianui/hulian/blob/master/packages/ui/src/layer-tree/layer-tree.md): 设计画布与幻灯片编辑器专用图层面板 · 零依赖原生 HTML5 拖拽重排/入组 + 多选（单击 / Ctrl·⌘ / Shift 区间）+ 行内重命名 + 显隐/锁定级联状态 + 键盘导航
 - [Legend](https://github.com/hulianui/hulian/blob/master/packages/ui/src/legend/legend.md): 独立图例 · 彩标记 + 系列名 + 可选数值 · dot/square/line 三标记 × row 横排自动换行/column 竖排(value 右对齐) × sm/md · 缺省色按序取 chart-1..6(与…
 - [List](https://github.com/hulianui/hulian/blob/master/packages/ui/src/list/list.md): 排列结构化列表项，带元信息、操作区、空态和分页
 - [LiveChat](https://github.com/hulianui/hulian/blob/master/packages/ui/src/live-chat/live-chat.md): 展示直播公屏消息流，带礼物、进场、置顶和自动滚动
@@ -206,6 +207,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [OrgClassroom](https://github.com/hulianui/hulian/blob/master/packages/ui/src/org-classroom/org-classroom.md): 组织工位 · Blender 预渲染等距精灵图（分层吃主题色，零运行时依赖）· 单人桌可拼接 · 部门分区、人名、状态气泡 · 点座位看人员卡并改状态
 - [Paper](https://github.com/hulianui/hulian/blob/master/packages/ui/src/paper/paper.md): 让论文里的图跟着正文一步步变化，并能切到投稿用的打印形态
 - [PixelCard](https://github.com/hulianui/hulian/blob/master/packages/ui/src/pixel-card/pixel-card.md): 像素卡片 · canvas2d 像素卡片 · 悬停/聚焦时像素自中心波纹生长+闪烁、离开收缩消散 · 4 变体/可定制 gap·speed·colors(零依赖 RAF·token 配色·reduced-motion …
+- [PresenterView](https://github.com/hulianui/hulian/blob/master/packages/ui/src/presenter-view/presenter-view.md): 双屏演讲者控制台：当前页、下一步/下一页预览、演讲者备注、实时时钟、正/倒计时器与跨窗口实时同步
 - [PricingTable](https://github.com/hulianui/hulian/blob/master/packages/ui/src/pricing-table/pricing-table.md): 把多个方案按属性逐行对照，可高亮推荐列
 - [ProfileCard](https://github.com/hulianui/hulian/blob/master/packages/ui/src/profile-card/profile-card.md): 全息名片卡 · 指针倾斜 + 全息炫彩名片卡 · RAF 阻尼弹簧驱动 3D 旋转/光晕（零依赖）+ chart token 全息渐变 + 无头像落首字母占位（reduced-motion 静态降级） · data-d…
 - [ProTable](https://github.com/hulianui/hulian/blob/master/packages/ui/src/pro-table/pro-table.md): 在数据列表外配齐查询条件、工具栏、行选择和分页，拼出完整列表页
@@ -223,8 +225,10 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [SequenceDiagram](https://github.com/hulianui/hulian/blob/master/packages/ui/src/sequence-diagram/sequence-diagram.md): 按时间顺序画出参与者之间的调用、异步消息、返回和注释
 - [ShieldBadge](https://github.com/hulianui/hulian/blob/master/packages/ui/src/shield-badge/shield-badge.md): README 徽章 · shields.io 风格「左灰标签 + 右彩数值」双段贴纸(版本/许可证/下载量/CI/星标) · 5 语气 + color 逃生舱 · solid/soft/outline 三皮肤 × ro…
 - [Skeleton](https://github.com/hulianui/hulian/blob/master/packages/ui/src/skeleton/skeleton.md): 用占位骨架预留内容位置，等待数据到达
+- [SlideDeck](https://github.com/hulianui/hulian/blob/master/packages/ui/src/slide-deck/slide-deck.md): 全屏幻灯片放映器 · 复用 FitScreen 等比缩放 · 键盘/滚轮/触控翻页 · 5 种转场动效（遵循 prefers-reduced-motion）· 页内分步揭示（SlideFragment）· 网格总览跳页…
 - [Sortable](https://github.com/hulianui/hulian/blob/master/packages/ui/src/sortable/sortable.md): 拖拽排序 · @dnd-kit headless + 键盘可拖(Space 抓起/方向键移动) + 手柄/整项两式 + 横竖向 · 受控 onChange(arrayMove)
 - [Sparkline](https://github.com/hulianui/hulian/blob/master/packages/ui/src/sparkline/sparkline.md): 在一行里画出极简趋势，不带坐标轴和网格
+- [StageDraw](https://github.com/hulianui/hulian/blob/master/packages/ui/src/stage-draw/stage-draw.md): 轻量透明的演示批注与激光笔覆层 · 零依赖原生 Pointer Events + SVG · 支持自由画笔、半透明荧光笔、自动淡出激光尾迹、命中橡皮擦与撤销/重做 · 归一化坐标适配任意分辨率 · `tool="non…
 - [Stat](https://github.com/hulianui/hulian/blob/master/packages/ui/src/stat/stat.md): 指标卡 · KPI 数值/标签/升降趋势(无图表库)
 - [Statistic](https://github.com/hulianui/hulian/blob/master/packages/ui/src/statistic/statistic.md): 格式化统计数值，可带前后缀、滚动入场或倒计时
 - [StatusDot](https://github.com/hulianui/hulian/blob/master/packages/ui/src/status-dot/status-dot.md): 用圆点加文字表示服务在线、降级、离线还是维护

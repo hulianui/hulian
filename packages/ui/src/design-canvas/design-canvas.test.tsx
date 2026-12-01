@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, cleanup, fireEvent } from "@testing-library/react";
+import { render, cleanup, fireEvent, act } from "@testing-library/react";
 import { DesignCanvas } from "./design-canvas";
 import type { DesignCanvasItem } from "./design-canvas.types";
 
@@ -556,5 +556,195 @@ describe("DesignCanvas 滚轮语义", () => {
     expect(cls).toContain("[&_[contenteditable]]:select-text");
     expect(cls).toContain("[&_input]:select-text");
     expect(cls).toContain("[&_textarea]:select-text");
+  });
+});
+
+
+describe("DesignCanvas 多选、旋转、zIndex、智能参考线与对齐 (#426)", () => {
+  it("渲染 zIndex 与 rotation 样式", () => {
+    const styledItems: DesignCanvasItem[] = [
+      { id: "a", x: 10, y: 20, width: 100, height: 50, rotation: 30, zIndex: 5, groupId: "g1" },
+    ];
+    const { container } = render(<DesignCanvas items={styledItems} />);
+    const el = itemEl(container, "a");
+    expect(el.style.zIndex).toBe("5");
+    expect(el.style.transform).toBe("translate(10px, 20px) rotate(30deg)");
+    expect(el.getAttribute("data-group-id")).toBe("g1");
+  });
+
+  it("Shift/⌘ 加选与取消选择，触发 onSelectionChange", () => {
+    const onSelectionChange = vi.fn();
+    const { container } = render(
+      <DesignCanvas items={items} onSelectionChange={onSelectionChange} />,
+    );
+    fireEvent.pointerDown(itemEl(container, "hero"), { button: 0 });
+    windowPointer("pointerup");
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["hero"]);
+
+    fireEvent.pointerDown(itemEl(container, "cta"), { button: 0, shiftKey: true });
+    windowPointer("pointerup");
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["hero", "cta"]);
+
+    // 再次 Shift 点击已选项 → 移出多选
+    fireEvent.pointerDown(itemEl(container, "hero"), { button: 0, shiftKey: true });
+    windowPointer("pointerup");
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["cta"]);
+  });
+
+  it("多选模式下空白区拖框（Marquee）批量选中并批量拖拽", () => {
+    const onSelectionChange = vi.fn();
+    const onItemsChange = vi.fn();
+    const { container } = render(
+      <DesignCanvas
+        items={items}
+        multiSelect
+        onSelectionChange={onSelectionChange}
+        onItemsChange={onItemsChange}
+      />,
+    );
+    // 空白区起手框选 (-10,-10) → (400, 200) 覆盖 hero 和 cta
+    fireEvent.pointerDown(canvasOf(container), { button: 0, clientX: -10, clientY: -10 });
+    windowPointer("pointermove", 400, 200);
+    expect(container.querySelector("[data-canvas-marquee]")).not.toBeNull();
+    expect(onSelectionChange).toHaveBeenLastCalledWith(["hero", "cta"]);
+    windowPointer("pointerup", 400, 200);
+
+    // 拖动其中任意一个 → 两个元素一起平移 (+20, +10)
+    fireEvent.pointerDown(itemEl(container, "hero"), { button: 0, clientX: 50, clientY: 50 });
+    windowPointer("pointermove", 70, 60);
+    windowPointer("pointerup", 70, 60);
+    expect(onItemsChange).toHaveBeenCalledTimes(1);
+    const updated = onItemsChange.mock.calls[0][0] as DesignCanvasItem[];
+    expect(updated[0]).toMatchObject({ id: "hero", x: 20, y: 10 });
+    expect(updated[1]).toMatchObject({ id: "cta", x: 260, y: 50 });
+  });
+
+  it("多选批量删除触发 onItemsDelete", () => {
+    const onItemsDelete = vi.fn();
+    const { container } = render(
+      <DesignCanvas
+        items={items}
+        selectedElements={["hero", "cta"]}
+        onItemsDelete={onItemsDelete}
+      />,
+    );
+    fireEvent.keyDown(itemEl(container, "hero"), { key: "Delete" });
+    expect(onItemsDelete).toHaveBeenCalledWith(["hero", "cta"]);
+  });
+
+  it("拖拽顶部旋转手柄更新 rotation，按 Shift 15° 步进吸附", () => {
+    const onItemsChange = vi.fn();
+    const { container } = render(
+      <DesignCanvas
+        items={[{ id: "box", x: 0, y: 0, width: 100, height: 100 }]}
+        selectedElement="box"
+        onItemsChange={onItemsChange}
+      />,
+    );
+    const handle = container.querySelector<HTMLElement>("[data-rotate-handle]")!;
+    expect(handle).not.toBeNull();
+    // 中心在 (50, 50)，起手在正上方 (50, 0)，移到正右方 (100, 50) = +90°
+    fireEvent.pointerDown(handle, { button: 0, clientX: 50, clientY: 0 });
+    fireEvent(window, new MouseEvent("pointermove", { bubbles: true, clientX: 100, clientY: 50, shiftKey: true }));
+    windowPointer("pointerup", 100, 50);
+    expect(onItemsChange).toHaveBeenCalledTimes(1);
+    expect((onItemsChange.mock.calls[0][0] as DesignCanvasItem[])[0].rotation).toBe(90);
+  });
+
+  it("smartGuides 拖动时自动吸附其他元素并绘制参考线", () => {
+    const onItemsChange = vi.fn();
+    const twoItems: DesignCanvasItem[] = [
+      { id: "a", x: 0, y: 0, width: 100, height: 50 },
+      { id: "b", x: 200, y: 100, width: 100, height: 50 },
+    ];
+    const { container } = render(
+      <DesignCanvas items={twoItems} smartGuides onItemsChange={onItemsChange} />,
+    );
+    fireEvent.pointerDown(itemEl(container, "a"), { button: 0, clientX: 0, clientY: 0 });
+    // 移动到 x=198（距 b.x=200 仅 2px <= 6px 阈值）
+    windowPointer("pointermove", 198, 20);
+    expect(container.querySelector('[data-smart-guide="vertical"]')).not.toBeNull();
+    windowPointer("pointerup", 198, 20);
+    expect((onItemsChange.mock.calls[0][0] as DesignCanvasItem[])[0]).toMatchObject({ x: 200, y: 20 });
+  });
+
+  it("apiRef 暴露 alignSelection 与 distributeSelection", () => {
+    const ref = { current: null } as { current: import("./design-canvas.types").DesignCanvasApi | null };
+    const onItemsChange = vi.fn();
+    const three: DesignCanvasItem[] = [
+      { id: "a", x: 10, y: 0, width: 40, height: 20 },
+      { id: "b", x: 80, y: 30, width: 60, height: 20 },
+      { id: "c", x: 200, y: 60, width: 50, height: 20 },
+    ];
+    render(
+      <DesignCanvas
+        items={three}
+        selectedElements={["a", "b", "c"]}
+        onItemsChange={onItemsChange}
+        apiRef={ref}
+      />,
+    );
+    ref.current?.alignSelection("top");
+    expect((onItemsChange.mock.calls[0][0] as DesignCanvasItem[]).map((i) => i.y)).toEqual([0, 0, 0]);
+    ref.current?.distributeSelection("horizontal");
+    expect((onItemsChange.mock.calls[1][0] as DesignCanvasItem[]).map((i) => i.x)).toEqual([10, 95, 200]);
+  });
+});
+
+describe("DesignCanvas 固定画板（Artboard）与标尺 (#427)", () => {
+  it("渲染画板外框、标签、背景与裁切模式", () => {
+    const { container, rerender } = render(
+      <DesignCanvas
+        items={items}
+        artboard={{ width: 1920, height: 1080, background: "#ffffff", label: "Slide 1", clip: true }}
+      />,
+    );
+    const board = container.querySelector<HTMLElement>("[data-canvas-artboard]")!;
+    expect(board).not.toBeNull();
+    expect(board.style.width).toBe("1920px");
+    expect(board.style.height).toBe("1080px");
+    expect(board.getAttribute("data-artboard-clip")).toBe("true");
+    expect(container.querySelector("[data-canvas-artboard-clip]")).not.toBeNull();
+    expect(container.querySelector("[data-canvas-artboard-label]")?.textContent).toBe("Slide 1");
+
+    rerender(
+      <DesignCanvas
+        items={items}
+        artboard={{ width: 1920, height: 1080, clip: false }}
+      />,
+    );
+    expect(container.querySelector("[data-canvas-artboard-clip]")).toBeNull();
+    expect(container.querySelector("[data-canvas-artboard-overflow-veil]")).not.toBeNull();
+  });
+
+  it("fitView 优先以画板矩形居中适配视口（即使 items 为空）", () => {
+    const ref = { current: null } as { current: import("./design-canvas.types").DesignCanvasApi | null };
+    const onZoomChange = vi.fn();
+    const onPanChange = vi.fn();
+    const { container } = render(
+      <DesignCanvas
+        items={[]}
+        artboard={{ width: 1920, height: 1080 }}
+        onZoomChange={onZoomChange}
+        onPanChange={onPanChange}
+        apiRef={ref}
+      />,
+    );
+    const canvas = canvasOf(container);
+    Object.defineProperty(canvas, "clientWidth", { value: 1000, configurable: true });
+    Object.defineProperty(canvas, "clientHeight", { value: 600, configurable: true });
+    act(() => {
+      ref.current?.fitView();
+    });
+    expect(onZoomChange).toHaveBeenCalledTimes(1);
+    expect(onPanChange).toHaveBeenCalledTimes(1);
+    expect(onZoomChange.mock.calls[0][0]).toBeLessThan(1);
+  });
+
+  it("rulers={true} 渲染顶部和左侧动态坐标标尺", () => {
+    const { container } = render(<DesignCanvas items={items} rulers />);
+    expect(container.querySelector('[data-canvas-ruler="horizontal"]')).not.toBeNull();
+    expect(container.querySelector('[data-canvas-ruler="vertical"]')).not.toBeNull();
+    expect(container.querySelector('[data-canvas-ruler="corner"]')).not.toBeNull();
   });
 });

@@ -4,14 +4,24 @@ import { describe, it, expect } from "vitest";
 // 哪天 Flow 改了锚点或钳制口径，DesignCanvas 的测试要先红。
 import { clampZoom, screenToCanvas, zoomAtPoint } from "../flow/flow-geometry";
 import {
+  alignItems,
   canvasToScreen,
+  computeResizeSmartGuides,
+  computeRotation,
+  computeRulerTicks,
+  computeSmartGuides,
+  distributeItems,
   itemsBounds,
   moveRect,
+  normalizeAngle,
   normalizeRect,
+  rectFromPoints,
+  rectsIntersect,
   resizeRect,
+  snapAngle,
   snapTo,
 } from "./design-canvas-geometry";
-import type { DesignCanvasRect } from "./design-canvas.types";
+import type { DesignCanvasItem, DesignCanvasRect } from "./design-canvas.types";
 
 const rect: DesignCanvasRect = { x: 100, y: 100, width: 200, height: 100 };
 
@@ -185,5 +195,121 @@ describe("itemsBounds 多元素包围盒", () => {
       maxX: 100,
       maxY: 100,
     });
+  });
+});
+
+
+describe("旋转角度计算", () => {
+  it("normalizeAngle 归一到 [0, 360)", () => {
+    expect(normalizeAngle(0)).toBe(0);
+    expect(normalizeAngle(-0)).toBe(0);
+    expect(normalizeAngle(360)).toBe(0);
+    expect(normalizeAngle(-90)).toBe(270);
+    expect(normalizeAngle(450)).toBe(90);
+  });
+
+  it("snapAngle 按步进吸附（默认 15°）", () => {
+    expect(snapAngle(7)).toBe(0);
+    expect(snapAngle(8)).toBe(15);
+    expect(snapAngle(44, 15)).toBe(45);
+    expect(snapAngle(355, 15)).toBe(0);
+  });
+
+  it("computeRotation 围绕中心计算旋转增量并支持 Shift 步进", () => {
+    const center = { x: 100, y: 100 };
+    // 从正上方 (100, 0) 转到正右方 (200, 100) = +90°
+    expect(computeRotation(center, { x: 200, y: 100 }, { x: 100, y: 0 }, 0)).toBe(90);
+    // 已有 30° 再顺时针转 90° = 120°
+    expect(computeRotation(center, { x: 200, y: 100 }, { x: 100, y: 0 }, 30)).toBe(120);
+    // 接近 45° 开 15° 吸附 → 45°
+    expect(computeRotation(center, { x: 195, y: 10 }, { x: 100, y: 0 }, 0, 15)).toBe(45);
+  });
+});
+
+describe("框选几何 rectFromPoints & rectsIntersect", () => {
+  it("支持任意拖框方向并判定相交", () => {
+    const box = rectFromPoints({ x: 200, y: 200 }, { x: 50, y: 80 });
+    expect(box).toEqual({ x: 50, y: 80, width: 150, height: 120 });
+    expect(rectsIntersect(box, { x: 10, y: 90, width: 50, height: 20 })).toBe(true);
+    expect(rectsIntersect(box, { x: 300, y: 300, width: 20, height: 20 })).toBe(false);
+  });
+});
+
+describe("智能对齐参考线 computeSmartGuides & computeResizeSmartGuides", () => {
+  const target: DesignCanvasRect = { x: 100, y: 100, width: 200, height: 100 };
+
+  it("靠近目标左边缘与水平中线时吸附并返回参考线", () => {
+    const moving: DesignCanvasRect = { x: 103, y: 147, width: 80, height: 40 };
+    // 目标 x=100(左), centerY=150; moving centerY=167(不中), top=147(距 target.centerY=150 仅 3)
+    const res = computeSmartGuides(moving, [target], 6);
+    expect(res.x).toBe(100);
+    expect(res.y).toBe(150);
+    expect(res.guides.some((g) => g.orientation === "vertical" && g.position === 100)).toBe(true);
+    expect(res.guides.some((g) => g.orientation === "horizontal" && g.position === 150)).toBe(true);
+  });
+
+  it("超出阈值时不吸附且不返回参考线", () => {
+    const moving: DesignCanvasRect = { x: 500, y: 500, width: 40, height: 40 };
+    const res = computeSmartGuides(moving, [target], 6);
+    expect(res).toEqual({ x: 500, y: 500, guides: [] });
+  });
+
+  it("computeResizeSmartGuides 吸附正在拖动的边", () => {
+    const r: DesignCanvasRect = { x: 0, y: 100, width: 97, height: 40 };
+    const res = computeResizeSmartGuides(r, "e", [target], 6, 8, 8);
+    expect(res.rect.width).toBe(100);
+    expect(res.guides.length).toBe(1);
+    expect(res.guides[0]).toMatchObject({ orientation: "vertical", position: 100 });
+  });
+});
+
+describe("对齐与等距分布 alignItems & distributeItems", () => {
+  const sample: DesignCanvasItem[] = [
+    { id: "a", x: 10, y: 20, width: 40, height: 20 },
+    { id: "b", x: 90, y: 60, width: 60, height: 40 },
+    { id: "c", x: 200, y: 10, width: 50, height: 30 },
+  ];
+
+  it("多选左对齐 / 右对齐 / 水平居中 / 顶对齐", () => {
+    const left = alignItems(sample, ["a", "b", "c"], "left");
+    expect(left.map((i) => i.x)).toEqual([10, 10, 10]);
+
+    const right = alignItems(sample, ["a", "b", "c"], "right");
+    // maxX = 250
+    expect(right.map((i) => i.x + i.width)).toEqual([250, 250, 250]);
+
+    const center = alignItems(sample, ["a", "b", "c"], "center");
+    // centerX = (10 + 250) / 2 = 130
+    expect(center.map((i) => i.x + i.width / 2)).toEqual([130, 130, 130]);
+
+    const top = alignItems(sample, ["a", "b", "c"], "top");
+    expect(top.map((i) => i.y)).toEqual([10, 10, 10]);
+  });
+
+  it("单选且提供画板时对齐画板", () => {
+    const artboard = { x: 0, y: 0, width: 1920, height: 1080 };
+    const centered = alignItems(sample, ["a"], "center", artboard);
+    expect(centered[0].x).toBe(1920 / 2 - 20);
+  });
+
+  it("水平等距分布保持首尾不变并均分间距", () => {
+    const dist = distributeItems(sample, ["a", "b", "c"], "horizontal");
+    // span = 250 - 10 = 240, totalWidth = 40 + 60 + 50 = 150, gap = 45
+    // a.x = 10, b.x = 10 + 40 + 45 = 95, c.x = 95 + 60 + 45 = 200
+    expect(dist.map((i) => i.x)).toEqual([10, 95, 200]);
+  });
+});
+
+describe("标尺刻度 computeRulerTicks", () => {
+  it("按缩放自适应主刻度步长并输出屏幕坐标", () => {
+    const res1 = computeRulerTicks(0, 1, 500);
+    expect(res1.majorStep).toBe(100);
+    expect(res1.ticks.some((t) => t.major && t.world === 0 && t.screen === 0 && t.label === "0")).toBe(true);
+    expect(res1.ticks.some((t) => t.major && t.world === 200 && t.screen === 200)).toBe(true);
+
+    // 放大到 2 倍时步长更细
+    const res2 = computeRulerTicks(40, 2, 500);
+    expect(res2.majorStep).toBeLessThan(res1.majorStep);
+    expect(res2.ticks.some((t) => t.major && t.world === 0 && t.screen === 40)).toBe(true);
   });
 });

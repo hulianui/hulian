@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`) — 全量组件使用文档
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.80.0 · 410 个组件文档（自包含，供 AI 一次性消费）
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.80.0 · 414 个组件文档（自包含，供 AI 一次性消费）
 
 安装 `npm i @hulianui/ui @hulianui/tokens`（tokens 提供主题 CSS，必装）；默认从根 barrel 导入 `import { X } from "@hulianui/ui"`，每个组件也有同名子路径入口 `@hulianui/ui/<slug>`，只用少数几个组件时用它可少拉几百个文件。
 
@@ -350,11 +350,11 @@ import { Divider } from "@hulianui/ui"
 
 **导出**：`FitScreen` · `computeFit`
 
-> 把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕 · layout/container
+> 把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕，支持缩略图非交互预览与 Fullscreen API 封装 · layout/container
 
 ## 何时用
 
-按固定设计稿（如 1920×1080）画好的大屏内容，要整体等比缩放铺满任意父容器并居中时用——典型是数据可视化驾驶舱。它缩放的是「固定设计尺寸」；要按容器宽度重排（不缩放、内容自适应）用 [Viewport](https://hulianui.haloritual.com/zh/components/viewport)，只锁单元素宽高比用 [AspectRatio](https://hulianui.haloritual.com/zh/components/aspect-ratio)。
+按固定设计稿（如 1920×1080）画好的大屏或幻灯片内容，要整体等比缩放铺满任意父容器并居中时用——典型是数据可视化驾驶舱、全屏幻灯片放映、以及侧边栏幻灯片缩略图预览。它缩放的是「固定设计尺寸」；要按容器宽度重排（不缩放、内容自适应）用 [Viewport](https://hulianui.haloritual.com/zh/components/viewport)，只锁单元素宽高比用 [AspectRatio](https://hulianui.haloritual.com/zh/components/aspect-ratio)。
 
 ## 导入
 ```ts
@@ -368,7 +368,16 @@ import { FitScreen, computeFit } from "@hulianui/ui"
 | designWidth | `number` | `1920` | 设计稿宽。 |
 | designHeight | `number` | `1080` | 设计稿高。 |
 | mode | `"fit" \| "cover" \| "stretch"` | `"fit"` | fit=取 min(等比不裁切，四周可能留黑边)；cover=取 max(等比铺满，可能裁切)；stretch=非等比拉满(可能变形)。 |
+| interactive | `boolean` | `true` | 内部画布是否可交互。设为 `false` 时自动加 `inert`、`pointer-events-none` 与 `select-none`，适配缩略图静态预览，杜绝焦点泄漏和误触发内部控件。 |
+| onScaleChange | `(scale: FitScale) => void` | - | 缩放系数 `{ scaleX, scaleY }` 变化时回调，便于外层叠放批注画笔或浮层同步缩放比。 |
+| fullscreen | `boolean` | - | 受控全屏态：置 `true` 时请求外层容器进入浏览器 Fullscreen，置 `false` 时退出。 |
+| onFullscreenChange | `(fullscreen: boolean) => void` | - | 浏览器全屏状态变化回调（含按 `Esc` 退出同步）。 |
+| background | `string` | - | 可选外层容器背景色（如全屏放映时的黑边底色）。 |
+| apiRef | `MutableRefObject<FitScreenApi \| null>` | - | 命令式句柄（`enterFullscreen` / `exitFullscreen` / `toggleFullscreen` / `isFullscreen` / `getScale` / `element`）。 |
 | className | `string` | - | 外层容器类名。 |
+| style | `CSSProperties` | - | 外层容器行内样式。 |
+
+> 组件已通过 `forwardRef` 将 `ref` 透传到外层 `<div>` 容器。
 
 `computeFit(input: FitInput)`：纯函数（`{ outerW, outerH, designW, designH, mode }` → 缩放结果），可单测，组件内部据 ResizeObserver 测量后调用它。
 
@@ -376,7 +385,7 @@ import { FitScreen, computeFit } from "@hulianui/ui"
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| children* | `ReactNode` | 你的固定设计尺寸大屏内容。 |
+| children* | `ReactNode` | 你的固定设计尺寸大屏或幻灯片内容。 |
 
 ## 示例
 ```tsx
@@ -387,9 +396,22 @@ import { FitScreen, computeFit } from "@hulianui/ui"
 ```
 
 ```tsx
-// 铺满不留黑边（可能裁切边缘）
-<FitScreen mode="cover">
-  <DesignBoard />
+// 幻灯片缩略图静态预览（内部按钮不抢焦点、不拦截外层点击切页）
+<FitScreen designWidth={1920} designHeight={1080} interactive={false}>
+  <SlideContent />
+</FitScreen>
+```
+
+```tsx
+// 放映态受控 / 命令式全屏 + 缩放系数同步
+const apiRef = useRef<FitScreenApi | null>(null);
+<FitScreen
+  apiRef={apiRef}
+  background="#000"
+  onScaleChange={({ scaleX }) => setScale(scaleX)}
+  onFullscreenChange={setIsFs}
+>
+  <SlideStage />
 </FitScreen>
 ```
 
@@ -398,9 +420,10 @@ import { FitScreen, computeFit } from "@hulianui/ui"
 - **内部用 transform: scale 缩放**：headless/CDP 截图工具下，缩放后的几何坐标可能与真实点击错位，验证视觉/交互需注意（参见 [[recharts-headless-screenshot-blank-clippath-animation-starved]]、[[turbopack-dev-cold-route-blank-cdp-screenshot-warm-first]] 这类 headless 验证坑），FitScreen 下真实 click 失准时改用 `dispatchEvent`。
 - **ref + style 写入的脱档崩溃**：组件在 effect 里向 ref 写 transform，遇 StrictMode 双挂载/`<Activity>`/Offscreen 重连时 `ref.current` 可能 truthy 但 `.style` 已脱档而崩 —— 见 [[react-offscreen-reconnect-detached-ref-style-crash]]，写前应 `if (!el?.style) return` 把守。
 - 设计稿尺寸（designWidth/Height）须与 children 的实际绝对布局尺寸一致，否则缩放比算错、内容溢出或留白。
+- 浏览器 Fullscreen API 需要由用户手势（如点击按钮或按键）触发，非手势调用时组件会安全静默降级而不抛错。
 
 ## 相关
-[Layout](https://hulianui.haloritual.com/zh/components/layout) · [AdminLayout](https://hulianui.haloritual.com/zh/components/admin-layout) · [ScrollArea](https://hulianui.haloritual.com/zh/components/scroll-area) · [Viewport](https://hulianui.haloritual.com/zh/components/viewport) · [Resizable](https://hulianui.haloritual.com/zh/components/resizable) · [AspectRatio](https://hulianui.haloritual.com/zh/components/aspect-ratio)
+[SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck) · [Layout](https://hulianui.haloritual.com/zh/components/layout) · [AdminLayout](https://hulianui.haloritual.com/zh/components/admin-layout) · [ScrollArea](https://hulianui.haloritual.com/zh/components/scroll-area) · [Viewport](https://hulianui.haloritual.com/zh/components/viewport) · [Resizable](https://hulianui.haloritual.com/zh/components/resizable) · [AspectRatio](https://hulianui.haloritual.com/zh/components/aspect-ratio)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # Grid
@@ -12376,36 +12399,47 @@ import { Descriptions, DescriptionsItem } from "@hulianui/ui"
 <!-- ════════════════════════════════════════════════════════ -->
 # DesignCanvas
 
-**导出**：`DesignCanvas` · `canvasToScreen` · `itemsBounds` · `moveRect` · `normalizeRect` · `resizeRect` · `snapTo`
+**导出**：`DesignCanvas` · `alignItems` · `canvasToScreen` · `computeResizeSmartGuides` · `computeRotation` · `computeRulerTicks` · `computeSmartGuides` · `distributeItems` · `itemsBounds` · `moveRect` · `normalizeAngle` · `normalizeRect` · `rectFromPoints` · `rectsIntersect` · `resizeRect` · `snapAngle` · `snapTo`
 
-> 视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放（滚轮以指针为锚点/空格·中键·右键拖拽）+ 元素选择框 + 拖拽移动 + 八向 resize（越过锚定边自动翻转）· 受控 items 托管几何、children 作自绘图层，`data-canvas-item` 事件委托识别子元素 · 键盘可达（Tab 走查 / 方向键微调 / Alt+方向键改尺寸 / Delete 删除）· 几何抽纯函数带单测 · data-display/collection
+> 视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放 + 固定画板（Artboard）+ 动态坐标标尺 + 框选/Shift 多选 + 旋转手柄 + z-index 层级 + 智能对齐参考线（Smart Guides）+ 对齐/分布工具 · 受控 items 托管几何、children 作自绘图层 · 键盘可达 · 几何抽纯函数带单测 · data-display/collection
 
 ## 何时用
 
-在一块无限画布上**自由摆放矩形元素**——页面草稿、看板画板、海报/幻灯排版、低代码可视化编辑器的画布区。元素的位置和尺寸就是数据本身，没有「谁连到谁」的拓扑。
+在一块无限画布或固定尺寸画板（如 1920×1080 幻灯片）上**自由摆放、旋转与排版矩形元素**——页面草稿、幻灯片编辑器、看板画板、海报排版、低代码可视化编辑器的画布区。元素的位置、尺寸和角度就是数据本身，没有「谁连到谁」的拓扑。
 
 - 要编排的是**节点与连线的拓扑**（AI 工作流、DAG、流程图）用 [Flow](https://hulianui.haloritual.com/zh/components/flow)：它管连接桩、贝塞尔连线、按拓扑自动分层，本组件一根线都不画。
-- 只要把一个**固定设计尺寸**等比缩放铺满容器（大屏可视化）用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)：它没有平移、没有选中、没有编辑。
+- 只要把一个**固定设计尺寸**等比缩放铺满容器（大屏可视化 / 幻灯片放映）用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) 或 [SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck)。
+- 搭配图层管理与属性面板使用时，可与 [LayerTree](https://hulianui.haloritual.com/zh/components/layer-tree) 和 [InspectorPanel](https://hulianui.haloritual.com/zh/components/inspector-panel) 联动。
 - 只要多列卡片在列间流转用 [Kanban](https://hulianui.haloritual.com/zh/components/kanban)；单列表排序用 [Sortable](https://hulianui.haloritual.com/zh/components/sortable)。
 
 DesignCanvas 与 Flow 共用同一套视口数学（`screenToCanvas` / `zoomAtPoint` / `clampZoom` 复用自 Flow 的几何模块），所以两者的滚轮手感、坐标约定完全一致，同一页面里混用不会有「一个跟手一个不跟手」的割裂。
 
 ## 导入
 ```ts
-import { DesignCanvas, canvasToScreen, itemsBounds, moveRect, normalizeRect, resizeRect, snapTo } from "@hulianui/ui"
+import { DesignCanvas, alignItems, canvasToScreen, distributeItems, itemsBounds, moveRect, normalizeRect, resizeRect, snapTo } from "@hulianui/ui"
 ```
 
 ## Props
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| items | DesignCanvasItem[] | [] | 受控元素数组（`{ id, x, y, width, height, locked?, label? }`）。画布**托管**这些元素的几何 |
+| items | DesignCanvasItem[] | [] | 受控元素数组（`{ id, x, y, width, height, locked?, label?, rotation?, zIndex?, groupId? }`）。画布**托管**这些元素的几何 |
 | zoom | number | - | 缩放受控。传了就以它为准，组件只回吐 `onZoomChange` |
 | defaultZoom | number | 1 | 非受控初始缩放 |
 | pan | { x, y } | - | 平移受控（画布原点在容器内的屏幕像素偏移） |
 | defaultPan | { x, y } | { x: 0, y: 0 } | 非受控初始平移 |
-| selectedElement | string \| null | - | 选中受控（元素 id / 路径） |
-| defaultSelectedElement | string \| null | null | 非受控初始选中 |
+| selectedElement | string \| null | - | 单选受控（元素 id / 路径），与多选 API 兼容 |
+| defaultSelectedElement | string \| null | null | 非受控初始单选 |
+| selectedElements | string[] | - | 多选受控（选中元素 id 数组），优先级高于 `selectedElement` |
+| defaultSelectedElements | string[] | - | 非受控初始多选 |
+| multiSelect | boolean | - | 显式开启多选模式（Shift/⌘ 加选 + 拖框多选）；传入多选相关 prop 时自动开启 |
+| marquee | boolean | 跟随多选开关 | 空白区左键拖拽是否拉出框选矩形；单选默认 `false` 保持拖空白平移 |
+| rotatable | boolean | true | 单选未锁定元素时是否显示顶部旋转手柄 |
+| rotationSnap | number | 15 | 按住 Shift 旋转时的角度吸附步进（deg） |
+| smartGuides | boolean | false | 拖拽/缩放时自动吸附其他元素与画板边缘/中心线并绘制参考线 |
+| smartGuideThreshold | number | 6 | 智能对齐吸附阈值（屏幕像素） |
+| artboard | DesignCanvasArtboard | - | 固定画板配置（`{ width, height, clip?, background?, label? }`）：渲染画板外框与背景、`fitView` 优先适配画板、`smartGuides` 对齐画板四边与中线 |
+| rulers | boolean | false | 在画布顶部与左侧绘制跟随 pan/zoom 动态重绘的世界坐标标尺 |
 | minZoom | number | 0.1 | 缩放下限 |
 | maxZoom | number | 4 | 缩放上限 |
 | grid | boolean \| number | true | 网格底纹：`true`=40 世界单位，数字=自定义边长，`false` 关闭 |
@@ -12413,28 +12447,33 @@ import { DesignCanvas, canvasToScreen, itemsBounds, moveRect, normalizeRect, res
 | minItemSize | number | 8 | 元素最小宽高（世界单位） |
 | wheelBehavior | "zoom" \| "pan" | "pan" | 无修饰键时的滚轮行为。Ctrl（含触控板捏合）恒为缩放，不受此项影响 |
 | controls | boolean | true | 是否显示右下角缩放工具条 |
-| readOnly | boolean | false | 禁用拖动 / resize / 删除，仍可选中、平移、缩放 |
+| readOnly | boolean | false | 禁用拖动 / resize / 旋转 / 删除，仍可选中、平移、缩放 |
 | className | string | - | 画布外层类名（须有确定高度，组件填满） |
 | labels | Partial<DesignCanvasLabels> | - | 覆盖取自 locale 的文案（canvas / item / zoomIn / zoomOut / fitView / resetView）；不传则跟随 ConfigProvider |
-| apiRef | MutableRefObject<DesignCanvasApi \| null> | - | 命令式句柄（zoomIn / zoomOut / reset / fitView / screenToCanvas） |
+| apiRef | MutableRefObject<DesignCanvasApi \| null> | - | 命令式句柄（`zoomIn` / `zoomOut` / `reset` / `fitView` / `screenToCanvas` / `alignSelection` / `distributeSelection` / `selectAll` / `clearSelection`） |
 
 `DesignCanvasItem`
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| id * | `string` | - | 唯一键，也是 `selectedElement` 的取值 |
+| id * | `string` | - | 唯一键，也是 `selectedElement` / `selectedElements` 的取值 |
 | x * / y * | `number` | - | 左上角在世界坐标里的位置 |
 | width * / height * | `number` | - | 宽高（世界单位） |
-| locked | `boolean` | `false` | 锁定：不可拖动、不出 resize 手柄（仍可选中、仍可 Tab 到） |
+| locked | `boolean` | `false` | 锁定：不可拖动、不出 resize 与旋转手柄（仍可选中、仍可 Tab 到） |
 | label | `string` | 回退到 `id` | 无障碍名 |
+| rotation | `number` | `0` | 顺时针旋转角度（deg） |
+| zIndex | `number` | - | 元素叠放层级（CSS z-index） |
+| groupId | `string` | - | 可选编组标识，便于图层面板与画布联动 |
 
 ## Events
 
 | 事件 | 类型 | 说明 |
 |------|------|------|
-| onItemsChange | (items: DesignCanvasItem[]) => void | 几何变化后回吐**整组**新 items。拖动 / resize 在指针抬起时提交一次，方向键每次按下提交一次 |
+| onItemsChange | (items: DesignCanvasItem[]) => void | 几何变化后回吐**整组**新 items。拖动 / resize / 旋转在指针抬起时提交一次，方向键每次按下提交一次 |
 | onItemDelete | (id: string) => void | 选中元素后按 Delete / Backspace。不传则不响应删除键 |
+| onItemsDelete | (ids: string[]) => void | 多选批量删除回调；未传时对每个选中 id 回落调用 `onItemDelete` |
 | onSelect | (elementPath: string \| null) => void | 选中变化（点元素 = 它的 id，点空白 = null） |
+| onSelectionChange | (ids: string[]) => void | 多选变化回调，回吐当前选中的全部元素 id |
 | onZoomChange | (zoom: number) => void | 缩放变化 |
 | onPanChange | (pan: { x, y }) => void | 平移变化 |
 
@@ -12442,26 +12481,27 @@ import { DesignCanvas, canvasToScreen, itemsBounds, moveRect, normalizeRect, res
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| renderItem | (item, state: { selected, dragging, resizing }) => ReactNode | 渲染元素内容（定位、选择框、手柄由组件负责）。不传则渲染占位空框 |
+| renderItem | (item, state: { selected, dragging, resizing, rotating }) => ReactNode | 渲染元素内容（定位、选择框、手柄由组件负责）。不传则渲染占位空框 |
 | children | ReactNode | 自绘图层，直接挂进世界坐标层（跟随平移缩放）。几何由你自己摆 |
 
 ## 示例
 ```tsx
 const [items, setItems] = useState<DesignCanvasItem[]>([
-  { id: "hero", x: 40, y: 32, width: 260, height: 120, label: "首屏横幅" },
-  { id: "cta", x: 40, y: 176, width: 120, height: 96, label: "行动按钮" },
+  { id: "hero", x: 40, y: 32, width: 260, height: 120, label: "首屏横幅", zIndex: 1 },
+  { id: "cta", x: 40, y: 176, width: 120, height: 96, label: "行动按钮", rotation: 0, zIndex: 2 },
 ]);
-const [selected, setSelected] = useState<string | null>(null);
+const [selectedIds, setSelectedIds] = useState<string[]>(["hero"]);
 
 <div className="h-[420px] w-full overflow-hidden rounded border border-border">
   <DesignCanvas
     items={items}
     onItemsChange={setItems}
-    selectedElement={selected}
-    onSelect={setSelected}
-    onItemDelete={(id) => setItems((p) => p.filter((i) => i.id !== id))}
-    grid={20}
-    snap={20}
+    selectedElements={selectedIds}
+    onSelectionChange={setSelectedIds}
+    onItemsDelete={(ids) => setItems((p) => p.filter((i) => !ids.includes(i.id)))}
+    smartGuides
+    rulers
+    artboard={{ width: 960, height: 540, label: "Slide 1 · 16:9", clip: false }}
     renderItem={(item, s) => (
       <div className={cn("grid h-full w-full place-items-center rounded-[var(--radius)] border bg-surface",
         s.selected ? "border-primary" : "border-hairline")}>
@@ -12472,47 +12512,36 @@ const [selected, setSelected] = useState<string | null>(null);
 </div>
 ```
 
-`items` 与 `children` 不是两套互斥 API，区别只在**画布认不认识它的矩形**：
-
-```tsx
-<DesignCanvas items={items} onItemsChange={setItems}>
-  {/* 自绘图层：可以被点选（onSelect 回吐 "ruler"），但画布不知道它多大 → 拖不动、不出手柄 */}
-  <div data-canvas-item="ruler" className="absolute left-0 top-0 h-px w-[600px] bg-primary" />
-</DesignCanvas>
-```
-
-几何纯函数可单独用来做外部工具栏（对齐、等宽、批量位移）：
+几何与排版纯函数可单独用来做外部工具栏（对齐、等距分布、批量位移）：
 
 ```ts
-const bounds = itemsBounds(items);                       // 多元素包围盒 → 对齐参考线
-const next = moveRect(item, 0, 8, 8);                    // 按 8px 网格下移一格
-const bigger = resizeRect(item, "se", 20, 20, { snap: 8 }); // 右下角放大并吸附
-const screen = canvasToScreen({ x: item.x, y: item.y }, { x: pan.x, y: pan.y, zoom });
+const aligned = alignItems(items, selectedIds, "center", { x: 0, y: 0, width: 1920, height: 1080 });
+const spaced = distributeItems(items, selectedIds, "horizontal");
+const bounds = itemsBounds(items);
+const next = moveRect(item, 0, 8, 8);
 ```
 
 ## 无障碍
 
 - 画布是 `role="application"` + `tabIndex=0`，聚焦时有可见焦点环；`aria-label` 走 `labels.canvas`。文案优先级是 `labels` prop > ConfigProvider 的 locale > 内置中文兜底，所以整站换语言时画布跟着变，不必逐处传 `labels`。
-- 每个 `items` 元素是可聚焦节点，**Tab 依次走过**；聚焦即选中（`onSelect` 会回吐），选中项带 `aria-current="true"` 与 `data-selected`，焦点环用 `focus-visible:ring`。
+- 每个 `items` 元素是可聚焦节点，**Tab 依次走过**；聚焦即选中（`onSelect` / `onSelectionChange` 会回吐），选中项带 `aria-current="true"` 与 `data-selected`，焦点环用 `focus-visible:ring`。
 - 元素的无障碍名取 `label`，缺省回落到 `id`——所以 `id` 请用人能读的串（`"hero"` 而不是 `"a1f3"`）。
-- 纯键盘通路完整：方向键移动 1 世界单位（开了 `snap` 则按网格步进），`Shift+方向键` 十倍粗调，`Alt+方向键` 改尺寸，`Delete`/`Backspace` 删除。八个 resize 手柄因此是 `aria-hidden` 的纯指针装饰，不占 Tab 序。
+- 纯键盘通路完整：方向键移动 1 世界单位（开了 `snap` 则按网格步进），`Shift+方向键` 十倍粗调，`Alt+方向键` 改尺寸，`Cmd/Ctrl+A` 多选全选，`Delete`/`Backspace` 批量删除。resize 与旋转手柄为 `aria-hidden` 的纯指针装饰，不占 Tab 序。
 - 焦点落在元素内部的 `input` / `textarea` / `contenteditable` 时，方向键与 Delete 交还给控件，不被画布劫持。
 
 ## 禁忌 / 坑
 
 - 外层 `className` **必须有确定高度**（如 `h-[420px]` 或父级撑满），画布按外层尺寸填充——高度塌缩则画布不可见。
-- 全受控：`onItemsChange` 回吐的是**整组新 items**，不写回 state 画布就弹回原位。拖动 / resize 中途只改内部草稿，**不会**每帧回吐；要实时联动外部面板请读 `renderItem` 的 `dragging` / `resizing`。
+- 全受控：`onItemsChange` 回吐的是**整组新 items**，不写回 state 画布就弹回原位。拖动 / resize / 旋转中途只改内部草稿，**不会**每帧回吐；要实时联动外部面板请读 `renderItem` 的 `dragging` / `resizing` / `rotating`。
+- 开启多选（`multiSelect` / `selectedElements` / `onSelectionChange`）后，空白区左键拖拽默认变为框选（Marquee）；平移可使用空格+左键、中键或右键拖拽，也可显式传 `marquee={false}` 恢复空白区左键平移。
 - `children` 里的元素画布不托管几何：给它加 `data-canvas-item` 只买到「可被选中」，**买不到拖拽与 resize**，也不会出选择框。要托管就放进 `items`。
 - 元素内部放按钮 / 输入框请照常写——按在这类控件上只选中不起拖（与 Kanban / Sortable 同一口径）。要让某个自定义元素也免于拖拽，给它加 `data-no-drag`。
 - 右键在画布上是「拖拽平移」手势的一部分，因此**系统右键菜单被抑制**。需要自定义右键菜单请自行在 `renderItem` 内监听 `contextmenu` 并 `stopPropagation`。
 - 滚轮事件用 `{ passive: false }` 注册并 `preventDefault`，画布区域**不会**滚动祖先容器——这是有意为之，别把画布塞进需要靠滚轮滚动的窄栏里。
-- 滚轮语义与系统惯例、与同库 [Flow](https://hulianui.haloritual.com/zh/components/flow) 一致：**两指滑动平移、捏合（= Ctrl+滚轮）缩放**。`wheelBehavior="zoom"` 只改「无修饰键」那一档，捏合永远缩放。⌘+滚轮不做缩放（macOS 上它没有这个语义）。
-- 画布整体 `select-none`：点选 / 拖动不该把元素文字刷成选区。`renderItem` 里塞进来的 `input` / `textarea` / `contenteditable` 已开逃生口照常可选；其它需要复制的自定义内容请自行加 `select-text`。
-- `resize` 拖过锚定边会**翻转**（与 Figma 一致），不是卡死在 `minItemSize`。若你的业务不接受翻转，请在 `onItemsChange` 里自行拒绝。
 - 客户端组件（原生 Pointer Events），必须在 client 上下文用。
 
 ## 相关
-[Flow](https://hulianui.haloritual.com/zh/components/flow) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) · [Kanban](https://hulianui.haloritual.com/zh/components/kanban) · [Sortable](https://hulianui.haloritual.com/zh/components/sortable) · [GridPattern](https://hulianui.haloritual.com/zh/components/grid-pattern) · [ImageViewer](https://hulianui.haloritual.com/zh/components/image-viewer)
+[LayerTree](https://hulianui.haloritual.com/zh/components/layer-tree) · [InspectorPanel](https://hulianui.haloritual.com/zh/components/inspector-panel) · [Flow](https://hulianui.haloritual.com/zh/components/flow) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) · [SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck) · [Kanban](https://hulianui.haloritual.com/zh/components/kanban) · [Sortable](https://hulianui.haloritual.com/zh/components/sortable)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # DiffStat
@@ -14105,6 +14134,143 @@ const [cards, setCards] = useState(initial);
 
 空列占位文案跟随 `ConfigProvider`。
 [Table](https://hulianui.haloritual.com/zh/components/table) · [Book3D](https://hulianui.haloritual.com/zh/components/book-3d) · [ProTable](https://hulianui.haloritual.com/zh/components/pro-table) · [PricingTable](https://hulianui.haloritual.com/zh/components/pricing-table) · [JsonViewer](https://hulianui.haloritual.com/zh/components/json-viewer) · [EditableTable](https://hulianui.haloritual.com/zh/components/editable-table)
+
+<!-- ════════════════════════════════════════════════════════ -->
+# LayerTree
+
+**导出**：`LayerTree` · `canAcceptChildren` · `collectExpandableIds` · `collectLayerIds` · `flattenVisibleLayers` · `isDescendantLayer` · `moveLayerNode` · `updateLayerNode`
+
+> 设计画布与幻灯片编辑器专用图层面板 · 零依赖原生 HTML5 拖拽重排/入组 + 多选（单击 / Ctrl·⌘ / Shift 区间）+ 行内重命名 + 显隐/锁定级联状态 + 键盘导航 · data-display/collection
+
+## 何时用
+
+设计画布、PPT / 海报编辑器或低代码可视化搭建器左侧的**图层树面板**，与 [DesignCanvas](https://hulianui.haloritual.com/zh/components/design-canvas) 及 [InspectorPanel](https://hulianui.haloritual.com/zh/components/inspector-panel) 配合，提供图层层级管理、多选联动、悬停高亮同步、拖拽入组与显隐/锁定控制。
+
+- 需要展示代码目录与 Git 变更状态用 [FileTree](https://hulianui.haloritual.com/zh/components/file-tree)。
+- 需要通用业务数据树或勾选树用 [Tree](https://hulianui.haloritual.com/zh/components/tree)。
+- 需要扁平列表拖拽排序用 [Sortable](https://hulianui.haloritual.com/zh/components/sortable)。
+
+## 导入
+```ts
+import {
+  LayerTree,
+  flattenVisibleLayers,
+  moveLayerNode,
+  updateLayerNode,
+  collectLayerIds,
+  collectExpandableIds,
+} from "@hulianui/ui"
+```
+
+## Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| layers* | `LayerNode[]` | — | 图层树数据 |
+| selectedIds | `string[]` | — | 受控多选图层 id 列表 |
+| defaultSelectedIds | `string[]` | `[]` | 非受控初始选中图层 id 列表 |
+| hoveredId | `string \| null` | — | 受控悬停高亮图层 id，用于与画布双向高亮同步 |
+| expandedIds | `string[]` | — | 受控展开的分组 id 列表 |
+| defaultExpandedIds | `string[]` | 全部分组 id | 非受控初始展开的分组 id 列表（默认展开所有 `group` / `frame` 节点） |
+| draggable | `boolean` | `true` | 是否允许拖拽排序与拖入分组 |
+| renameable | `boolean` | `true` | 是否允许双击名称或按 `F2` / `Enter` 行内重命名 |
+| readOnly | `boolean` | `false` | 只读模式：禁用拖拽、重命名、显隐与锁定切换（保留展开与选中） |
+| emptyText | `string` | `"暂无图层"` | 图层树为空时的占位文案 |
+| labels | `Partial<LayerTreeLabels>` | 内置简体中文 | 覆盖无障碍与操作按钮文案（`tree` / `expand` / `collapse` / `show` / `hide` / `lock` / `unlock` / `rename`） |
+| className | `string` | — | 外层容器自定义类名 |
+
+## Events
+
+| 事件 | 类型 | 说明 |
+|------|------|------|
+| onLayersChange | `(layers: LayerNode[]) => void` | 拖拽移动、重命名、显隐或锁定变更后回吐完整新图层树 |
+| onSelectionChange | `(ids: string[]) => void` | 选中集合变化回调（单击、Ctrl/⌘ 切换多选、Shift 可见行区间选） |
+| onHoverChange | `(id: string \| null) => void` | 鼠标移入行或离开图层树容器时的悬停 id 回调 |
+| onExpandedChange | `(ids: string[]) => void` | 分组展开/折叠变化回调 |
+| onRename | `(id: string, name: string) => void` | 行内重命名确认回调（若同时传入 `onLayersChange` 也会同步触发） |
+| onToggleVisible | `(id: string, visible: boolean) => void` | 显隐切换回调（若同时传入 `onLayersChange` 也会同步触发） |
+| onToggleLocked | `(id: string, locked: boolean) => void` | 锁定切换回调（若同时传入 `onLayersChange` 也会同步触发） |
+| onMove | `(info: LayerTreeMoveInfo) => void` | 拖拽完成回调，返回 `{ dragId, targetId, position, layers }` |
+
+## Slots
+
+| 插槽 | 类型 | 说明 |
+|------|------|------|
+| renderIcon | `(node: LayerNode) => ReactNode` | 自定义图标渲染器，覆盖内置 9 种图层类型图标与 `node.icon` |
+| renderActions | `(node: LayerNode) => ReactNode` | 右侧附加行操作插槽，渲染在锁定与显隐按钮左侧 |
+
+## 数据结构
+
+`LayerNode`（别名 `LayerTreeItem`）
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| id* | `string` | — | 图层唯一标识 |
+| name* | `string` | — | 图层显示名称 |
+| type | `"group" \| "text" \| "image" \| "shape" \| "chart" \| "html" \| "vector" \| "media" \| "frame"` | `"shape"` | 图层类型，决定内置图标及是否允许拖入子节点 |
+| visible | `boolean` | `true` | 是否可见；父分组隐藏时子图层自动继承不可见态 |
+| locked | `boolean` | `false` | 是否锁定；父分组锁定时子图层自动继承锁定态 |
+| children | `LayerNode[]` | — | 子图层数组（用于 `group` / `frame` 等容器节点） |
+| icon | `ReactNode` | — | 单节点自定义图标覆盖 |
+
+`FlattenedLayerNode`（`flattenVisibleLayers` 返回项）
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| node* | `LayerNode` | — | 原始图层节点引用 |
+| depth* | `number` | — | 层级深度（根节点为 `0`） |
+| parentId* | `string \| null` | — | 父节点 id（根节点为 `null`） |
+| hasChildren* | `boolean` | — | 是否拥有非空子图层 |
+| effectiveVisible* | `boolean` | — | 结合祖先隐藏状态计算后的实际可见性 |
+| effectiveLocked* | `boolean` | — | 结合祖先锁定状态计算后的实际锁定状态 |
+
+`LayerTreeMoveInfo`（`onMove` 参数）
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| dragId* | `string` | — | 被拖拽图层 id |
+| targetId* | `string` | — | 目标图层 id |
+| position* | `"before" \| "inside" \| "after"` | — | 放置位置 |
+| layers* | `LayerNode[]` | — | 移动后的新图层树 |
+
+## 示例
+```tsx
+const [layers, setLayers] = useState<LayerNode[]>([
+  {
+    id: "frame-1",
+    name: "封面画板",
+    type: "frame",
+    children: [
+      { id: "bg", name: "Aurora 极光背景", type: "shape", locked: true },
+      {
+        id: "title-group",
+        name: "标题组",
+        type: "group",
+        children: [
+          { id: "title", name: "主标题", type: "text" },
+          { id: "chart", name: "营收柱状图", type: "chart" },
+        ],
+      },
+    ],
+  },
+]);
+const [selectedIds, setSelectedIds] = useState<string[]>(["title"]);
+
+<LayerTree
+  layers={layers}
+  onLayersChange={setLayers}
+  selectedIds={selectedIds}
+  onSelectionChange={setSelectedIds}
+/>
+```
+
+## 禁忌 / 坑
+
+- **只传 `onToggleVisible` / `onRename` 但不传 `onLayersChange`**：组件本身不持有 `layers` 内部副本，消费方需在对应回调中自行更新外部 `layers` 状态；若传入 `onLayersChange`，组件会同时回吐不可变新树与单项回调。
+- **拖拽入组判定**：只有 `type` 为 `"group"` / `"frame"` 或已声明 `children` 数组的节点才接受 `"inside"` 拖入，且会自动拦截将父分组拖入自身后代节点。
+
+## 相关
+[DesignCanvas](https://hulianui.haloritual.com/zh/components/design-canvas) · [InspectorPanel](https://hulianui.haloritual.com/zh/components/inspector-panel) · [FileTree](https://hulianui.haloritual.com/zh/components/file-tree) · [Tree](https://hulianui.haloritual.com/zh/components/tree)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # Legend
@@ -15709,6 +15875,73 @@ import { PixelCard } from "@hulianui/ui"
 [Table](https://hulianui.haloritual.com/zh/components/table) · [Book3D](https://hulianui.haloritual.com/zh/components/book-3d) · [ProTable](https://hulianui.haloritual.com/zh/components/pro-table) · [PricingTable](https://hulianui.haloritual.com/zh/components/pricing-table) · [JsonViewer](https://hulianui.haloritual.com/zh/components/json-viewer) · [EditableTable](https://hulianui.haloritual.com/zh/components/editable-table)
 
 <!-- ════════════════════════════════════════════════════════ -->
+# PresenterView
+
+**导出**：`PresenterView` · `computeNextPreview` · `formatClockTime` · `formatDuration`
+
+> 双屏演讲者控制台：当前页、下一步/下一页预览、演讲者备注、实时时钟、正/倒计时器与跨窗口实时同步 · data-display/collection
+
+## 何时用
+
+在线 PPT、产品发布会、教学课件等需要「投屏主舞台 + 本机演讲者副屏」分离的场景。直接复用 `SlideDeck` 的同一份 `slides` 数组，通过 `channelName` 与 `SlideDeck` 在同源双窗口间基于原生 `BroadcastChannel` 实时双向同步页码与分步揭示状态。
+
+单屏自适应等比缩放画布用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)；舞台实时批注画笔用 [StageDraw](https://hulianui.haloritual.com/zh/components/stage-draw)。
+
+## 导入
+```ts
+import { PresenterView, formatDuration, formatClockTime, computeNextPreview } from "@hulianui/ui"
+```
+
+## Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| slides* | `SlideDeckItem[]` | — | 幻灯片数组，与 `SlideDeck` 共用同一数据结构 |
+| index | `number` | — | 受控当前页索引（0 起） |
+| defaultIndex | `number` | `0` | 非受控初始页索引 |
+| onIndexChange | `(index: number) => void` | — | 页码变化回调 |
+| step | `number` | — | 受控当前页分步揭示步数（0 起） |
+| defaultStep | `number` | `0` | 非受控初始分步 |
+| onStepChange | `(step: number) => void` | — | 分步变化回调 |
+| designWidth | `number` | `1920` | 内部 `FitScreen` 预览设计宽度（px） |
+| designHeight | `number` | `1080` | 内部 `FitScreen` 预览设计高度（px） |
+| channelName | `string` | — | 可选 `BroadcastChannel` 频道名；配置后挂载即主动拉取主屏进度，并与 `SlideDeck` 双向同步 |
+| timerMode | `"elapsed" \| "countdown"` | `"elapsed"` | 演讲计时器模式：正计时或倒计时（顶栏可实时切换） |
+| countdownSeconds | `number` | `900` | 倒计时总时长（秒），默认 15 分钟；剩余 `<= 60s` 高亮警示，超时显示负值 |
+| autoStartTimer | `boolean` | `false` | 挂载后是否自动开始计时 |
+| defaultNotesFontSize | `number` | `16` | 演讲者备注初始字号（px），自动钳制在 `12..32` |
+| keyboard | `boolean` | `true` | 是否启用键盘翻页快捷键（`ArrowRight`/`Space`/`PageDown`/`ArrowLeft`/`PageUp`/`Home`/`End`） |
+| headerExtra | `ReactNode` | — | 顶栏右侧自定义插槽 |
+| footerExtra | `ReactNode` | — | 底栏右侧自定义插槽 |
+| labels | `Partial<PresenterViewLabels>` | 中文默认 | 覆盖内置界面文案与无障碍标签 |
+| className | `string` | — | 根节点自定义类名 |
+
+### 导出工具函数
+
+- `formatDuration(seconds: number): string`：将秒数格式化为 `MM:SS` 或 `HH:MM:SS`，支持负超时（如 `-75 -> "-01:15"`）。
+- `formatClockTime(date: Date): string`：格式化 24 小时制墙钟 `HH:MM:SS`。
+- `computeNextPreview(slides, index, step)`：返回 `{ kind: "step" | "slide" | "end", ... }`，用于计算右侧下一项预览目标。
+
+## 示例
+```tsx
+// 演讲者副屏窗口：与主屏 SlideDeck 共享同一 slides 和 channelName
+<PresenterView
+  slides={slides}
+  channelName="product-launch-2026"
+  timerMode="countdown"
+  countdownSeconds={900}
+/>
+```
+
+## 禁忌 / 坑
+
+- `BroadcastChannel` 仅在同源（相同协议、域名、端口）的浏览器标签页或窗口间生效；跨域窗口需由业务层改为受控 `index` / `step` 配合 WebSocket 同步。
+- 内部预览画布均以 `<FitScreen interactive={false} />` 渲染，避免在提词副屏误触幻灯片内的按钮或链接。
+
+## 相关
+[FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) · [StageDraw](https://hulianui.haloritual.com/zh/components/stage-draw)
+
+<!-- ════════════════════════════════════════════════════════ -->
 # PricingTable
 
 **导出**：`PricingTable`
@@ -17148,6 +17381,121 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 [Empty](https://hulianui.haloritual.com/zh/components/empty) · [Watermark](https://hulianui.haloritual.com/zh/components/watermark) · [Table](https://hulianui.haloritual.com/zh/components/table) · [Book3D](https://hulianui.haloritual.com/zh/components/book-3d) · [ProTable](https://hulianui.haloritual.com/zh/components/pro-table) · [PricingTable](https://hulianui.haloritual.com/zh/components/pricing-table)
 
 <!-- ════════════════════════════════════════════════════════ -->
+# SlideDeck
+
+**导出**：`SlideDeck` · `SlideFragment` · `useSlideStep` · `clampSlideState` · `computeNextSlideState` · `computePrevSlideState` · `slideProgress` · `createSlideSyncChannel`
+
+> 全屏幻灯片放映器 · 复用 FitScreen 等比缩放 · 键盘/滚轮/触控翻页 · 5 种转场动效（遵循 prefers-reduced-motion）· 页内分步揭示（SlideFragment）· 网格总览跳页 · 自动隐藏悬浮控制条 · BroadcastChannel 跨窗同步 · data-display/collection
+
+## 何时用
+
+在线 PPT 演示平台、HTML 增强幻灯片放映、产品发布会或课堂课件全屏演示。内部复用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) 锁定 16:9 / 4:3 画幅比例，并可通过 `channelName` 与 [PresenterView](https://hulianui.haloritual.com/zh/components/presenter-view) 双屏双向同步，通过 `overlay` 叠放 [StageDraw](https://hulianui.haloritual.com/zh/components/stage-draw) 批注与激光笔层。
+
+- 仅做电商/营销卡片轮播用 [Carousel](https://hulianui.haloritual.com/zh/components/carousel)。
+- 仅做单屏大屏驾驶舱缩放用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)。
+
+## 导入
+```ts
+import { SlideDeck, SlideFragment, useSlideStep } from "@hulianui/ui"
+```
+
+## Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| slides* | `SlideDeckItem[]` | — | 幻灯片数组 |
+| index | `number` | — | 受控当前页索引（0 起） |
+| defaultIndex | `number` | `0` | 非受控初始页索引 |
+| step | `number` | — | 受控当前页分步揭示步数（0 起） |
+| defaultStep | `number` | `0` | 非受控初始分步 |
+| designWidth | `number` | `1920` | 内部 FitScreen 设计稿宽度 |
+| designHeight | `number` | `1080` | 内部 FitScreen 设计稿高度 |
+| mode | `"fit" \| "cover" \| "stretch"` | `"fit"` | 内部 FitScreen 缩放模式 |
+| transition | `"none" \| "fade" \| "slide" \| "zoom" \| "cube"` | `"fade"` | 页间转场动效（自动尊重 `prefers-reduced-motion`） |
+| overview | `boolean` | — | 受控网格总览开关 |
+| defaultOverview | `boolean` | `false` | 非受控初始网格总览开关 |
+| keyboard | `boolean` | `true` | 是否启用键盘快捷键（`ArrowLeft`/`ArrowRight`/`Space`/`Home`/`End`/`F`/`G`/`Esc`） |
+| wheel | `boolean` | `false` | 是否启用滚轮翻页（带节流防连跳） |
+| swipe | `boolean` | `true` | 是否启用移动端左右滑动翻页 |
+| loop | `boolean` | `false` | 末页继续翻页时是否循环回到首页 |
+| controls | `boolean` | `true` | 是否显示底部自动隐藏的悬浮播放控制条 |
+| autoHideControlsMs | `number` | `3000` | 指针静止后自动隐藏控制条的毫秒数（`0` 为常显） |
+| channelName | `string` | — | 可选 `BroadcastChannel` 频道名，与 `PresenterView` 跨窗口实时同步页码与分步 |
+| background | `string` | — | 舞台底色（默认随主题背景 token） |
+| apiRef | `MutableRefObject<SlideDeckApi \| null>` | — | 命令式句柄（`next`/`prev`/`goTo`/`toggleOverview`/`enterFullscreen`/`exitFullscreen`/`toggleFullscreen`） |
+| labels | `Partial<SlideDeckLabels>` | — | 覆盖内置无障碍与控制条文案 |
+| className | `string` | — | 外层容器类名 |
+
+`SlideDeckItem`
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| id | `string` | 索引 | 可选唯一标识 |
+| title | `string` | — | 幻灯片标题（用于总览缩略图与无障碍名） |
+| content* | `ReactNode \| ((ctx: SlideDeckRenderContext) => ReactNode)` | — | 幻灯片渲染内容 |
+| stepsCount | `number` | `0` | 页内分步揭示（Fragments）总步数 |
+| notes | `string` | — | 可选演讲者备注（供 `PresenterView` 直接读取） |
+| background | `string` | — | 可选单页背景色 |
+
+`SlideFragmentProps`
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| step* | `number` | — | 第几步显现（1 起；当所在页 `step >= props.step` 时可见） |
+| mode | `"fade" \| "fade-up" \| "none"` | `"fade"` | 显现动效模式 |
+| children* | `ReactNode` | — | 需分步揭示的子节点 |
+| className | `string` | — | 附加类名 |
+
+## Events
+
+| 事件 | 类型 | 说明 |
+|------|------|------|
+| onIndexChange | `(index: number) => void` | 页码变化回调 |
+| onStepChange | `(step: number) => void` | 分步步数变化回调 |
+| onOverviewChange | `(open: boolean) => void` | 网格总览开关变化回调 |
+
+## Slots
+
+| 插槽 | 类型 | 说明 |
+|------|------|------|
+| controlsExtra | `ReactNode` | 底部控制条右侧扩展槽（如演讲者模式、画笔开关入口） |
+| overlay | `ReactNode` | 舞台上方覆盖层槽（如叠放 `<StageDraw />`） |
+
+## 示例
+```tsx
+<div className="aspect-video w-full overflow-hidden rounded border border-border">
+  <SlideDeck
+    slides={[
+      { id: "s1", title: "封面", content: <CoverSlide /> },
+      {
+        id: "s2",
+        title: "核心亮点",
+        stepsCount: 2,
+        content: (
+          <div className="p-20">
+            <SlideFragment step={1}>第一条亮点</SlideFragment>
+            <SlideFragment step={2} mode="fade-up">第二条亮点</SlideFragment>
+          </div>
+        ),
+      },
+    ]}
+    channelName="q4-keynote"
+    transition="slide"
+    overlay={<StageDraw tool={tool} />}
+  />
+</div>
+```
+
+## 禁忌 / 坑
+
+- 外层容器需要有确定宽高（如 `h-screen w-screen` 或 `aspect-video`），否则内部 `FitScreen` 无法测出外框尺寸。
+- 焦点位于幻灯片内部的 `input` / `textarea` / `select` / `contenteditable` 时，快捷键会自动让渡给表单控件，不会误翻页。
+- 网格总览中的缩略图已开启 `FitScreen interactive={false}`，保证缩略图内部按钮不抢焦点且点击卡片直接跳页。
+
+## 相关
+[PresenterView](https://hulianui.haloritual.com/zh/components/presenter-view) · [StageDraw](https://hulianui.haloritual.com/zh/components/stage-draw) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) · [DesignCanvas](https://hulianui.haloritual.com/zh/components/design-canvas)
+
+<!-- ════════════════════════════════════════════════════════ -->
 # Sortable
 
 **导出**：`Sortable`
@@ -17308,6 +17656,151 @@ import { Sparkline, normalize, linePath, areaPath, barRects } from "@hulianui/ui
 
 ## 相关
 [ImageViewer](https://hulianui.haloritual.com/zh/components/image-viewer) · [LiveProductCard](https://hulianui.haloritual.com/zh/components/live-product-card) · [DiffStat](https://hulianui.haloritual.com/zh/components/diff-stat) · [ScoreRing](https://hulianui.haloritual.com/zh/components/score-ring) · [Badge](https://hulianui.haloritual.com/zh/components/badge) · [Dot](https://hulianui.haloritual.com/zh/components/dot)
+
+<!-- ════════════════════════════════════════════════════════ -->
+# StageDraw
+
+**导出**：`StageDraw` · `createStrokeId` · `hitTestStroke` · `normalizePoint` · `pruneLaserPoints` · `strokeToSvgPath`
+
+> 轻量透明的演示批注与激光笔覆层 · 零依赖原生 Pointer Events + SVG · 支持自由画笔、半透明荧光笔、自动淡出激光尾迹、命中橡皮擦与撤销/重做 · 归一化坐标适配任意分辨率 · `tool="none"` 彻底透传底层交互 · data-display/collection
+
+## 何时用
+
+叠放在幻灯片、全屏演示、大屏数据看板或教学页面之上，供演讲者随时圈重点、拉荧光笔或挥动激光笔引导观众视线。关闭批注（`tool="none"`）时整层自动切换为 `pointer-events-none`，底层图表悬停、按钮点击与文本交互完全不受阻挡。
+
+- 需要自由排版矩形元素与无限画布平移缩放时，请使用 [DesignCanvas](https://hulianui.haloritual.com/zh/components/design-canvas)。
+- 只需要大屏等比缩放容器时，请使用 [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)。
+
+## 导入
+```ts
+import {
+  StageDraw,
+  normalizePoint,
+  strokeToSvgPath,
+  hitTestStroke,
+  pruneLaserPoints,
+} from "@hulianui/ui"
+```
+
+## Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| tool | `"none" \| "pen" \| "highlighter" \| "laser" \| "eraser"` | `"none"` | 当前绘图工具；为 `"none"` 时遮罩层透传所有指针事件 |
+| strokes | `StageDrawStroke[]` | — | 受控笔迹数组；传入后由外部维护状态，组件通过 `onStrokesChange` 回吐变更 |
+| defaultStrokes | `StageDrawStroke[]` | `[]` | 非受控模式下的初始笔迹数组 |
+| onStrokesChange | `(strokes: StageDrawStroke[]) => void` | — | 笔迹增删、擦除、撤销、重做或清空后的回调 |
+| color | `string` | `"#ef4444"` | 画笔与荧光笔颜色（支持 CSS 颜色值或变量） |
+| strokeWidth | `number` | `3` | 画笔参考线宽（像素）；荧光笔默认取 `strokeWidth * 5` |
+| highlighterOpacity | `number` | `0.35` | 荧光笔不透明度（0–1） |
+| laserColor | `string` | `"#ef4444"` | 激光笔亮点与尾迹颜色 |
+| laserDecayMs | `number` | `750` | 激光尾迹衰减时长（毫秒，建议 600–1000） |
+| eraserRadius | `number` | `0.025` | 橡皮擦命中半径（归一化坐标距离） |
+| toolbar | `boolean` | `false` | 是否显示内置底部悬浮工具条；启用后即使 `tool="none"` 工具条本身仍保持 `pointer-events-auto` |
+| onToolChange | `(tool: "none" \| "pen" \| "highlighter" \| "laser" \| "eraser") => void` | — | 通过内置工具条切换工具时的回调 |
+| onColorChange | `(color: string) => void` | — | 通过内置工具条切换颜色时的回调 |
+| presetColors | `string[]` | `["#ef4444", "#f59e0b", "#22c55e", "#3b82f6", "#8b5cf6"]` | 内置工具条预设色板 |
+| disabled | `boolean` | `false` | 禁用绘制与内置工具条交互，同时让遮罩透传指针事件 |
+| apiRef | `MutableRefObject<StageDrawApi \| null>` | — | 命令式操作句柄（`undo` / `redo` / `clear` / `canUndo` / `canRedo`） |
+| labels | `Partial<StageDrawLabels>` | 内置中文 | 覆盖无障碍与工具条提示文案 |
+| className | `string` | — | 外层遮罩容器类名（默认 `absolute inset-0`，全屏场景可传 `fixed inset-0`） |
+
+### StageDrawStroke
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| id* | `string` | — | 笔迹唯一标识 |
+| tool* | `"pen" \| "highlighter"` | — | 笔迹类型 |
+| color* | `string` | — | 笔迹颜色 |
+| width* | `number` | — | 参考线宽（像素） |
+| opacity | `number` | 画笔 `1` / 荧光笔 `0.35` | 笔迹不透明度 |
+| points* | `StageDrawPoint[]` | — | 归一化路径点序列 |
+
+### StageDrawPoint
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| x* | `number` | — | 相对画布宽度的归一化横坐标 `[0, 1]` |
+| y* | `number` | — | 相对画布高度的归一化纵坐标 `[0, 1]` |
+| pressure | `number` | — | 可选指针压感值 `[0, 1]` |
+
+### StageDrawLaserPoint
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| x* | `number` | — | 归一化横坐标 `[0, 1]` |
+| y* | `number` | — | 归一化纵坐标 `[0, 1]` |
+| t* | `number` | — | 采样时间戳（毫秒） |
+
+### StageDrawRect
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| left* | `number` | — | 容器左偏移（像素） |
+| top* | `number` | — | 容器顶偏移（像素） |
+| width* | `number` | — | 容器宽度（像素） |
+| height* | `number` | — | 容器高度（像素） |
+
+### StageDrawApi
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| undo* | `() => void` | — | 撤销上一步笔迹变更 |
+| redo* | `() => void` | — | 重做已撤销的笔迹变更 |
+| clear* | `() => void` | — | 清空全部笔迹（可再撤销恢复） |
+| canUndo* | `() => boolean` | — | 当前是否可撤销 |
+| canRedo* | `() => boolean` | — | 当前是否可重做 |
+
+### StageDrawLabels
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| stage* | `string` | `"演示标注画布"` | 根容器与工具条无障碍名称 |
+| none* | `string` | `"穿透模式"` | 透传指针模式按钮文案 |
+| pen* | `string` | `"画笔"` | 画笔按钮文案 |
+| highlighter* | `string` | `"荧光笔"` | 荧光笔按钮文案 |
+| laser* | `string` | `"激光笔"` | 激光笔按钮文案 |
+| eraser* | `string` | `"橡皮擦"` | 橡皮擦按钮文案 |
+| undo* | `string` | `"撤销"` | 撤销按钮文案 |
+| redo* | `string` | `"重做"` | 重做按钮文案 |
+| clear* | `string` | `"清空"` | 清空按钮文案 |
+
+## 纯函数工具
+
+- `normalizePoint(clientX, clientY, rect, pressure?)`：将视口指针坐标归一化并夹紧到 `[0, 1]`。
+- `strokeToSvgPath(points, width, height)`：将归一化点列平滑转换为二次贝塞尔 SVG Path `d` 字符串。
+- `hitTestStroke(stroke, point, threshold)`：计算归一化点到笔迹折线的最短距离，用于橡皮擦命中判定。
+- `pruneLaserPoints(points, now, decayMs)`：剔除超出衰减窗口的激光尾迹点。
+
+## 示例
+```tsx
+// 1. 叠放在幻灯片容器上，开启内置工具条
+const [tool, setTool] = useState<StageDrawTool>("none");
+
+<div className="relative aspect-video w-full overflow-hidden">
+  <SlideDeck />
+  <StageDraw tool={tool} onToolChange={setTool} toolbar />
+</div>
+
+// 2. 受控笔迹 + 外部命令式撤销/清空
+const apiRef = useRef<StageDrawApi | null>(null);
+const [strokes, setStrokes] = useState<StageDrawStroke[]>([]);
+
+<StageDraw
+  tool="pen"
+  strokes={strokes}
+  onStrokesChange={setStrokes}
+  apiRef={apiRef}
+/>
+```
+
+## 禁忌 / 坑
+
+- 默认采用 `absolute inset-0` 铺满最近定位祖先，请确保外层演示容器具备 `relative`（或为全屏场景显式传入 `className="fixed inset-0 z-50"`）。
+- 激光笔（`tool="laser"`）仅用于临时视觉引导，刻意不写入 `strokes` 且不触发 `onStrokesChange`；当尾迹全部淡出后自动终止 `requestAnimationFrame` 循环，零空闲 CPU 占用。
+
+## 相关
+[DesignCanvas](https://hulianui.haloritual.com/zh/components/design-canvas) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # Stat

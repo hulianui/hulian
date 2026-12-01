@@ -21,7 +21,7 @@
       "severity": "error",
       "matcher": {
         "kind": "forbidden-import",
-        "sourcePattern": "^@hulianui/ui/(?!(?:accent-scope|access|accordion|action-sheet|admin-layout|affix|agent-plan|alert|alert-dialog|anchor|android|animated-beam|animated-gradient-text|animated-list|animated-shiny-text|animated-theme-toggler|annotation|antigravity|app-launcher|artifact|ascii-text|aspect-ratio|audio|aurora|aurora-text|auth-panel|avatar|avatar-circles|award-badge|back-top|badge|balatro|ballpit|banner|beams|beian-footer|bento-grid|blob-cursor|blur-text|book-3d|border-beam|border-glow|bounce-cards|brand|breadcrumb|bubble-menu|button|button-group|calendar|callout|card|card-nav|card-spotlight|card-swap|carousel|cascader|cell-editor|chart|chat-message|checkbox|checkbox-group|chip|choicebox|chroma-grid|chrome|circular-gallery|circular-text|citation|click-captcha|click-spark|code|code-block|code-diff|code-editor|code-review-thread|collapsible|color-bends|color-field|color-swatch-picker|colorpicker|combobox|command|comment|component-picker|config|confirm-card|container|context-menu|contribution-graph|conversation|country-select|coupon|credit-card|crosshair|cubes|curved-loop|danmaku|dark-veil|date-picker|date-range-picker|date-time-picker|decay-card|decrypted-text|deploy-status|descriptions|design-canvas|dialog|diff-stat|dither|divider|dock|document-sheet|dome-gallery|dossier|dot|dot-field|dot-pattern|drawer|editable-table|elastic-slider|electric-border|element-selection-overlay|emoji-picker|empty|event-stream|evil-eye|fab|fade-mask|falling-text|faulty-terminal|ferrofluid|field|file-tree|filter-chip|fit-screen|flickering-grid|flip-text|floating-lines|floating-reactions|flow|flowing-menu|fluid-glass|flying-posters|folder|form|form-dialog|funnel|fuzzy-text|galaxy|gantt|ghost-cursor|gift-feed|git-commit|glare-hover|glass-icons|glass-surface|glimpse|glitch-text|gooey-nav|gradient-blinds|gradual-blur|grainient|grid|grid-distortion|grid-motion|grid-pattern|grid-scan|heading|heatmap|hero-video-dialog|hover-card|hyperspeed|icon-picker|icon-tile|image|image-cropper|image-trail|image-viewer|infinite-menu|infinite-scroll|input|input-otp|inspector-panel|interactive-hover-button|intercept-card|iphone|iridescence|issue-reporter|json-viewer|kanban|kbd|label|lanyard|laser-flow|layout|legend|lens|letter-glitch|lib|light-pillar|light-rays|lightfall|lightning|line-shadow-text|line-waves|link|liquid-chrome|liquid-ether|list|listbox|live-chat|live-player|live-product-card|log-viewer|login-form|logo-loop|magic-bento|magic-card|magic-rings|magnet|magnet-lines|markdown|markdown-editor|marquee|masonry|math|math-field|math-textarea|mentions|menu|menubar|message-actions|meta-balls|metallic-paint|meteors|meter|modal|model-viewer|motion|nav-menu|navbar|navigation-menu|notification|novel-editor|novel-reader|number-field|number-ticker|orb|orbit-images|orbiting-circles|org-classroom|page-header|pagination|paper|particles|password-generator|picker|pill-nav|pixel-blast|pixel-card|pixel-snow|pixel-trail|pixel-transition|plasma|plasma-wave|popconfirm|popover|preview-sandbox|pricing-table|prism|prismatic-burst|pro-form|pro-table|profile-card|progress|progressive-blur|prompt-input|prompt-suggestions|prose|pull-to-refresh|pulsating-button|qrcode|question|question-answer|question-card|question-editor|queue-lane|radar|radio|rainbow-button|rating|reflective-card|region-cascader|region-select|relative-time|remote-select|resizable|result|retro-grid|reveal|ribbons|rich-text-editor|ripple|ripple-button|ripple-grid|route-tabs|row-actions|safari|safe-area|sankey|scheduler|scope-matrix|score-ring|score-scale|scrambled-text|scroll-area|scroll-float|scroll-reveal|scroll-stack|scroll-velocity|search-form|secret-field|section-header|segmented|select|separator|sequence-diagram|service-message|shape-blur|shape-grid|shield-badge|shimmer-button|shine-border|showcase|shuffle|side-rays|sidebar|silk|skeleton|slider|snippet|social-button|soft-aurora|sortable|spacer|sparkles-text|sparkline|spin|spinner|splash-cursor|split-text|spotlight|stack|staggered-menu|star-border|stat|statistic|status-dot|stepper|steps|steps-form|sticker-peel|streaming-text|striped-pattern|swipe-action|switch|tab-bar|table|tablet|tabs|tag|target-cursor|task-runner|terminal|text|text-cursor|text-pressure|text-reveal|textarea|theme|thinking-block|thread-list|threads|tilt|tilted-card|time-field|time-picker|timeline|toast|toggle|tool-call|toolbar|tooltip|tour|transfer|tree|tree-select|treemap|true-focus|typing-animation|typing-dots|upload|user|variable-proximity|video|viewport|virtual-list|vite|vitest-preset|voice-record|watch|watermark|wavy-background|window-frame|word-rotate|world-map)$)"
+        "sourcePattern": "^@hulianui/ui/(?!(?:accent-scope|access|accordion|action-sheet|admin-layout|affix|agent-plan|alert|alert-dialog|anchor|android|animated-beam|animated-gradient-text|animated-list|animated-shiny-text|animated-theme-toggler|annotation|antigravity|app-launcher|artifact|ascii-text|aspect-ratio|audio|aurora|aurora-text|auth-panel|avatar|avatar-circles|award-badge|back-top|badge|balatro|ballpit|banner|beams|beian-footer|bento-grid|blob-cursor|blur-text|book-3d|border-beam|border-glow|bounce-cards|brand|breadcrumb|bubble-menu|button|button-group|calendar|callout|card|card-nav|card-spotlight|card-swap|carousel|cascader|cell-editor|chart|chat-message|checkbox|checkbox-group|chip|choicebox|chroma-grid|chrome|circular-gallery|circular-text|citation|click-captcha|click-spark|code|code-block|code-diff|code-editor|code-review-thread|collapsible|color-bends|color-field|color-swatch-picker|colorpicker|combobox|command|comment|component-picker|config|confirm-card|container|context-menu|contribution-graph|conversation|country-select|coupon|credit-card|crosshair|cubes|curved-loop|danmaku|dark-veil|date-picker|date-range-picker|date-time-picker|decay-card|decrypted-text|deploy-status|descriptions|design-canvas|dialog|diff-stat|dither|divider|dock|document-sheet|dome-gallery|dossier|dot|dot-field|dot-pattern|drawer|editable-table|elastic-slider|electric-border|element-selection-overlay|emoji-picker|empty|event-stream|evil-eye|fab|fade-mask|falling-text|faulty-terminal|ferrofluid|field|file-tree|filter-chip|fit-screen|flickering-grid|flip-text|floating-lines|floating-reactions|flow|flowing-menu|fluid-glass|flying-posters|folder|form|form-dialog|funnel|fuzzy-text|galaxy|gantt|ghost-cursor|gift-feed|git-commit|glare-hover|glass-icons|glass-surface|glimpse|glitch-text|gooey-nav|gradient-blinds|gradual-blur|grainient|grid|grid-distortion|grid-motion|grid-pattern|grid-scan|heading|heatmap|hero-video-dialog|hover-card|hyperspeed|icon-picker|icon-tile|image|image-cropper|image-trail|image-viewer|infinite-menu|infinite-scroll|input|input-otp|inspector-panel|interactive-hover-button|intercept-card|iphone|iridescence|issue-reporter|json-viewer|kanban|kbd|label|lanyard|laser-flow|layer-tree|layout|legend|lens|letter-glitch|lib|light-pillar|light-rays|lightfall|lightning|line-shadow-text|line-waves|link|liquid-chrome|liquid-ether|list|listbox|live-chat|live-player|live-product-card|log-viewer|login-form|logo-loop|magic-bento|magic-card|magic-rings|magnet|magnet-lines|markdown|markdown-editor|marquee|masonry|math|math-field|math-textarea|mentions|menu|menubar|message-actions|meta-balls|metallic-paint|meteors|meter|modal|model-viewer|motion|nav-menu|navbar|navigation-menu|notification|novel-editor|novel-reader|number-field|number-ticker|orb|orbit-images|orbiting-circles|org-classroom|page-header|pagination|paper|particles|password-generator|picker|pill-nav|pixel-blast|pixel-card|pixel-snow|pixel-trail|pixel-transition|plasma|plasma-wave|popconfirm|popover|presenter-view|preview-sandbox|pricing-table|prism|prismatic-burst|pro-form|pro-table|profile-card|progress|progressive-blur|prompt-input|prompt-suggestions|prose|pull-to-refresh|pulsating-button|qrcode|question|question-answer|question-card|question-editor|queue-lane|radar|radio|rainbow-button|rating|reflective-card|region-cascader|region-select|relative-time|remote-select|resizable|result|retro-grid|reveal|ribbons|rich-text-editor|ripple|ripple-button|ripple-grid|route-tabs|row-actions|safari|safe-area|sankey|scheduler|scope-matrix|score-ring|score-scale|scrambled-text|scroll-area|scroll-float|scroll-reveal|scroll-stack|scroll-velocity|search-form|secret-field|section-header|segmented|select|separator|sequence-diagram|service-message|shape-blur|shape-grid|shield-badge|shimmer-button|shine-border|showcase|shuffle|side-rays|sidebar|silk|skeleton|slide-deck|slider|snippet|social-button|soft-aurora|sortable|spacer|sparkles-text|sparkline|spin|spinner|splash-cursor|split-text|spotlight|stack|stage-draw|staggered-menu|star-border|stat|statistic|status-dot|stepper|steps|steps-form|sticker-peel|streaming-text|striped-pattern|swipe-action|switch|tab-bar|table|tablet|tabs|tag|target-cursor|task-runner|terminal|text|text-cursor|text-pressure|text-reveal|textarea|theme|thinking-block|thread-list|threads|tilt|tilted-card|time-field|time-picker|timeline|toast|toggle|tool-call|toolbar|tooltip|tour|transfer|tree|tree-select|treemap|true-focus|typing-animation|typing-dots|upload|user|variable-proximity|video|viewport|virtual-list|vite|vitest-preset|voice-record|watch|watermark|wavy-background|window-frame|word-rotate|world-map)$)"
       },
       "message": "这个子路径不在 @hulianui/ui 的 package.json exports 里，导入会解析失败。",
       "instead": "改用根入口 @hulianui/ui，或改成 exports 里真实存在的子路径（如 @hulianui/ui/button）。"
@@ -3080,60 +3080,46 @@
       "id": "component/design-canvas/pitfall/2",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "全受控：`onItemsChange` 回吐的是**整组新 items**，不写回 state 画布就弹回原位。拖动 / resize 中途只改内部草稿，**不会**每帧回吐；要实时联动外部面板请读 `renderItem` 的 `dragging` / `resizing`。",
+      "rule": "全受控：`onItemsChange` 回吐的是**整组新 items**，不写回 state 画布就弹回原位。拖动 / resize / 旋转中途只改内部草稿，**不会**每帧回吐；要实时联动外部面板请读 `renderItem` 的 `dragging` / `resizing` / `rotating`。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/3",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "`children` 里的元素画布不托管几何：给它加 `data-canvas-item` 只买到「可被选中」，**买不到拖拽与 resize**，也不会出选择框。要托管就放进 `items`。",
+      "rule": "开启多选（`multiSelect` / `selectedElements` / `onSelectionChange`）后，空白区左键拖拽默认变为框选（Marquee）；平移可使用空格+左键、中键或右键拖拽，也可显式传 `marquee={false}` 恢复空白区左键平移。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/4",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "元素内部放按钮 / 输入框请照常写——按在这类控件上只选中不起拖（与 Kanban / Sortable 同一口径）。要让某个自定义元素也免于拖拽，给它加 `data-no-drag`。",
+      "rule": "`children` 里的元素画布不托管几何：给它加 `data-canvas-item` 只买到「可被选中」，**买不到拖拽与 resize**，也不会出选择框。要托管就放进 `items`。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/5",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "右键在画布上是「拖拽平移」手势的一部分，因此**系统右键菜单被抑制**。需要自定义右键菜单请自行在 `renderItem` 内监听 `contextmenu` 并 `stopPropagation`。",
+      "rule": "元素内部放按钮 / 输入框请照常写——按在这类控件上只选中不起拖（与 Kanban / Sortable 同一口径）。要让某个自定义元素也免于拖拽，给它加 `data-no-drag`。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/6",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "滚轮事件用 `{ passive: false }` 注册并 `preventDefault`，画布区域**不会**滚动祖先容器——这是有意为之，别把画布塞进需要靠滚轮滚动的窄栏里。",
+      "rule": "右键在画布上是「拖拽平移」手势的一部分，因此**系统右键菜单被抑制**。需要自定义右键菜单请自行在 `renderItem` 内监听 `contextmenu` 并 `stopPropagation`。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/7",
       "scope": "design-canvas",
       "title": "DesignCanvas",
-      "rule": "滚轮语义与系统惯例、与同库 [Flow](../flow/flow.md) 一致：**两指滑动平移、捏合（= Ctrl+滚轮）缩放**。`wheelBehavior=\"zoom\"` 只改「无修饰键」那一档，捏合永远缩放。⌘+滚轮不做缩放（macOS 上它没有这个语义）。",
+      "rule": "滚轮事件用 `{ passive: false }` 注册并 `preventDefault`，画布区域**不会**滚动祖先容器——这是有意为之，别把画布塞进需要靠滚轮滚动的窄栏里。",
       "source": "packages/ui/src/design-canvas/design-canvas.md"
     },
     {
       "id": "component/design-canvas/pitfall/8",
-      "scope": "design-canvas",
-      "title": "DesignCanvas",
-      "rule": "画布整体 `select-none`：点选 / 拖动不该把元素文字刷成选区。`renderItem` 里塞进来的 `input` / `textarea` / `contenteditable` 已开逃生口照常可选；其它需要复制的自定义内容请自行加 `select-text`。",
-      "source": "packages/ui/src/design-canvas/design-canvas.md"
-    },
-    {
-      "id": "component/design-canvas/pitfall/9",
-      "scope": "design-canvas",
-      "title": "DesignCanvas",
-      "rule": "`resize` 拖过锚定边会**翻转**（与 Figma 一致），不是卡死在 `minItemSize`。若你的业务不接受翻转，请在 `onItemsChange` 里自行拒绝。",
-      "source": "packages/ui/src/design-canvas/design-canvas.md"
-    },
-    {
-      "id": "component/design-canvas/pitfall/10",
       "scope": "design-canvas",
       "title": "DesignCanvas",
       "rule": "客户端组件（原生 Pointer Events），必须在 client 上下文用。",
@@ -3816,6 +3802,13 @@
       "scope": "fit-screen",
       "title": "FitScreen",
       "rule": "设计稿尺寸（designWidth/Height）须与 children 的实际绝对布局尺寸一致，否则缩放比算错、内容溢出或留白。",
+      "source": "packages/ui/src/fit-screen/fit-screen.md"
+    },
+    {
+      "id": "component/fit-screen/pitfall/4",
+      "scope": "fit-screen",
+      "title": "FitScreen",
+      "rule": "浏览器 Fullscreen API 需要由用户手势（如点击按钮或按键）触发，非手势调用时组件会安全静默降级而不抛错。",
       "source": "packages/ui/src/fit-screen/fit-screen.md"
     },
     {
@@ -5259,6 +5252,20 @@
       "title": "LaserFlow",
       "rule": "reduced-motion / 无 WebGL 会渲染 `fallback`（默认渐变 div），不要假设一定有动画。",
       "source": "packages/ui/src/laser-flow/laser-flow.md"
+    },
+    {
+      "id": "component/layer-tree/pitfall/1",
+      "scope": "layer-tree",
+      "title": "LayerTree",
+      "rule": "**只传 `onToggleVisible` / `onRename` 但不传 `onLayersChange`**：组件本身不持有 `layers` 内部副本，消费方需在对应回调中自行更新外部 `layers` 状态；若传入 `onLayersChange`，组件会同时回吐不可变新树与单项回调。",
+      "source": "packages/ui/src/layer-tree/layer-tree.md"
+    },
+    {
+      "id": "component/layer-tree/pitfall/2",
+      "scope": "layer-tree",
+      "title": "LayerTree",
+      "rule": "**拖拽入组判定**：只有 `type` 为 `\"group\"` / `\"frame\"` 或已声明 `children` 数组的节点才接受 `\"inside\"` 拖入，且会自动拦截将父分组拖入自身后代节点。",
+      "source": "packages/ui/src/layer-tree/layer-tree.md"
     },
     {
       "id": "component/layout/pitfall/1",
@@ -7254,6 +7261,20 @@
       "title": "Popover",
       "rule": "若手搓 hover 开 + focus 关叠加在这类 focus-managing popover 上会无限闪烁，见 hovercard-on-focus-managing-popover-flickers-set-initial-final-focus-false：popover 打开时把焦点移入浮层会触发 trigger 的 onBlur 关闭，关闭又把焦点还给 trigger 触发 onFocus 打开 → ping-pong。本组件默认 click 语义不踩，但若改造成 hover 触发需把 `initialFocus`/`finalFocus` 设 false。",
       "source": "packages/ui/src/popover/popover.md"
+    },
+    {
+      "id": "component/presenter-view/pitfall/1",
+      "scope": "presenter-view",
+      "title": "PresenterView",
+      "rule": "`BroadcastChannel` 仅在同源（相同协议、域名、端口）的浏览器标签页或窗口间生效；跨域窗口需由业务层改为受控 `index` / `step` 配合 WebSocket 同步。",
+      "source": "packages/ui/src/presenter-view/presenter-view.md"
+    },
+    {
+      "id": "component/presenter-view/pitfall/2",
+      "scope": "presenter-view",
+      "title": "PresenterView",
+      "rule": "内部预览画布均以 `<FitScreen interactive={false} />` 渲染，避免在提词副屏误触幻灯片内的按钮或链接。",
+      "source": "packages/ui/src/presenter-view/presenter-view.md"
     },
     {
       "id": "component/preview-sandbox/pitfall/1",
@@ -9454,6 +9475,27 @@
       "source": "packages/ui/src/skeleton/skeleton.md"
     },
     {
+      "id": "component/slide-deck/pitfall/1",
+      "scope": "slide-deck",
+      "title": "SlideDeck",
+      "rule": "外层容器需要有确定宽高（如 `h-screen w-screen` 或 `aspect-video`），否则内部 `FitScreen` 无法测出外框尺寸。",
+      "source": "packages/ui/src/slide-deck/slide-deck.md"
+    },
+    {
+      "id": "component/slide-deck/pitfall/2",
+      "scope": "slide-deck",
+      "title": "SlideDeck",
+      "rule": "焦点位于幻灯片内部的 `input` / `textarea` / `select` / `contenteditable` 时，快捷键会自动让渡给表单控件，不会误翻页。",
+      "source": "packages/ui/src/slide-deck/slide-deck.md"
+    },
+    {
+      "id": "component/slide-deck/pitfall/3",
+      "scope": "slide-deck",
+      "title": "SlideDeck",
+      "rule": "网格总览中的缩略图已开启 `FitScreen interactive={false}`，保证缩略图内部按钮不抢焦点且点击卡片直接跳页。",
+      "source": "packages/ui/src/slide-deck/slide-deck.md"
+    },
+    {
       "id": "component/slider/pitfall/1",
       "scope": "slider",
       "title": "Slider",
@@ -9746,6 +9788,20 @@
       "title": "Spotlight",
       "rule": "自定义 `color` 用 token 变量（`var(--color-*)`，须带 `--color-` 前缀）而非裸 `var(--primary)`，否则 color-mix 不解析。",
       "source": "packages/ui/src/spotlight/spotlight.md"
+    },
+    {
+      "id": "component/stage-draw/pitfall/1",
+      "scope": "stage-draw",
+      "title": "StageDraw",
+      "rule": "默认采用 `absolute inset-0` 铺满最近定位祖先，请确保外层演示容器具备 `relative`（或为全屏场景显式传入 `className=\"fixed inset-0 z-50\"`）。",
+      "source": "packages/ui/src/stage-draw/stage-draw.md"
+    },
+    {
+      "id": "component/stage-draw/pitfall/2",
+      "scope": "stage-draw",
+      "title": "StageDraw",
+      "rule": "激光笔（`tool=\"laser\"`）仅用于临时视觉引导，刻意不写入 `strokes` 且不触发 `onStrokesChange`；当尾迹全部淡出后自动终止 `requestAnimationFrame` 循环，零空闲 CPU 占用。",
+      "source": "packages/ui/src/stage-draw/stage-draw.md"
     },
     {
       "id": "component/staggered-menu/pitfall/1",
@@ -11585,8 +11641,8 @@
     }
   ],
   "stats": {
-    "componentDocs": 410,
-    "componentAdvisories": 1616,
-    "totalAdvisories": 1626
+    "componentDocs": 414,
+    "componentAdvisories": 1624,
+    "totalAdvisories": 1634
   }
 }

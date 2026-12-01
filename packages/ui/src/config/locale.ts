@@ -560,6 +560,63 @@ export interface ComponentLocale {
     unmute: string;
     progress: string;
   };
+  layerTree?: {
+    tree: string;
+    expand: string;
+    collapse: string;
+    show: string;
+    hide: string;
+    lock: string;
+    unlock: string;
+    rename: string;
+    empty: string;
+  };
+  stageDraw?: {
+    stage: string;
+    none: string;
+    pen: string;
+    highlighter: string;
+    laser: string;
+    eraser: string;
+    undo: string;
+    redo: string;
+    clear: string;
+  };
+  slideDeck?: {
+    deck: string;
+    prevSlide: string;
+    nextSlide: string;
+    overview: string;
+    exitOverview: string;
+    enterFullscreen: string;
+    exitFullscreen: string;
+    slideOf: (current: number, total: number) => string;
+    stepOf: (step: number, total: number) => string;
+    empty: string;
+  };
+  presenterView?: {
+    view: string;
+    currentSlide: string;
+    nextSlide: string;
+    nextStep: string;
+    endOfDeck: string;
+    speakerNotes: string;
+    noNotes: string;
+    clock: string;
+    elapsed: string;
+    countdown: string;
+    start: string;
+    pause: string;
+    reset: string;
+    fontSmaller: string;
+    fontLarger: string;
+    prev: string;
+    next: string;
+    jumpTo: string;
+    synced: string;
+    slideOf: (current: number, total: number) => string;
+    slideOption: (num: number, title?: string) => string;
+  };
   jsonViewer?: { copy: string; copied: string };
   staggeredMenu?: {
     brand: string;
@@ -1465,6 +1522,63 @@ const zhComponents: ComponentLocale = {
     mute: "静音",
     unmute: "取消静音",
     progress: "播放进度",
+  },
+  layerTree: {
+    tree: "图层列表",
+    expand: "展开分组",
+    collapse: "折叠分组",
+    show: "显示图层",
+    hide: "隐藏图层",
+    lock: "锁定图层",
+    unlock: "解锁图层",
+    rename: "重命名图层",
+    empty: "暂无图层",
+  },
+  stageDraw: {
+    stage: "演示标注画布",
+    none: "穿透模式",
+    pen: "画笔",
+    highlighter: "荧光笔",
+    laser: "激光笔",
+    eraser: "橡皮擦",
+    undo: "撤销",
+    redo: "重做",
+    clear: "清空",
+  },
+  slideDeck: {
+    deck: "幻灯片放映器",
+    prevSlide: "上一页",
+    nextSlide: "下一页",
+    overview: "网格总览",
+    exitOverview: "退出总览",
+    enterFullscreen: "进入全屏",
+    exitFullscreen: "退出全屏",
+    slideOf: (current, total) => `第 ${current} / ${total} 页`,
+    stepOf: (step, total) => `步骤 ${step}/${total}`,
+    empty: "暂无幻灯片",
+  },
+  presenterView: {
+    view: "演讲者视图",
+    currentSlide: "当前页",
+    nextSlide: "下一页",
+    nextStep: "下一步动画",
+    endOfDeck: "已是最后一页",
+    speakerNotes: "演讲者备注",
+    noNotes: "本页暂无演讲备注",
+    clock: "当前时间",
+    elapsed: "正计时",
+    countdown: "倒计时",
+    start: "开始",
+    pause: "暂停",
+    reset: "重置",
+    fontSmaller: "缩小备注字号",
+    fontLarger: "放大备注字号",
+    prev: "上一页",
+    next: "下一页",
+    jumpTo: "跳转到指定页",
+    synced: "双屏同步",
+    slideOf: (current, total) => `第 ${current} / ${total} 页`,
+    slideOption: (num, title) => `第 ${num} 页${title ? ` · ${title}` : ""}`,
   },
   jsonViewer: { copy: "复制", copied: "已复制" },
   staggeredMenu: {
@@ -2401,6 +2515,63 @@ const enComponents: ComponentLocale = {
     mute: "Mute",
     unmute: "Unmute",
     progress: "Playback progress",
+  },
+  layerTree: {
+    tree: "Layer list",
+    expand: "Expand group",
+    collapse: "Collapse group",
+    show: "Show layer",
+    hide: "Hide layer",
+    lock: "Lock layer",
+    unlock: "Unlock layer",
+    rename: "Rename layer",
+    empty: "No layers",
+  },
+  stageDraw: {
+    stage: "Stage annotation overlay",
+    none: "Pass-through",
+    pen: "Pen",
+    highlighter: "Highlighter",
+    laser: "Laser pointer",
+    eraser: "Eraser",
+    undo: "Undo",
+    redo: "Redo",
+    clear: "Clear",
+  },
+  slideDeck: {
+    deck: "Slide deck",
+    prevSlide: "Previous slide",
+    nextSlide: "Next slide",
+    overview: "Overview grid",
+    exitOverview: "Exit overview",
+    enterFullscreen: "Enter fullscreen",
+    exitFullscreen: "Exit fullscreen",
+    slideOf: (current, total) => `Slide ${current} / ${total}`,
+    stepOf: (step, total) => `Step ${step}/${total}`,
+    empty: "No slides",
+  },
+  presenterView: {
+    view: "Presenter view",
+    currentSlide: "Current slide",
+    nextSlide: "Next slide",
+    nextStep: "Next step",
+    endOfDeck: "End of presentation",
+    speakerNotes: "Speaker notes",
+    noNotes: "No speaker notes for this slide",
+    clock: "Current time",
+    elapsed: "Elapsed",
+    countdown: "Countdown",
+    start: "Start",
+    pause: "Pause",
+    reset: "Reset",
+    fontSmaller: "Decrease notes font size",
+    fontLarger: "Increase notes font size",
+    prev: "Previous",
+    next: "Next",
+    jumpTo: "Jump to slide",
+    synced: "Synced",
+    slideOf: (current, total) => `Slide ${current} / ${total}`,
+    slideOption: (num, title) => `Slide ${num}${title ? ` · ${title}` : ""}`,
   },
   jsonViewer: { copy: "Copy", copied: "Copied" },
   staggeredMenu: {

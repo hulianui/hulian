@@ -258,7 +258,7 @@
       "name": "fit-screen",
       "type": "registry:ui",
       "title": "FitScreen",
-      "description": "把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕",
+      "description": "把固定尺寸的设计稿等比缩放，铺满任意大小的屏幕，支持缩略图非交互预览与 Fullscreen API 封装",
       "categories": [
         "layout"
       ],
@@ -273,6 +273,9 @@
           "computeFit"
         ],
         "types": [
+          "FitInput",
+          "FitScale",
+          "FitScreenApi",
           "FitScreenProps"
         ],
         "group": "container",
@@ -8631,7 +8634,7 @@
       "name": "design-canvas",
       "type": "registry:ui",
       "title": "DesignCanvas",
-      "description": "视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放（滚轮以指针为锚点/空格·中键·右键拖拽）+ 元素选择框 + 拖拽移动 + 八向 resize（越过锚定边自动翻转）· 受控 items 托管…",
+      "description": "视觉设计画布 · 零依赖原生 Pointer Events · 无限平移缩放 + 固定画板（Artboard）+ 动态坐标标尺 + 框选/Shift 多选 + 旋转手柄 + z-index 层级 + 智能对齐参考线（S…",
       "categories": [
         "data-display"
       ],
@@ -8643,20 +8646,34 @@
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
-        "import": "import { DesignCanvas, canvasToScreen, itemsBounds, moveRect, normalizeRect, resizeRect, snapTo } from \"@hulianui/ui\"",
+        "import": "import { DesignCanvas, alignItems, canvasToScreen, computeResizeSmartGuides, computeRotation, computeRulerTicks, computeSmartGuides, distributeItems, itemsBounds, moveRect, normalizeAngle, normalizeRect, rectFromPoints, rectsIntersect, resizeRect, snapAngle, snapTo } from \"@hulianui/ui\"",
         "exports": [
           "DesignCanvas",
+          "alignItems",
           "canvasToScreen",
+          "computeResizeSmartGuides",
+          "computeRotation",
+          "computeRulerTicks",
+          "computeSmartGuides",
+          "distributeItems",
           "itemsBounds",
           "moveRect",
+          "normalizeAngle",
           "normalizeRect",
+          "rectFromPoints",
+          "rectsIntersect",
           "resizeRect",
+          "snapAngle",
           "snapTo"
         ],
         "types": [
           "ResizeRectOptions",
+          "SmartGuidesResult",
+          "DesignCanvasAlignment",
           "DesignCanvasApi",
+          "DesignCanvasArtboard",
           "DesignCanvasBounds",
+          "DesignCanvasDistribution",
           "DesignCanvasItem",
           "DesignCanvasItemState",
           "DesignCanvasLabels",
@@ -8664,6 +8681,8 @@
           "DesignCanvasProps",
           "DesignCanvasRect",
           "DesignCanvasResizeDirection",
+          "DesignCanvasRulerTick",
+          "DesignCanvasSmartGuide",
           "DesignCanvasViewport"
         ],
         "group": "collection",
@@ -9921,6 +9940,73 @@
       ]
     },
     {
+      "name": "layer-tree",
+      "type": "registry:ui",
+      "title": "LayerTree",
+      "description": "设计画布与幻灯片编辑器专用图层面板 · 零依赖原生 HTML5 拖拽重排/入组 + 多选（单击 / Ctrl·⌘ / Shift 区间）+ 行内重命名 + 显隐/锁定级联状态 + 键盘导航",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json"
+      ],
+      "meta": {
+        "import": "import { LayerTree, canAcceptChildren, collectExpandableIds, collectLayerIds, flattenVisibleLayers, isDescendantLayer, moveLayerNode, updateLayerNode } from \"@hulianui/ui\"",
+        "exports": [
+          "LayerTree",
+          "canAcceptChildren",
+          "collectExpandableIds",
+          "collectLayerIds",
+          "flattenVisibleLayers",
+          "isDescendantLayer",
+          "moveLayerNode",
+          "updateLayerNode"
+        ],
+        "types": [
+          "FlattenedLayerNode",
+          "LayerNode",
+          "LayerNodeType",
+          "LayerTreeDropPosition",
+          "LayerTreeItem",
+          "LayerTreeLabels",
+          "LayerTreeMoveInfo",
+          "LayerTreeProps"
+        ],
+        "group": "collection",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/layer-tree/layer-tree.md",
+        "docLocal": "packages/ui/src/layer-tree/layer-tree.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/layer-tree/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/layer-tree/index.ts"
+        },
+        {
+          "path": "components/hulianui/layer-tree/layer-tree-core.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/layer-tree/layer-tree-core.ts"
+        },
+        {
+          "path": "components/hulianui/layer-tree/layer-tree.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/layer-tree/layer-tree.tsx"
+        },
+        {
+          "path": "components/hulianui/layer-tree/layer-tree.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/layer-tree/layer-tree.types.ts"
+        }
+      ]
+    },
+    {
       "name": "legend",
       "type": "registry:ui",
       "title": "Legend",
@@ -10933,6 +11019,69 @@
           "path": "components/hulianui/pixel-card/pixel-card.types.ts",
           "type": "registry:ui",
           "target": "components/hulianui/pixel-card/pixel-card.types.ts"
+        }
+      ]
+    },
+    {
+      "name": "presenter-view",
+      "type": "registry:ui",
+      "title": "PresenterView",
+      "description": "双屏演讲者控制台：当前页、下一步/下一页预览、演讲者备注、实时时钟、正/倒计时器与跨窗口实时同步",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/_icons.json",
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/fit-screen.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/slide-deck.json"
+      ],
+      "meta": {
+        "import": "import { PresenterView, computeNextPreview, formatClockTime, formatDuration } from \"@hulianui/ui\"",
+        "exports": [
+          "PresenterView",
+          "computeNextPreview",
+          "formatClockTime",
+          "formatDuration"
+        ],
+        "types": [
+          "PresenterNextPreview",
+          "PresenterSlideItem",
+          "PresenterTimerMode",
+          "PresenterViewLabels",
+          "PresenterViewProps"
+        ],
+        "group": "collection",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/presenter-view/presenter-view.md",
+        "docLocal": "packages/ui/src/presenter-view/presenter-view.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/presenter-view/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/presenter-view/index.ts"
+        },
+        {
+          "path": "components/hulianui/presenter-view/presenter-view-core.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/presenter-view/presenter-view-core.ts"
+        },
+        {
+          "path": "components/hulianui/presenter-view/presenter-view.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/presenter-view/presenter-view.tsx"
+        },
+        {
+          "path": "components/hulianui/presenter-view/presenter-view.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/presenter-view/presenter-view.types.ts"
         }
       ]
     },
@@ -11958,6 +12107,83 @@
       ]
     },
     {
+      "name": "slide-deck",
+      "type": "registry:ui",
+      "title": "SlideDeck",
+      "description": "全屏幻灯片放映器 · 复用 FitScreen 等比缩放 · 键盘/滚轮/触控翻页 · 5 种转场动效（遵循 prefers-reduced-motion）· 页内分步揭示（SlideFragment）· 网格总览跳页…",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/fit-screen.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json"
+      ],
+      "meta": {
+        "import": "import { SlideDeck, SlideFragment, useSlideStep, clampSlideState, computeNextSlideState, computePrevSlideState, slideProgress, createSlideSyncChannel } from \"@hulianui/ui\"",
+        "exports": [
+          "SlideDeck",
+          "SlideFragment",
+          "useSlideStep",
+          "clampSlideState",
+          "computeNextSlideState",
+          "computePrevSlideState",
+          "slideProgress",
+          "createSlideSyncChannel"
+        ],
+        "types": [
+          "SlidePosition",
+          "SlideSyncHandle",
+          "SlideSyncPacket",
+          "SlideSyncPayload",
+          "SlideSyncRequest",
+          "SlideDeckApi",
+          "SlideDeckItem",
+          "SlideDeckLabels",
+          "SlideDeckProps",
+          "SlideDeckRenderContext",
+          "SlideDeckTransition",
+          "SlideFragmentProps"
+        ],
+        "group": "collection",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/slide-deck/slide-deck.md",
+        "docLocal": "packages/ui/src/slide-deck/slide-deck.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/slide-deck/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/slide-deck/index.ts"
+        },
+        {
+          "path": "components/hulianui/slide-deck/slide-deck-core.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/slide-deck/slide-deck-core.ts"
+        },
+        {
+          "path": "components/hulianui/slide-deck/slide-deck-sync.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/slide-deck/slide-deck-sync.ts"
+        },
+        {
+          "path": "components/hulianui/slide-deck/slide-deck.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/slide-deck/slide-deck.tsx"
+        },
+        {
+          "path": "components/hulianui/slide-deck/slide-deck.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/slide-deck/slide-deck.types.ts"
+        }
+      ]
+    },
+    {
       "name": "sortable",
       "type": "registry:ui",
       "title": "Sortable",
@@ -12069,6 +12295,71 @@
           "path": "components/hulianui/sparkline/sparkline.types.ts",
           "type": "registry:ui",
           "target": "components/hulianui/sparkline/sparkline.types.ts"
+        }
+      ]
+    },
+    {
+      "name": "stage-draw",
+      "type": "registry:ui",
+      "title": "StageDraw",
+      "description": "轻量透明的演示批注与激光笔覆层 · 零依赖原生 Pointer Events + SVG · 支持自由画笔、半透明荧光笔、自动淡出激光尾迹、命中橡皮擦与撤销/重做 · 归一化坐标适配任意分辨率 · `tool=\"non…",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json"
+      ],
+      "meta": {
+        "import": "import { StageDraw, createStrokeId, hitTestStroke, normalizePoint, pruneLaserPoints, strokeToSvgPath } from \"@hulianui/ui\"",
+        "exports": [
+          "StageDraw",
+          "createStrokeId",
+          "hitTestStroke",
+          "normalizePoint",
+          "pruneLaserPoints",
+          "strokeToSvgPath"
+        ],
+        "types": [
+          "StageDrawApi",
+          "StageDrawLabels",
+          "StageDrawLaserPoint",
+          "StageDrawPoint",
+          "StageDrawProps",
+          "StageDrawRect",
+          "StageDrawStroke",
+          "StageDrawTool"
+        ],
+        "group": "collection",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/stage-draw/stage-draw.md",
+        "docLocal": "packages/ui/src/stage-draw/stage-draw.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/stage-draw/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/stage-draw/index.ts"
+        },
+        {
+          "path": "components/hulianui/stage-draw/stage-draw-core.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/stage-draw/stage-draw-core.ts"
+        },
+        {
+          "path": "components/hulianui/stage-draw/stage-draw.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/stage-draw/stage-draw.tsx"
+        },
+        {
+          "path": "components/hulianui/stage-draw/stage-draw.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/stage-draw/stage-draw.types.ts"
         }
       ]
     },

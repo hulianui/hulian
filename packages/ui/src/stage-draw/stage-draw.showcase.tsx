@@ -1,0 +1,254 @@
+"use client";
+import { useRef, useState } from "react";
+import type { ShowcaseSpec } from "../showcase/types";
+import { StageDraw } from "./stage-draw";
+import type { StageDrawApi, StageDrawStroke, StageDrawTool } from "./stage-draw.types";
+
+const SAMPLE_STROKES: StageDrawStroke[] = [
+  {
+    id: "demo-hl",
+    tool: "highlighter",
+    color: "#f59e0b",
+    width: 18,
+    opacity: 0.35,
+    points: [
+      { x: 0.08, y: 0.28 },
+      { x: 0.28, y: 0.27 },
+      { x: 0.48, y: 0.28 },
+    ],
+  },
+  {
+    id: "demo-pen",
+    tool: "pen",
+    color: "#ef4444",
+    width: 3,
+    opacity: 1,
+    points: [
+      { x: 0.62, y: 0.48 },
+      { x: 0.72, y: 0.38 },
+      { x: 0.86, y: 0.45 },
+      { x: 0.84, y: 0.64 },
+      { x: 0.66, y: 0.62 },
+      { x: 0.62, y: 0.48 },
+    ],
+  },
+];
+
+function MockSlide({
+  clicks,
+  onSlideClick,
+}: {
+  clicks: number;
+  onSlideClick: () => void;
+}) {
+  return (
+    <div className="flex h-full w-full flex-col justify-between bg-surface p-6 text-fg">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium tracking-wide text-muted-foreground">
+          Q4 产品增长复盘
+        </span>
+        <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-medium text-primary">
+          第 3 页 / 共 12 页
+        </span>
+      </div>
+
+      <div className="grid grid-cols-3 gap-3 py-2">
+        <div className="rounded-[var(--radius)] border border-hairline bg-bg p-3">
+          <div className="text-xs text-muted-foreground">月活用户</div>
+          <div className="mt-1 text-lg font-semibold tabular-nums">128.4k</div>
+          <div className="text-xs text-success">+24.6%</div>
+        </div>
+        <div className="rounded-[var(--radius)] border border-hairline bg-bg p-3">
+          <div className="text-xs text-muted-foreground">付费转化</div>
+          <div className="mt-1 text-lg font-semibold tabular-nums">6.8%</div>
+          <div className="text-xs text-success">+1.2pt</div>
+        </div>
+        <div className="rounded-[var(--radius)] border border-hairline bg-bg p-3">
+          <div className="text-xs text-muted-foreground">净留存率</div>
+          <div className="mt-1 text-lg font-semibold tabular-nums">118%</div>
+          <div className="text-xs text-primary">核心指标</div>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between pb-10">
+        <span className="text-xs text-muted-foreground">
+          切换到「穿透模式」即可直接点击下方底层按钮
+        </span>
+        <button
+          type="button"
+          onClick={onSlideClick}
+          className="rounded-[var(--radius)] bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          底层幻灯片按钮（已点 {clicks} 次）
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function InteractiveSlideDemo() {
+  const [tool, setTool] = useState<StageDrawTool>("pen");
+  const [color, setColor] = useState("#ef4444");
+  const [strokes, setStrokes] = useState<StageDrawStroke[]>(SAMPLE_STROKES);
+  const [clicks, setClicks] = useState(0);
+
+  return (
+    <div className="relative h-[300px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+      <MockSlide clicks={clicks} onSlideClick={() => setClicks((c) => c + 1)} />
+      <StageDraw
+        tool={tool}
+        onToolChange={setTool}
+        color={color}
+        onColorChange={setColor}
+        strokes={strokes}
+        onStrokesChange={setStrokes}
+        toolbar
+      />
+    </div>
+  );
+}
+
+function ExternalApiDemo() {
+  const apiRef = useRef<StageDrawApi | null>(null);
+  const [tool, setTool] = useState<StageDrawTool>("laser");
+  const [clicks, setClicks] = useState(0);
+
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        {(
+          [
+            ["none", "穿透模式"],
+            ["laser", "激光笔"],
+            ["pen", "画笔"],
+            ["highlighter", "荧光笔"],
+            ["eraser", "橡皮擦"],
+          ] as const
+        ).map(([t, label]) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTool(t)}
+            className={`rounded-[var(--radius)] border px-2.5 py-1 transition-colors ${
+              tool === t
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-hairline bg-surface text-fg hover:bg-surface-hover"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() => apiRef.current?.undo()}
+          className="ml-auto rounded-[var(--radius)] border border-hairline bg-surface px-2.5 py-1 text-fg hover:bg-surface-hover"
+        >
+          撤销
+        </button>
+        <button
+          type="button"
+          onClick={() => apiRef.current?.clear()}
+          className="rounded-[var(--radius)] border border-hairline bg-surface px-2.5 py-1 text-fg hover:bg-surface-hover"
+        >
+          清空
+        </button>
+      </div>
+      <div className="relative h-[260px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+        <MockSlide clicks={clicks} onSlideClick={() => setClicks((c) => c + 1)} />
+        <StageDraw tool={tool} apiRef={apiRef} />
+      </div>
+    </div>
+  );
+}
+
+export const stageDrawShowcase: ShowcaseSpec = {
+  examples: [
+    {
+      title: "内置悬浮工具条与穿透验证",
+      description:
+        "在幻灯片容器上叠放 StageDraw：使用画笔/荧光笔圈点、激光笔引导视线、橡皮擦局部擦除，切回穿透模式可直接点击底层按钮。",
+      code: `<div className="relative h-[300px]">
+  <SlideContent />
+  <StageDraw tool={tool} onToolChange={setTool} toolbar />
+</div>`,
+      render: () => <InteractiveSlideDemo />,
+    },
+    {
+      title: "外部控制栏与激光笔演示",
+      description:
+        "关闭内置工具条，通过受控 tool 与 apiRef 对接自定义演示栏；激光笔移动时产生高亮发光尾迹并在 750ms 内自然淡出，不产生持久笔迹。",
+      code: `<StageDraw tool={tool} apiRef={apiRef} laserDecayMs={750} />`,
+      render: () => <ExternalApiDemo />,
+    },
+  ],
+  controls: [
+    {
+      prop: "tool",
+      type: "select",
+      options: ["none", "pen", "highlighter", "laser", "eraser"],
+      defaultValue: "pen",
+      label: "当前工具",
+    },
+    {
+      prop: "strokeWidth",
+      type: "number",
+      defaultValue: 3,
+      label: "线宽",
+    },
+    {
+      prop: "toolbar",
+      type: "boolean",
+      defaultValue: true,
+      label: "显示工具条",
+    },
+    {
+      prop: "disabled",
+      type: "boolean",
+      defaultValue: false,
+      label: "禁用",
+    },
+  ],
+  states: [
+    {
+      name: "画笔批注（含预置笔迹）",
+      render: () => (
+        <div className="relative h-[220px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+          <MockSlide clicks={0} onSlideClick={() => {}} />
+          <StageDraw tool="pen" defaultStrokes={SAMPLE_STROKES} toolbar />
+        </div>
+      ),
+    },
+    {
+      name: "穿透模式（tool=none）",
+      render: () => (
+        <div className="relative h-[220px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+          <MockSlide clicks={0} onSlideClick={() => {}} />
+          <StageDraw tool="none" defaultStrokes={SAMPLE_STROKES} toolbar />
+        </div>
+      ),
+    },
+    {
+      name: "激光笔",
+      render: () => (
+        <div className="relative h-[220px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+          <MockSlide clicks={0} onSlideClick={() => {}} />
+          <StageDraw tool="laser" />
+        </div>
+      ),
+    },
+  ],
+  renderWithProps: (p) => (
+    <div className="relative h-[260px] w-full overflow-hidden rounded-[var(--radius)] border border-border">
+      <MockSlide clicks={0} onSlideClick={() => {}} />
+      <StageDraw
+        tool={p.tool as StageDrawTool}
+        strokeWidth={Number(p.strokeWidth) || 3}
+        toolbar={Boolean(p.toolbar)}
+        disabled={Boolean(p.disabled)}
+        defaultStrokes={SAMPLE_STROKES}
+      />
+    </div>
+  ),
+  toCode: (p) =>
+    `<StageDraw tool="${p.tool}" strokeWidth={${p.strokeWidth}}${p.toolbar ? " toolbar" : ""}${p.disabled ? " disabled" : ""} />`,
+};

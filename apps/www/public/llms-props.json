@@ -271,6 +271,18 @@
       "w",
       "nw"
     ],
+    "DesignCanvasAlignment": [
+      "left",
+      "center",
+      "right",
+      "top",
+      "middle",
+      "bottom"
+    ],
+    "DesignCanvasDistribution": [
+      "horizontal",
+      "vertical"
+    ],
     "DiffStatStatus": [
       "added",
       "modified",
@@ -485,6 +497,22 @@
       "default",
       "primary"
     ],
+    "LayerNodeType": [
+      "group",
+      "text",
+      "image",
+      "shape",
+      "chart",
+      "html",
+      "vector",
+      "media",
+      "frame"
+    ],
+    "LayerTreeDropPosition": [
+      "before",
+      "inside",
+      "after"
+    ],
     "LayoutCollapseType": [
       "clickTrigger",
       "responsive"
@@ -665,6 +693,10 @@
       "forward",
       "reverse",
       "pingpong"
+    ],
+    "PresenterTimerMode": [
+      "elapsed",
+      "countdown"
     ],
     "PreviewSandboxErrorSource": [
       "iframe",
@@ -920,6 +952,13 @@
       "sidebar",
       "inset"
     ],
+    "SlideDeckTransition": [
+      "none",
+      "fade",
+      "slide",
+      "zoom",
+      "cube"
+    ],
     "SocialProvider": [
       "wechat",
       "alipay",
@@ -965,6 +1004,13 @@
     "StackDirection": [
       "row",
       "column"
+    ],
+    "StageDrawTool": [
+      "none",
+      "pen",
+      "highlighter",
+      "laser",
+      "eraser"
     ],
     "StatTone": [
       "neutral",
@@ -1559,11 +1605,21 @@
     "Descriptions": "descriptions",
     "DescriptionsItem": "descriptions",
     "DesignCanvas": "design-canvas",
+    "alignItems": "design-canvas",
     "canvasToScreen": "design-canvas",
+    "computeResizeSmartGuides": "design-canvas",
+    "computeRotation": "design-canvas",
+    "computeRulerTicks": "design-canvas",
+    "computeSmartGuides": "design-canvas",
+    "distributeItems": "design-canvas",
     "itemsBounds": "design-canvas",
     "moveRect": "design-canvas",
+    "normalizeAngle": "design-canvas",
     "normalizeRect": "design-canvas",
+    "rectFromPoints": "design-canvas",
+    "rectsIntersect": "design-canvas",
     "resizeRect": "design-canvas",
+    "snapAngle": "design-canvas",
     "snapTo": "design-canvas",
     "DiffStat": "diff-stat",
     "splitBlocks": "diff-stat",
@@ -1615,6 +1671,14 @@
     "jsonPath": "json-viewer",
     "Kanban": "kanban",
     "resolveKanbanMove": "kanban",
+    "LayerTree": "layer-tree",
+    "canAcceptChildren": "layer-tree",
+    "collectExpandableIds": "layer-tree",
+    "collectLayerIds": "layer-tree",
+    "flattenVisibleLayers": "layer-tree",
+    "isDescendantLayer": "layer-tree",
+    "moveLayerNode": "layer-tree",
+    "updateLayerNode": "layer-tree",
     "Legend": "legend",
     "List": "list",
     "ListItem": "list",
@@ -1653,6 +1717,10 @@
     "SecRef": "paper",
     "PaperOutline": "paper",
     "PixelCard": "pixel-card",
+    "PresenterView": "presenter-view",
+    "computeNextPreview": "presenter-view",
+    "formatClockTime": "presenter-view",
+    "formatDuration": "presenter-view",
     "PricingTable": "pricing-table",
     "ProfileCard": "profile-card",
     "ProTable": "pro-table",
@@ -1703,12 +1771,26 @@
     "TableSkeleton": "skeleton",
     "CardSkeleton": "skeleton",
     "ListSkeleton": "skeleton",
+    "SlideDeck": "slide-deck",
+    "SlideFragment": "slide-deck",
+    "useSlideStep": "slide-deck",
+    "clampSlideState": "slide-deck",
+    "computeNextSlideState": "slide-deck",
+    "computePrevSlideState": "slide-deck",
+    "slideProgress": "slide-deck",
+    "createSlideSyncChannel": "slide-deck",
     "Sortable": "sortable",
     "Sparkline": "sparkline",
     "normalize": "sparkline",
     "linePath": "sparkline",
     "areaPath": "sparkline",
     "barRects": "sparkline",
+    "StageDraw": "stage-draw",
+    "createStrokeId": "stage-draw",
+    "hitTestStroke": "stage-draw",
+    "normalizePoint": "stage-draw",
+    "pruneLaserPoints": "stage-draw",
+    "strokeToSvgPath": "stage-draw",
     "Stat": "stat",
     "Statistic": "statistic",
     "formatStatistic": "statistic",
@@ -2603,6 +2685,9 @@
         "computeFit"
       ],
       "types": [
+        "FitInput",
+        "FitScale",
+        "FitScreenApi",
         "FitScreenProps"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/fit-screen/fit-screen.md",
@@ -2638,12 +2723,68 @@
           "description": "fit=取 min(等比不裁切，四周可能留黑边)；cover=取 max(等比铺满，可能裁切)；stretch=非等比拉满(可能变形)。"
         },
         {
+          "name": "interactive",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "内部画布是否可交互。设为 `false` 时自动加 `inert`、`pointer-events-none` 与 `select-none`，适配缩略图静态预览，杜绝焦点泄漏和误触发内部控件。"
+        },
+        {
+          "name": "onScaleChange",
+          "required": false,
+          "kind": "function",
+          "type": "(scale: FitScale) => void",
+          "default": null,
+          "description": "缩放系数 `{ scaleX, scaleY }` 变化时回调，便于外层叠放批注画笔或浮层同步缩放比。"
+        },
+        {
+          "name": "fullscreen",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": null,
+          "description": "受控全屏态：置 `true` 时请求外层容器进入浏览器 Fullscreen，置 `false` 时退出。"
+        },
+        {
+          "name": "onFullscreenChange",
+          "required": false,
+          "kind": "function",
+          "type": "(fullscreen: boolean) => void",
+          "default": null,
+          "description": "浏览器全屏状态变化回调（含按 `Esc` 退出同步）。"
+        },
+        {
+          "name": "background",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选外层容器背景色（如全屏放映时的黑边底色）。"
+        },
+        {
+          "name": "apiRef",
+          "required": false,
+          "kind": "other",
+          "type": "MutableRefObject<FitScreenApi | null>",
+          "default": null,
+          "description": "命令式句柄（`enterFullscreen` / `exitFullscreen` / `toggleFullscreen` / `isFullscreen` / `getScale` / `element`）。"
+        },
+        {
           "name": "className",
           "required": false,
           "kind": "string",
           "type": "string",
           "default": null,
           "description": "外层容器类名。"
+        },
+        {
+          "name": "style",
+          "required": false,
+          "kind": "other",
+          "type": "CSSProperties",
+          "default": null,
+          "description": "外层容器行内样式。"
         }
       ],
       "events": [],
@@ -2651,7 +2792,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "你的固定设计尺寸大屏内容。"
+          "description": "你的固定设计尺寸大屏或幻灯片内容。"
         }
       ]
     },
@@ -20670,20 +20811,34 @@
       "category": "data-display",
       "group": "collection",
       "status": "enriched",
-      "import": "import { DesignCanvas, canvasToScreen, itemsBounds, moveRect, normalizeRect, resizeRect, snapTo } from \"@hulianui/ui\"",
+      "import": "import { DesignCanvas, alignItems, canvasToScreen, computeResizeSmartGuides, computeRotation, computeRulerTicks, computeSmartGuides, distributeItems, itemsBounds, moveRect, normalizeAngle, normalizeRect, rectFromPoints, rectsIntersect, resizeRect, snapAngle, snapTo } from \"@hulianui/ui\"",
       "exports": [
         "DesignCanvas",
+        "alignItems",
         "canvasToScreen",
+        "computeResizeSmartGuides",
+        "computeRotation",
+        "computeRulerTicks",
+        "computeSmartGuides",
+        "distributeItems",
         "itemsBounds",
         "moveRect",
+        "normalizeAngle",
         "normalizeRect",
+        "rectFromPoints",
+        "rectsIntersect",
         "resizeRect",
+        "snapAngle",
         "snapTo"
       ],
       "types": [
         "ResizeRectOptions",
+        "SmartGuidesResult",
+        "DesignCanvasAlignment",
         "DesignCanvasApi",
+        "DesignCanvasArtboard",
         "DesignCanvasBounds",
+        "DesignCanvasDistribution",
         "DesignCanvasItem",
         "DesignCanvasItemState",
         "DesignCanvasLabels",
@@ -20691,6 +20846,8 @@
         "DesignCanvasProps",
         "DesignCanvasRect",
         "DesignCanvasResizeDirection",
+        "DesignCanvasRulerTick",
+        "DesignCanvasSmartGuide",
         "DesignCanvasViewport"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/design-canvas/design-canvas.md",
@@ -20701,7 +20858,7 @@
           "kind": "array",
           "type": "DesignCanvasItem[]",
           "default": "[]",
-          "description": "受控元素数组（`{ id, x, y, width, height, locked?, label? }`）。画布**托管**这些元素的几何"
+          "description": "受控元素数组（`{ id, x, y, width, height, locked?, label?, rotation?, zIndex?, groupId? }`）。画布**托管**这些元素的几何"
         },
         {
           "name": "zoom",
@@ -20741,7 +20898,7 @@
           "kind": "other",
           "type": "string | null",
           "default": null,
-          "description": "选中受控（元素 id / 路径）"
+          "description": "单选受控（元素 id / 路径），与多选 API 兼容"
         },
         {
           "name": "defaultSelectedElement",
@@ -20749,7 +20906,87 @@
           "kind": "other",
           "type": "string | null",
           "default": "null",
-          "description": "非受控初始选中"
+          "description": "非受控初始单选"
+        },
+        {
+          "name": "selectedElements",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": null,
+          "description": "多选受控（选中元素 id 数组），优先级高于 `selectedElement`"
+        },
+        {
+          "name": "defaultSelectedElements",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": null,
+          "description": "非受控初始多选"
+        },
+        {
+          "name": "multiSelect",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": null,
+          "description": "显式开启多选模式（Shift/⌘ 加选 + 拖框多选）；传入多选相关 prop 时自动开启"
+        },
+        {
+          "name": "marquee",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "跟随多选开关",
+          "description": "空白区左键拖拽是否拉出框选矩形；单选默认 `false` 保持拖空白平移"
+        },
+        {
+          "name": "rotatable",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "单选未锁定元素时是否显示顶部旋转手柄"
+        },
+        {
+          "name": "rotationSnap",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "15",
+          "description": "按住 Shift 旋转时的角度吸附步进（deg）"
+        },
+        {
+          "name": "smartGuides",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "拖拽/缩放时自动吸附其他元素与画板边缘/中心线并绘制参考线"
+        },
+        {
+          "name": "smartGuideThreshold",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "6",
+          "description": "智能对齐吸附阈值（屏幕像素）"
+        },
+        {
+          "name": "artboard",
+          "required": false,
+          "kind": "other",
+          "type": "DesignCanvasArtboard",
+          "default": null,
+          "description": "固定画板配置（`{ width, height, clip?, background?, label? }`）：渲染画板外框与背景、`fitView` 优先适配画板、`smartGuides` 对齐画板四边与中线"
+        },
+        {
+          "name": "rulers",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "在画布顶部与左侧绘制跟随 pan/zoom 动态重绘的世界坐标标尺"
         },
         {
           "name": "minZoom",
@@ -20818,7 +21055,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "false",
-          "description": "禁用拖动 / resize / 删除，仍可选中、平移、缩放"
+          "description": "禁用拖动 / resize / 旋转 / 删除，仍可选中、平移、缩放"
         },
         {
           "name": "className",
@@ -20842,7 +21079,7 @@
           "kind": "other",
           "type": "MutableRefObject<DesignCanvasApi | null>",
           "default": null,
-          "description": "命令式句柄（zoomIn / zoomOut / reset / fitView / screenToCanvas）"
+          "description": "命令式句柄（`zoomIn` / `zoomOut` / `reset` / `fitView` / `screenToCanvas` / `alignSelection` / `distributeSelection` / `selectAll` / `clearSelection`）"
         },
         {
           "name": "id",
@@ -20850,7 +21087,7 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "唯一键，也是 `selectedElement` 的取值"
+          "description": "唯一键，也是 `selectedElement` / `selectedElements` 的取值"
         },
         {
           "name": "x * / y",
@@ -20874,7 +21111,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "false",
-          "description": "锁定：不可拖动、不出 resize 手柄（仍可选中、仍可 Tab 到）"
+          "description": "锁定：不可拖动、不出 resize 与旋转手柄（仍可选中、仍可 Tab 到）"
         },
         {
           "name": "label",
@@ -20883,6 +21120,30 @@
           "type": "string",
           "default": "回退到 `id`",
           "description": "无障碍名"
+        },
+        {
+          "name": "rotation",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "顺时针旋转角度（deg）"
+        },
+        {
+          "name": "zIndex",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "元素叠放层级（CSS z-index）"
+        },
+        {
+          "name": "groupId",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选编组标识，便于图层面板与画布联动"
         }
       ],
       "events": [
@@ -20892,7 +21153,7 @@
           "kind": "function",
           "type": "(items: DesignCanvasItem[]) => void",
           "default": null,
-          "description": "几何变化后回吐**整组**新 items。拖动 / resize 在指针抬起时提交一次，方向键每次按下提交一次"
+          "description": "几何变化后回吐**整组**新 items。拖动 / resize / 旋转在指针抬起时提交一次，方向键每次按下提交一次"
         },
         {
           "name": "onItemDelete",
@@ -20903,12 +21164,28 @@
           "description": "选中元素后按 Delete / Backspace。不传则不响应删除键"
         },
         {
+          "name": "onItemsDelete",
+          "required": false,
+          "kind": "function",
+          "type": "(ids: string[]) => void",
+          "default": null,
+          "description": "多选批量删除回调；未传时对每个选中 id 回落调用 `onItemDelete`"
+        },
+        {
           "name": "onSelect",
           "required": false,
           "kind": "function",
           "type": "(elementPath: string | null) => void",
           "default": null,
           "description": "选中变化（点元素 = 它的 id，点空白 = null）"
+        },
+        {
+          "name": "onSelectionChange",
+          "required": false,
+          "kind": "function",
+          "type": "(ids: string[]) => void",
+          "default": null,
+          "description": "多选变化回调，回吐当前选中的全部元素 id"
         },
         {
           "name": "onZoomChange",
@@ -20930,7 +21207,7 @@
       "slots": [
         {
           "name": "renderItem",
-          "type": "(item, state: { selected, dragging, resizing }) => ReactNode",
+          "type": "(item, state: { selected, dragging, resizing, rotating }) => ReactNode",
           "description": "渲染元素内容（定位、选择框、手柄由组件负责）。不传则渲染占位空框"
         },
         {
@@ -23445,6 +23722,211 @@
       ]
     },
     {
+      "slug": "layer-tree",
+      "name": "LayerTree",
+      "category": "data-display",
+      "group": "collection",
+      "status": "enriched",
+      "import": "import { LayerTree, canAcceptChildren, collectExpandableIds, collectLayerIds, flattenVisibleLayers, isDescendantLayer, moveLayerNode, updateLayerNode } from \"@hulianui/ui\"",
+      "exports": [
+        "LayerTree",
+        "canAcceptChildren",
+        "collectExpandableIds",
+        "collectLayerIds",
+        "flattenVisibleLayers",
+        "isDescendantLayer",
+        "moveLayerNode",
+        "updateLayerNode"
+      ],
+      "types": [
+        "FlattenedLayerNode",
+        "LayerNode",
+        "LayerNodeType",
+        "LayerTreeDropPosition",
+        "LayerTreeItem",
+        "LayerTreeLabels",
+        "LayerTreeMoveInfo",
+        "LayerTreeProps"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/layer-tree/layer-tree.md",
+      "props": [
+        {
+          "name": "layers",
+          "required": true,
+          "kind": "array",
+          "type": "LayerNode[]",
+          "default": null,
+          "description": "图层树数据"
+        },
+        {
+          "name": "selectedIds",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": null,
+          "description": "受控多选图层 id 列表"
+        },
+        {
+          "name": "defaultSelectedIds",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": "[]",
+          "description": "非受控初始选中图层 id 列表"
+        },
+        {
+          "name": "hoveredId",
+          "required": false,
+          "kind": "other",
+          "type": "string | null",
+          "default": null,
+          "description": "受控悬停高亮图层 id，用于与画布双向高亮同步"
+        },
+        {
+          "name": "expandedIds",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": null,
+          "description": "受控展开的分组 id 列表"
+        },
+        {
+          "name": "defaultExpandedIds",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": "全部分组 id",
+          "description": "非受控初始展开的分组 id 列表（默认展开所有 `group` / `frame` 节点）"
+        },
+        {
+          "name": "draggable",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否允许拖拽排序与拖入分组"
+        },
+        {
+          "name": "renameable",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否允许双击名称或按 `F2` / `Enter` 行内重命名"
+        },
+        {
+          "name": "readOnly",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "只读模式：禁用拖拽、重命名、显隐与锁定切换（保留展开与选中）"
+        },
+        {
+          "name": "emptyText",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"暂无图层\"",
+          "description": "图层树为空时的占位文案"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "kind": "other",
+          "type": "Partial<LayerTreeLabels>",
+          "default": "内置简体中文",
+          "description": "覆盖无障碍与操作按钮文案（`tree` / `expand` / `collapse` / `show` / `hide` / `lock` / `unlock` / `rename`）"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层容器自定义类名"
+        }
+      ],
+      "events": [
+        {
+          "name": "onLayersChange",
+          "required": false,
+          "kind": "function",
+          "type": "(layers: LayerNode[]) => void",
+          "default": null,
+          "description": "拖拽移动、重命名、显隐或锁定变更后回吐完整新图层树"
+        },
+        {
+          "name": "onSelectionChange",
+          "required": false,
+          "kind": "function",
+          "type": "(ids: string[]) => void",
+          "default": null,
+          "description": "选中集合变化回调（单击、Ctrl/⌘ 切换多选、Shift 可见行区间选）"
+        },
+        {
+          "name": "onHoverChange",
+          "required": false,
+          "kind": "function",
+          "type": "(id: string | null) => void",
+          "default": null,
+          "description": "鼠标移入行或离开图层树容器时的悬停 id 回调"
+        },
+        {
+          "name": "onExpandedChange",
+          "required": false,
+          "kind": "function",
+          "type": "(ids: string[]) => void",
+          "default": null,
+          "description": "分组展开/折叠变化回调"
+        },
+        {
+          "name": "onRename",
+          "required": false,
+          "kind": "function",
+          "type": "(id: string, name: string) => void",
+          "default": null,
+          "description": "行内重命名确认回调（若同时传入 `onLayersChange` 也会同步触发）"
+        },
+        {
+          "name": "onToggleVisible",
+          "required": false,
+          "kind": "function",
+          "type": "(id: string, visible: boolean) => void",
+          "default": null,
+          "description": "显隐切换回调（若同时传入 `onLayersChange` 也会同步触发）"
+        },
+        {
+          "name": "onToggleLocked",
+          "required": false,
+          "kind": "function",
+          "type": "(id: string, locked: boolean) => void",
+          "default": null,
+          "description": "锁定切换回调（若同时传入 `onLayersChange` 也会同步触发）"
+        },
+        {
+          "name": "onMove",
+          "required": false,
+          "kind": "function",
+          "type": "(info: LayerTreeMoveInfo) => void",
+          "default": null,
+          "description": "拖拽完成回调，返回 `{ dragId, targetId, position, layers }`"
+        }
+      ],
+      "slots": [
+        {
+          "name": "renderIcon",
+          "type": "(node: LayerNode) => ReactNode",
+          "description": "自定义图标渲染器，覆盖内置 9 种图层类型图标与 `node.icon`"
+        },
+        {
+          "name": "renderActions",
+          "type": "(node: LayerNode) => ReactNode",
+          "description": "右侧附加行操作插槽，渲染在锁定与显隐按钮左侧"
+        }
+      ]
+    },
+    {
       "slug": "legend",
       "name": "Legend",
       "category": "data-display",
@@ -25430,6 +25912,189 @@
           "description": "覆盖在像素层上方的内容（relative 层叠在 canvas 背景之上）"
         }
       ]
+    },
+    {
+      "slug": "presenter-view",
+      "name": "PresenterView",
+      "category": "data-display",
+      "group": "collection",
+      "status": "enriched",
+      "import": "import { PresenterView, computeNextPreview, formatClockTime, formatDuration } from \"@hulianui/ui\"",
+      "exports": [
+        "PresenterView",
+        "computeNextPreview",
+        "formatClockTime",
+        "formatDuration"
+      ],
+      "types": [
+        "PresenterNextPreview",
+        "PresenterSlideItem",
+        "PresenterTimerMode",
+        "PresenterViewLabels",
+        "PresenterViewProps"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/presenter-view/presenter-view.md",
+      "props": [
+        {
+          "name": "slides",
+          "required": true,
+          "kind": "array",
+          "type": "SlideDeckItem[]",
+          "default": null,
+          "description": "幻灯片数组，与 `SlideDeck` 共用同一数据结构"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "受控当前页索引（0 起）"
+        },
+        {
+          "name": "defaultIndex",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "非受控初始页索引"
+        },
+        {
+          "name": "onIndexChange",
+          "required": false,
+          "kind": "function",
+          "type": "(index: number) => void",
+          "default": null,
+          "description": "页码变化回调"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "受控当前页分步揭示步数（0 起）"
+        },
+        {
+          "name": "defaultStep",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "非受控初始分步"
+        },
+        {
+          "name": "onStepChange",
+          "required": false,
+          "kind": "function",
+          "type": "(step: number) => void",
+          "default": null,
+          "description": "分步变化回调"
+        },
+        {
+          "name": "designWidth",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1920",
+          "description": "内部 `FitScreen` 预览设计宽度（px）"
+        },
+        {
+          "name": "designHeight",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1080",
+          "description": "内部 `FitScreen` 预览设计高度（px）"
+        },
+        {
+          "name": "channelName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选 `BroadcastChannel` 频道名；配置后挂载即主动拉取主屏进度，并与 `SlideDeck` 双向同步"
+        },
+        {
+          "name": "timerMode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"elapsed\" | \"countdown\"",
+          "values": [
+            "elapsed",
+            "countdown"
+          ],
+          "valueType": "string",
+          "default": "\"elapsed\"",
+          "description": "演讲计时器模式：正计时或倒计时（顶栏可实时切换）"
+        },
+        {
+          "name": "countdownSeconds",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "900",
+          "description": "倒计时总时长（秒），默认 15 分钟；剩余 `<= 60s` 高亮警示，超时显示负值"
+        },
+        {
+          "name": "autoStartTimer",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "挂载后是否自动开始计时"
+        },
+        {
+          "name": "defaultNotesFontSize",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "16",
+          "description": "演讲者备注初始字号（px），自动钳制在 `12..32`"
+        },
+        {
+          "name": "keyboard",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否启用键盘翻页快捷键（`ArrowRight`/`Space`/`PageDown`/`ArrowLeft`/`PageUp`/`Home`/`End`）"
+        },
+        {
+          "name": "headerExtra",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "顶栏右侧自定义插槽"
+        },
+        {
+          "name": "footerExtra",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "底栏右侧自定义插槽"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "kind": "other",
+          "type": "Partial<PresenterViewLabels>",
+          "default": "中文默认",
+          "description": "覆盖内置界面文案与无障碍标签"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "根节点自定义类名"
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "slug": "pricing-table",
@@ -27675,6 +28340,355 @@
       "slots": []
     },
     {
+      "slug": "slide-deck",
+      "name": "SlideDeck",
+      "category": "data-display",
+      "group": "collection",
+      "status": "enriched",
+      "import": "import { SlideDeck, SlideFragment, useSlideStep, clampSlideState, computeNextSlideState, computePrevSlideState, slideProgress, createSlideSyncChannel } from \"@hulianui/ui\"",
+      "exports": [
+        "SlideDeck",
+        "SlideFragment",
+        "useSlideStep",
+        "clampSlideState",
+        "computeNextSlideState",
+        "computePrevSlideState",
+        "slideProgress",
+        "createSlideSyncChannel"
+      ],
+      "types": [
+        "SlidePosition",
+        "SlideSyncHandle",
+        "SlideSyncPacket",
+        "SlideSyncPayload",
+        "SlideSyncRequest",
+        "SlideDeckApi",
+        "SlideDeckItem",
+        "SlideDeckLabels",
+        "SlideDeckProps",
+        "SlideDeckRenderContext",
+        "SlideDeckTransition",
+        "SlideFragmentProps"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/slide-deck/slide-deck.md",
+      "props": [
+        {
+          "name": "slides",
+          "required": true,
+          "kind": "array",
+          "type": "SlideDeckItem[]",
+          "default": null,
+          "description": "幻灯片数组"
+        },
+        {
+          "name": "index",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "受控当前页索引（0 起）"
+        },
+        {
+          "name": "defaultIndex",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "非受控初始页索引"
+        },
+        {
+          "name": "step",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "受控当前页分步揭示步数（0 起）"
+        },
+        {
+          "name": "defaultStep",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "非受控初始分步"
+        },
+        {
+          "name": "designWidth",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1920",
+          "description": "内部 FitScreen 设计稿宽度"
+        },
+        {
+          "name": "designHeight",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "1080",
+          "description": "内部 FitScreen 设计稿高度"
+        },
+        {
+          "name": "mode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"fit\" | \"cover\" | \"stretch\"",
+          "values": [
+            "fit",
+            "cover",
+            "stretch"
+          ],
+          "valueType": "string",
+          "default": "\"fit\"",
+          "description": "内部 FitScreen 缩放模式"
+        },
+        {
+          "name": "transition",
+          "required": false,
+          "kind": "enum",
+          "type": "\"none\" | \"fade\" | \"slide\" | \"zoom\" | \"cube\"",
+          "values": [
+            "none",
+            "fade",
+            "slide",
+            "zoom",
+            "cube"
+          ],
+          "valueType": "string",
+          "default": "\"fade\"",
+          "description": "页间转场动效（自动尊重 `prefers-reduced-motion`）"
+        },
+        {
+          "name": "overview",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": null,
+          "description": "受控网格总览开关"
+        },
+        {
+          "name": "defaultOverview",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "非受控初始网格总览开关"
+        },
+        {
+          "name": "keyboard",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否启用键盘快捷键（`ArrowLeft`/`ArrowRight`/`Space`/`Home`/`End`/`F`/`G`/`Esc`）"
+        },
+        {
+          "name": "wheel",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否启用滚轮翻页（带节流防连跳）"
+        },
+        {
+          "name": "swipe",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否启用移动端左右滑动翻页"
+        },
+        {
+          "name": "loop",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "末页继续翻页时是否循环回到首页"
+        },
+        {
+          "name": "controls",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "是否显示底部自动隐藏的悬浮播放控制条"
+        },
+        {
+          "name": "autoHideControlsMs",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "3000",
+          "description": "指针静止后自动隐藏控制条的毫秒数（`0` 为常显）"
+        },
+        {
+          "name": "channelName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选 `BroadcastChannel` 频道名，与 `PresenterView` 跨窗口实时同步页码与分步"
+        },
+        {
+          "name": "background",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "舞台底色（默认随主题背景 token）"
+        },
+        {
+          "name": "apiRef",
+          "required": false,
+          "kind": "other",
+          "type": "MutableRefObject<SlideDeckApi | null>",
+          "default": null,
+          "description": "命令式句柄（`next`/`prev`/`goTo`/`toggleOverview`/`enterFullscreen`/`exitFullscreen`/`toggleFullscreen`）"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "kind": "other",
+          "type": "Partial<SlideDeckLabels>",
+          "default": null,
+          "description": "覆盖内置无障碍与控制条文案"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层容器类名"
+        },
+        {
+          "name": "id",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "索引",
+          "description": "可选唯一标识"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "幻灯片标题（用于总览缩略图与无障碍名）"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "kind": "function",
+          "type": "ReactNode | ((ctx: SlideDeckRenderContext) => ReactNode)",
+          "default": null,
+          "description": "幻灯片渲染内容"
+        },
+        {
+          "name": "stepsCount",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "页内分步揭示（Fragments）总步数"
+        },
+        {
+          "name": "notes",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选演讲者备注（供 `PresenterView` 直接读取）"
+        },
+        {
+          "name": "background",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "可选单页背景色"
+        },
+        {
+          "name": "step",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "第几步显现（1 起；当所在页 `step >= props.step` 时可见）"
+        },
+        {
+          "name": "mode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"fade\" | \"fade-up\" | \"none\"",
+          "values": [
+            "fade",
+            "fade-up",
+            "none"
+          ],
+          "valueType": "string",
+          "default": "\"fade\"",
+          "description": "显现动效模式"
+        },
+        {
+          "name": "children",
+          "required": true,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "需分步揭示的子节点"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "附加类名"
+        }
+      ],
+      "events": [
+        {
+          "name": "onIndexChange",
+          "required": false,
+          "kind": "function",
+          "type": "(index: number) => void",
+          "default": null,
+          "description": "页码变化回调"
+        },
+        {
+          "name": "onStepChange",
+          "required": false,
+          "kind": "function",
+          "type": "(step: number) => void",
+          "default": null,
+          "description": "分步步数变化回调"
+        },
+        {
+          "name": "onOverviewChange",
+          "required": false,
+          "kind": "function",
+          "type": "(open: boolean) => void",
+          "default": null,
+          "description": "网格总览开关变化回调"
+        }
+      ],
+      "slots": [
+        {
+          "name": "controlsExtra",
+          "type": "ReactNode",
+          "description": "底部控制条右侧扩展槽（如演讲者模式、画笔开关入口）"
+        },
+        {
+          "name": "overlay",
+          "type": "ReactNode",
+          "description": "舞台上方覆盖层槽（如叠放 `<StageDraw />`）"
+        }
+      ]
+    },
+    {
       "slug": "sortable",
       "name": "Sortable",
       "category": "data-display",
@@ -27899,6 +28913,465 @@
           "description": "渲染函数：逐点原生 tooltip，返回字符串渲染为 SVG `<title>`（零 JS，RSC 安全）"
         }
       ]
+    },
+    {
+      "slug": "stage-draw",
+      "name": "StageDraw",
+      "category": "data-display",
+      "group": "collection",
+      "status": "enriched",
+      "import": "import { StageDraw, createStrokeId, hitTestStroke, normalizePoint, pruneLaserPoints, strokeToSvgPath } from \"@hulianui/ui\"",
+      "exports": [
+        "StageDraw",
+        "createStrokeId",
+        "hitTestStroke",
+        "normalizePoint",
+        "pruneLaserPoints",
+        "strokeToSvgPath"
+      ],
+      "types": [
+        "StageDrawApi",
+        "StageDrawLabels",
+        "StageDrawLaserPoint",
+        "StageDrawPoint",
+        "StageDrawProps",
+        "StageDrawRect",
+        "StageDrawStroke",
+        "StageDrawTool"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/stage-draw/stage-draw.md",
+      "props": [
+        {
+          "name": "tool",
+          "required": false,
+          "kind": "enum",
+          "type": "\"none\" | \"pen\" | \"highlighter\" | \"laser\" | \"eraser\"",
+          "values": [
+            "none",
+            "pen",
+            "highlighter",
+            "laser",
+            "eraser"
+          ],
+          "valueType": "string",
+          "default": "\"none\"",
+          "description": "当前绘图工具；为 `\"none\"` 时遮罩层透传所有指针事件"
+        },
+        {
+          "name": "strokes",
+          "required": false,
+          "kind": "array",
+          "type": "StageDrawStroke[]",
+          "default": null,
+          "description": "受控笔迹数组；传入后由外部维护状态，组件通过 `onStrokesChange` 回吐变更"
+        },
+        {
+          "name": "defaultStrokes",
+          "required": false,
+          "kind": "array",
+          "type": "StageDrawStroke[]",
+          "default": "[]",
+          "description": "非受控模式下的初始笔迹数组"
+        },
+        {
+          "name": "onStrokesChange",
+          "required": false,
+          "kind": "function",
+          "type": "(strokes: StageDrawStroke[]) => void",
+          "default": null,
+          "description": "笔迹增删、擦除、撤销、重做或清空后的回调"
+        },
+        {
+          "name": "color",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"#ef4444\"",
+          "description": "画笔与荧光笔颜色（支持 CSS 颜色值或变量）"
+        },
+        {
+          "name": "strokeWidth",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "3",
+          "description": "画笔参考线宽（像素）；荧光笔默认取 `strokeWidth * 5`"
+        },
+        {
+          "name": "highlighterOpacity",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0.35",
+          "description": "荧光笔不透明度（0–1）"
+        },
+        {
+          "name": "laserColor",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"#ef4444\"",
+          "description": "激光笔亮点与尾迹颜色"
+        },
+        {
+          "name": "laserDecayMs",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "750",
+          "description": "激光尾迹衰减时长（毫秒，建议 600–1000）"
+        },
+        {
+          "name": "eraserRadius",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0.025",
+          "description": "橡皮擦命中半径（归一化坐标距离）"
+        },
+        {
+          "name": "toolbar",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否显示内置底部悬浮工具条；启用后即使 `tool=\"none\"` 工具条本身仍保持 `pointer-events-auto`"
+        },
+        {
+          "name": "onToolChange",
+          "required": false,
+          "kind": "function",
+          "type": "(tool: StageDrawTool) => void",
+          "resolvedType": "(tool: \"none\" | \"pen\" | \"highlighter\" | \"laser\" | \"eraser\") => void",
+          "default": null,
+          "description": "通过内置工具条切换工具时的回调"
+        },
+        {
+          "name": "onColorChange",
+          "required": false,
+          "kind": "function",
+          "type": "(color: string) => void",
+          "default": null,
+          "description": "通过内置工具条切换颜色时的回调"
+        },
+        {
+          "name": "presetColors",
+          "required": false,
+          "kind": "array",
+          "type": "string[]",
+          "default": "[\"#ef4444\", \"#f59e0b\", \"#22c55e\", \"#3b82f6\", \"#8b5cf6\"]",
+          "description": "内置工具条预设色板"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "禁用绘制与内置工具条交互，同时让遮罩透传指针事件"
+        },
+        {
+          "name": "apiRef",
+          "required": false,
+          "kind": "other",
+          "type": "MutableRefObject<StageDrawApi | null>",
+          "default": null,
+          "description": "命令式操作句柄（`undo` / `redo` / `clear` / `canUndo` / `canRedo`）"
+        },
+        {
+          "name": "labels",
+          "required": false,
+          "kind": "other",
+          "type": "Partial<StageDrawLabels>",
+          "default": "内置中文",
+          "description": "覆盖无障碍与工具条提示文案"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层遮罩容器类名（默认 `absolute inset-0`，全屏场景可传 `fixed inset-0`）"
+        },
+        {
+          "name": "id",
+          "owner": "StageDrawStroke",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "笔迹唯一标识"
+        },
+        {
+          "name": "tool",
+          "owner": "StageDrawStroke",
+          "required": true,
+          "kind": "enum",
+          "type": "\"pen\" | \"highlighter\"",
+          "values": [
+            "pen",
+            "highlighter"
+          ],
+          "valueType": "string",
+          "default": null,
+          "description": "笔迹类型"
+        },
+        {
+          "name": "color",
+          "owner": "StageDrawStroke",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "笔迹颜色"
+        },
+        {
+          "name": "width",
+          "owner": "StageDrawStroke",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "参考线宽（像素）"
+        },
+        {
+          "name": "opacity",
+          "owner": "StageDrawStroke",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "画笔 `1` / 荧光笔 `0.35`",
+          "description": "笔迹不透明度"
+        },
+        {
+          "name": "points",
+          "owner": "StageDrawStroke",
+          "required": true,
+          "kind": "array",
+          "type": "StageDrawPoint[]",
+          "default": null,
+          "description": "归一化路径点序列"
+        },
+        {
+          "name": "x",
+          "owner": "StageDrawPoint",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "相对画布宽度的归一化横坐标 `[0, 1]`"
+        },
+        {
+          "name": "y",
+          "owner": "StageDrawPoint",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "相对画布高度的归一化纵坐标 `[0, 1]`"
+        },
+        {
+          "name": "pressure",
+          "owner": "StageDrawPoint",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "可选指针压感值 `[0, 1]`"
+        },
+        {
+          "name": "x",
+          "owner": "StageDrawLaserPoint",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "归一化横坐标 `[0, 1]`"
+        },
+        {
+          "name": "y",
+          "owner": "StageDrawLaserPoint",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "归一化纵坐标 `[0, 1]`"
+        },
+        {
+          "name": "t",
+          "owner": "StageDrawLaserPoint",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "采样时间戳（毫秒）"
+        },
+        {
+          "name": "left",
+          "owner": "StageDrawRect",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "容器左偏移（像素）"
+        },
+        {
+          "name": "top",
+          "owner": "StageDrawRect",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "容器顶偏移（像素）"
+        },
+        {
+          "name": "width",
+          "owner": "StageDrawRect",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "容器宽度（像素）"
+        },
+        {
+          "name": "height",
+          "owner": "StageDrawRect",
+          "required": true,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "容器高度（像素）"
+        },
+        {
+          "name": "undo",
+          "owner": "StageDrawApi",
+          "required": true,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "撤销上一步笔迹变更"
+        },
+        {
+          "name": "redo",
+          "owner": "StageDrawApi",
+          "required": true,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "重做已撤销的笔迹变更"
+        },
+        {
+          "name": "clear",
+          "owner": "StageDrawApi",
+          "required": true,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "清空全部笔迹（可再撤销恢复）"
+        },
+        {
+          "name": "canUndo",
+          "owner": "StageDrawApi",
+          "required": true,
+          "kind": "function",
+          "type": "() => boolean",
+          "default": null,
+          "description": "当前是否可撤销"
+        },
+        {
+          "name": "canRedo",
+          "owner": "StageDrawApi",
+          "required": true,
+          "kind": "function",
+          "type": "() => boolean",
+          "default": null,
+          "description": "当前是否可重做"
+        },
+        {
+          "name": "stage",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"演示标注画布\"",
+          "description": "根容器与工具条无障碍名称"
+        },
+        {
+          "name": "none",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"穿透模式\"",
+          "description": "透传指针模式按钮文案"
+        },
+        {
+          "name": "pen",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"画笔\"",
+          "description": "画笔按钮文案"
+        },
+        {
+          "name": "highlighter",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"荧光笔\"",
+          "description": "荧光笔按钮文案"
+        },
+        {
+          "name": "laser",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"激光笔\"",
+          "description": "激光笔按钮文案"
+        },
+        {
+          "name": "eraser",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"橡皮擦\"",
+          "description": "橡皮擦按钮文案"
+        },
+        {
+          "name": "undo",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"撤销\"",
+          "description": "撤销按钮文案"
+        },
+        {
+          "name": "redo",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"重做\"",
+          "description": "重做按钮文案"
+        },
+        {
+          "name": "clear",
+          "owner": "StageDrawLabels",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": "\"清空\"",
+          "description": "清空按钮文案"
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "slug": "stat",

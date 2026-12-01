@@ -1,16 +1,29 @@
 export { DesignCanvas } from "./design-canvas";
 export {
+  alignItems,
   canvasToScreen,
+  computeResizeSmartGuides,
+  computeRotation,
+  computeRulerTicks,
+  computeSmartGuides,
+  distributeItems,
   itemsBounds,
   moveRect,
+  normalizeAngle,
   normalizeRect,
+  rectFromPoints,
+  rectsIntersect,
   resizeRect,
+  snapAngle,
   snapTo,
 } from "./design-canvas-geometry";
-export type { ResizeRectOptions } from "./design-canvas-geometry";
+export type { ResizeRectOptions, SmartGuidesResult } from "./design-canvas-geometry";
 export type {
+  DesignCanvasAlignment,
   DesignCanvasApi,
+  DesignCanvasArtboard,
   DesignCanvasBounds,
+  DesignCanvasDistribution,
   DesignCanvasItem,
   DesignCanvasItemState,
   DesignCanvasLabels,
@@ -18,5 +31,7 @@ export type {
   DesignCanvasProps,
   DesignCanvasRect,
   DesignCanvasResizeDirection,
+  DesignCanvasRulerTick,
+  DesignCanvasSmartGuide,
   DesignCanvasViewport,
 } from "./design-canvas.types";

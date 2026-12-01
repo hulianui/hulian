@@ -2265,8 +2265,32 @@ export const componentMetaEn: Record<string, LocalizedComponentMeta> = {
   "design-canvas": {
     shortName: "DesignCanvas",
     description:
-      "Infinite pan-and-zoom canvas with a selection box, drag to move, and eight-way resize.",
-    keywords: ["design", "canvas", "zoom", "pan", "resize", "data-display", "collection"],
+      "Infinite pan-and-zoom canvas with artboard frames, rulers, multi-select, rotation, smart guides, and eight-way resize.",
+    keywords: ["design", "canvas", "artboard", "rulers", "zoom", "pan", "resize", "data-display", "collection"],
+  },
+  "layer-tree": {
+    shortName: "LayerTree",
+    description:
+      "Visual-editor layer panel with nested groups, drag reordering, inline rename, visibility/lock toggles, and multi-select.",
+    keywords: ["layer", "tree", "editor", "canvas", "outline", "data-display", "collection"],
+  },
+  "stage-draw": {
+    shortName: "StageDraw",
+    description:
+      "Lightweight transparent overlay for presentation annotations, fading laser pointer, and click-through pass-through.",
+    keywords: ["stage", "draw", "whiteboard", "laser", "annotation", "presentation", "data-display", "collection"],
+  },
+  "slide-deck": {
+    shortName: "SlideDeck",
+    description:
+      "Fullscreen presentation player with aspect-ratio scaling, slide transitions, incremental fragments, overview grid, and sync.",
+    keywords: ["slide", "deck", "presentation", "player", "keynote", "ppt", "data-display", "collection"],
+  },
+  "presenter-view": {
+    shortName: "PresenterView",
+    description:
+      "Dual-screen presenter console with current/next slide previews, speaker notes, timer, and BroadcastChannel sync.",
+    keywords: ["presenter", "view", "notes", "timer", "presentation", "keynote", "data-display", "collection"],
   },
   "element-selection-overlay": {
     shortName: "ElementSelectionOverlay",
