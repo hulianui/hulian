@@ -16,6 +16,8 @@ export {
 } from "./preview-sandbox-geometry";
 export type { PreviewScaleInput } from "./preview-sandbox-geometry";
 export type {
+  PreviewSandboxApi,
+  PreviewSandboxDesktopFrame,
   PreviewSandboxDevice,
   PreviewSandboxDeviceProp,
   PreviewSandboxError,
@@ -25,3 +27,4 @@ export type {
   PreviewSandboxProps,
   PreviewSandboxViewport,
 } from "./preview-sandbox.types";
+export type { DeviceOrientation } from "../lib/device-metrics";

@@ -18,6 +18,10 @@ export function LoginForm({
   title,
   subtitle,
   logo,
+  mode = "credentials",
+  showUsername,
+  submitLabel,
+  passwordToggle,
   onFinish,
   loading: loadingProp,
   showRemember = true,
@@ -85,10 +89,12 @@ export function LoginForm({
     syncing.current = false;
   }, [controlled, ctrlUsername, ctrlPassword, ctrlRemember, setFieldsValue, getFieldValue]);
 
-  const usernameRules: FormRule[] = [
-    { required: true, message: loc.usernameRequired },
-    ...(rules?.username ?? []),
-  ];
+  const usernameVisible = showUsername ?? mode !== "password-only";
+  const showPasswordToggle = passwordToggle ?? fields?.password?.suffix == null;
+
+  const usernameRules: FormRule[] = usernameVisible
+    ? [{ required: true, message: loc.usernameRequired }, ...(rules?.username ?? [])]
+    : [];
   const passwordRules: FormRule[] = [
     { required: true, message: loc.passwordRequired },
     ...(rules?.password ?? []),
@@ -102,7 +108,7 @@ export function LoginForm({
     const r = await form.validate();
     if (!r.ok) return;
     const values: LoginValues = {
-      username: String(r.values.username ?? ""),
+      username: usernameVisible ? String(r.values.username ?? "") : "",
       password: String(r.values.password ?? ""),
       remember: Boolean(r.values.remember),
     };
@@ -140,21 +146,23 @@ export function LoginForm({
       </header>
 
       <div className="flex flex-col gap-4">
-        <Field
-          label={fields?.username?.label ?? loc.username}
-          description={fields?.username?.description}
-          error={username.error}
-        >
-          <Input
-            value={username.value as string}
-            onChange={username.onChange}
-            onBlur={username.onBlur}
-            placeholder={fields?.username?.placeholder}
-            prefix={fields?.username?.prefix}
-            suffix={fields?.username?.suffix}
-            autoComplete={fields?.username?.autoComplete ?? "username"}
-          />
-        </Field>
+        {usernameVisible && (
+          <Field
+            label={fields?.username?.label ?? loc.username}
+            description={fields?.username?.description}
+            error={username.error}
+          >
+            <Input
+              value={username.value as string}
+              onChange={username.onChange}
+              onBlur={username.onBlur}
+              placeholder={fields?.username?.placeholder}
+              prefix={fields?.username?.prefix}
+              suffix={fields?.username?.suffix}
+              autoComplete={fields?.username?.autoComplete ?? "username"}
+            />
+          </Field>
+        )}
         <Field
           label={fields?.password?.label ?? loc.password}
           description={fields?.password?.description}
@@ -162,6 +170,7 @@ export function LoginForm({
         >
           <Input
             type="password"
+            passwordToggle={showPasswordToggle}
             value={password.value as string}
             onChange={password.onChange}
             onBlur={password.onBlur}
@@ -188,7 +197,7 @@ export function LoginForm({
           </div>
         )}
         <Button type="submit" loading={loading} className="mt-2 w-full">
-          {loc.submit}
+          {submitLabel ?? loc.submit}
         </Button>
       </div>
 

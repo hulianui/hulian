@@ -1020,6 +1020,11 @@ export interface ComponentLocale {
     editor: (language?: string) => string;
   };
   /** Optional so existing custom component dictionaries remain source-compatible. */
+  input?: {
+    showPassword: string;
+    hidePassword: string;
+  };
+  /** Optional so existing custom component dictionaries remain source-compatible. */
   previewSandbox?: {
     title: string;
     errorTitle: string;
@@ -1949,6 +1954,10 @@ const zhComponents: ComponentLocale = {
   },
   codeEditor: {
     editor: (language) => `代码编辑器${language ? `（${language}）` : ""}`,
+  },
+  input: {
+    showPassword: "显示密码",
+    hidePassword: "隐藏密码",
   },
   previewSandbox: {
     title: "预览沙箱",
@@ -3012,6 +3021,10 @@ const enComponents: ComponentLocale = {
   },
   codeEditor: {
     editor: (language) => (language ? `Code editor (${language})` : "Code editor"),
+  },
+  input: {
+    showPassword: "Show password",
+    hidePassword: "Hide password",
   },
   previewSandbox: {
     title: "Preview sandbox",

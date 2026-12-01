@@ -210,3 +210,59 @@ describe("Segmented · shape / 链接段", () => {
     expect(clicked).toBe("en");
   });
 });
+
+describe("Segmented · indicator=\"dot\" / equalWidth（#434）", () => {
+  it("indicator=\"dot\"：仅选中段带 6px tone 圆点且文字保持 text-foreground font-semibold，未选中段降级 muted", () => {
+    const { container } = render(
+      <Segmented
+        shape="pill"
+        size="sm"
+        tone="brand"
+        indicator="dot"
+        defaultValue="in_store"
+        aria-label="点单方式"
+        items={[
+          { value: "in_store", label: "到店" },
+          { value: "delivery", label: "外卖送" },
+        ]}
+      />,
+    );
+    const radios = Array.from(container.querySelectorAll('[role="radio"]'));
+    expect(radios[0].className).toContain("text-foreground");
+    expect(radios[0].className).toContain("font-semibold");
+    expect(radios[0].className).not.toContain("text-primary");
+    expect(radios[0].querySelector('[data-slot="segmented-dot"]')?.className).toContain("bg-primary");
+
+    expect(radios[1].className).toContain("text-muted-foreground");
+    expect(radios[1].querySelector('[data-slot="segmented-dot"]')).toBeNull();
+
+    // 切换选中后圆点跟着移动
+    fireEvent.click(radios[1]);
+    expect(radios[0].querySelector('[data-slot="segmented-dot"]')).toBeNull();
+    expect(radios[1].querySelector('[data-slot="segmented-dot"]')?.className).toContain("bg-primary");
+  });
+
+  it("indicator=\"dot\" 随 tone 换圆点颜色", () => {
+    const { container } = render(
+      <Segmented
+        tone="success"
+        indicator="dot"
+        defaultValue="day"
+        items={items}
+        aria-label="周期"
+      />,
+    );
+    const dot = container.querySelector('[data-slot="segmented-dot"]')!;
+    expect(dot.className).toContain("bg-success");
+  });
+
+  it("equalWidth=false 按内容自适应宽（inline-flex 而非等宽 grid）", () => {
+    const { getByRole, rerender } = render(
+      <Segmented items={items} aria-label="周期" />,
+    );
+    expect(getByRole("radiogroup").className).toContain("inline-grid");
+    rerender(<Segmented items={items} equalWidth={false} aria-label="周期" />);
+    expect(getByRole("radiogroup").className).toContain("inline-flex");
+    expect(getByRole("radiogroup").className).not.toContain("inline-grid");
+  });
+});

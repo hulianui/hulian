@@ -33,12 +33,14 @@ import { LoginForm } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
+| mode | `"credentials" \| "password-only"` | `"credentials"` | Authentication mode: `password-only` hides the username field and skips its required rule for password-only access gates (#438). |
+| showUsername | `boolean` | Derived from `mode` | Explicitly controls whether the username field is rendered; takes precedence over `mode` and skips username validation when `false` (#438). |
+| submitLabel | `ReactNode` | From the locale | Custom submit button label overriding `locale.loginForm.submit` (for example "Unlock" or "Verify & View", #438). |
+| passwordToggle | `boolean` | `true` unless `fields.password.suffix` is set | Enables the built-in show/hide password toggle button on the password input; set `false` to disable (#438). |
 | loading | `boolean` | - | External loading override for consumers that own submission state. |
 | showRemember | `boolean` | `true` | Whether to display "Remember Me" |
 | rememberLabel | `ReactNode` | From the locale | Label for the remember-me checkbox. That checkbox is not always convenience sugar: in some systems it is a **refresh-token capability switch** (a refresh token is only issued when it is checked), so the wording is deliberate and locking it into the locale makes it unusable (#64). |
 | rememberDescription | `ReactNode` | - | One line under the checkbox explaining what checking it actually means. |
-| rememberLabel | `ReactNode` | Locale value | Overrides the remember-me label. |
-| rememberDescription | `ReactNode` | - | Supporting text shown directly below the remember-me checkbox. |
 | rules | `{ username?: FormRule[]; password?: FormRule[] }` | - | Field-level validation appended after built-in required rules. `FormRule` matches [Form](../form/form.md): `pattern`/`min`/`max`/`validator`/`message`. |
 | values | `Partial<LoginValues>` | - | Controlled values. Pair with `onValuesChange`; omit to use internal state. |
 | fields | `{ username?: LoginFieldSlot; password?: LoginFieldSlot }` | - | Presentation slots for the two primary fields: `label`, `placeholder`, `prefix`, `suffix`, `description`, and `autoComplete`. Values and validation remain owned by the template. |

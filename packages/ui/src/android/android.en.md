@@ -28,7 +28,8 @@ Extends `ComponentPropsWithoutRef<"div">`. `ANDROID_MODELS` exports the model-to
 | Name | Type | Default | Description |
 |------|------|------|------|
 | model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | - (`"pixel-9-pro"` in the showcase) | Optional model used to resolve the width; the component itself has no model default |
-| width | `number` | Model width, or `280` without a model | Device width in pixels; an explicit value takes precedence over `model` |
+| width | `number` | Model width, or `280` without a model | Device width in pixels; an explicit value takes precedence over `model`. In landscape, defaults to the 90-degree rotated portrait width. |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | Device orientation; `landscape` swaps inner screen dimensions and moves the punch-hole camera to the left edge center (#437). |
 | imageSrc | `string` | - | Screen image URL; takes precedence over `children` |
 
 ## Slots

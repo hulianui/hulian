@@ -129,4 +129,28 @@ describe("Input", () => {
     expect(shell.className).toContain("text-xs");
     expect(shell.className).toContain("border");
   });
+
+  // #438：type="password" + passwordToggle 内置显隐明文切换
+  it("passwordToggle 在 type=\"password\" 下渲染显隐按钮并切换明文，不裸传 passwordToggle 到 DOM", () => {
+    const { container, getByRole } = render(
+      <Input type="password" passwordToggle defaultValue="s3cr3t" aria-label="密码" />,
+    );
+    const input = container.querySelector("input")!;
+    expect(input.hasAttribute("passwordtoggle")).toBe(false);
+    expect(input.type).toBe("password");
+
+    const toggle = getByRole("button", { name: "显示密码" });
+    expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(toggle);
+    expect(input.type).toBe("text");
+    expect(getByRole("button", { name: "隐藏密码" }).getAttribute("aria-pressed")).toBe("true");
+
+    fireEvent.click(getByRole("button", { name: "隐藏密码" }));
+    expect(input.type).toBe("password");
+  });
+
+  it("passwordToggle 对非 password 输入框不渲染切换按钮", () => {
+    const { queryByRole } = render(<Input type="text" passwordToggle aria-label="用户名" />);
+    expect(queryByRole("button")).toBeNull();
+  });
 });

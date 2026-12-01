@@ -42,4 +42,18 @@ describe("Android", () => {
     expect(root.getAttribute("class")).toContain("mx-auto");
     expect(root.getAttribute("data-testid")).toBe("ad");
   });
+  it("orientation=\"landscape\"：横屏交换内屏比例，打孔摄像头移至左侧居中（#437）", () => {
+    const { container } = render(<Android orientation="landscape" width={600} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("data-orientation")).toBe("landscape");
+    expect(root.style.width).toBe("600px");
+    expect(Number.parseFloat(root.style.height)).toBeCloseTo(
+      bodyHeightPx(DEVICE_METRICS.android, 600, "landscape"),
+      6,
+    );
+    expect(Number.parseFloat(root.style.height)).toBeLessThan(600);
+    const punchHole = root.querySelector(".size-2\\.5")!;
+    expect(punchHole.className).toContain("left-2");
+    expect(punchHole.className).toContain("top-1/2");
+  });
 });

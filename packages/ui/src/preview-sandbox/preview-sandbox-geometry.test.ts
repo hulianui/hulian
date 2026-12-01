@@ -32,6 +32,13 @@ describe("resolveViewport", () => {
     expect(resolveViewport({ width: 0, height: -20 })).toEqual({ width: 1, height: 1 });
     expect(resolveViewport({ width: Number.NaN, height: 600 })).toEqual({ width: 1280, height: 600 });
   });
+  it("orientation=\"landscape\"：翻转 iphone / android / tablet 视口宽高，不误翻 desktop 与自由尺寸（#437）", () => {
+    expect(resolveViewport("iphone", "landscape")).toEqual({ width: 844, height: 390 });
+    expect(resolveViewport("android", "landscape")).toEqual({ width: 915, height: 412 });
+    expect(resolveViewport("tablet", "landscape")).toEqual({ width: 1112, height: 834 });
+    expect(resolveViewport("desktop", "landscape")).toEqual({ width: 1280, height: 800 });
+    expect(resolveViewport({ width: 500, height: 700 }, "landscape")).toEqual({ width: 500, height: 700 });
+  });
 });
 
 describe("resolveFrameKind", () => {

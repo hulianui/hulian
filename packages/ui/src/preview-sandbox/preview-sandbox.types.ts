@@ -1,5 +1,10 @@
-import type { HTMLAttributes, ReactNode } from "react";
-import type { DeviceKind } from "../lib/device-metrics";
+import type {
+  HTMLAttributeReferrerPolicy,
+  HTMLAttributes,
+  MutableRefObject,
+  ReactNode,
+} from "react";
+import type { DeviceKind, DeviceOrientation } from "../lib/device-metrics";
 
 /**
  * 内置设备档位。自由尺寸直接传 `{ width, height }`。
@@ -15,9 +20,17 @@ export interface PreviewSandboxViewport {
 
 export type PreviewSandboxDeviceProp = PreviewSandboxDevice | PreviewSandboxViewport;
 
-/** 有设备外框可用的档位（desktop 与自由尺寸没有对应机型外框）。 */
 /** 有设备外框可用的档位 = 真源里登记的全部机型。 */
 export type PreviewSandboxFrameKind = DeviceKind;
+
+/** 桌面视口（`device="desktop"` 或自由尺寸）可选套用的桌面外壳（#436）。 */
+export type PreviewSandboxDesktopFrame = "safari" | "chrome" | "window" | "none";
+
+/** 命令式控制句柄（#435）：通过 `apiRef` 暴露给外层工具栏。 */
+export interface PreviewSandboxApi {
+  /** 重新载入当前预览：`code` 模式递增 nonce 重载 srcDoc，`src` 模式重载 iframe，`children` 模式重置错误边界。 */
+  reload: () => void;
+}
 
 export type PreviewSandboxErrorSource = "iframe" | "react";
 
@@ -59,20 +72,50 @@ export interface PreviewSandboxProps
    * 本组件不打包、不转译、不装 npm 包——传一段 JSX / TSX 进来不会被编译，只会当纯文本渲染。
    */
   code?: string;
-  /** 同文档模式的内容：直接渲染的 React 子树（不进 iframe，走真正的错误边界）。`code` 存在时忽略。 */
+  /**
+   * 外部或本地托管 URL 模式（`<iframe src={src} />`，#435）：
+   * 适合多文件静态原型包（含相对路径脚本/图片、多页跳转或 SPA 路由）及在线演示链接。
+   * 与 `code` / `children` 互斥，优先级为 `code` > `src` > `children`。
+   */
+  src?: string;
+  /** 同文档模式的内容：直接渲染的 React 子树（不进 iframe，走真正的错误边界）。`code` 或 `src` 存在时忽略。 */
   children?: ReactNode;
   /** 预览视口。内置档位或自由 `{ width, height }`。@default "desktop" */
   device?: PreviewSandboxDeviceProp;
-  /** 是否套设备外框（仅 iphone / android / tablet 有外框）。@default false */
+  /**
+   * 设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效。
+   * `"landscape"` 时自动交换视口宽高并透传给对应设备外壳组件。
+   * @default "portrait"
+   */
+  orientation?: DeviceOrientation;
+  /** 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳）。@default false */
   showDeviceFrame?: boolean;
-  /** 设备外框机身宽度 px；不传用对应外框组件的默认宽度。 */
+  /**
+   * 桌面视口（`device="desktop"` 或自由尺寸）在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）。
+   * 默认 `"none"` 保持向后兼容；可选 `"safari"` / `"chrome"` / `"window"`，统一参与 `frameScale` 自适应缩放。
+   * @default "none"
+   */
+  desktopFrame?: PreviewSandboxDesktopFrame;
+  /** 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式下未显式传入时默认回退为 `src`。 */
+  frameUrl?: string;
+  /** 桌面外壳标题：`window` 模式传给 `WindowFrame.title`，`chrome` 模式传给标签页标题（字符串）。 */
+  frameTitle?: ReactNode;
+  /** 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`）。 */
+  frameHeaderExtra?: ReactNode;
+  /** 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度。 */
   frameWidth?: number;
   /** 内容缩放：`"fit"` 等比缩到装得下（**不放大**），或直接给定倍数。@default "fit" */
   scale?: "fit" | number;
   /** iframe 的 `sandbox` 属性。@default "allow-scripts" */
   sandbox?: string;
-  /** 是否往 `code` 里注入错误转发引导脚本。关掉则 iframe 内的运行时错误收不到。@default true */
+  /** iframe 的 Permissions Policy `allow` 属性（如 `"clipboard-write; fullscreen"`，#435）。 */
+  allow?: string;
+  /** iframe 的 `referrerPolicy` 属性。@default "no-referrer" */
+  referrerPolicy?: HTMLAttributeReferrerPolicy;
+  /** 是否往 `code` 里注入错误转发引导脚本。关掉则 iframe 内的运行时错误收不到（仅 `code` 模式生效）。@default true */
   instrument?: boolean;
+  /** 命令式控制句柄（提供 `reload()` 方法，#435）。 */
+  apiRef?: MutableRefObject<PreviewSandboxApi | null>;
   /** iframe 的无障碍名称。@default "预览沙箱" */
   title?: string;
   /** 错误态标题。@default "预览渲染失败" */

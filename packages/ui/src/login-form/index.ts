@@ -1,5 +1,6 @@
 export { LoginForm } from "./login-form";
 export type {
+  LoginFormMode,
   LoginFormProps,
   LoginValues,
   LoginFormRules,

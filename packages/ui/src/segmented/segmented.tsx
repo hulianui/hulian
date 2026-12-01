@@ -12,7 +12,7 @@ import {
 } from "react";
 import { cn } from "../lib/cn";
 import { motionDurationCss, motionEaseCss, pressableClass } from "../motion";
-import type { SegmentedProps, SegmentedTone } from "./segmented.types";
+import type { SegmentedIndicator, SegmentedProps, SegmentedTone } from "./segmented.types";
 
 // 尺寸：root 高度 + 段内边距。
 const sizeClasses: Record<"sm" | "md", { root: string; item: string }> = {
@@ -34,6 +34,15 @@ const selectedTextByTone: Record<SegmentedTone, string> = {
   danger: "text-danger",
 };
 
+/** `indicator="dot"` 模式下前置 6px 指示圆点的底色（与 TabsList 同源，#434）。 */
+const dotBgByTone: Record<SegmentedTone, string> = {
+  neutral: "bg-foreground",
+  brand: "bg-primary",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+};
+
 // SSR/jsdom 安全：浏览器用 layout effect 测量（避闪），服务端降级为普通 effect（不执行）。
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -50,10 +59,13 @@ export function Segmented({
   size = "md",
   tone = "brand",
   shape = "rounded",
+  indicator: indicatorMode = "text",
+  equalWidth = true,
   className,
   "aria-label": ariaLabel,
   ...rest
 }: SegmentedProps) {
+  const isDot = (indicatorMode as SegmentedIndicator) === "dot";
   // 链接模式：任一段给了 render（通常是 <a href>）就整组按「一组链接」处理 —— 切语言、切版本这类
   // 选中项 = 当前页面的导航。语义从 radiogroup 换成 group + aria-current="page"：方向键漫游与
   // roving tabindex 是单选控件的约定，放在链接上反而让 Tab 跳不到其余几项。
@@ -96,10 +108,10 @@ export function Segmented({
     const selectedBtn = btnRefs.current[selectedIndex];
     if (selectedBtn) ro.observe(selectedBtn);
     return () => ro.disconnect();
-    // itemCount 进依赖：段数变化会换掉整排 button（选中段的 DOM 节点也可能被复用成另一段），
+    // itemCount / indicator / equalWidth 进依赖：段数或宽模型变化会影响选中段的 DOM 宽度，
     // 必须重新测量并把 RO 挪到新的那颗上。少了它，「点已经选中的那一段」不会让 selectedIndex
     // 变化，于是永远等不到重测。
-  }, [measure, selectedIndex, itemCount]);
+  }, [measure, selectedIndex, itemCount, indicatorMode, equalWidth]);
 
   const select = (next: string) => {
     if (value === undefined) setInternal(next);
@@ -176,7 +188,10 @@ export function Segmented({
         // 分给每段 —— 短段分多了、长段（文字 + 段内 Tag）分少了，内容居中溢出把两侧内边距都吃掉，
         // 徽标贴着段边。minmax(0,1fr) 在内容定宽时每列取「最宽那段」的内容宽，所有段等宽且都装得下；
         // 容器被压窄（w-full / 窄屏）时下限 0 又允许各段等分收缩出省略号（#114 的修复不退化）。
-        "relative inline-grid grid-flow-col auto-cols-[minmax(0,1fr)] items-center gap-1 bg-track p-1 text-foreground",
+        // equalWidth=false 时切回 inline-flex 按内容自适应宽（#434，如窄屏「到店 / 外卖送」同行搜索框）。
+        equalWidth
+          ? "relative inline-grid grid-flow-col auto-cols-[minmax(0,1fr)] items-center gap-1 bg-track p-1 text-foreground"
+          : "relative inline-flex items-center gap-1 bg-track p-1 text-foreground",
         trackRadius,
         sizeClasses[size].root,
         disabled && "pointer-events-none opacity-50",
@@ -205,15 +220,36 @@ export function Segmented({
           // 装不下的部分被上游容器裁掉——**选项存在但不可见也不可点**（#114）。
           // 补上之后段会等分压缩、文字变省略号，任何宽度下每一段都仍然可达。
           `relative z-10 inline-flex h-full min-w-0 items-center justify-center gap-1.5 truncate whitespace-nowrap outline-none ${pressableClass}`,
+          !equalWidth && "shrink-0",
           innerRadius,
           sizeClasses[size].item,
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
           // 字重只给选中段：未选中段常规字重，选中态多一道「字重」信号、更好认。各段 flex-1 等宽，
           // 选中切换时字重变化不会挤动布局（Tabs 的段按内容定宽，故没有跟着改）。
-          isSelected
-            ? cn("font-medium", selectedTextByTone[tone])
-            : "font-normal hover:text-foreground",
+          isDot
+            ? isSelected
+              ? "font-semibold text-foreground"
+              : "font-normal text-muted-foreground hover:text-foreground"
+            : isSelected
+              ? cn("font-medium", selectedTextByTone[tone])
+              : "font-normal hover:text-foreground",
           "disabled:pointer-events-none disabled:opacity-[var(--hl-opacity-disabled,0.5)]",
+        );
+        const dot =
+          isDot && isSelected ? (
+            <span
+              aria-hidden
+              data-slot="segmented-dot"
+              className={cn("size-1.5 shrink-0 rounded-full", dotBgByTone[tone])}
+            />
+          ) : null;
+        const content = dot ? (
+          <>
+            {dot}
+            {item.label}
+          </>
+        ) : (
+          item.label
         );
         const setRef = (el: HTMLElement | null) => {
           btnRefs.current[idx] = el;
@@ -243,7 +279,7 @@ export function Segmented({
                 select(item.value);
               },
             } as Record<string, unknown>,
-            item.label,
+            content,
           );
         }
 
@@ -261,7 +297,7 @@ export function Segmented({
             onKeyDown={(e) => onKeyDown(e, idx)}
             className={itemClass}
           >
-            {item.label}
+            {content}
           </button>
         );
       })}

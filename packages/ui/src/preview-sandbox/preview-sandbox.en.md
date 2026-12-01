@@ -45,14 +45,23 @@ import {
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
-| code | string | - | iframe mode content: a **complete HTML document string** written into `srcDoc`. Passing it selects iframe mode |
-| children | ReactNode | - | Same-document mode content: a React subtree rendered directly. Ignored when `code` is present |
-| device | "desktop" \| "iphone" \| "android" \| "tablet" \| { width, height } | "desktop" | Preview viewport; this is what `window.innerWidth` and media queries see inside the preview |
-| showDeviceFrame | boolean | false | Wrap in a device body. Only the three phone/tablet presets have one; desktop and custom sizes ignore it and warn in development |
-| frameWidth | number | - | Device body width in px; falls back to the frame component's own default |
+| code | string | - | iframe mode content: a **complete HTML document string** written into `srcDoc`. Passing it selects `srcDoc` iframe mode |
+| src | string | - | External or hosted URL mode (`<iframe src={src} />`, #435) for multi-file static prototype bundles and live links. Mutually exclusive with `code` and `children` (`code` > `src` > `children`) |
+| children | ReactNode | - | Same-document mode content: a React subtree rendered directly. Ignored when `code` or `src` is present |
+| device | "desktop" \| "iphone" \| "android" \| "tablet" \| "watch" \| { width, height } | "desktop" | Preview viewport; this is what `window.innerWidth` and media queries see inside the preview |
+| orientation | "portrait" \| "landscape" | "portrait" | Device orientation (#437). Applies to `iphone`, `android`, and `tablet`; `"landscape"` swaps viewport width/height and forwards to the device frame |
+| showDeviceFrame | boolean | false | Wrap in a device body (phone/tablet/watch presets) or a desktop shell when paired with `desktopFrame` |
+| desktopFrame | "safari" \| "chrome" \| "window" \| "none" | "none" | Desktop shell rendered for `device="desktop"` or custom sizes when `showDeviceFrame={true}` (#436): wraps the viewport in [Safari](../safari/safari.md), [Chrome](../chrome/chrome.md), or [WindowFrame](../window-frame/window-frame.md) with unified `frameScale` fitting |
+| frameUrl | string | - | Address-bar URL for `safari` / `chrome` desktop shells; defaults to `src` in URL mode when omitted |
+| frameTitle | ReactNode | - | Desktop shell title: forwarded to `WindowFrame.title` or `Chrome` tab title (when string) |
+| frameHeaderExtra | ReactNode | - | Extra slot on the right side of the desktop shell top bar (`headerExtra` for `safari` / `chrome`, `toolbar` for `window`) |
+| frameWidth | number | - | Device body width in px (or content width for desktop shells); falls back to the frame component's own default |
 | scale | "fit" \| number | "fit" | Content scale. `fit` scales down to fit and **never scales up**; a number is used as is |
 | sandbox | string | "allow-scripts" | The iframe `sandbox` attribute. `allow-same-origin` is deliberately absent; see the trade-off below |
-| instrument | boolean | true | Inject the error-forwarding bootstrap. Turning it off means runtime errors inside the iframe never arrive |
+| allow | string | - | The iframe Permissions Policy `allow` attribute (for example `"clipboard-write; fullscreen"`, #435) |
+| referrerPolicy | HTMLAttributeReferrerPolicy | "no-referrer" | The iframe `referrerPolicy` attribute (#435) |
+| instrument | boolean | true | Inject the error-forwarding bootstrap (`code` mode only). Turning it off means runtime errors inside the iframe never arrive |
+| apiRef | MutableRefObject<PreviewSandboxApi \| null> | - | Imperative control handle exposing `reload()` (`code` reloads `srcDoc`, `src` reloads the iframe, `children` resets the error boundary, #435) |
 | title | string | From locale | Accessible name of the iframe. Omit it and the sandbox follows the ConfigProvider locale. |
 | errorTitle | string | From locale | Title of the built-in error state. Omit it and the sandbox follows the ConfigProvider locale. |
 | retryLabel | string | From locale | Label of the retry button. Omit it and the sandbox follows the ConfigProvider locale. |

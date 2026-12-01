@@ -36,9 +36,11 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 ### TabsList
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| variant | `"underline" \| "solid" \| "card"` | `"underline"` | 皮肤：下划滑块 / 实心药丸 / 卡片。`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底；竖排时纵向堆叠，展示型 tab（产品线、功能介绍）用 |
+| variant | `"underline" \| "solid" \| "pill" \| "card"` | `"underline"` | 皮肤：下划滑块 / 实心药丸轨道 / 无凹槽浮块 / 卡片。`pill` 无外层凹槽底，选中项浮起纯白圆角块（`bg-surface shadow-sm`），适配横向轻切换与竖排窄侧栏分类导航（#434）；`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底，展示型 tab 用 |
 | size | `"sm" \| "md"` | `"md"` | 尺寸档，下发给 `TabsTab`（不必逐个传）。`md` 是页面级 tab 导航；`sm` 给「跟标题 / 搜索框同行」的行内切换器。见「尺寸」 |
 | tone | `"brand" \| "success" \| "warning" \| "danger" \| "neutral"` | `"brand"` | 选中态的语义色档，下发给 `TabsTab`（不必逐个传）。见「语义色档」 |
+| shape | `"rounded" \| "pill"` | `"rounded"` | 圆角轮廓，下发给 `TabsTab`。`pill` 让轨道、滑块、tab 均为全圆胶囊（`rounded-full`）；`variant="pill"` 在 `rounded` 下为 `rounded-xl` 浮块（#434） |
+| indicator | `"text" \| "dot"` | `"text"` | 选中指示模式，下发给 `TabsTab`。`text` 染选中文字色；`dot` 保持选中文字 `text-foreground font-semibold` 高对比，并在文字左侧渲染一颗 6px `tone` 强调圆点（#434） |
 | className | `string` | - | - |
 
 `TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`className`。

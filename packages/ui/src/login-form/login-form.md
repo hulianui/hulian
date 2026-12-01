@@ -33,6 +33,10 @@ import { LoginForm } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
+| mode | `"credentials" \| "password-only"` | `"credentials"` | 认证模式：`password-only` 隐藏账号输入框并跳过 `username` 必填校验，适合仅密码门禁场景（#438） |
+| showUsername | `boolean` | 跟随 `mode` | 显式控制是否显示账号字段；传入时优先于 `mode`，隐藏时同步跳过 `username` 必填校验（#438） |
+| submitLabel | `ReactNode` | 取自 locale | 提交按钮文案，覆盖 locale 默认的「登录」（如「验证并查看」「解锁」，#438） |
+| passwordToggle | `boolean` | 未传自定义密码后缀时为 `true` | 密码框是否内置显隐明文切换按钮（带无障碍 `aria-label`）；传 `false` 可关闭（#438） |
 | loading | `boolean` | - | 外部 loading 覆盖（父层托管提交态时用） |
 | showRemember | `boolean` | `true` | 是否显示「记住我」 |
 | rememberLabel | `ReactNode` | 取自 locale | 「记住我」的标签文案。这个勾选并不总是「下次免登录」的体验糖 —— 有的系统里它是**刷新令牌能力开关**（勾上才下发 refresh_token），文案是刻意写的，锁死在 locale 就没法用了（#64） |

@@ -707,14 +707,23 @@ import {
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| code | string | - | iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 iframe 模式 |
-| children | ReactNode | - | 同文档模式内容：直接渲染的 React 子树。`code` 存在时被忽略 |
-| device | "desktop" \| "iphone" \| "android" \| "tablet" \| { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
-| showDeviceFrame | boolean | false | 是否套设备外框（仅三个机型档位有外框，desktop / 自由尺寸无效并开发期告警） |
-| frameWidth | number | - | 设备外框机身宽度 px；不传用对应外框组件的默认宽度 |
+| code | string | - | iframe 模式内容：**完整 HTML 文档串**，写进 `srcDoc`。传了就走 `srcDoc` iframe 模式 |
+| src | string | - | 外部或本地托管 URL 模式（`<iframe src={src} />`，#435）：适合多文件静态原型包与在线链接。与 `code` / `children` 互斥，优先级 `code` > `src` > `children` |
+| children | ReactNode | - | 同文档模式内容：直接渲染的 React 子树。`code` 或 `src` 存在时被忽略 |
+| device | "desktop" \| "iphone" \| "android" \| "tablet" \| "watch" \| { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
+| orientation | "portrait" \| "landscape" | "portrait" | 设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效，`"landscape"` 时交换视口宽高并透传给对应设备外壳 |
+| showDeviceFrame | boolean | false | 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳） |
+| desktopFrame | "safari" \| "chrome" \| "window" \| "none" | "none" | `device="desktop"` 或自由尺寸在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）：复用库内 [Safari](https://hulianui.haloritual.com/zh/components/safari) / [Chrome](https://hulianui.haloritual.com/zh/components/chrome) / [WindowFrame](https://hulianui.haloritual.com/zh/components/window-frame) 并统一参与 `frameScale` 自适应缩放 |
+| frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
+| frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |
+| frameHeaderExtra | ReactNode | - | 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`） |
+| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度 |
 | scale | "fit" \| number | "fit" | 内容缩放。`fit` 等比缩到装得下且**不放大**；给数字则原样使用 |
 | sandbox | string | "allow-scripts" | iframe 的 `sandbox` 属性（默认不给 `allow-same-origin`，取舍见「禁忌 / 坑」） |
-| instrument | boolean | true | 是否注入错误转发引导脚本。关掉后 iframe 内的运行时错误收不到 |
+| allow | string | - | iframe 的 Permissions Policy `allow` 属性（如 `"clipboard-write; fullscreen"`，#435） |
+| referrerPolicy | HTMLAttributeReferrerPolicy | "no-referrer" | iframe 的 `referrerPolicy` 属性（#435） |
+| instrument | boolean | true | 是否注入错误转发引导脚本（仅 `code` 模式生效）。关掉后 iframe 内的运行时错误收不到 |
+| apiRef | MutableRefObject<PreviewSandboxApi \| null> | - | 命令式控制句柄，暴露 `reload()` 方法（`code` 重载 srcDoc、`src` 重载 iframe、`children` 重置错误边界，#435） |
 | title | string | 取自 locale | iframe 的无障碍名称；不传则跟随 ConfigProvider（内置中文兜底「预览沙箱」） |
 | errorTitle | string | 取自 locale | 内置错误态标题；不传则跟随 ConfigProvider（内置中文兜底「预览渲染失败」） |
 | retryLabel | string | 取自 locale | 重试按钮文案；不传则跟随 ConfigProvider（内置中文兜底「重试」） |
@@ -6024,6 +6033,7 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | variant | `"default" \| "cell"` | `"default"` | 外壳形态。`cell` = 表格单元格里的就地编辑器：无边框、透明底、零内距、不占固定行高，焦点态用浅底 + 内嵌下划线代替焦点环 |
 | value | `string \| number \| readonly string[] \| null` | - | 受控值。除原生类型外**还收 `null`，按空串渲染**（#220）：[`useForm`](https://hulianui.haloritual.com/zh/components/form) 的 `register().value` 会把「显式清空」的 `null` 原样给出来，而原生 `<input value={null}>` 会被 React 判成非受控并打告警，故在本组件收口。不传（`undefined`）仍是非受控 |
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传 |
+| passwordToggle | `boolean` | `false` | `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438） |
 | disabled | `boolean` | `false` | 禁用 |
 | ref | `Ref<HTMLInputElement>` | - | 转发到**内层原生 `<input>`**（不是外壳 span）。`focus()` / `select()` / 取 `.value` / react-hook-form 的 `register()` 都靠它 |
 
@@ -6645,6 +6655,10 @@ import { LoginForm } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
+| mode | `"credentials" \| "password-only"` | `"credentials"` | 认证模式：`password-only` 隐藏账号输入框并跳过 `username` 必填校验，适合仅密码门禁场景（#438） |
+| showUsername | `boolean` | 跟随 `mode` | 显式控制是否显示账号字段；传入时优先于 `mode`，隐藏时同步跳过 `username` 必填校验（#438） |
+| submitLabel | `ReactNode` | 取自 locale | 提交按钮文案，覆盖 locale 默认的「登录」（如「验证并查看」「解锁」，#438） |
+| passwordToggle | `boolean` | 未传自定义密码后缀时为 `true` | 密码框是否内置显隐明文切换按钮（带无障碍 `aria-label`）；传 `false` 可关闭（#438） |
 | loading | `boolean` | - | 外部 loading 覆盖（父层托管提交态时用） |
 | showRemember | `boolean` | `true` | 是否显示「记住我」 |
 | rememberLabel | `ReactNode` | 取自 locale | 「记住我」的标签文案。这个勾选并不总是「下次免登录」的体验糖 —— 有的系统里它是**刷新令牌能力开关**（勾上才下发 refresh_token），文案是刻意写的，锁死在 locale 就没法用了（#64） |
@@ -8967,7 +8981,9 @@ import { Segmented } from "@hulianui/ui"
 | disabled | `boolean` | `false` | 整体禁用 |
 | size | `"sm"\|"md"` | `"md"` | - |
 | shape | `"rounded"\|"pill"` | `"rounded"` | `rounded` 与控件同档圆角；`pill` 轨道、滑块、段都全圆（顶栏 / 营销页） |
-| tone | `"brand"\|"success"\|"warning"\|"danger"\|"neutral"` | `"brand"` | 选中段的语义色档：只染选中段文字，滑块仍是白药丸。默认 `brand`，与 [Tabs](https://hulianui.haloritual.com/zh/components/tabs) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral` |
+| tone | `"brand"\|"success"\|"warning"\|"danger"\|"neutral"` | `"brand"` | 选中段的语义色档：`indicator="text"` 时染选中段文字，`indicator="dot"` 时染前置 6px 圆点，滑块仍是白药丸。默认 `brand`，与 [Tabs](https://hulianui.haloritual.com/zh/components/tabs) 的 `TabsList` 同名同取值、同默认；要旧的中性选中态（`text-foreground`）传 `neutral` |
+| indicator | `"text"\|"dot"` | `"text"` | 选中指示模式（与 [Tabs](https://hulianui.haloritual.com/zh/components/tabs) 同源，#434）。`text` 染选中段文字；`dot` 保持选中段 `text-foreground font-semibold` 高对比并前置 6px `tone` 圆点，未选中段降级为 `text-muted-foreground` |
+| equalWidth | `boolean` | `true` | 各段是否等宽平分；设为 `false` 按各段内容自适应宽度，适合字数不等且与搜索框同行的窄屏场景（#434） |
 | className | `string` | - | - |
 | aria-label | `string` | - | 无可见标题时提供 |
 
@@ -21967,9 +21983,11 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 ### TabsList
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| variant | `"underline" \| "solid" \| "card"` | `"underline"` | 皮肤：下划滑块 / 实心药丸 / 卡片。`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底；竖排时纵向堆叠，展示型 tab（产品线、功能介绍）用 |
+| variant | `"underline" \| "solid" \| "pill" \| "card"` | `"underline"` | 皮肤：下划滑块 / 实心药丸轨道 / 无凹槽浮块 / 卡片。`pill` 无外层凹槽底，选中项浮起纯白圆角块（`bg-surface shadow-sm`），适配横向轻切换与竖排窄侧栏分类导航（#434）；`card` 每个 tab 是一张带描述的卡，选中卡铺主色浅底，展示型 tab 用 |
 | size | `"sm" \| "md"` | `"md"` | 尺寸档，下发给 `TabsTab`（不必逐个传）。`md` 是页面级 tab 导航；`sm` 给「跟标题 / 搜索框同行」的行内切换器。见「尺寸」 |
 | tone | `"brand" \| "success" \| "warning" \| "danger" \| "neutral"` | `"brand"` | 选中态的语义色档，下发给 `TabsTab`（不必逐个传）。见「语义色档」 |
+| shape | `"rounded" \| "pill"` | `"rounded"` | 圆角轮廓，下发给 `TabsTab`。`pill` 让轨道、滑块、tab 均为全圆胶囊（`rounded-full`）；`variant="pill"` 在 `rounded` 下为 `rounded-xl` 浮块（#434） |
+| indicator | `"text" \| "dot"` | `"text"` | 选中指示模式，下发给 `TabsTab`。`text` 染选中文字色；`dot` 保持选中文字 `text-foreground font-semibold` 高对比，并在文字左侧渲染一颗 6px `tone` 强调圆点（#434） |
 | className | `string` | - | - |
 
 `TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`className`。
@@ -30701,7 +30719,8 @@ import { Android, ANDROID_MODELS } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | `"pixel-9-pro"`(showcase) | 预设机型，决定默认宽度。 |
-| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。 |
+| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots
@@ -30814,7 +30833,8 @@ import { IPhone, IPHONE_MODELS } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | 预设机型，决定默认宽度。 |
-| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。 |
+| width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots
@@ -30926,7 +30946,8 @@ import { Tablet, TABLET_MODELS } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | `"ipad-pro-11"`(showcase) | 预设机型，决定默认宽度与机身比例。 |
-| width | `number` | model 预设，无 model 则 `320` | 设备宽度(px)，显式传入时优先覆盖宽度。 |
+| width | `number` | model 预设，无 model 则 `320` | 设备宽度(px)，显式传入时优先覆盖宽度。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
+| orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高（或翻转 `model` 比例）并将前置摄像头旋转至左侧边框居中（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots

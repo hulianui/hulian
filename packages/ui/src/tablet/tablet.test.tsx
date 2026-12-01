@@ -44,4 +44,24 @@ describe("Tablet", () => {
     expect(root.getAttribute("class")).toContain("mx-auto");
     expect(root.getAttribute("data-testid")).toBe("tb");
   });
+  it("orientation=\"landscape\"：横屏交换内屏比例，前置摄像头移至左侧边框居中（#437）", () => {
+    const { container } = render(<Tablet orientation="landscape" width={520} />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("data-orientation")).toBe("landscape");
+    expect(root.style.width).toBe("520px");
+    expect(Number.parseFloat(root.style.height)).toBeCloseTo(
+      bodyHeightPx(DEVICE_METRICS.tablet, 520, "landscape"),
+      6,
+    );
+    expect(Number.parseFloat(root.style.height)).toBeLessThan(520);
+    const camera = root.querySelector(".rounded-full")!;
+    expect(camera.className).toContain("-left-[9px]");
+    expect(camera.className).toContain("top-1/2");
+  });
+  it("model 预设在 landscape 下翻转 aspectRatio", () => {
+    const { container } = render(<Tablet model="ipad-mini" orientation="landscape" />);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.style.aspectRatio).toBe("4.55 / 3");
+    expect(Number.parseFloat(root.style.width)).toBeGreaterThan(250);
+  });
 });

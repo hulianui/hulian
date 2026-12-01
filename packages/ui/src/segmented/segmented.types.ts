@@ -25,6 +25,14 @@ export interface SegmentedItem {
 export type SegmentedTone = "brand" | "success" | "warning" | "danger" | "neutral";
 
 /**
+ * 选中指示模式（#434，与 `TabsList` 的 `indicator` 同源）：
+ * - `text`：选中文字吃 `tone` 语义色（默认，存量行为不变）；
+ * - `dot`：选中文字保持 `text-foreground font-semibold` 高对比，前置一颗 6px `tone` 强调圆点，
+ *   未选中项降级为 `text-muted-foreground`。
+ */
+export type SegmentedIndicator = "text" | "dot";
+
+/**
  * 继承根节点原生属性（`id` / `data-*` / `aria-*` / `onFocus` / `onBlur` …）。
  * 表单受控件必须能接 react-hook-form 的 `Controller` —— 尤其 `field.onBlur` 传不进去时
  * `touchedFields` 永不更新、`mode: "onBlur"` 的表单静默失效（#157）。
@@ -51,6 +59,21 @@ export interface SegmentedProps extends HTMLAttributes<HTMLDivElement> {
   tone?: SegmentedTone;
   /** `rounded` 与控件同档圆角；`pill` 轨道、滑块、段都全圆（顶栏 / 营销页）。@default "rounded" */
   shape?: "rounded" | "pill";
+  /**
+   * 选中指示模式（#434，与 `TabsList` 视觉同源）。
+   * - `text`：选中段文字吃 `tone` 语义色（默认）；
+   * - `dot`：选中段文字保持 `text-foreground font-semibold`，前置一颗 6px `tone` 强调圆点，
+   *   未选中段降级为 `text-muted-foreground`。
+   * @default "text"
+   */
+  indicator?: SegmentedIndicator;
+  /**
+   * 各段是否强制等宽平分。
+   * 默认 `true`（等宽 grid，与既有行为一致）；设为 `false` 按各段内容自适应宽度，
+   * 适合字数不等且与搜索框同行的窄屏场景（如「到店 / 外卖送」，#434）。
+   * @default true
+   */
+  equalWidth?: boolean;
   className?: string;
   "aria-label"?: string;
 }

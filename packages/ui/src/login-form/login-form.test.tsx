@@ -288,3 +288,54 @@ describe("LoginForm 字段槽与表面开关", () => {
     );
   });
 });
+
+describe("LoginForm · 仅密码门禁 / submitLabel / 密码显隐（#438）", () => {
+  it("mode=\"password-only\" 隐藏账号输入框并跳过 username 必填校验", async () => {
+    const onFinish = vi.fn();
+    const { queryByLabelText, getByLabelText, getByRole } = render(
+      <LoginForm
+        title="客户原型预览"
+        mode="password-only"
+        submitLabel="验证并查看"
+        showRemember={false}
+        onFinish={onFinish}
+      />,
+    );
+    expect(queryByLabelText("账号")).toBeNull();
+    expect(getByLabelText("密码")).toBeTruthy();
+
+    // 未填密码仍被拦截
+    fireEvent.click(getByRole("button", { name: "验证并查看" }));
+    await waitFor(() => {});
+    expect(onFinish).not.toHaveBeenCalled();
+
+    // 仅填密码即可通过校验提交
+    fireEvent.change(getByLabelText("密码"), { target: { value: "proto-2026" } });
+    fireEvent.click(getByRole("button", { name: "验证并查看" }));
+    await waitFor(() =>
+      expect(onFinish).toHaveBeenCalledWith({
+        username: "",
+        password: "proto-2026",
+        remember: false,
+      }),
+    );
+  });
+
+  it("showUsername={false} 等价隐藏账号字段", () => {
+    const { queryByLabelText, getByLabelText } = render(<LoginForm showUsername={false} />);
+    expect(queryByLabelText("账号")).toBeNull();
+    expect(getByLabelText("密码")).toBeTruthy();
+  });
+
+  it("密码框默认提供显隐切换，passwordToggle={false} 或自定义 suffix 时可关闭", () => {
+    const { getByLabelText, getByRole, rerender, queryByRole } = render(<LoginForm />);
+    const pw = getByLabelText("密码") as HTMLInputElement;
+    expect(pw.type).toBe("password");
+    fireEvent.click(getByRole("button", { name: "显示密码" }));
+    expect(pw.type).toBe("text");
+
+    rerender(<LoginForm passwordToggle={false} />);
+    expect(queryByRole("button", { name: "显示密码" })).toBeNull();
+    expect(queryByRole("button", { name: "隐藏密码" })).toBeNull();
+  });
+});

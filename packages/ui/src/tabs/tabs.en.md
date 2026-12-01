@@ -36,9 +36,11 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 ### TabsList
 | Name | Type | Default | Description |
 |------|------|------|------|
-| variant | `"underline" \| "solid" \| "card"` | `"underline"` | Underline slider, solid pill, or card styling. With `card`, each tab is a card with a description and the selected card gets the accent's subtle background; it stacks when vertical. For showcase tabs (product lines, feature tours). |
+| variant | `"underline" \| "solid" \| "pill" \| "card"` | `"underline"` | Underline slider, solid pill track, trackless floating `pill`, or `card` styling. `pill` removes the recessed track and floats a crisp `bg-surface` surface behind the active tab, fitting both horizontal switchers and vertical category sidebars (#434). With `card`, each tab is a card with a description and the selected card gets the accent's subtle background. |
 | size | `"sm" \| "md"` | `"md"` | Size step, passed down to `TabsTab` so it never has to be repeated. `md` is page-level tab navigation; `sm` is for an inline switcher sitting on the same row as a heading or a search box. See Size. |
 | tone | `"brand" \| "success" \| "warning" \| "danger" \| "neutral"` | `"brand"` | Semantic colour of the selected state, passed down to `TabsTab` so it never has to be repeated. See Semantic tone. |
+| shape | `"rounded" \| "pill"` | `"rounded"` | Corner shape passed down to `TabsTab`. `pill` renders a fully rounded capsule (`rounded-full`) on the track, slider, and tabs; `variant="pill"` defaults to `rounded-xl` under `rounded` (#434). |
+| indicator | `"text" \| "dot"` | `"text"` | Active indicator mode passed down to `TabsTab`. `text` tints the selected label with `tone`; `dot` keeps the selected label high-contrast (`text-foreground font-semibold`) and places a 6px `tone`-coloured dot before the label (#434). |
 | className | `string` | - | Additional class name. |
 
 `TabsTab` accepts required `value`, plus `disabled` and `className`; `TabsPanel` accepts `value` and `className`.

@@ -15,6 +15,8 @@ export interface InputProps
   value?: InputHTMLAttributes<HTMLInputElement>["value"] | null;
   /** 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传。 */
   invalid?: boolean;
+  /** `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（#438）。@default false */
+  passwordToggle?: boolean;
   prefix?: ReactNode;
   suffix?: ReactNode;
 }
