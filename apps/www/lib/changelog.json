@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.85.0",
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "sha": "4e0d683",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): ImageViewer 与 Image.preview 新增预览大图内悬停放大镜 `lens` 能力\n\n- **ImageViewer**：新增可选 `lens?: boolean | ImageViewerLensConfig`（支持 `zoom` / `size` / `defaultEnabled`），开启后在顶部工具栏提供放大镜开关按钮并支持 `L` 键切换；1x 加载完成态下悬停大图呈现圆形局部放大镜，滚轮放大至 >1x 时自动让位给拖拽平移，零破坏性变更。\n- **Image**：`ImagePreviewConfig` 同步新增 `lens` 并透传至内置 `ImageViewer`。"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.84.0",
     "date": "2026-12-01",
     "entries": [
