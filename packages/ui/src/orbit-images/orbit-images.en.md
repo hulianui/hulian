@@ -28,7 +28,7 @@ import { OrbitImages } from "@hulianui/ui"
 | shape | `"ellipse"\|"circle"\|"square"\|"rectangle"\|"triangle"\|"star"\|"heart"\|"infinity"\|"wave"\|"custom"` | `"ellipse"` | Track preset; set `customPath` when using `"custom"` |
 | customPath | `string` | - | SVG path d with shape="custom" (coordinates based on baseWidth square canvas) |
 | baseWidth | `number` | `1400` | Design canvas side length (px·square viewBox), only affects path geometric proportions |
-| radiusX | `number` | `700` | Horizontal radius of ellipse/rectangle/infinity/wave (px·based on baseWidth) |
+| radiusX | `number` | `560` | Horizontal radius of ellipse/rectangle/infinity/wave (px·based on baseWidth) |
 | radiusY | `number` | `170` | Vertical radius of ellipse/rectangle/infinity/wave |
 | radius | `number` | `300` | Radius of circle/square/triangle/star/center |
 | starPoints | `number` | `5` | Number of points in the star track |

@@ -12,7 +12,8 @@ import type { StickerPeelProps } from "./sticker-peel.types";
 //   （foreground/border/var(--color-foreground)）；reduced-motion 关掉拖拽摆动与卷边过渡但保留可揭起；
 //   关键帧无需新增（全部用 transition）。
 
-const PAD = 10; // 卷边露出的内边距 px
+const CLIP_PAD_X_PCT = 40; // 水平与底部外扩（%），不参与插值，确保任意旋转角不被裁切
+const CLIP_PAD_TOP_PCT = 22; // 顶部起始外扩（%），覆盖最大 45° 旋转外凸（~20.7%）且起步紧凑
 
 export function StickerPeel({
   imageSrc,
@@ -131,8 +132,9 @@ export function StickerPeel({
     "--hulian-sticker-dir": `${peelDirection}deg`,
     "--hulian-sticker-hover": `${peelBackHoverPct}%`,
     "--hulian-sticker-active": `${peelBackActivePct}%`,
-    "--hulian-sticker-start": `${-PAD}px`,
-    "--hulian-sticker-end": `calc(100% + ${PAD}px)`,
+    "--hulian-sticker-start-x": `${-CLIP_PAD_X_PCT}%`,
+    "--hulian-sticker-end": `${100 + CLIP_PAD_X_PCT}%`,
+    "--hulian-sticker-start-y": `${-CLIP_PAD_TOP_PCT}%`,
     "--hulian-sticker-shadow": shadowIntensity,
     "--hulian-sticker-light": lightingIntensity,
     "--hulian-sticker-tilt": `${tilt}deg`,
@@ -140,7 +142,20 @@ export function StickerPeel({
 
   // 卷边揭开时正面贴纸的下沉裁剪
   const mainClip =
-    "[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start)_var(--hulian-sticker-end))]";
+    "[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start-x)_var(--hulian-sticker-end))]";
+
+  // 高光层通过 mask-image 严格裁切在贴纸自身不透明轮廓内，杜绝透明区域露出方形背景或二次投影
+  const maskUrl = `url("${imageSrc.replace(/["\\]/g, "\\$&")}")`;
+  const lightMaskStyle: CSSProperties = {
+    maskImage: maskUrl,
+    maskSize: "100% 100%",
+    maskRepeat: "no-repeat",
+    maskPosition: "center",
+    WebkitMaskImage: maskUrl,
+    WebkitMaskSize: "100% 100%",
+    WebkitMaskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+  };
 
   const img = (extra?: string) => (
     <img
@@ -148,10 +163,7 @@ export function StickerPeel({
       alt={alt}
       draggable={false}
       onContextMenu={(e) => e.preventDefault()}
-      className={cn(
-        "block w-[var(--hulian-sticker-w)] select-none [rotate:var(--hulian-sticker-rotate)]",
-        extra,
-      )}
+      className={cn("block w-[var(--hulian-sticker-w)] select-none", extra)}
     />
   );
 
@@ -174,42 +186,48 @@ export function StickerPeel({
         ref={containerRef}
         className="relative [rotate:calc(var(--hulian-sticker-dir)+var(--hulian-sticker-tilt))] [transition:rotate_0.6s_ease-out] motion-reduce:[transition:none]"
       >
-        {/* 正面贴纸：drop-shadow 落地投影 + 卷边时顶部下沉裁剪 */}
-        <div
-          className={cn(
-            "relative [filter:drop-shadow(2px_4px_6px_rgba(0,0,0,var(--hulian-sticker-shadow)))]",
-            "[transition:clip-path_0.6s_ease-out] will-change-[clip-path] motion-reduce:[transition:none]",
-            mainClip,
-            // hover / active 揭开
-            "group-hover/sticker:[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-hover),var(--hulian-sticker-end)_var(--hulian-sticker-hover),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start)_var(--hulian-sticker-end))]",
-            "group-active/sticker:[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-active),var(--hulian-sticker-end)_var(--hulian-sticker-active),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start)_var(--hulian-sticker-end))]",
-          )}
-        >
-          {img("[transform:rotate(calc(-1*var(--hulian-sticker-dir)))]")}
-          {/* 鼠标跟随高光层：径向渐变锚到指针位置，token 取 foreground */}
-          {lightingIntensity > 0 && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 opacity-[var(--hulian-sticker-light)] mix-blend-soft-light [background:radial-gradient(120px_120px_at_var(--hulian-sticker-mx,_50%)_var(--hulian-sticker-my,_30%),var(--color-foreground),transparent_70%)]"
-            />
-          )}
+        {/* 投影外层：drop-shadow 放在 clip-path 之外，跟随裁剪后的真实贴纸轮廓自然羽化，不被矩形刀切 */}
+        <div className="relative [filter:drop-shadow(2px_4px_6px_rgba(0,0,0,var(--hulian-sticker-shadow)))]">
+          {/* 正面贴纸：卷边时顶部下沉裁剪 */}
+          <div
+            className={cn(
+              "relative [transition:clip-path_0.6s_ease-out] will-change-[clip-path] motion-reduce:[transition:none]",
+              mainClip,
+              // hover / active 揭开
+              "group-hover/sticker:[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-hover),var(--hulian-sticker-end)_var(--hulian-sticker-hover),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start-x)_var(--hulian-sticker-end))]",
+              "group-active/sticker:[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-active),var(--hulian-sticker-end)_var(--hulian-sticker-active),var(--hulian-sticker-end)_var(--hulian-sticker-end),var(--hulian-sticker-start-x)_var(--hulian-sticker-end))]",
+            )}
+          >
+            {/* 贴纸本体与高光同步旋转，保证 mask 与图片像素 1:1 对齐 */}
+            <div className="relative [rotate:var(--hulian-sticker-rotate)] [transform:rotate(calc(-1*var(--hulian-sticker-dir)))]">
+              {img()}
+              {/* 鼠标跟随高光层：白光 + 按贴纸 alpha 轮廓 mask，亮/暗底均不溢出灰块 */}
+              {lightingIntensity > 0 && (
+                <span
+                  aria-hidden
+                  style={lightMaskStyle}
+                  className="pointer-events-none absolute inset-0 opacity-[var(--hulian-sticker-light)] mix-blend-soft-light [background:radial-gradient(120px_120px_at_var(--hulian-sticker-mx,_50%)_var(--hulian-sticker-my,_30%),rgba(255,255,255,0.9),transparent_70%)]"
+                />
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* 翻起的背面卷边：默认收成一条线，hover/active 展开并下移露出 */}
+        {/* 翻起的背面卷边：top 始终满足 -100% + 2*折痕y - 1px，确保过渡全程每一帧与正面折痕严丝合缝不穿模 */}
         <div
           aria-hidden
           className={cn(
-            "absolute left-0 top-[calc(-100%-2*10px)] h-full w-full [transform:scaleY(-1)]",
-            "[transition:all_0.6s_ease-out] will-change-[clip-path,top] motion-reduce:[transition:none]",
-            "[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-start),var(--hulian-sticker-start)_var(--hulian-sticker-start))]",
-            "group-hover/sticker:[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-hover),var(--hulian-sticker-start)_var(--hulian-sticker-hover))]",
+            "absolute left-0 [top:calc(-100%+2*var(--hulian-sticker-start-y)-1px)] h-full w-full [transform:scaleY(-1)]",
+            "[transition:clip-path_0.6s_ease-out,top_0.6s_ease-out] will-change-[clip-path,top] motion-reduce:[transition:none]",
+            "[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-start-y),var(--hulian-sticker-start-x)_var(--hulian-sticker-start-y))]",
+            "group-hover/sticker:[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-hover),var(--hulian-sticker-start-x)_var(--hulian-sticker-hover))]",
             "group-hover/sticker:[top:calc(-100%+2*var(--hulian-sticker-hover)-1px)]",
-            "group-active/sticker:[clip-path:polygon(var(--hulian-sticker-start)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-start),var(--hulian-sticker-end)_var(--hulian-sticker-active),var(--hulian-sticker-start)_var(--hulian-sticker-active))]",
+            "group-active/sticker:[clip-path:polygon(var(--hulian-sticker-start-x)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-start-y),var(--hulian-sticker-end)_var(--hulian-sticker-active),var(--hulian-sticker-start-x)_var(--hulian-sticker-active))]",
             "group-active/sticker:[top:calc(-100%+2*var(--hulian-sticker-active)-1px)]",
           )}
         >
           <div className="[filter:brightness(0.9)_contrast(1.05)] [transform:rotate(calc(-1*var(--hulian-sticker-dir)))]">
-            {img()}
+            {img("[rotate:var(--hulian-sticker-rotate)]")}
           </div>
         </div>
       </div>

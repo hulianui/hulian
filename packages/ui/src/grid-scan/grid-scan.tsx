@@ -283,7 +283,11 @@ export function GridScan({
         targetX = 0;
         targetY = 0;
       };
-      const host = canvas.parentElement ?? canvas;
+      // 挂到外层宿主容器（GridScan 父元素），避免因 canvas 层带 pointer-events-none 收不到指针事件
+      const host =
+        canvas.parentElement?.parentElement?.parentElement ??
+        canvas.parentElement?.parentElement ??
+        canvas;
       if (parallax) {
         host.addEventListener("pointermove", onMove);
         host.addEventListener("pointerleave", onLeave);
@@ -357,13 +361,14 @@ export function GridScan({
 
   return (
     <div
-      ref={ref}
       className={cn(
         "pointer-events-none absolute inset-0 z-0 block h-full w-full",
         className,
       )}
       aria-hidden
     >
+      {/* 画布单独占绝对定位底层：避免传入 h-full children 时把流式 append 的 canvas 顶出可视区 */}
+      <div ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
       {children != null && (
         <div className="pointer-events-auto relative z-10 h-full w-full">
           {children}

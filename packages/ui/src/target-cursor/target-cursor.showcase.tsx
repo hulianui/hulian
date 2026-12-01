@@ -8,6 +8,7 @@ import { TargetCursor } from "./target-cursor";
 function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div
+      data-theme="dark"
       className="relative flex h-64 w-full max-w-xl flex-wrap items-center justify-center gap-4 overflow-hidden rounded-xl border border-border p-6"
       style={{ background: "oklch(0.14 0.02 255)" }}
     >

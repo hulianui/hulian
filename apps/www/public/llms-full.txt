@@ -28793,7 +28793,7 @@ import { OrbitImages } from "@hulianui/ui"
 | shape | `"ellipse"\|"circle"\|"square"\|"rectangle"\|"triangle"\|"star"\|"heart"\|"infinity"\|"wave"\|"custom"` | `"ellipse"` | 轨道形状预设，custom 走 customPath |
 | customPath | `string` | - | shape="custom" 时的 SVG path d（坐标基于 baseWidth 方形画布） |
 | baseWidth | `number` | `1400` | 设计画布边长（px·方形 viewBox），只影响路径几何比例 |
-| radiusX | `number` | `700` | 椭圆/矩形/无穷/波浪 的横向半径（px·基于 baseWidth） |
+| radiusX | `number` | `560` | 椭圆/矩形/无穷/波浪 的横向半径（px·基于 baseWidth） |
 | radiusY | `number` | `170` | 椭圆/矩形/无穷/波浪 的纵向半径 |
 | radius | `number` | `300` | 圆/方/三角/星/心 的半径 |
 | starPoints | `number` | `5` | star 形状的角数 |

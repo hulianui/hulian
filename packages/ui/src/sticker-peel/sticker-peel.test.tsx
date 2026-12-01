@@ -26,11 +26,12 @@ describe("StickerPeel", () => {
     expect(root.style.getPropertyValue("--hulian-sticker-hover")).toBe("25%");
   });
 
-  it("高光层走 var(--color-foreground)（token）；lightingIntensity=0 时不渲染高光", () => {
+  it("高光层按贴纸图像轮廓 mask 且使用白光；lightingIntensity=0 时不渲染高光", () => {
     const { container } = render(<StickerPeel imageSrc={SRC} />);
     const light = container.querySelector("[aria-hidden].mix-blend-soft-light") as HTMLElement;
     expect(light).not.toBeNull();
-    expect(light.className).toContain("var(--color-foreground)");
+    expect(light.className).not.toContain("var(--color-foreground)");
+    expect(light.style.maskImage).toContain(SRC);
 
     const { container: c2 } = render(<StickerPeel imageSrc={SRC} lightingIntensity={0} />);
     expect(c2.querySelector(".mix-blend-soft-light")).toBeNull();

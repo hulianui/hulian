@@ -12,7 +12,7 @@ function ScoreRingImpl({
   max = 100,
   grades = DEFAULT_GRADES,
   size = 96,
-  thickness = 8,
+  thickness,
   label,
   showGrade = true,
   decimals,
@@ -20,8 +20,10 @@ function ScoreRingImpl({
   formatValue,
   className,
 }: ScoreRingProps) {
+  // 未显式传 thickness 时随直径等比缩放（默认 size=96 时仍为 8px；小环 40px 为 4px，不再把内径挤扁）
+  const resolvedThickness = thickness ?? Math.max(4, Math.round(size / 12));
   const pct = Math.max(0, Math.min(1, value / max));
-  const r = (size - thickness) / 2;
+  const r = Math.max(1, (size - resolvedThickness) / 2);
   const c = 2 * Math.PI * r;
   const grade = resolveGrade(value, grades);
   const toneColor = resolveTone(grade.tone);
@@ -29,12 +31,32 @@ function ScoreRingImpl({
     decimals !== undefined && Number.isFinite(decimals) ? Math.max(0, Math.floor(decimals)) : undefined;
   const ariaValueNow = precision !== undefined ? Number(value.toFixed(precision)) : Math.round(value);
   const formattedNumber = precision !== undefined ? value.toFixed(precision) : Math.round(value);
+
+  // 按环内净直径与展示行数自适应字号，保证任意 size（40px~160px）环心文字居中不撞环、不溢出；
+  // 默认 size=96、thickness=8（inner=80）时精确对齐原 20px / 12px / 11px 视觉阶梯。
+  const inner = Math.max(16, size - resolvedThickness * 2);
+  const hasLabel = label !== undefined && label !== null && label !== "";
+  const rows = 1 + (showGrade ? 1 : 0) + (hasLabel ? 1 : 0);
+  const valueScale = rows === 1 ? 0.36 : rows === 2 ? 0.28 : 0.25;
+  const plainText =
+    formatValue
+      ? ""
+      : `${formattedNumber}${typeof suffix === "string" || typeof suffix === "number" ? suffix : ""}`;
+  const lenFactor = plainText.length >= 4 ? 0.84 : plainText.length === 3 ? 0.9 : 1;
+  const valueFontSize = Math.round(Math.max(10, Math.min(32, inner * valueScale * lenFactor)) * 10) / 10;
+  const suffixFontSize = Math.round(Math.max(9, valueFontSize * 0.7) * 10) / 10;
+  const gradeFontSize = Math.round(Math.max(9, Math.min(14, inner * 0.15)) * 10) / 10;
+  const labelFontSize = Math.round(Math.max(8.5, Math.min(13, inner * 0.1375)) * 10) / 10;
+  const rowGapClass = inner < 56 ? "mt-px" : "mt-0.5";
+
   const renderedValue = formatValue ? (
     formatValue(value)
   ) : suffix !== undefined && suffix !== null ? (
     <>
       {formattedNumber}
-      <span className="ml-0.5 text-sm font-semibold">{suffix}</span>
+      <span className="ml-0.5 font-semibold" style={{ fontSize: suffixFontSize }}>
+        {suffix}
+      </span>
     </>
   ) : (
     formattedNumber
@@ -48,7 +70,7 @@ function ScoreRingImpl({
 
   return (
     <div
-      className={cn("relative inline-grid place-items-center", className)}
+      className={cn("relative inline-grid shrink-0 place-items-center", className)}
       style={{ width: size, height: size }}
       role="meter"
       aria-valuenow={ariaValueNow}
@@ -62,7 +84,7 @@ function ScoreRingImpl({
           cy={size / 2}
           r={r}
           fill="none"
-          strokeWidth={thickness}
+          strokeWidth={resolvedThickness}
           className="stroke-surface-hover"
         />
         <circle
@@ -70,7 +92,7 @@ function ScoreRingImpl({
           cy={size / 2}
           r={r}
           fill="none"
-          strokeWidth={thickness}
+          strokeWidth={resolvedThickness}
           strokeLinecap="round"
           strokeDasharray={c}
           strokeDashoffset={c * (1 - pct)}
@@ -78,14 +100,29 @@ function ScoreRingImpl({
         />
       </svg>
       <div className="absolute inset-0 grid place-items-center text-center leading-none">
-        <div>
-          <div className="text-xl font-bold tabular-nums text-foreground">{renderedValue}</div>
+        <div className="min-w-0" style={{ maxWidth: Math.round(inner * 0.88) }}>
+          <div
+            className="font-bold tabular-nums text-foreground"
+            style={{ fontSize: valueFontSize }}
+          >
+            {renderedValue}
+          </div>
           {showGrade && (
-            <div className="mt-0.5 text-xs font-semibold" style={{ color: toneColor }}>
+            <div
+              className={cn(rowGapClass, "truncate font-semibold")}
+              style={{ color: toneColor, fontSize: gradeFontSize }}
+            >
               {grade.label}
             </div>
           )}
-          {label && <div className="mt-0.5 text-[length:var(--hl-text-2xs,0.6875rem)] text-muted-foreground">{label}</div>}
+          {hasLabel && (
+            <div
+              className={cn(rowGapClass, "truncate text-muted-foreground")}
+              style={{ fontSize: labelFontSize }}
+            >
+              {label}
+            </div>
+          )}
         </div>
       </div>
     </div>

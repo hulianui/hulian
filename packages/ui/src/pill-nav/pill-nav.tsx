@@ -27,8 +27,8 @@ export function PillNav({
 
   return (
     <nav
-      {...props}
       aria-label="Primary"
+      {...props}
       style={style as CSSProperties}
       className={cn("flex w-max items-center gap-1.5", className)}
     >

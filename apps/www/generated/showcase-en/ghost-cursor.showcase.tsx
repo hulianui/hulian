@@ -5,7 +5,7 @@ function Stage({ children, hint = "Move the pointer within this area", }: {
     children: React.ReactNode;
     hint?: string;
 }) {
-    return (<div className="relative h-64 w-full max-w-xl overflow-hidden rounded-xl border border-border" style={{ background: "oklch(0.14 0.02 285)" }}>
+    return (<div data-theme="dark" className="relative h-64 w-full max-w-xl overflow-hidden rounded-xl border border-border" style={{ background: "oklch(0.14 0.02 285)" }}>
       {children}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
         <span className="text-xs font-medium text-white/40">{hint}</span>

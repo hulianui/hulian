@@ -1,10 +1,11 @@
 import type { ShowcaseSpec } from "../showcase/types";
 import { StarBorder } from "./star-border";
 
-/** 深色底容器，让流星光带更醒目 */
+/** 深色底容器，让流星光带更醒目（补 data-theme="dark" 让按钮内壳与 token 与深色舞台协调） */
 function Stage({ children }: { children: React.ReactNode }) {
   return (
     <div
+      data-theme="dark"
       className="flex h-40 w-full max-w-xl items-center justify-center rounded-xl border border-border"
       style={{ background: "oklch(0.14 0.02 255)" }}
     >

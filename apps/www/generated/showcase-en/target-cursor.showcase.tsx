@@ -4,7 +4,7 @@ import { TargetCursor } from "../../../../packages/ui/src/target-cursor/target-c
 function Stage({ children }: {
     children: React.ReactNode;
 }) {
-    return (<div className="relative flex h-64 w-full max-w-xl flex-wrap items-center justify-center gap-4 overflow-hidden rounded-xl border border-border p-6" style={{ background: "oklch(0.14 0.02 255)" }}>
+    return (<div data-theme="dark" className="relative flex h-64 w-full max-w-xl flex-wrap items-center justify-center gap-4 overflow-hidden rounded-xl border border-border p-6" style={{ background: "oklch(0.14 0.02 255)" }}>
       {children}
     </div>);
 }
