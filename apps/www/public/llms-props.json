@@ -3272,6 +3272,22 @@
           "description": "设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度"
         },
         {
+          "name": "elevated",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "无设备框模式下给内部视口舞台矩形附加圆角、描边、底色与悬浮阴影（`rounded-2xl border border-border bg-surface shadow-2xl`），套用设备外框或桌面外壳时自动静默（#439）"
+        },
+        {
+          "name": "stageClassName",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439）"
+        },
+        {
           "name": "scale",
           "required": false,
           "kind": "union",

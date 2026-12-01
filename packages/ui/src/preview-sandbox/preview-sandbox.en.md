@@ -56,6 +56,8 @@ import {
 | frameTitle | ReactNode | - | Desktop shell title: forwarded to `WindowFrame.title` or `Chrome` tab title (when string) |
 | frameHeaderExtra | ReactNode | - | Extra slot on the right side of the desktop shell top bar (`headerExtra` for `safari` / `chrome`, `toolbar` for `window`) |
 | frameWidth | number | - | Device body width in px (or content width for desktop shells); falls back to the frame component's own default |
+| elevated | boolean | false | In frameless mode (`showDeviceFrame={false}`), elevates the scaled viewport stage with rounded corners, border, surface background, and shadow (`rounded-2xl border border-border bg-surface shadow-2xl`); automatically suppressed when a device or desktop frame is active (#439) |
+| stageClassName | string | - | Additional class name applied directly to the scaled inner viewport stage rectangle (#439) |
 | scale | "fit" \| number | "fit" | Content scale. `fit` scales down to fit and **never scales up**; a number is used as is |
 | sandbox | string | "allow-scripts" | The iframe `sandbox` attribute. `allow-same-origin` is deliberately absent; see the trade-off below |
 | allow | string | - | The iframe Permissions Policy `allow` attribute (for example `"clipboard-write; fullscreen"`, #435) |

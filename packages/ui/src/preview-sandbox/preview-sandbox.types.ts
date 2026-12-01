@@ -104,6 +104,15 @@ export interface PreviewSandboxProps
   frameHeaderExtra?: ReactNode;
   /** 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度。 */
   frameWidth?: number;
+  /**
+   * 无设备外框模式下（`showDeviceFrame={false}` 或未命中外框）抬高视口本体：
+   * 为缩放后的视口矩形自身添加圆角、描边、表面底色与悬浮阴影，避免白底原型与画布融成一片（#439）。
+   * 套用设备外框或桌面外壳时自动静默，避免双重边框与阴影。
+   * @default false
+   */
+  elevated?: boolean;
+  /** 内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439）。 */
+  stageClassName?: string;
   /** 内容缩放：`"fit"` 等比缩到装得下（**不放大**），或直接给定倍数。@default "fit" */
   scale?: "fit" | number;
   /** iframe 的 `sandbox` 属性。@default "allow-scripts" */

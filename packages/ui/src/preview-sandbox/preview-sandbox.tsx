@@ -117,6 +117,8 @@ export function PreviewSandbox({
   frameTitle,
   frameHeaderExtra,
   frameWidth,
+  elevated = false,
+  stageClassName,
   scale = "fit",
   sandbox = PREVIEW_SANDBOX_DEFAULT_SANDBOX,
   allow,
@@ -330,7 +332,12 @@ export function PreviewSandbox({
 
   const stage = (
     <div
-      className="absolute left-1/2 top-1/2 origin-center"
+      data-slot="preview-sandbox-stage"
+      className={cn(
+        "absolute left-1/2 top-1/2 origin-center",
+        !framed && elevated && "overflow-hidden rounded-2xl border border-border bg-surface shadow-2xl",
+        stageClassName,
+      )}
       style={{
         width: viewport.width,
         height: viewport.height,
@@ -371,7 +378,10 @@ export function PreviewSandbox({
   );
 
   const screen = (
-    <div ref={screenRef} className="relative h-full w-full overflow-hidden">
+    <div
+      ref={screenRef}
+      className={cn("relative h-full w-full", framed || !elevated ? "overflow-hidden" : "overflow-visible")}
+    >
       {stage}
     </div>
   );

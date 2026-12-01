@@ -394,3 +394,33 @@ describe("PreviewSandbox · src 模式与 apiRef（#435）", () => {
     expect(onReady).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("PreviewSandbox · 无设备框浮层阴影 elevated / stageClassName（#439）", () => {
+  it("showDeviceFrame={false} + elevated 给视口舞台自身加圆角、描边与悬浮阴影", async () => {
+    const { container, rerender } = render(
+      <PreviewSandbox code={HTML} device="iphone" showDeviceFrame={false} elevated />,
+    );
+    await settle();
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(stage.className).toContain("rounded-2xl");
+    expect(stage.className).toContain("border-border");
+    expect(stage.className).toContain("bg-surface");
+    expect(stage.className).toContain("shadow-2xl");
+
+    // 切回带设备外框模式时自动静默，不叠加双重边框与阴影
+    rerender(<PreviewSandbox code={HTML} device="iphone" showDeviceFrame elevated />);
+    const framedStage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(framedStage.className).not.toContain("shadow-2xl");
+    expect(framedStage.className).not.toContain("border-border");
+  });
+
+  it("stageClassName 直接落到内部缩放视口矩形上", async () => {
+    const { container } = render(
+      <PreviewSandbox code={HTML} device="iphone" stageClassName="ring-1 ring-border" />,
+    );
+    await settle();
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]')!;
+    expect(stage.className).toContain("ring-1");
+    expect(stage.className).toContain("ring-border");
+  });
+});
