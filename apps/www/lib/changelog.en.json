@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.83.0",
+    "date": "2026-12-01",
+    "entries": [
+      {
+        "sha": "71044b8",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): use 1:1 logical frame width and whole-frame numeric scaling in PreviewSandbox; expose PieChart geometry and stroke props (#441 / #442)\n\n- **PreviewSandbox** (#441): when `showDeviceFrame` is enabled without an explicit `frameWidth`, phone, tablet, and watch shells now default to 1:1 logical screen width plus both borders (`iphone: 410`, `android: 428`, `tablet: 862`, swapped in landscape) and still scale down via `frameScale` when the container is smaller; numeric `scale` now scales the entire outer device or desktop frame (`frameScale`) while keeping the inner screen `\"fit\"` edge to edge with no blank gap.\n- **PieChart** (#442): added optional geometry and stroke props `innerRadius`, `outerRadius`, `startAngle`, `endAngle`, `paddingAngle`, and `strokeWidth` (preserving existing defaults; `strokeWidth={0}` removes the sector stroke seam) so consumers can render 12-o'clock clockwise thin progress rings (`startAngle={90} endAngle={-270}`) without white seams; split `RadialChartProps` as the base interface extended by `PieChartProps`."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.82.0",
     "date": "2026-12-01",
     "entries": [
