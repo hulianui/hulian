@@ -14,7 +14,7 @@ export {
   resolveFrameKind,
   resolveViewport,
 } from "./preview-sandbox-geometry";
-export type { PreviewScaleInput } from "./preview-sandbox-geometry";
+export type { PreviewScaleInput, PreviewSandboxChromeOptions } from "./preview-sandbox-geometry";
 export type {
   PreviewSandboxApi,
   PreviewSandboxDesktopFrame,
@@ -27,4 +27,4 @@ export type {
   PreviewSandboxProps,
   PreviewSandboxViewport,
 } from "./preview-sandbox.types";
-export type { DeviceOrientation } from "../lib/device-metrics";
+export type { DeviceOrientation, DeviceStatusBarTone } from "../lib/device-metrics";

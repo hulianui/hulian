@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { PixelBlastProps, PixelBlastVariant } from "./pixel-blast.types";
 
 // 吸取自 React Bits PixelBlast：FBM 体噪声 + 8×8 Bayer 有序抖动（dithering）把连续噪声量化成
@@ -176,31 +177,11 @@ void main(){
 }
 `;
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（各值 0–1）：离屏 1×1 canvas 2D context 作万能解析器，
-// 浏览器负责 hex / oklch / rgb / color() 等所有颜色空间转换。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.71, 0.59, 0.81]; // 兜底 ≈ 原版 #B497CF
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.71, 0.59, 0.81];
-  }
-}
-
 // 从挂载后的 canvas 计算样式读取 --color-primary（当前主题下的 token 值）。
 function resolvePrimaryToken(canvas: HTMLCanvasElement): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue("--color-primary").trim();
   if (!raw) return [0.71, 0.59, 0.81];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.71, 0.59, 0.81]);
 }
 
 /**
@@ -245,7 +226,7 @@ export function PixelBlast({
 
       // 解析主色：显式 color prop 优先；否则读 canvas 计算样式里的 primary token。
       const [r, g, b] = color
-        ? cssColorToRgb01(color)
+        ? cssColorToRgb01(color, canvas, [0.71, 0.59, 0.81])
         : resolvePrimaryToken(canvas);
 
       const program = new Program(gl, {

@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { EvilEyeProps } from "./evil-eye.types";
 
 // 吸取自 React Bits EvilEye：ogl 单 Triangle 全屏 fragment shader 在极坐标里叠多层
@@ -167,26 +168,6 @@ void main() {
 }
 `;
 
-// ────────────────────────────────────────────────────────────────
-// CSS 颜色 → [r, g, b]（0–1）。离屏 1×1 canvas 让浏览器负责全格式
-// （hex / oklch / rgb / color() / 计算后的 var）颜色空间转换。
-// ────────────────────────────────────────────────────────────────
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 0.435, 0.216]; // 兜底：接近原版 #FF6F37
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 0.435, 0.216];
-  }
-}
-
 /** 读 canvas 计算样式里的某个 token（挂载时 canvas 已在 DOM，拿得到当前主题值）。 */
 function resolveToken(
   canvas: HTMLCanvasElement,
@@ -195,7 +176,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(canvas).getPropertyValue(varName).trim();
   if (!raw) return fallbackRgb;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, fallbackRgb);
 }
 
 // ────────────────────────────────────────────────────────────────
@@ -257,10 +238,10 @@ export function EvilEye({
 
       // 火焰主色 / 底色：显式 prop 优先；否则吃 chart token / 透明黑
       const [er, eg, eb] = eyeColor
-        ? cssColorToRgb01(eyeColor)
+        ? cssColorToRgb01(eyeColor, canvas, [1, 0.435, 0.216])
         : resolveToken(canvas, "--color-chart-3", [1, 0.435, 0.216]);
       const [br, bg2, bb] = backgroundColor
-        ? cssColorToRgb01(backgroundColor)
+        ? cssColorToRgb01(backgroundColor, canvas, [1, 0.435, 0.216])
         : [0, 0, 0];
 
       const noiseData = generateNoiseTexture(256);

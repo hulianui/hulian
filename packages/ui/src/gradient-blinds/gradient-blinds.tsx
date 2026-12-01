@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { GradientBlindsProps } from "./gradient-blinds.types";
 
 // 吸取自 React Bits GradientBlinds：OGL 全屏三角 + GLSL 片元 shader 渲染的"渐变百叶窗"
@@ -20,25 +21,6 @@ import type { GradientBlindsProps } from "./gradient-blinds.types";
 const MAX_COLORS = 8;
 const FALLBACK_RGB: [number, number, number] = [1, 0.62, 0.99]; // ≈ 原版 #FF9FFC，颜色解析失败兜底
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r,g,b]（0–1）：离屏 1×1 canvas 作通用解析器，浏览器负责所有颜色空间转换。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return FALLBACK_RGB;
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return FALLBACK_RGB;
-  }
-}
-
 // 默认色站：从 canvas 计算样式读 chart token（主题感知）。raw 为空则退回原版风格双色。
 function resolveDefaultStops(canvas: HTMLCanvasElement): string[] {
   const cs = getComputedStyle(canvas);
@@ -49,7 +31,10 @@ function resolveDefaultStops(canvas: HTMLCanvasElement): string[] {
 }
 
 // 把任意长度色站补齐到 MAX_COLORS（末色复制），返回 RGB 数组 + 有效插值段数。
-function prepStops(stops: string[]): {
+function prepStops(
+  stops: string[],
+  host: Element,
+): {
   arr: [number, number, number][];
   count: number;
 } {
@@ -57,7 +42,7 @@ function prepStops(stops: string[]): {
   if (base.length === 1) base.push(base[0]!);
   while (base.length < MAX_COLORS) base.push(base[base.length - 1]!);
   const arr: [number, number, number][] = [];
-  for (let i = 0; i < MAX_COLORS; i++) arr.push(cssColorToRgb01(base[i]!));
+  for (let i = 0; i < MAX_COLORS; i++) arr.push(cssColorToRgb01(base[i]!, host, FALLBACK_RGB));
   const count = Math.max(2, Math.min(MAX_COLORS, stops.length || 2));
   return { arr, count };
 }
@@ -232,7 +217,7 @@ export function GradientBlinds({
         gradientColors && gradientColors.length
           ? gradientColors
           : resolveDefaultStops(canvas);
-      const { arr, count } = prepStops(stops);
+      const { arr, count } = prepStops(stops, canvas);
 
       const uniforms = {
         iResolution: { value: [gl.drawingBufferWidth, gl.drawingBufferHeight, 1] },

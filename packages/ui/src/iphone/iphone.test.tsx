@@ -56,4 +56,31 @@ describe("IPhone", () => {
     expect(island.className).toContain("left-2");
     expect(island.className).toContain("top-1/2");
   });
+
+  it("statusBar / statusBarTime / statusBarTone / homeIndicator 渲染系统栏并避让灵动岛（#447）", () => {
+    // 默认关闭：不渲染状态栏与 Home Indicator
+    const bare = render(<IPhone>内容</IPhone>);
+    expect(bare.container.querySelector('[data-slot="device-status-bar"]')).toBeNull();
+    expect(bare.container.querySelector('[data-slot="device-home-indicator"]')).toBeNull();
+
+    // 开启状态栏 + Home Indicator + 自定义时间与浅色系统栏
+    const { container } = render(
+      <IPhone statusBar statusBarTime="10:24" statusBarTone="light" homeIndicator>
+        <header>原型顶栏</header>
+      </IPhone>,
+    );
+    const bar = container.querySelector('[data-slot="device-status-bar"]') as HTMLElement;
+    const content = container.querySelector('[data-slot="device-screen-content"]') as HTMLElement;
+    const indicator = container.querySelector('[data-slot="device-home-indicator"]') as HTMLElement;
+    expect(bar).toBeTruthy();
+    expect(bar.style.height).toBe("48px");
+    expect(bar.textContent).toContain("10:24");
+    expect(bar.getAttribute("data-theme")).toBe("light");
+    expect(bar.getAttribute("aria-hidden")).toBe("true");
+    expect(content).toBeTruthy();
+    expect(content.textContent).toContain("原型顶栏");
+    expect(indicator).toBeTruthy();
+    expect(indicator.style.height).toBe("20px");
+    expect(indicator.getAttribute("data-theme")).toBe("light");
+  });
 });

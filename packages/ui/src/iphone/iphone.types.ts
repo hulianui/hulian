@@ -1,5 +1,5 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
-import type { DeviceOrientation } from "../lib/device-metrics";
+import type { DeviceOrientation, DeviceStatusBarTone } from "../lib/device-metrics";
 
 /** 预设机型 → 设备宽度 px（机身比例统一走组件内 aspectRatio，预设仅决定尺寸） */
 export const IPHONE_MODELS = {
@@ -23,4 +23,12 @@ export interface IPhoneProps extends ComponentPropsWithoutRef<"div"> {
   model?: IPhoneModel;
   /** 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中（#437）。@default "portrait" */
   orientation?: DeviceOrientation;
+  /** 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自动从状态栏下方开始布局以避让灵动岛（#447）。@default false */
+  statusBar?: boolean;
+  /** 状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。@default "9:41" */
+  statusBarTime?: string;
+  /** 状态栏与底部指示条配色主题：`"auto"` 跟随当前页面主题，`"light"` / `"dark"` 强制浅色或深色系统栏（#447）。@default "auto" */
+  statusBarTone?: DeviceStatusBarTone;
+  /** 是否在屏幕底部渲染系统 Home Indicator 安全区条（#447）。@default false */
+  homeIndicator?: boolean;
 }

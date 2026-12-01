@@ -30,6 +30,10 @@ import { IPhone, IPHONE_MODELS } from "@hulianui/ui"
 | model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | 预设机型，决定默认宽度。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。 |
+| statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让灵动岛（#447）。 |
+| statusBarTime | `string` | `"9:41"` | 状态栏左侧显示的时间文本（仅 `statusBar={true}` 时生效，#447）。 |
+| statusBarTone | `"auto" \| "light" \| "dark"` | `"auto"` | 状态栏与底部指示条配色主题：`"auto"` 跟随当前页面主题，`"light"` / `"dark"` 强制浅色或深色系统栏（#447）。 |
+| homeIndicator | `boolean` | `false` | 是否在屏幕底部渲染系统 Home Indicator 安全区条（#447）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
 
 ## Slots

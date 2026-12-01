@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { SoftAuroraProps } from "./soft-aurora.types";
 
 // 吸取自 React Bits SoftAurora：基于 3D Perlin 噪声 + cosine 色彩渐变的柔和极光带，
@@ -149,37 +150,13 @@ const FRAG = /* glsl */ `
   }
 `;
 
-// ────────────────────────────────────────────────────────────────
-// 颜色解析：把任意 CSS 颜色串（含 var(--color-…) token / oklch / hex）
-// 解析为 [r,g,b]（0–1）。token 须在 DOM 中就地求值，故用一个临时元素读
-// computedStyle，再喂离屏 canvas 反读 sRGB —— 比手写 oklch→rgb 稳。
-// ────────────────────────────────────────────────────────────────
-function resolveColor(input: string, fallback: [number, number, number]): [number, number, number] {
-  if (typeof document === "undefined") return fallback;
-  try {
-    // 先就地解析 token：放进一个临时元素让浏览器把 var(--color-…) 算成具体颜色
-    let resolved = input;
-    if (input.includes("var(")) {
-      const probe = document.createElement("span");
-      probe.style.color = input;
-      probe.style.display = "none";
-      document.body.appendChild(probe);
-      resolved = getComputedStyle(probe).color || input;
-      probe.remove();
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = 1;
-    canvas.height = 1;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return fallback;
-    ctx.fillStyle = "#000";
-    ctx.fillStyle = resolved; // 非法值会被忽略，保持 #000
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0] / 255, d[1] / 255, d[2] / 255];
-  } catch {
-    return fallback;
-  }
+// 颜色解析：基于已挂载的 canvas 求值（兼容局部 [data-theme="dark"] 容器，#444）。
+function resolveColor(
+  host: Element,
+  input: string,
+  fallback: [number, number, number],
+): [number, number, number] {
+  return cssColorToRgb01(input, host, fallback);
 }
 
 export function SoftAurora({
@@ -248,8 +225,8 @@ export function SoftAurora({
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
 
-    const c1 = resolveColor(color1Ref.current, [0.97, 0.97, 0.97]);
-    const c2 = resolveColor(color2Ref.current, [0.88, 0.0, 1.0]);
+    const c1 = resolveColor(canvas, color1Ref.current, [0.97, 0.97, 0.97]);
+    const c2 = resolveColor(canvas, color2Ref.current, [0.88, 0.0, 1.0]);
 
     const program = new Program(gl, {
       vertex: VERT,
@@ -326,12 +303,12 @@ export function SoftAurora({
 
       // 颜色变化才重新解析（解析含 DOM 操作，避免逐帧做）
       if (color1Ref.current !== lastColor1) {
-        const c = resolveColor(color1Ref.current, [0.97, 0.97, 0.97]);
+        const c = resolveColor(canvas, color1Ref.current, [0.97, 0.97, 0.97]);
         program.uniforms.uColor1.value.set(c[0], c[1], c[2]);
         lastColor1 = color1Ref.current;
       }
       if (color2Ref.current !== lastColor2) {
-        const c = resolveColor(color2Ref.current, [0.88, 0.0, 1.0]);
+        const c = resolveColor(canvas, color2Ref.current, [0.88, 0.0, 1.0]);
         program.uniforms.uColor2.value.set(c[0], c[1], c[2]);
         lastColor2 = color2Ref.current;
       }

@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { ShapeBlurProps, ShapeBlurVariation } from "./shape-blur.types";
 
 // 吸取自 React Bits ShapeBlur：一块全屏 SDF 形状（圆角矩形/圆/圆环/三角），
@@ -155,30 +156,11 @@ const VAR_INDEX: Record<ShapeBlurVariation, number> = {
   triangle: 3,
 };
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）。用离屏 1×1 canvas 2D context 让浏览器解析任意格式。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.92, 0.92, 0.94];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.92, 0.92, 0.94];
-  }
-}
-
 // 从容器计算样式读取 --color-foreground token（挂载时已在 DOM，可拿当前主题值）。
 function resolveForegroundToken(el: HTMLElement): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue("--color-foreground").trim();
   if (!raw) return [0.92, 0.92, 0.94];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, [0.92, 0.92, 0.94]);
 }
 
 /**
@@ -227,7 +209,7 @@ export function ShapeBlur({
       // 形状色：显式 color 优先，否则吃容器的 --color-foreground token
       const host = canvas.parentElement ?? canvas;
       const [r, g, b] = color
-        ? cssColorToRgb01(color)
+        ? cssColorToRgb01(color, host, [0.92, 0.92, 0.94])
         : resolveForegroundToken(host as HTMLElement);
 
       const program = new Program(gl, {

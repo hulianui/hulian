@@ -14,6 +14,37 @@
 
 export type DeviceOrientation = "portrait" | "landscape";
 
+export type DeviceStatusBarTone = "auto" | "light" | "dark";
+
+/**
+ * 手机外壳系统状态栏与底部 Home Indicator 的安全区高度（px，#447）。
+ * 单源定义：IPhone / Android 渲染与 PreviewSandbox 扣除视口高度共用这套数，
+ * 保证开启 statusBar / homeIndicator 时内屏剩余区域与视口比例严丝合缝（零白边）。
+ */
+export const DEVICE_CHROME_HEIGHTS = {
+  iphone: {
+    statusBar: { portrait: 48, landscape: 28 },
+    homeIndicator: { portrait: 20, landscape: 14 },
+  },
+  android: {
+    statusBar: { portrait: 44, landscape: 28 },
+    homeIndicator: { portrait: 20, landscape: 14 },
+  },
+} as const;
+
+export type PhoneDeviceKind = keyof typeof DEVICE_CHROME_HEIGHTS;
+
+export function phoneChromeHeights(
+  kind: PhoneDeviceKind,
+  orientation: DeviceOrientation = "portrait",
+  options?: { statusBar?: boolean; homeIndicator?: boolean },
+): { top: number; bottom: number; total: number } {
+  const entry = DEVICE_CHROME_HEIGHTS[kind];
+  const top = options?.statusBar ? entry.statusBar[orientation] : 0;
+  const bottom = options?.homeIndicator ? entry.homeIndicator[orientation] : 0;
+  return { top, bottom, total: top + bottom };
+}
+
 export interface DeviceMetrics {
   /**
    * 内屏逻辑分辨率（CSS px），同时也是 PreviewSandbox 的视口尺寸。

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { DeviceHomeIndicator, DeviceStatusBar } from "../lib/device-chrome";
 import { DEVICE_METRICS, bodyHeightPx, defaultBodyWidthPx } from "../lib/device-metrics";
 import { IPHONE_MODELS, type IPhoneProps } from "./iphone.types";
 
@@ -12,6 +13,10 @@ export function IPhone({
   width,
   model,
   orientation = "portrait",
+  statusBar = false,
+  statusBarTime = "9:41",
+  statusBarTone = "auto",
+  homeIndicator = false,
   className,
   style,
   ...props
@@ -20,6 +25,12 @@ export function IPhone({
   const resolvedWidth =
     width ?? defaultBodyWidthPx(DEVICE_METRICS.iphone, orientation, portraitWidth);
   const landscape = orientation === "landscape";
+  const hasChrome = statusBar || homeIndicator;
+  const content = imageSrc ? (
+    <img src={imageSrc} alt="" className="block h-full w-full object-cover" />
+  ) : (
+    children
+  );
   return (
     <div
       {...props}
@@ -47,13 +58,26 @@ export function IPhone({
         }
       />
       {/* 屏幕 */}
-      <div className="h-full w-full overflow-hidden rounded-[2.2rem] bg-bg">
-        {imageSrc ? (
-          <img src={imageSrc} alt="" className="block h-full w-full object-cover" />
-        ) : (
-          children
-        )}
-      </div>
+      {hasChrome ? (
+        <div className="flex h-full w-full flex-col overflow-hidden rounded-[2.2rem] bg-bg">
+          {statusBar ? (
+            <DeviceStatusBar
+              kind="iphone"
+              orientation={orientation}
+              time={statusBarTime}
+              tone={statusBarTone}
+            />
+          ) : null}
+          <div data-slot="device-screen-content" className="min-h-0 flex-1 overflow-hidden">
+            {content}
+          </div>
+          {homeIndicator ? (
+            <DeviceHomeIndicator kind="iphone" orientation={orientation} tone={statusBarTone} />
+          ) : null}
+        </div>
+      ) : (
+        <div className="h-full w-full overflow-hidden rounded-[2.2rem] bg-bg">{content}</div>
+      )}
     </div>
   );
 }

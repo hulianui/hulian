@@ -2,6 +2,7 @@
 import type { HTMLAttributes } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { LineWavesProps } from "./line-waves.types";
 
 // 吸取自 React Bits LineWaves：全屏三角 + 片元 shader，gl_FragCoord 归一化后经
@@ -143,25 +144,6 @@ void main() {
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1）：离屏 1×1 canvas 解析任意 CSS 颜色（hex/oklch/rgb/var 计算值）。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从元素计算样式读取某个 chart token（挂载时已在 DOM，可拿当前主题色）。
 function resolveToken(
   el: HTMLElement,
@@ -170,7 +152,7 @@ function resolveToken(
 ): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue(token).trim();
   if (!raw) return fallback;
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, fallback);
 }
 
 /**
@@ -225,13 +207,13 @@ export function LineWaves({
 
       // 解析三通道色：显式 prop 优先，否则读 chart token（明暗自适应）。
       const c1 = color1
-        ? cssColorToRgb01(color1)
+        ? cssColorToRgb01(color1, canvas)
         : resolveToken(canvas, "--color-chart-1", [1, 1, 1]);
       const c2 = color2
-        ? cssColorToRgb01(color2)
+        ? cssColorToRgb01(color2, canvas)
         : resolveToken(canvas, "--color-chart-2", [1, 1, 1]);
       const c3 = color3
-        ? cssColorToRgb01(color3)
+        ? cssColorToRgb01(color3, canvas)
         : resolveToken(canvas, "--color-chart-4", [1, 1, 1]);
 
       const rotationRad = (rotation * Math.PI) / 180;

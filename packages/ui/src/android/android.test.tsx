@@ -56,4 +56,28 @@ describe("Android", () => {
     expect(punchHole.className).toContain("left-2");
     expect(punchHole.className).toContain("top-1/2");
   });
+
+  it("statusBar / statusBarTime / statusBarTone / homeIndicator 渲染系统栏并避让打孔摄像头（#447）", () => {
+    const bare = render(<Android>内容</Android>);
+    expect(bare.container.querySelector('[data-slot="device-status-bar"]')).toBeNull();
+    expect(bare.container.querySelector('[data-slot="device-home-indicator"]')).toBeNull();
+
+    const { container } = render(
+      <Android statusBar statusBarTime="14:30" statusBarTone="dark" homeIndicator>
+        <header>安卓顶栏</header>
+      </Android>,
+    );
+    const bar = container.querySelector('[data-slot="device-status-bar"]') as HTMLElement;
+    const content = container.querySelector('[data-slot="device-screen-content"]') as HTMLElement;
+    const indicator = container.querySelector('[data-slot="device-home-indicator"]') as HTMLElement;
+    expect(bar).toBeTruthy();
+    expect(bar.style.height).toBe("44px");
+    expect(bar.textContent).toContain("14:30");
+    expect(bar.getAttribute("data-theme")).toBe("dark");
+    expect(content).toBeTruthy();
+    expect(content.textContent).toContain("安卓顶栏");
+    expect(indicator).toBeTruthy();
+    expect(indicator.style.height).toBe("20px");
+    expect(indicator.getAttribute("data-theme")).toBe("dark");
+  });
 });

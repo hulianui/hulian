@@ -51,6 +51,10 @@ import {
 | device | "desktop" ｜ "iphone" ｜ "android" ｜ "tablet" ｜ "watch" ｜ { width, height } | "desktop" | 预览视口（预览内 `window.innerWidth` 与媒体查询看到的就是它） |
 | orientation | "portrait" ｜ "landscape" | "portrait" | 设备横竖屏方向（#437）：对 `iphone` / `android` / `tablet` 生效，`"landscape"` 时交换视口宽高并透传给对应设备外壳 |
 | showDeviceFrame | boolean | false | 是否套设备外框（移动端/平板套对应机型外框；桌面视口配合 `desktopFrame` 套桌面外壳） |
+| statusBar | boolean | false | 手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在顶部渲染系统状态栏，并同步从视口高度扣除状态栏安全区以避让灵动岛/打孔（#447） |
+| statusBarTime | string | "9:41" | 手机系统状态栏时间文案（透传给 `IPhone` / `Android`，#447） |
+| statusBarTone | "auto" ｜ "light" ｜ "dark" | "auto" | 手机系统状态栏与 Home Indicator 配色主题（#447） |
+| homeIndicator | boolean | false | 手机外框（`iphone` / `android` 且 `showDeviceFrame={true}`）是否在底部渲染 Home Indicator 安全区条，并同步从视口高度扣除指示条高度（#447） |
 | desktopFrame | "safari" ｜ "chrome" ｜ "window" ｜ "none" | "none" | `device="desktop"` 或自由尺寸在 `showDeviceFrame={true}` 时套用的桌面外壳（#436）：复用库内 [Safari](../safari/safari.md) / [Chrome](../chrome/chrome.md) / [WindowFrame](../window-frame/window-frame.md) 并统一参与 `frameScale` 自适应缩放 |
 | frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
 | frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |

@@ -2,6 +2,7 @@
 import type { CSSProperties } from "react";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { LightRaysOrigin, LightRaysProps } from "./light-rays.types";
 
 // 吸取自 React Bits LightRays：自某一原点（八向：四角/四边）放射的体积光束，
@@ -139,28 +140,9 @@ function getAnchorAndDir(
   }
 }
 
-// 任意 CSS 颜色 → [r, g, b]（0–1），用离屏 1×1 canvas 让浏览器负责全格式色彩空间转换。
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 1, 1];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 1, 1];
-  }
-}
-
 // 从已挂载元素的计算样式读取 chart-1 token（随当前主题）。
 function resolveChartToken(el: HTMLElement): [number, number, number] {
-  const raw = getComputedStyle(el).getPropertyValue("--color-chart-1").trim();
-  if (!raw) return [1, 1, 1];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01("var(--color-chart-1)", el);
 }
 
 /**
@@ -208,7 +190,7 @@ export function LightRays({
       const gl = renderer.gl;
 
       const rgb = raysColor
-        ? cssColorToRgb01(raysColor)
+        ? cssColorToRgb01(raysColor, canvas)
         : resolveChartToken(canvas);
 
       const uniforms = {

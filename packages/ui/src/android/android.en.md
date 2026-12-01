@@ -30,6 +30,10 @@ Extends `ComponentPropsWithoutRef<"div">`. `ANDROID_MODELS` exports the model-to
 | model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | - (`"pixel-9-pro"` in the showcase) | Optional model used to resolve the width; the component itself has no model default |
 | width | `number` | Model width, or `280` without a model | Device width in pixels; an explicit value takes precedence over `model`. In landscape, defaults to the 90-degree rotated portrait width. |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | Device orientation; `landscape` swaps inner screen dimensions and moves the punch-hole camera to the left edge center (#437). |
+| statusBar | `boolean` | `false` | Renders a top system status bar (time, signal, Wi-Fi, battery) and shifts content below it so the punch-hole camera never overlaps page headers (#447). |
+| statusBarTime | `string` | `"9:41"` | Clock text shown on the left side of the status bar when `statusBar` is enabled (#447). |
+| statusBarTone | `"auto" \| "light" \| "dark"` | `"auto"` | Color scheme for the status bar and home indicator: `"auto"` follows the host theme, while `"light"` / `"dark"` forces a light or dark system bar (#447). |
+| homeIndicator | `boolean` | `false` | Renders a bottom system gesture home indicator safe-area strip (#447). |
 | imageSrc | `string` | - | Screen image URL; takes precedence over `children` |
 
 ## Slots

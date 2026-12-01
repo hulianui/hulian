@@ -367,6 +367,44 @@ describe("PreviewSandbox · 设备外框", () => {
     const framelessStage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
     expect(framelessStage.style.transform).toBe("translate(-50%, -50%) scale(0.75)");
   });
+
+  it("showDeviceFrame + statusBar / homeIndicator 透传给手机外壳并同步扣除视口高度（#447）", async () => {
+    const { container, rerender } = render(
+      <PreviewSandbox
+        code={HTML}
+        device="iphone"
+        showDeviceFrame
+        statusBar
+        statusBarTime="09:30"
+        statusBarTone="light"
+        homeIndicator
+      />,
+    );
+    await settle();
+    const bar = container.querySelector('[data-slot="device-status-bar"]') as HTMLElement;
+    const indicator = container.querySelector('[data-slot="device-home-indicator"]') as HTMLElement;
+    const stage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(bar).toBeTruthy();
+    expect(bar.textContent).toContain("09:30");
+    expect(bar.getAttribute("data-theme")).toBe("light");
+    expect(indicator).toBeTruthy();
+    // 844 - 48 (statusBar) - 20 (homeIndicator) = 776px，确保与 IPhone 剩余内容区 1:1 对齐
+    expect(stage.style.width).toBe("390px");
+    expect(stage.style.height).toBe("776px");
+
+    // 切到 android 同样生效：915 - 44 = 871px
+    rerender(<PreviewSandbox code={HTML} device="android" showDeviceFrame statusBar />);
+    await settle();
+    const androidStage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(androidStage.style.width).toBe("412px");
+    expect(androidStage.style.height).toBe("871px");
+
+    // 关闭设备外框时不扣视口高度
+    rerender(<PreviewSandbox code={HTML} device="iphone" showDeviceFrame={false} statusBar />);
+    await settle();
+    const framelessStage = container.querySelector('[data-slot="preview-sandbox-stage"]') as HTMLElement;
+    expect(framelessStage.style.height).toBe("844px");
+  });
 });
 
 describe("PreviewSandbox · src 模式与 apiRef（#435）", () => {

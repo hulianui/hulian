@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "motion/react";
 import { cn } from "../lib/cn";
+import { cssColorToRgb255 } from "../lib/css-color";
 import type { SplashCursorProps } from "./splash-cursor.types";
 
 // 吸取自 React Bits SplashCursor：指针在画面上拖动时不断溅射出彩色"染料"色斑，
@@ -43,24 +44,6 @@ function hsvToRgb(h: number): [number, number, number] {
       return [f, 0, 1];
     default:
       return [1, 0, q];
-  }
-}
-
-// 解析任意 CSS 颜色 → [r,g,b]（0..255）。用离屏 1×1 2D context 让浏览器负责所有
-// 颜色空间换算（hex/oklch/var 计算值皆可）。失败兜底接近 chart-1 的中性蓝。
-function cssColorToRgb255(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [99, 102, 241];
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]!, d[1]!, d[2]!];
-  } catch {
-    return [99, 102, 241];
   }
 }
 
@@ -117,7 +100,11 @@ export function SplashCursor({
     const MAX_BLOBS = 600;
 
     // 固定色（非彩虹）按 color prop 记忆化解析，prop 变了才重算；彩虹模式逐次生成。
-    let fixedRgb = cssColorToRgb255(cfg.current.color ?? readChartToken(canvas));
+    let fixedRgb = cssColorToRgb255(
+      cfg.current.color ?? readChartToken(canvas),
+      canvas,
+      [99, 102, 241],
+    );
     let fixedKey = cfg.current.color ?? "__token__";
     let hue = Math.random();
 
@@ -146,7 +133,11 @@ export function SplashCursor({
       const key = cfg.current.color ?? "__token__";
       if (key !== fixedKey) {
         fixedKey = key;
-        fixedRgb = cssColorToRgb255(cfg.current.color ?? readChartToken(canvas));
+        fixedRgb = cssColorToRgb255(
+          cfg.current.color ?? readChartToken(canvas),
+          canvas,
+          [99, 102, 241],
+        );
       }
       return fixedRgb;
     };

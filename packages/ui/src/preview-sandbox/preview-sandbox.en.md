@@ -51,6 +51,10 @@ import {
 | device | "desktop" \| "iphone" \| "android" \| "tablet" \| "watch" \| { width, height } | "desktop" | Preview viewport; this is what `window.innerWidth` and media queries see inside the preview |
 | orientation | "portrait" \| "landscape" | "portrait" | Device orientation (#437). Applies to `iphone`, `android`, and `tablet`; `"landscape"` swaps viewport width/height and forwards to the device frame |
 | showDeviceFrame | boolean | false | Wrap in a device body (phone/tablet/watch presets) or a desktop shell when paired with `desktopFrame` |
+| statusBar | boolean | false | For `iphone` and `android` device frames (`showDeviceFrame={true}`), renders the top system status bar and deducts its safe-area height from the viewport so the Dynamic Island or punch-hole never overlaps headers (#447) |
+| statusBarTime | string | "9:41" | Clock text forwarded to the `IPhone` / `Android` status bar (#447) |
+| statusBarTone | "auto" \| "light" \| "dark" | "auto" | Color scheme forwarded to the phone status bar and home indicator (#447) |
+| homeIndicator | boolean | false | For `iphone` and `android` device frames (`showDeviceFrame={true}`), renders the bottom home indicator strip and deducts its height from the viewport (#447) |
 | desktopFrame | "safari" \| "chrome" \| "window" \| "none" | "none" | Desktop shell rendered for `device="desktop"` or custom sizes when `showDeviceFrame={true}` (#436): wraps the viewport in [Safari](../safari/safari.md), [Chrome](../chrome/chrome.md), or [WindowFrame](../window-frame/window-frame.md) with unified `frameScale` fitting |
 | frameUrl | string | - | Address-bar URL for `safari` / `chrome` desktop shells; defaults to `src` in URL mode when omitted |
 | frameTitle | ReactNode | - | Desktop shell title: forwarded to `WindowFrame.title` or `Chrome` tab title (when string) |

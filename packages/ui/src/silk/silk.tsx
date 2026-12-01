@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { SilkProps } from "./silk.types";
 
 // ---------------------------------------------------------------------------
@@ -78,30 +79,6 @@ void main() {
 `.trim();
 
 // ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（各值范围 0–1）
-//
-// 策略：用一个离屏 1×1 canvas 的 2D context 作为颜色解析器。
-// 将任意 CSS 颜色（hex / oklch / rgb / color() / CSS 变量计算后的值）赋给
-// fillStyle，再通过 getImageData 读出实际 sRGB 字节值，安全转为 0..1 浮点。
-// 这是最稳妥的全格式 CSS 颜色解析方案，浏览器负责所有颜色空间转换。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [0.48, 0.46, 0.5]; // 兜底：接近原版 #7B7481
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [0.48, 0.46, 0.5];
-  }
-}
-
-// ---------------------------------------------------------------------------
 // 从 canvas 元素的计算样式中读取 CSS 变量颜色
 // 挂载时 canvas 已在 DOM 中，getComputedStyle 可拿到当前主题下的 token 值。
 // ---------------------------------------------------------------------------
@@ -110,7 +87,7 @@ function resolveChartToken(canvas: HTMLCanvasElement): [number, number, number] 
     .getPropertyValue("--color-chart-1")
     .trim();
   if (!raw) return [0.48, 0.46, 0.5];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, canvas, [0.48, 0.46, 0.5]);
 }
 
 // ---------------------------------------------------------------------------
@@ -151,7 +128,7 @@ export function Silk({
       const gl = renderer.gl;
 
       // 解析主色：显式 color prop 优先；否则读 canvas 计算样式里的 chart-1 token
-      const [r, g, b] = color ? cssColorToRgb01(color) : resolveChartToken(canvas);
+      const [r, g, b] = color ? cssColorToRgb01(color, canvas, [0.48, 0.46, 0.5]) : resolveChartToken(canvas);
 
       const program = new Program(gl, {
         vertex: VERT,

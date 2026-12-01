@@ -1,6 +1,7 @@
 "use client";
 import { useGlCanvas } from "../lib/use-gl-canvas";
 import { cn } from "../lib/cn";
+import { cssColorToRgb01 } from "../lib/css-color";
 import type { LaserFlowProps } from "./laser-flow.types";
 
 // 吸取自 React Bits LaserFlow：自顶向下倾泻的体积光束 —— 一束高亮激光带 +
@@ -259,30 +260,11 @@ void main(){
 }
 `.trim();
 
-// ---------------------------------------------------------------------------
-// CSS 颜色 → [r, g, b]（0–1），离屏 2D canvas 解析任意 CSS 颜色（hex/oklch/rgb/…）。
-// ---------------------------------------------------------------------------
-function cssColorToRgb01(css: string): [number, number, number] {
-  try {
-    const off = document.createElement("canvas");
-    off.width = 1;
-    off.height = 1;
-    const ctx = off.getContext("2d");
-    if (!ctx) return [1, 0.47, 0.78]; // 兜底：接近原版 #FF79C6
-    ctx.fillStyle = css;
-    ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
-  } catch {
-    return [1, 0.47, 0.78];
-  }
-}
-
 // 从已挂载的容器元素计算样式中读取 chart token（当前主题下解析）。
 function resolveChartToken(el: HTMLElement): [number, number, number] {
   const raw = getComputedStyle(el).getPropertyValue("--color-chart-1").trim();
   if (!raw) return [1, 0.47, 0.78];
-  return cssColorToRgb01(raw);
+  return cssColorToRgb01(raw, el, [1, 0.47, 0.78]);
 }
 
 /**
@@ -340,7 +322,7 @@ export function LaserFlow({
       // 解析主色：显式 color prop 优先；否则读容器计算样式里的 chart-1 token
       const host = (canvas.parentElement as HTMLElement | null) ?? canvas;
       const [r, gg, bb] = color
-        ? cssColorToRgb01(color)
+        ? cssColorToRgb01(color, host, [1, 0.47, 0.78])
         : resolveChartToken(host);
 
       // 鼠标牵引：指针在容器内的位置（设备像素，y 翻转，与原版 iMouse 约定一致）。

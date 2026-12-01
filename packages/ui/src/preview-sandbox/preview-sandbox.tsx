@@ -21,7 +21,7 @@ import { Tablet } from "../tablet";
 import { Watch } from "../watch";
 import { WindowFrame } from "../window-frame";
 import { cn } from "../lib/cn";
-import type { DeviceOrientation } from "../lib/device-metrics";
+import type { DeviceOrientation, DeviceStatusBarTone } from "../lib/device-metrics";
 import { warnOnce } from "../lib/warn-once";
 import { useComponentLocale } from "../config/locale-context";
 import {
@@ -98,7 +98,15 @@ class PreviewErrorBoundary extends Component<BoundaryProps, { failed: boolean }>
  */
 const FRAMES: Record<
   PreviewSandboxFrameKind,
-  ComponentType<{ width?: number; orientation?: DeviceOrientation; children: ReactNode }>
+  ComponentType<{
+    width?: number;
+    orientation?: DeviceOrientation;
+    statusBar?: boolean;
+    statusBarTime?: string;
+    statusBarTone?: DeviceStatusBarTone;
+    homeIndicator?: boolean;
+    children: ReactNode;
+  }>
 > = {
   iphone: IPhone,
   android: Android,
@@ -113,6 +121,10 @@ export function PreviewSandbox({
   device = "desktop",
   orientation = "portrait",
   showDeviceFrame = false,
+  statusBar = false,
+  statusBarTime,
+  statusBarTone,
+  homeIndicator = false,
   desktopFrame = "none",
   frameUrl,
   frameTitle,
@@ -161,11 +173,17 @@ export function PreviewSandbox({
   const hasSrc = typeof src === "string" && src.length > 0;
   const mode: "code" | "src" | "children" = hasCode ? "code" : hasSrc ? "src" : "children";
   const isIframe = mode !== "children";
-  const viewport = resolveViewport(device, orientation);
   const frameKind = resolveFrameKind(device);
   const mobileFramed = showDeviceFrame && frameKind !== null;
   const desktopFramed = showDeviceFrame && frameKind === null && desktopFrame !== "none";
   const framed = mobileFramed || desktopFramed;
+  const phoneChromeActive =
+    mobileFramed && (frameKind === "iphone" || frameKind === "android");
+  const viewport = resolveViewport(
+    device,
+    orientation,
+    phoneChromeActive ? { statusBar, homeIndicator } : undefined,
+  );
 
   if (hasCode && hasSrc) {
     warnOnce(
@@ -262,7 +280,17 @@ export function PreviewSandbox({
       if (el) ro.observe(el);
     }
     return () => ro.disconnect();
-  }, [viewport.width, viewport.height, scale, framed, desktopFrame, orientation, frameWidth]);
+  }, [
+    viewport.width,
+    viewport.height,
+    scale,
+    framed,
+    desktopFrame,
+    orientation,
+    frameWidth,
+    statusBar,
+    homeIndicator,
+  ]);
 
   // iframe 内容变了（改 code / 改 src / 点重试）→ 回到加载中。设备与方向切换不在依赖里，不重载。
   useEffect(() => {
@@ -437,6 +465,9 @@ export function PreviewSandbox({
           <Frame
             width={resolvedMobileFrameWidth}
             {...(frameKind !== "watch" ? { orientation } : undefined)}
+            {...(phoneChromeActive
+              ? { statusBar, statusBarTime, statusBarTone, homeIndicator }
+              : undefined)}
           >
             {screen}
           </Frame>

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { cn } from "../lib/cn";
+import { DeviceHomeIndicator, DeviceStatusBar } from "../lib/device-chrome";
 import { DEVICE_METRICS, bodyHeightPx, defaultBodyWidthPx } from "../lib/device-metrics";
 import { ANDROID_MODELS, type AndroidProps } from "./android.types";
 
@@ -12,6 +13,10 @@ export function Android({
   width,
   model,
   orientation = "portrait",
+  statusBar = false,
+  statusBarTime = "9:41",
+  statusBarTone = "auto",
+  homeIndicator = false,
   className,
   style,
   ...props
@@ -20,6 +25,12 @@ export function Android({
   const resolvedWidth =
     width ?? defaultBodyWidthPx(DEVICE_METRICS.android, orientation, portraitWidth);
   const landscape = orientation === "landscape";
+  const hasChrome = statusBar || homeIndicator;
+  const content = imageSrc ? (
+    <img src={imageSrc} alt="" className="block h-full w-full object-cover" />
+  ) : (
+    children
+  );
   return (
     <div
       {...props}
@@ -39,12 +50,30 @@ export function Android({
       )}
     >
       {/* 屏幕 */}
-      <div className="relative h-full w-full overflow-hidden rounded-[1.4rem] bg-bg">
-        {imageSrc ? (
-          <img src={imageSrc} alt="" className="block h-full w-full object-cover" />
-        ) : (
-          children
+      <div
+        className={cn(
+          "relative h-full w-full overflow-hidden rounded-[1.4rem] bg-bg",
+          hasChrome && "flex flex-col",
         )}
+      >
+        {statusBar ? (
+          <DeviceStatusBar
+            kind="android"
+            orientation={orientation}
+            time={statusBarTime}
+            tone={statusBarTone}
+          />
+        ) : null}
+        {hasChrome ? (
+          <div data-slot="device-screen-content" className="min-h-0 flex-1 overflow-hidden">
+            {content}
+          </div>
+        ) : (
+          content
+        )}
+        {homeIndicator ? (
+          <DeviceHomeIndicator kind="android" orientation={orientation} tone={statusBarTone} />
+        ) : null}
         {/* 打孔摄像头：竖屏顶部居中，横屏左侧居中 */}
         <div
           className={
