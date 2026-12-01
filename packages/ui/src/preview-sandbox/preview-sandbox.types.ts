@@ -102,7 +102,11 @@ export interface PreviewSandboxProps
   frameTitle?: ReactNode;
   /** 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`）。 */
   frameHeaderExtra?: ReactNode;
-  /** 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度。 */
+  /**
+   * 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；
+   * 移动端/平板/手表外框不传时默认取 1:1 逻辑屏宽 + 双侧边框（如 iphone 410 / android 428 / tablet 862），
+   * 容器装不下时由 `frameScale` 自动等比缩小（#441）。
+   */
   frameWidth?: number;
   /**
    * 无设备外框模式下（`showDeviceFrame={false}` 或未命中外框）抬高视口本体：
@@ -113,7 +117,12 @@ export interface PreviewSandboxProps
   elevated?: boolean;
   /** 内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439）。 */
   stageClassName?: string;
-  /** 内容缩放：`"fit"` 等比缩到装得下（**不放大**），或直接给定倍数。@default "fit" */
+  /**
+   * 缩放模式：`"fit"` 等比缩到装得下（**不放大**），或直接给定倍数。
+   * 开启 `showDeviceFrame` 且命中设备/桌面外框时，数值缩放作用于整机外框（`frameScale`），
+   * 内屏 `contentScale` 恒按 `"fit"` 严丝合缝铺满屏幕不留边（#441）。
+   * @default "fit"
+   */
   scale?: "fit" | number;
   /** iframe 的 `sandbox` 属性。@default "allow-scripts" */
   sandbox?: string;

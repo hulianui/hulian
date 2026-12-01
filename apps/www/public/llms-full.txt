@@ -717,10 +717,10 @@ import {
 | frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
 | frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |
 | frameHeaderExtra | ReactNode | - | 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`） |
-| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度 |
+| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；移动端/平板/手表外框不传时默认取 1:1 逻辑屏宽 + 双侧边框（如 iphone 410 / android 428 / tablet 862），空间不足时由 `frameScale` 自动等比缩小（#441） |
 | elevated | boolean | false | 无设备框模式下给内部视口舞台矩形附加圆角、描边、底色与悬浮阴影（`rounded-2xl border border-border bg-surface shadow-2xl`），套用设备外框或桌面外壳时自动静默（#439） |
 | stageClassName | string | - | 内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439） |
-| scale | "fit" \| number | "fit" | 内容缩放。`fit` 等比缩到装得下且**不放大**；给数字则原样使用 |
+| scale | "fit" \| number | "fit" | 缩放模式。`fit` 等比缩到装得下且**不放大**；给数字则原样使用。开启 `showDeviceFrame` 且命中设备/桌面外框时，数值缩放作用于整机外框（`frameScale`），内屏保持 `"fit"` 严丝合缝铺满不留边（#441） |
 | sandbox | string | "allow-scripts" | iframe 的 `sandbox` 属性（默认不给 `allow-same-origin`，取舍见「禁忌 / 坑」） |
 | allow | string | - | iframe 的 Permissions Policy `allow` 属性（如 `"clipboard-write; fullscreen"`，#435） |
 | referrerPolicy | HTMLAttributeReferrerPolicy | "no-referrer" | iframe 的 `referrerPolicy` 属性（#435） |
@@ -11262,6 +11262,12 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 |------|------|------|------|
 | data* | `ChartDatum[]` | - | 扁平数据点 `{ name, value, color? }` |
 | donut | `boolean` | `false` | **PieChart**：环形图（中心挖空） |
+| innerRadius | `number \| string` | `donut ? "55%" : 0` | **PieChart 专属**：内半径（像素或百分比字符串如 `"75%"`），用于控制细环内径，显式传值优先于 `donut` 默认值（#442） |
+| outerRadius | `number \| string` | `"80%"` | **PieChart 专属**：外半径（像素或百分比字符串，#442） |
+| startAngle | `number` | `0` | **PieChart 专属**：起始角度（度，0° 为 3 点钟方向、逆时针为正）；传 `90` 搭配 `endAngle={-270}` 即可从 12 点钟方向顺时针绘制（#442） |
+| endAngle | `number` | `360` | **PieChart 专属**：结束角度（度，#442） |
+| paddingAngle | `number` | `donut ? 2 : 0` | **PieChart 专属**：扇区之间的间隔角度（度）；传 `0` 消除环形扇区缝隙（#442） |
+| strokeWidth | `number` | `2` | **PieChart 专属**：扇区描边宽度（px）；传 `0` 去掉扇区描边白缝（#442） |
 | height | `number` | `280` | 高度 |
 | legend | `boolean \| "top" \| "bottom"` | `true` | 图例（色点 + `data[].name`），语义同上但**默认开**（这两件历来自带图例）。传 `false` 关掉——自绘图例时必须关，否则两份图例并排 |
 | legendScroll | `boolean` | `false` | 同上：图例恒为单行 + 横向滚动 |

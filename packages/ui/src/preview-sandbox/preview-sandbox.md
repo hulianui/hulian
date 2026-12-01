@@ -55,10 +55,10 @@ import {
 | frameUrl | string | - | 桌面外壳（`safari` / `chrome`）地址栏 URL；`src` 模式未显式传入时默认回退显示 `src` |
 | frameTitle | ReactNode | - | 桌面外壳标题：`window` 传给 `WindowFrame.title`，`chrome` 传给标签页标题（字符串） |
 | frameHeaderExtra | ReactNode | - | 桌面外壳顶栏右侧附加槽（`safari` / `chrome` 对应 `headerExtra`，`window` 对应 `toolbar`） |
-| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度 |
+| frameWidth | number | - | 设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；移动端/平板/手表外框不传时默认取 1:1 逻辑屏宽 + 双侧边框（如 iphone 410 / android 428 / tablet 862），空间不足时由 `frameScale` 自动等比缩小（#441） |
 | elevated | boolean | false | 无设备框模式下给内部视口舞台矩形附加圆角、描边、底色与悬浮阴影（`rounded-2xl border border-border bg-surface shadow-2xl`），套用设备外框或桌面外壳时自动静默（#439） |
 | stageClassName | string | - | 内部视口舞台容器（缩放后的 `viewport.width × viewport.height` 矩形）的自定义类名（#439） |
-| scale | "fit" ｜ number | "fit" | 内容缩放。`fit` 等比缩到装得下且**不放大**；给数字则原样使用 |
+| scale | "fit" ｜ number | "fit" | 缩放模式。`fit` 等比缩到装得下且**不放大**；给数字则原样使用。开启 `showDeviceFrame` 且命中设备/桌面外框时，数值缩放作用于整机外框（`frameScale`），内屏保持 `"fit"` 严丝合缝铺满不留边（#441） |
 | sandbox | string | "allow-scripts" | iframe 的 `sandbox` 属性（默认不给 `allow-same-origin`，取舍见「禁忌 / 坑」） |
 | allow | string | - | iframe 的 Permissions Policy `allow` 属性（如 `"clipboard-write; fullscreen"`，#435） |
 | referrerPolicy | HTMLAttributeReferrerPolicy | "no-referrer" | iframe 的 `referrerPolicy` 属性（#435） |

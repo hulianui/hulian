@@ -34,6 +34,7 @@ import {
 } from "./preview-sandbox-bridge";
 import {
   computePreviewScale,
+  resolveDefaultFrameWidth,
   resolveFrameKind,
   resolveViewport,
 } from "./preview-sandbox-geometry";
@@ -233,13 +234,15 @@ export function PreviewSandbox({
             outerH: screen.offsetHeight,
             viewportW: viewport.width,
             viewportH: viewport.height,
-            scale,
+            // 套用外框时内屏恒按 "fit" 严丝合缝铺满，数值型 scale 交给整机 frameScale（#441）。
+            scale: framed ? "fit" : scale,
           }),
         );
       }
       const root = rootRef.current;
       const frame = frameRef.current;
-      // 外框模式再补一层：机身是固定尺寸的，容器装不下时整机等比缩小，而不是被裁掉半台手机。
+      // 外框模式再补一层：机身是固定尺寸的，fit 模式下容器装不下时整机等比缩小；
+      // 传入数值型 scale 时直接缩放整机（壳 + 屏同步缩放，不在屏内缩水留白，#441）。
       setFrameScale(
         root && frame
           ? computePreviewScale({
@@ -247,7 +250,7 @@ export function PreviewSandbox({
               outerH: root.offsetHeight,
               viewportW: frame.offsetWidth,
               viewportH: frame.offsetHeight,
-              scale: "fit",
+              scale,
             })
           : 1,
       );
@@ -387,6 +390,8 @@ export function PreviewSandbox({
   );
 
   const Frame = frameKind ? FRAMES[frameKind] : null;
+  const resolvedMobileFrameWidth =
+    frameKind ? (frameWidth ?? resolveDefaultFrameWidth(frameKind, orientation)) : undefined;
   const resolvedDesktopUrl = frameUrl ?? (mode === "src" ? src : undefined);
   const desktopScreenW = frameWidth ?? viewport.width;
   const desktopScreenH =
@@ -430,7 +435,7 @@ export function PreviewSandbox({
           style={{ transform: `scale(${frameScale})` }}
         >
           <Frame
-            width={frameWidth}
+            width={resolvedMobileFrameWidth}
             {...(frameKind !== "watch" ? { orientation } : undefined)}
           >
             {screen}

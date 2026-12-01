@@ -54,6 +54,12 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 |------|------|------|------|
 | data* | `ChartDatum[]` | - | Flat `{ name, value, color? }` data. |
 | donut | `boolean` | `false` | Creates a center hole in PieChart. |
+| innerRadius | `number \| string` | `donut ? "55%" : 0` | **PieChart only**: inner radius (pixels or percentage string such as `"75%"`) for fine ring thickness control; overrides the `donut` default when provided (#442). |
+| outerRadius | `number \| string` | `"80%"` | **PieChart only**: outer radius (pixels or percentage string, #442). |
+| startAngle | `number` | `0` | **PieChart only**: start angle in degrees (0 is 3 o'clock, positive counter-clockwise); pass `90` with `endAngle={-270}` to draw clockwise from 12 o'clock (#442). |
+| endAngle | `number` | `360` | **PieChart only**: end angle in degrees (#442). |
+| paddingAngle | `number` | `donut ? 2 : 0` | **PieChart only**: angular gap between sectors in degrees; pass `0` to eliminate sector gaps (#442). |
+| strokeWidth | `number` | `2` | **PieChart only**: sector stroke width in px; pass `0` to remove white stroke seams (#442). |
 | height | `number` | `280` | Chart height. |
 | legend | `boolean \| "top" \| "bottom"` | `true` | Legend built from `data[].name`, same semantics as above but **on by default** because these two have always shipped a legend. Pass `false` to turn it off, which is required before drawing your own; otherwise two legends render side by side. |
 | legendScroll | `boolean` | `false` | Same as above: keeps the legend on a single horizontally scrollable row. |

@@ -3269,7 +3269,7 @@
           "kind": "number",
           "type": "number",
           "default": null,
-          "description": "设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；不传用对应外框组件的默认宽度"
+          "description": "设备外框机身宽度 px（桌面外壳模式下决定内容区宽度）；移动端/平板/手表外框不传时默认取 1:1 逻辑屏宽 + 双侧边框（如 iphone 410 / android 428 / tablet 862），空间不足时由 `frameScale` 自动等比缩小（#441）"
         },
         {
           "name": "elevated",
@@ -3297,7 +3297,7 @@
           ],
           "valueType": "string",
           "default": "\"fit\"",
-          "description": "内容缩放。`fit` 等比缩到装得下且**不放大**；给数字则原样使用"
+          "description": "缩放模式。`fit` 等比缩到装得下且**不放大**；给数字则原样使用。开启 `showDeviceFrame` 且命中设备/桌面外框时，数值缩放作用于整机外框（`frameScale`），内屏保持 `\"fit\"` 严丝合缝铺满不留边（#441）"
         },
         {
           "name": "sandbox",
@@ -19052,6 +19052,60 @@
           "type": "boolean",
           "default": "false",
           "description": "**PieChart**：环形图（中心挖空）"
+        },
+        {
+          "name": "innerRadius",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "other",
+          "type": "number | string",
+          "default": "donut ? \"55%\" : 0",
+          "description": "**PieChart 专属**：内半径（像素或百分比字符串如 `\"75%\"`），用于控制细环内径，显式传值优先于 `donut` 默认值（#442）"
+        },
+        {
+          "name": "outerRadius",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "other",
+          "type": "number | string",
+          "default": "\"80%\"",
+          "description": "**PieChart 专属**：外半径（像素或百分比字符串，#442）"
+        },
+        {
+          "name": "startAngle",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "**PieChart 专属**：起始角度（度，0° 为 3 点钟方向、逆时针为正）；传 `90` 搭配 `endAngle={-270}` 即可从 12 点钟方向顺时针绘制（#442）"
+        },
+        {
+          "name": "endAngle",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "360",
+          "description": "**PieChart 专属**：结束角度（度，#442）"
+        },
+        {
+          "name": "paddingAngle",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "donut ? 2 : 0",
+          "description": "**PieChart 专属**：扇区之间的间隔角度（度）；传 `0` 消除环形扇区缝隙（#442）"
+        },
+        {
+          "name": "strokeWidth",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "2",
+          "description": "**PieChart 专属**：扇区描边宽度（px）；传 `0` 去掉扇区描边白缝（#442）"
         },
         {
           "name": "height",

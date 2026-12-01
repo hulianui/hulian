@@ -54,6 +54,12 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 |------|------|------|------|
 | data* | `ChartDatum[]` | - | 扁平数据点 `{ name, value, color? }` |
 | donut | `boolean` | `false` | **PieChart**：环形图（中心挖空） |
+| innerRadius | `number \| string` | `donut ? "55%" : 0` | **PieChart 专属**：内半径（像素或百分比字符串如 `"75%"`），用于控制细环内径，显式传值优先于 `donut` 默认值（#442） |
+| outerRadius | `number \| string` | `"80%"` | **PieChart 专属**：外半径（像素或百分比字符串，#442） |
+| startAngle | `number` | `0` | **PieChart 专属**：起始角度（度，0° 为 3 点钟方向、逆时针为正）；传 `90` 搭配 `endAngle={-270}` 即可从 12 点钟方向顺时针绘制（#442） |
+| endAngle | `number` | `360` | **PieChart 专属**：结束角度（度，#442） |
+| paddingAngle | `number` | `donut ? 2 : 0` | **PieChart 专属**：扇区之间的间隔角度（度）；传 `0` 消除环形扇区缝隙（#442） |
+| strokeWidth | `number` | `2` | **PieChart 专属**：扇区描边宽度（px）；传 `0` 去掉扇区描边白缝（#442） |
 | height | `number` | `280` | 高度 |
 | legend | `boolean \| "top" \| "bottom"` | `true` | 图例（色点 + `data[].name`），语义同上但**默认开**（这两件历来自带图例）。传 `false` 关掉——自绘图例时必须关，否则两份图例并排 |
 | legendScroll | `boolean` | `false` | 同上：图例恒为单行 + 横向滚动 |

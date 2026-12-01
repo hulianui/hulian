@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computePreviewScale,
   PREVIEW_SANDBOX_DEVICES,
+  resolveDefaultFrameWidth,
   resolveFrameKind,
   resolveViewport,
 } from "./preview-sandbox-geometry";
@@ -51,6 +52,21 @@ describe("resolveFrameKind", () => {
     expect(resolveFrameKind("desktop")).toBeNull();
     expect(resolveFrameKind({ width: 390, height: 844 })).toBeNull();
     expect(resolveFrameKind(undefined)).toBeNull();
+  });
+});
+
+describe("resolveDefaultFrameWidth（#441）", () => {
+  it("竖屏取 1:1 逻辑屏宽 + 双侧边框", () => {
+    expect(resolveDefaultFrameWidth("iphone")).toBe(410);
+    expect(resolveDefaultFrameWidth("android")).toBe(428);
+    expect(resolveDefaultFrameWidth("tablet")).toBe(862);
+    expect(resolveDefaultFrameWidth("watch")).toBe(408);
+  });
+  it("横屏交换逻辑屏宽高后再加双侧边框，watch 不翻转", () => {
+    expect(resolveDefaultFrameWidth("iphone", "landscape")).toBe(864);
+    expect(resolveDefaultFrameWidth("android", "landscape")).toBe(931);
+    expect(resolveDefaultFrameWidth("tablet", "landscape")).toBe(1140);
+    expect(resolveDefaultFrameWidth("watch", "landscape")).toBe(408);
   });
 });
 
