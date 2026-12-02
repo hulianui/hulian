@@ -1,5 +1,15 @@
 # @hulianui/ui
 
+## 0.87.2
+
+### Patch Changes
+
+- ec73572: fix(ui): prevent adjacent column overlap in `Table` and table primitives under `layout="fixed"`
+
+  - **Table headers**: apply `overflow-hidden` to `<th>` and truncate overflowing text headers (`min-w-0 max-w-full truncate` with a dynamic hover `title` only when clipped) under `layout="fixed"`, preventing narrow centered sortable headers from overflowing into neighboring columns.
+  - **Table cells**: apply `overflow-hidden` to `<td>` (including skeleton and filter rows) under `layout="fixed"`, and default unconfigured non-ellipsis cells to `break-words` so unbroken strings and wide inline content stay within column bounds.
+  - **TableRoot primitives**: propagate `layout` through `TableSkinContext` so `TableHead` and `TableCell` apply matching overflow protection when `layout="fixed"`.
+
 ## 0.87.1
 
 ### Patch Changes
