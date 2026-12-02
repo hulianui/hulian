@@ -14,6 +14,19 @@
   },
   {
     "pkg": "@hulianui/ui",
+    "version": "0.89.0",
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "sha": "25dfa73",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(diagram,markdown,mcp): 新增 `@hulianui/ui/diagram` 54 种编辑风图示子路径，并打通 `Paper` / `Markdown` / 离线导出生态\n\n- **`@hulianui/ui/diagram`**：内置于 `@hulianui/ui` 独立子路径（无需额外装包），覆盖 54 种视觉类型与 9 种语义行为模式，直连 `@hulianui/tokens` OKLCH 语义色实现暗色零闪烁换肤；内置 4px 网格正交圆角路由、36 个 IT/云线条图标、纯 TS 几何与无障碍校验器 `verifyDiagramSvg`，以及 Mermaid / draw.io / Excalidraw / PlantUML 四种纯 TS 导入器。\n- **生态联动与统一导出**：`Diagram` 支持受控 `activeStep`、`highlightNodes` / `highlightEdges` 节点边聚焦，并自动感知 `Paper` 打印态切回干净纸面；复用 `Paper` 的 OKLCH → sRGB 颜色解析底座导出离线兼容 SVG/PNG；`Markdown` 新增 `renderCodeBlock` 钩子，配合 `createMarkdownDiagramRenderer()` 可直接将 `mermaid` / `plantuml` / `drawio` / `excalidraw` / `diagram` 代码块重绘为编辑风图示。\n- **`@hulianui/mcp`**：新增只读工具 `list_diagrams`，支持按类型、6 大布局家族、关键词与 9 种语义模式查询 54 种图示的组件名、必填 Props、导入语句与复杂度预算。"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.88.0",
     "date": "2026-12-02",
     "entries": [
