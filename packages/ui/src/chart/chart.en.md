@@ -45,6 +45,11 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | leftAxisLabel / rightAxisLabel | `string` | - | **ComposedChart only**: axis titles. With two different units in play, unlabeled axes leave readers unable to tell which line reads which axis. |
 | leftAxisDomain / rightAxisDomain | `[number \| "auto", number \| "auto"]` | auto | **ComposedChart only**: per-axis domain, same semantics as `yAxisDomain`. The right axis' biggest user is a percentage axis (Pareto cumulative share, return rate, attainment); lock `rightAxisDomain={[0, 100]}` and `referenceLines={[{ y: 95, axis: "right" }]}` is no longer discarded for being out of range. |
 | getBarColor | `(datum, index, seriesKey) => string \| undefined` | - | **BarChart / ComposedChart only**: per-bar color resolver (renders recharts `<Cell />`). Return values go through `resolveTone` (semantic names like `"danger"`, `"warning"`, `"success"` or any CSS color); returning `undefined` falls back to the series color. |
+| showGrid | `boolean` | `true` | **BarChart only**: whether to render the background `<CartesianGrid />`; pass `false` to hide grid lines (#473). |
+| showValueAxis | `boolean` | `true` | **BarChart only**: whether to show the value axis (X axis in horizontal mode, Y axis in vertical mode); passing `false` hides axis ticks while keeping `yAxisDomain` and the numeric scale intact (#473). |
+| showDataLabels | `boolean` | `false` | **BarChart only**: whether to render `<LabelList />` value labels at the top (vertical) or right end (horizontal) of each bar (#473). |
+| dataLabelFormatter | `(value: number, datum: TDatum, index: number) => string` | `String(value)` | **BarChart only**: custom formatter for bar data labels when `showDataLabels` is enabled; return an empty string to omit a label (#473). |
+| barRadius | `number \| [number, number, number, number]` | `[0,4,4,0]` horizontal / `[4,4,0,0]` vertical | **BarChart only**: overrides default bar corner radius; pass `0` for square corners (#473). |
 | axisMax | `Record<string, number>` | - | **RadarChart only**: full scale per angle axis, keyed by the angle-axis value. See "Radars with mismatched units". |
 | className | `string` | - | Custom class, commonly used for width. |
 
@@ -60,6 +65,9 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | endAngle | `number` | `360` | **PieChart only**: end angle in degrees (#442). |
 | paddingAngle | `number` | `donut ? 2 : 0` | **PieChart only**: angular gap between sectors in degrees; pass `0` to eliminate sector gaps (#442). |
 | strokeWidth | `number` | `2` | **PieChart only**: sector stroke width in px; pass `0` to remove white stroke seams (#442). |
+| showLabels | `boolean \| "inside" \| "outside"` | `false` | **PieChart only**: sector data label placement (#474); `"inside"` renders bold white labels inside each sector, while `"outside"` or `true` renders labels outside the sectors. |
+| labelFormatter | `(info: PieChartLabelInfo) => string` | `${Math.round(percent * 100)}%` | **PieChart only**: custom formatter for sector labels receiving `{ name, value, percent, index }` (#474). |
+| labelLine | `boolean` | `true` | **PieChart only**: whether to draw leader lines for outside labels (only applies when `showLabels` is `"outside"` or `true`; always `false` for `"inside"`, #474). |
 | height | `number` | `280` | Chart height. |
 | legend | `boolean \| "top" \| "bottom"` | `true` | Legend built from `data[].name`, same semantics as above but **on by default** because these two have always shipped a legend. Pass `false` to turn it off, which is required before drawing your own; otherwise two legends render side by side. |
 | legendScroll | `boolean` | `false` | Same as above: keeps the legend on a single horizontally scrollable row. |

@@ -22,8 +22,12 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
+  LabelList,
+  Rectangle,
   Tooltip,
   useChartWidth,
+  type BarShapeProps,
+  type PieLabelRenderProps,
 } from "recharts";
 import { Dot } from "../dot/dot";
 import { cn } from "../lib/cn";
@@ -49,6 +53,7 @@ import type {
   ChartReferenceLine,
   ChartSeries,
   ChartDatum,
+  PieChartLabelInfo,
   PieChartProps,
   RadialChartProps,
 } from "./chart.types";
@@ -325,6 +330,16 @@ export function AreaChart<TDatum>({
   );
 }
 
+// 开启 showDataLabels 时交给 <Bar shape={...}>：Recharts 默认在 computeBarRectangles 阶段
+// 直接丢弃 width===0 / height===0 的柱子（如 { name: "责任类", value: 0 }），导致 0% 的
+// LabelList 标签消失。传入自定义 shape 后 Recharts 保留零宽项供 LabelList 定位，此处对零宽/零高
+// 柱返回空 <g /> 不画假柱体，非零柱原样走 Recharts 默认 <Rectangle /> 保留圆角与填充色。
+function renderBarShapeWithZeroLabel(props: BarShapeProps) {
+  const { width = 0, height = 0 } = props;
+  if (width === 0 || height === 0) return <g />;
+  return <Rectangle {...props} />;
+}
+
 export function BarChart<TDatum>({
   data,
   series,
@@ -340,23 +355,41 @@ export function BarChart<TDatum>({
   referenceLines,
   yAxisDomain,
   getBarColor,
+  showGrid = true,
+  showValueAxis = true,
+  showDataLabels = false,
+  dataLabelFormatter,
+  barRadius,
 }: BarChartProps<TDatum>) {
   const handleClick = cartesianPointClickHandler(data, onPointClick);
+  const resolvedRadius = barRadius ?? (horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]);
+  // 开启数据标签时在标签延伸方向留出余量，防止 100% / 柱顶数字贴着 SVG 边缘被裁剪；
+  // 隐藏纵向值轴时把左侧负边距收正，避免最左侧柱体贴边。
+  const chartMargin =
+    showDataLabels || (!horizontal && !showValueAxis)
+      ? {
+          top: !horizontal && showDataLabels ? 20 : MARGIN.top,
+          right: horizontal && showDataLabels ? 44 : MARGIN.right,
+          bottom: MARGIN.bottom,
+          left: !horizontal && !showValueAxis ? 8 : MARGIN.left,
+        }
+      : MARGIN;
   return (
     <ChartFrame height={height} className={className} legend={legend} legendScroll={legendScroll} series={series}>
       {(canvasHeight) => (
       <ResponsiveContainer width="100%" height={canvasHeight} minWidth={0} minHeight={0}>
         <ReBarChart
           data={data}
-          margin={MARGIN}
+          margin={chartMargin}
           layout={horizontal ? "vertical" : "horizontal"}
           onClick={handleClick}
         >
-          <CartesianGrid {...gridProps} vertical={horizontal} horizontal={!horizontal} />
+          {showGrid && <CartesianGrid {...gridProps} vertical={horizontal} horizontal={!horizontal} />}
           {horizontal ? (
             <>
-              {/* horizontal 时值轴是横轴，yAxisDomain 落在这里而不是类目轴上。 */}
-              <XAxis type="number" {...axisProps} domain={yAxisDomain} />
+              {/* horizontal 时值轴是横轴，yAxisDomain 落在这里而不是类目轴上；
+                  showValueAxis=false 时用 hide 保留比例尺与 domain。 */}
+              <XAxis type="number" {...axisProps} domain={yAxisDomain} hide={!showValueAxis} />
               <YAxis
                 type="category"
                 dataKey={xKey}
@@ -370,7 +403,7 @@ export function BarChart<TDatum>({
           ) : (
             <>
               <XAxis dataKey={xKey} {...axisProps} />
-              <YAxis {...axisProps} domain={yAxisDomain} />
+              <YAxis {...axisProps} domain={yAxisDomain} hide={!showValueAxis} />
             </>
           )}
           <Tooltip
@@ -387,7 +420,8 @@ export function BarChart<TDatum>({
                 name={s.label ?? s.key}
                 stackId={stacked ? "a" : undefined}
                 fill={seriesFill}
-                radius={horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+                radius={resolvedRadius}
+                shape={showDataLabels ? renderBarShapeWithZeroLabel : undefined}
               >
                 {getBarColor
                   ? data.map((datum, idx) => (
@@ -397,6 +431,31 @@ export function BarChart<TDatum>({
                       />
                     ))
                   : undefined}
+                {showDataLabels && (
+                  <LabelList
+                    position={horizontal ? "right" : "top"}
+                    offset={6}
+                    fill="var(--color-foreground)"
+                    fontSize={12}
+                    valueAccessor={(entry, idx) => {
+                      const datum = data[idx];
+                      // 优先读原始数据行上该序列字段，堆叠柱图下 entry.value 为 [base, top] 累计区间，
+                      // 直接读原字段才能把当前段的真实数值传给 dataLabelFormatter。
+                      const raw =
+                        datum != null
+                          ? (datum as Record<string, unknown>)[s.key]
+                          : Array.isArray(entry.value)
+                            ? entry.value[1]
+                            : entry.value;
+                      if (raw == null || raw === "") return "";
+                      const num = typeof raw === "number" ? raw : Number(raw);
+                      if (Number.isNaN(num)) return "";
+                      return dataLabelFormatter && datum !== undefined
+                        ? dataLabelFormatter(num, datum, idx)
+                        : String(num);
+                    }}
+                  />
+                )}
               </Bar>
             );
           })}
@@ -607,6 +666,80 @@ export function ComposedChart<TDatum>({
   );
 }
 
+const RADIAN = Math.PI / 180;
+
+function defaultPieLabelFormatter({ percent }: PieChartLabelInfo): string {
+  return `${Math.round(percent * 100)}%`;
+}
+
+function createPieLabelRenderer(
+  mode: "inside" | "outside",
+  data: ChartDatum[],
+  formatter: (info: PieChartLabelInfo) => string,
+) {
+  const total = data.reduce((sum, item) => sum + (Number.isFinite(item.value) ? Math.max(0, item.value) : 0), 0);
+  return function renderPieLabel(props: PieLabelRenderProps) {
+    const index = typeof props.index === "number" ? props.index : 0;
+    const datum = data[index];
+    const value = typeof props.value === "number" ? props.value : (datum?.value ?? 0);
+    const percent =
+      typeof props.percent === "number" ? props.percent : total > 0 ? value / total : 0;
+    const name = String(props.name ?? datum?.name ?? "");
+    const text = formatter({ name, value, percent, index });
+    if (!text) return null;
+
+    if (mode === "inside") {
+      const cx = Number(props.cx ?? 0);
+      const cy = Number(props.cy ?? 0);
+      const inner = Number(props.innerRadius ?? 0);
+      const outer = Number(props.outerRadius ?? 0);
+      const midAngle = Number(props.midAngle ?? 0);
+      const radius = inner + (outer - inner) * 0.55;
+      const x = cx + radius * Math.cos(-midAngle * RADIAN);
+      const y = cy + radius * Math.sin(-midAngle * RADIAN);
+      return (
+        <text
+          data-pie-label="inside"
+          x={x}
+          y={y}
+          fill="#ffffff"
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontSize={12}
+          fontWeight={600}
+          pointerEvents="none"
+        >
+          {text}
+        </text>
+      );
+    }
+
+    const x = Number(props.x ?? 0);
+    const y = Number(props.y ?? 0);
+    const cx = Number(props.cx ?? 0);
+    const anchor =
+      props.textAnchor === "start" || props.textAnchor === "middle" || props.textAnchor === "end"
+        ? props.textAnchor
+        : x >= cx
+          ? "start"
+          : "end";
+    return (
+      <text
+        data-pie-label="outside"
+        x={x}
+        y={y}
+        fill="var(--color-foreground)"
+        textAnchor={anchor}
+        dominantBaseline="central"
+        fontSize={12}
+        pointerEvents="none"
+      >
+        {text}
+      </text>
+    );
+  };
+}
+
 // 饼图 / 环形图：扁平 {name,value} 数据，每片走 chart token。
 // 图例走 ChartFrame（与笛卡尔三件同一套 legend/legendScroll 语义），不是 recharts <Legend>——
 // 后者写死在图内，消费方既关不掉也挪不动，自绘就变成两份图例并排（hulianui/hulian#80）。
@@ -619,6 +752,9 @@ export function PieChart({
   endAngle = 360,
   paddingAngle,
   strokeWidth = 2,
+  showLabels = false,
+  labelFormatter,
+  labelLine = true,
   height = 280,
   className,
   legend = true,
@@ -627,6 +763,14 @@ export function PieChart({
 }: PieChartProps) {
   const resolvedInnerRadius = innerRadius ?? (donut ? "55%" : 0);
   const resolvedPaddingAngle = paddingAngle ?? (donut ? 2 : 0);
+  const labelMode = showLabels === true ? "outside" : showLabels || null;
+  const resolvedLabel = labelMode
+    ? createPieLabelRenderer(labelMode, data, labelFormatter ?? defaultPieLabelFormatter)
+    : false;
+  const resolvedLabelLine =
+    labelMode === "outside" && labelLine
+      ? { stroke: "var(--color-muted-foreground)" }
+      : false;
   return (
     <ChartFrame
       height={height}
@@ -651,6 +795,8 @@ export function PieChart({
             paddingAngle={resolvedPaddingAngle}
             stroke={strokeWidth <= 0 ? "none" : "var(--color-surface)"}
             strokeWidth={strokeWidth}
+            label={resolvedLabel}
+            labelLine={resolvedLabelLine}
             // 扇区级 onClick（#275）：比图表根的活跃类目精确 —— 一片就是一个数据点，
             // 且点在留白处不会误触发。index 直接对应 data 的下标。
             onClick={onPointClick ? (_, index) => onPointClick({ datum: data[index]!, index }) : undefined}

@@ -151,9 +151,12 @@ function ToastList({ position }: { position: ToastPosition }) {
         {isLoading && <ToastSpinner />}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Toast.Title
-            className={cn("text-sm font-medium", toneTitle[tone] ?? toneTitle.neutral)}
+            className={cn(
+              "text-sm font-medium [overflow-wrap:anywhere]",
+              toneTitle[tone] ?? toneTitle.neutral,
+            )}
           />
-          <Toast.Description className="text-sm text-muted-foreground" />
+          <Toast.Description className="text-sm text-muted-foreground [overflow-wrap:anywhere]" />
         </div>
         <Toast.Close
           aria-label={close}

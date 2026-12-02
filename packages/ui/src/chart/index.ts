@@ -21,6 +21,7 @@ export type {
   RadarChartProps,
   ChartSeries,
   ChartDatum,
+  PieChartLabelInfo,
   PieChartProps,
   RadialChartProps,
 } from "./chart.types";
