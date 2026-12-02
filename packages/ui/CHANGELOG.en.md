@@ -1,5 +1,15 @@
 # @hulianui/ui
 
+## 0.90.0
+
+### Minor Changes
+
+- 29d9c66: feat(ui,diagram): upgrade continuity transitions across navigation, overlays, galleries, and dialogs, and refine diagram alignment
+
+  - **Continuity transitions**: add FLIP pill motion (`animatePillFlip` / `animatePanelEnter`), popup continuity (`usePopupContinuity`), and sheet drag-to-dismiss (`useSheetDragDismiss`) utilities across `Tabs`, `Segmented`, `RouteTabs`, `TabBar`, `Navbar`, `NavigationMenu`, `Menu`, `Select`, `Popover`, `DatePicker`, `Dialog`, `Drawer`, `ActionSheet`, `Accordion`, `Collapsible`, and `ImageViewer`; add optional `triggerRef` prop to `Command` so the palette opens smoothly from its trigger bounds.
+  - **Diagram canvas and connector alignment**: improve dot-grid contrast in `@hulianui/ui/diagram`, extend `computeConnectorLabelPlacement` to avoid intersecting connector paths, and align all 54 diagram demo specs with updated geometry tests.
+  - **Browser regression coverage**: add browser regression tests for `Tabs` and `Navbar` transitions and navigation chrome.
+
 ## 0.89.0
 
 ### Minor Changes
