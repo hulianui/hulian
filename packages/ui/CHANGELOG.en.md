@@ -1,5 +1,14 @@
 # @hulianui/ui
 
+## 0.87.1
+
+### Patch Changes
+
+- c2f155f: fix(ui): inherit value color in animated `Statistic` and prevent `Tag` / `Chip` from stretching in `flex-col`
+
+  - **Statistic**: pass `text-inherit` to `<NumberTicker />` when `animate` is enabled so `valueStyle.color` is no longer overridden by `text-foreground`.
+  - **Tag / Chip**: add `w-fit` to base styles so tags and chips keep their intrinsic width inside `flex-col` containers while still supporting `items-center` and `className="w-full"` overrides.
+
 ## 0.87.0
 
 ### Minor Changes
