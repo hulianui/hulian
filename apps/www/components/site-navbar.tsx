@@ -90,7 +90,7 @@ export function SiteNavbar() {
             shape="pill"
             aria-label={content.currentVersion.replace("{version}", UI_VERSION)}
             render={<Link href="/changelog" />}
-            className="ml-2 hidden lg:inline-flex"
+            className="ml-2 hidden lg:inline-flex xl:hidden 2xl:inline-flex"
           >
             v{UI_VERSION}
           </Tag>
@@ -101,7 +101,7 @@ export function SiteNavbar() {
             shape="pill"
             aria-label={content.componentCountAria.replace("{count}", String(COMPONENT_COUNT))}
             render={<Link href="/components" />}
-            className="hidden lg:inline-flex"
+            className="hidden lg:inline-flex xl:hidden 2xl:inline-flex"
           >
             {/* 幽灵占位锁死胶囊终态宽度，避免 NumberTicker 从 1 位滚到 3 位时顶动右侧导航项；
                 NumberTicker 覆写为 inline + text-transparent，让外层 AnimatedGradientText 的
@@ -126,7 +126,7 @@ export function SiteNavbar() {
           </Tag>
         </NavbarBrand>
 
-        <NavbarContent justify="start" className="ml-4 hidden gap-0.5 sm:gap-0.5 xl:flex">
+        <NavbarContent justify="start" className="ml-2 hidden gap-0.5 sm:gap-0.5 xl:flex 2xl:ml-4">
           {tiers.map((t) => (
             <NavbarItem key={t.href} variant="soft" isActive={isActive(t.match)}>
               <Link href={t.href}>{t.label}</Link>
