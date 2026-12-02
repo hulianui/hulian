@@ -72,8 +72,14 @@ import {
 import { inspectProject, installedVersion, renderProject } from "./project.mjs";
 import { filterByTags, parseTagQuery, rank } from "./search.mjs";
 import { SETUP_TARGETS, setupGuide } from "./setup.mjs";
-import { guardVersion, renderValidation, validateUsage } from "./validate.mjs";
+import { validateUsage, renderValidation, guardVersion } from "./validate.mjs";
 import { visualMeta, visualOpportunities, visualSuffix } from "./visual.mjs";
+import {
+  DIAGRAMS_PKG,
+  DIAGRAM_CATALOG,
+  DIAGRAM_FAMILIES,
+  SEMANTIC_PATTERNS,
+} from "./diagrams-catalog.mjs";
 
 const PKG = "@hulianui/ui";
 const VERSION = createRequire(import.meta.url)("../package.json").version;
@@ -549,6 +555,36 @@ async function buildTools() {
           versions: { type: "object" },
         },
         required: ["ok", "summary", "diagnostics"],
+      },
+      annotations: READ_ONLY,
+    },
+    {
+      name: "list_diagrams",
+      title: "查询 @hulianui/diagrams 的 54 种图示与导入器",
+      description:
+        "按类型、布局家族、关键词或 9 种语义行为模式查询 `@hulianui/diagrams` 的 54 种编辑风 SVG 图示组件、" +
+        "导入语句、必填 Props、复杂度预算，以及 Mermaid / draw.io / Excalidraw / PlantUML 纯 TS 导入器用法。",
+      inputSchema: {
+        type: "object",
+        properties: {
+          type: {
+            type: "string",
+            description: "精确查询某一种视觉类型（如 architecture、gantt、wardley-map、exploded-axonometric）",
+          },
+          family: {
+            type: "string",
+            enum: DIAGRAM_FAMILIES,
+            description: "按 6 大布局内核家族筛选",
+          },
+          pattern: {
+            type: "string",
+            description: "按 9 种语义模式（如 fan-in-queue、secure-paved-road）查找推荐图类",
+          },
+          query: {
+            type: "string",
+            description: "关键词搜索（英文类型名、组件名或用途描述）",
+          },
+        },
       },
       annotations: READ_ONLY,
     },
@@ -1476,10 +1512,95 @@ async function validateTool(args = {}) {
   };
 }
 
+async function listDiagramsTool({ type, family, pattern, query } = {}) {
+  if (type) {
+    const entry = DIAGRAM_CATALOG.find((d) => d.type === type || d.component.toLowerCase() === String(type).toLowerCase());
+    if (!entry) {
+      const hints = suggest(type, DIAGRAM_CATALOG.map((d) => d.type));
+      return fail(
+        `未找到图示类型 "${type}"。${hints.length ? `你可能想查：${hints.join(" / ")}` : "调用 list_diagrams 不传参可看全部 54 种类型。"}`,
+      );
+    }
+    const relatedPatterns = SEMANTIC_PATTERNS.filter((p) => p.nearestType === entry.type);
+    const lines = [
+      `# ${entry.component} (\`${entry.type}\`)`,
+      "",
+      `- **包名**：\`${DIAGRAMS_PKG}\`（安装：\`pnpm add ${DIAGRAMS_PKG} @hulianui/tokens\`）`,
+      `- **内核家族**：\`${entry.family}\``,
+      `- **用途**：${entry.summary}`,
+      `- **推荐复杂度预算**：≤ ${entry.maxNodesBudget} 个节点`,
+      `- **必填 Props**：${entry.requiredProps.map((p) => `\`${p}\``).join(" · ")}`,
+      `- **通用可选 Props**：\`skin\` ("editorial" | "light" | "dark" | "terminal") · \`variant\` ("clean" | "dots" | "sketchy") · \`motion\` ("none" | "reveal" | "step" | "loop") · \`legend\` · \`callouts\` · \`summaryCards\``,
+      "",
+      "## 导入方式",
+      "```tsx",
+      `import { ${entry.component}, Diagram } from "${DIAGRAMS_PKG}";`,
+      "```",
+      ...(relatedPatterns.length
+        ? [
+            "",
+            "## 关联语义模式",
+            ...relatedPatterns.map((p) => `- \`${p.pattern}\`：${p.trigger}`),
+          ]
+        : []),
+    ];
+    return text(lines.join("\n"), { diagram: entry, relatedPatterns });
+  }
+
+  let items = DIAGRAM_CATALOG;
+  if (family) {
+    if (!DIAGRAM_FAMILIES.includes(family)) {
+      return fail(`family 只能是 ${DIAGRAM_FAMILIES.join(" / ")}，收到 "${family}"`);
+    }
+    items = items.filter((d) => d.family === family);
+  }
+  let matchedPattern = null;
+  if (pattern) {
+    matchedPattern = SEMANTIC_PATTERNS.find((p) => p.pattern === pattern) ?? null;
+    if (!matchedPattern) {
+      return fail(
+        `未找到语义模式 "${pattern}"。可选：${SEMANTIC_PATTERNS.map((p) => p.pattern).join(" / ")}`,
+      );
+    }
+    items = DIAGRAM_CATALOG.filter((d) => d.type === matchedPattern.nearestType);
+  }
+  if (query && String(query).trim()) {
+    const terms = String(query).toLowerCase().split(/\s+/).filter(Boolean);
+    items = items.filter((d) => {
+      const hay = `${d.type} ${d.component} ${d.family} ${d.summary}`.toLowerCase();
+      return terms.every((t) => hay.includes(t));
+    });
+  }
+
+  const lines = [
+    `# ${DIAGRAMS_PKG} 图示目录（匹配 ${items.length} / ${DIAGRAM_CATALOG.length}）`,
+    "",
+    `安装：\`pnpm add ${DIAGRAMS_PKG} @hulianui/tokens\`（零运行时依赖 · OKLCH 暗色零闪烁 · 支持 \`importDiagram()\` 导入 Mermaid / draw.io / Excalidraw / PlantUML 与 \`verifyDiagramSvg()\` 几何校验）。`,
+    ...(matchedPattern
+      ? ["", `> 语义模式 \`${matchedPattern.pattern}\` → 推荐主类型 \`${matchedPattern.nearestType}\`（${matchedPattern.trigger}）`]
+      : []),
+    "",
+    "| type | 组件名 | 家族 | 预算 | 说明 |",
+    "|---|---|---|---:|---|",
+    ...items.map((d) => `| \`${d.type}\` | \`${d.component}\` | ${d.family} | ≤${d.maxNodesBudget} | ${d.summary} |`),
+    "",
+    "传 `type: \"<type>\"` 可查看单个组件的必填 Props 与导入代码；支持统一声明式 `<Diagram spec={{ type, ... }} />`。",
+  ];
+
+  return text(lines.join("\n"), {
+    package: DIAGRAMS_PKG,
+    total: DIAGRAM_CATALOG.length,
+    count: items.length,
+    diagrams: items,
+    patterns: SEMANTIC_PATTERNS,
+  });
+}
+
 const HANDLERS = {
   inspect_project: inspectProjectTool,
   recommend_ui: recommendUi,
   list_components: listComponents,
+  list_diagrams: listDiagramsTool,
   get_component_doc: getComponentDoc,
   get_conventions: getConventions,
   get_setup_guide: getSetupGuide,

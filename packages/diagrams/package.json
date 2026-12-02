@@ -1,0 +1,106 @@
+{
+  "name": "@hulianui/diagrams",
+  "version": "0.1.0",
+  "description": "瑚琏 Hulian 编辑风图示引擎 —— 全量覆盖 54 种视觉类型、9 种语义模式、OKLCH 主题自适应、几何校验器与纯 TS 多格式导入器。",
+  "license": "MIT",
+  "author": "hulianui",
+  "homepage": "https://hulianui.haloritual.com",
+  "keywords": [
+    "react",
+    "diagrams",
+    "svg",
+    "architecture",
+    "flowchart",
+    "editorial",
+    "hulianui",
+    "mermaid",
+    "drawio",
+    "excalidraw",
+    "plantuml"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hulianui/hulian.git",
+    "directory": "packages/diagrams"
+  },
+  "bugs": {
+    "url": "https://github.com/hulianui/hulian/issues"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org",
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./src/core/index.ts"
+    },
+    "./icons": {
+      "types": "./dist/core/icons.d.ts",
+      "default": "./src/core/icons.tsx"
+    },
+    "./export": {
+      "types": "./dist/core/export.d.ts",
+      "default": "./src/core/export.ts"
+    },
+    "./verify": {
+      "types": "./dist/verify/verify-geometry.d.ts",
+      "default": "./src/verify/verify-geometry.ts"
+    },
+    "./importers": {
+      "types": "./dist/importers/index.d.ts",
+      "default": "./src/importers/index.ts"
+    },
+    "./catalog": {
+      "types": "./dist/diagrams/catalog.d.ts",
+      "default": "./src/diagrams/catalog.ts"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "NOTICE",
+    "README.md",
+    "!src/**/*.test.ts",
+    "!src/**/*.test.tsx",
+    "!src/__tests__"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "pnpm run build:types",
+    "build:types": "tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build:types",
+    "postpack": "rm -rf dist"
+  },
+  "peerDependencies": {
+    "@hulianui/tokens": ">=0.7.0",
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@hulianui/tokens": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^4.7.0",
+    "jsdom": "^25.0.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.7"
+  }
+}

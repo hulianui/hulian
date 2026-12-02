@@ -201,7 +201,7 @@ export default function Layout({ children }) {
 
 // ------------------------------------------------------------------ tools --
 
-test("tools/list 暴露完整链路的十个 tool，且都带 title 与只读标注", async () => {
+test("tools/list 暴露完整链路的十一个 tool，且都带 title 与只读标注", async () => {
   const [list] = await rpc([{ jsonrpc: "2.0", id: 1, method: "tools/list" }]);
   const tools = list.result?.tools ?? [];
   assert.deepEqual(
@@ -215,6 +215,7 @@ test("tools/list 暴露完整链路的十个 tool，且都带 title 与只读标
       "insp" + "ect_project",
       "install_block",
       "list_components",
+      "list_diagrams",
       "recommend_ui",
       "validate_hulian_usage",
     ].sort(),
@@ -1675,4 +1676,23 @@ test("实装比文档新：横幅说「查不到」而不是「不存在」，�
   } finally {
     cleanup();
   }
+});
+
+test("list_diagrams 支持全量 54 种图检索、语义模式路由、单图详情与拼写纠错", async () => {
+  const [all, byFamily, byPattern, single, typo] = await rpc([
+    call(90, "list_diagrams"),
+    call(91, "list_diagrams", { family: "axonometric" }),
+    call(92, "list_diagrams", { pattern: "fan-in-queue" }),
+    call(93, "list_diagrams", { type: "architecture" }),
+    call(94, "list_diagrams", { type: "archtecture" }),
+  ]);
+
+  assert.equal(dataOf(all).total, 54);
+  assert.equal(dataOf(all).count, 54);
+  assert.equal(dataOf(byFamily).count, 2);
+  assert.equal(dataOf(byPattern).diagrams[0].type, "data-flow");
+  assert.match(bodyOf(single), /ArchitectureDiagram/);
+  assert.match(bodyOf(single), /import \{ ArchitectureDiagram, Diagram \} from "@hulianui\/diagrams"/);
+  assert.equal(typo.result?.isError, true);
+  assert.match(bodyOf(typo), /architecture/);
 });
