@@ -1,5 +1,16 @@
 # @hulianui/ui
 
+## 0.86.0
+
+### Minor Changes
+
+- e0f4253: feat(ui): add `hintPlacement="inline"` to `Stat`, fix `Table` grouped fixed-layout column widths, and polish `headerTooltip` interaction
+
+  - **Stat**: add `hintPlacement?: "below" | "inline"` (default `"below"`) to render `hint` inline beside the value and inline delta on the same baseline for compact KPI cards.
+  - **Table**:
+    - fix grouped headers under `layout="fixed"` where `<th colSpan>` used `column.getSize()` (default 150px) without a `<colgroup>`, causing leaf column widths to collapse and header labels to truncate.
+    - improve `meta.headerTooltip` interaction with `cursor-help`, `delay={100}`, `closeOnClick={false}`, and `max-w-xs break-words whitespace-normal` wrapping on the tooltip popup.
+
 ## 0.85.1
 
 ### Patch Changes
