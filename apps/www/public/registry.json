@@ -10029,7 +10029,8 @@
       ],
       "dependencies": [],
       "registryDependencies": [
-        "https://hulianui.haloritual.com/zh/r/lib.json"
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/motion.json"
       ],
       "meta": {
         "import": "import { ImageViewer } from \"@hulianui/ui\"",
@@ -14624,7 +14625,8 @@
       "registryDependencies": [
         "https://hulianui.haloritual.com/zh/r/_icons.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
-        "https://hulianui.haloritual.com/zh/r/lib.json"
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/motion.json"
       ],
       "meta": {
         "import": "import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuToggle } from \"@hulianui/ui\"",
@@ -14971,7 +14973,8 @@
         "https://hulianui.haloritual.com/zh/r/_icons.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
         "https://hulianui.haloritual.com/zh/r/context-menu.json",
-        "https://hulianui.haloritual.com/zh/r/lib.json"
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/motion.json"
       ],
       "meta": {
         "import": "import { RouteTabs, affectedKeys, isClosable, nextActiveKey, orderTabs, reorderTabs } from \"@hulianui/ui\"",
@@ -22922,7 +22925,8 @@
       "dependencies": [],
       "registryDependencies": [
         "https://hulianui.haloritual.com/zh/r/config.json",
-        "https://hulianui.haloritual.com/zh/r/lib.json"
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/motion.json"
       ],
       "meta": {
         "import": "import { TabBar } from \"@hulianui/ui\"",
@@ -23287,9 +23291,24 @@
           "target": "components/hulianui/motion/lazy.tsx"
         },
         {
+          "path": "components/hulianui/motion/pill-flip.ts",
+          "type": "registry:lib",
+          "target": "components/hulianui/motion/pill-flip.ts"
+        },
+        {
+          "path": "components/hulianui/motion/popup-continuity.ts",
+          "type": "registry:lib",
+          "target": "components/hulianui/motion/popup-continuity.ts"
+        },
+        {
           "path": "components/hulianui/motion/scroll-context.ts",
           "type": "registry:lib",
           "target": "components/hulianui/motion/scroll-context.ts"
+        },
+        {
+          "path": "components/hulianui/motion/sheet-drag.ts",
+          "type": "registry:lib",
+          "target": "components/hulianui/motion/sheet-drag.ts"
         },
         {
           "path": "components/hulianui/motion/tokens.ts",

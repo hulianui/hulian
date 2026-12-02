@@ -34,6 +34,9 @@
     "entry": "@hulianui/ui/motion",
     "source": "packages/ui/src/motion/index.ts",
     "exports": [
+      "animatePanelEnter",
+      "animatePillFlip",
+      "computePillKeyframes",
       "fadeScale",
       "LazyMotionProvider",
       "m",
@@ -42,11 +45,17 @@
       "motionEase",
       "motionEaseCss",
       "overlayTransitions",
+      "POPUP_ITEM_STAGGER_MS",
+      "prefersReducedMotion",
       "pressable",
       "pressableClass",
+      "resolvePillDuration",
+      "resolveVisualRect",
       "shimmer",
       "TRANSFORM_TRANSITION_PROPERTIES",
-      "transitionCss"
+      "transitionCss",
+      "usePopupContinuity",
+      "useSheetDragDismiss"
     ],
     "aliases": [],
     "reason": "Motion primitives and provider infrastructure have no standalone showcase"
