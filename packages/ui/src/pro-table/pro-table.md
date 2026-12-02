@@ -117,7 +117,7 @@ import { ProTable } from "@hulianui/ui"
 
 - **`columns` 必须 memo**（与 [Table](../table/table.md) 同源）：cell 函数经 TanStack 的 `flexRender` 被当作**组件类型**渲染，identity 一变整格卸载重挂。格子里有输入框时直接坏功能 —— 受控输入框每敲一个字失焦 + 光标跳末尾，挂了 `onBlur` 提交的还会被重挂时的 blur 触发误提交。`useMemo` 的依赖里不要放逐键变化的输入值（那等于没 memo），行内编辑优先让输入框非受控。
 
-- 托管模式（传 `request`）下 `data`/`pagination`/`loading` 三个 prop 被忽略——别两种模式混用。cursor 分页无 total/不能随机跳页，且 filters/sort/pageSize 任一变化会自动重置回第 1 页。
+- 托管模式（传 `request`）下 `data`/`pagination`/`loading` 三个 prop 被忽略——别两种模式混用。托管模式默认开启 `manualSorting`（排序交由 `request` 在服务端执行，不再对当前页做客户端二次重排；如需覆写可显式传 `manualSorting={false}`），且切换排序时 `page` / `cursor` 模式均会自动回到第 1 页。cursor 分页无 total/不能随机跳页，且 filters/sort/pageSize 任一变化会自动重置回第 1 页。
 - 托管模式必须给 `getRowId`，否则行选择/批量在翻页后 key 不稳。
 - **行选择的判据是「你有没有接管」，不是「是不是托管模式」**：传了 `rowSelection` 就走受控（须同时给 `onRowSelectionChange`，否则勾不动且只有 dev 告警提示），不传才由组件内部自持。0.29.0 及之前托管模式一律自持、把这两个 prop 静默丢弃——页面上勾得动、表头全选框也会变半选，看起来完全正常，但消费方的 state 恒为 `{}`，直到提交时拿到空数组才暴露（#202）。**受控时 `clearSelection` 也走 `onRowSelectionChange`**（批量条里的「清空」、`batchActions` ctx 给的那个、`actionRef.clearSelection()` 是同一个）——0.65.0 及之前它写死清内部 state，受控下点了没有任何反应（#356）。
 - **列显隐同一套受控判据**（#236）：传 `columnVisibility` 就是你接管（须同时给 `onColumnVisibilityChange`，否则列设置点不动且只有 dev 告警）。不接管时列偏好只活在内部 useState 里 —— 工具栏点得动、刷新就没了，「同一个运营换台机器、列偏好跟人走」这件事在组件外一行都写不了。映射口径是**缺省即可见**，所以落库只需要记被关掉的那几列。

@@ -33,6 +33,7 @@ import {
 | columns* | `ColumnDef<TData, any>[]` | - | TanStack 列定义（accessorKey/header/cell/meta.sticky/meta.filterable…） |
 | data* | `TData[]` | - | 行数据 |
 | enableSorting | `boolean` | `true` | false 则表头不可点、无排序箭头、不写 aria-sort |
+| manualSorting | `boolean` | `false` | 服务端排序模式：保留表头排序图标、点击交互与 `onSortingChange`，但跳过客户端 `getSortedRowModel()` 二次重排，严格按传入 `data` 的原始顺序渲染 |
 | sorting | `SortingState` | - | 受控排序态；不传走内部非受控 |
 | striped | `boolean` | `true` | 偶数行斑马纹 |
 | bordered | `boolean` | `true` | 外层描边 + 圆角；被 ProTable 卡片包裹时置 false 避免双框 |

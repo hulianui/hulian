@@ -101,6 +101,7 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     rowSelection: rowSelectionProp,
     onRowSelectionChange,
     data: dataProp,
+    manualSorting: manualSortingProp,
     sorting: sortingProp,
     onSortingChange,
     getRowId,
@@ -302,9 +303,11 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     else onReload?.();
   };
 
-  // 托管模式排序变化：cursor 模式必须重置游标栈（游标钉死签发时排序）。
+  // 托管模式排序变化：排序口径变了，page 模式回到第 1 页（避免停在旧页码看到错页），
+  // cursor 模式重置游标栈（游标钉死签发时排序）。
   const handleSortingChange: typeof setSorting = (updater) => {
     setSorting(updater);
+    setPage(1);
     if (cursorMode) resetCursor();
   };
 
@@ -645,6 +648,9 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
           onRowSelectionChange={setSelection}
           sorting={managed ? sorting : sortingProp}
           onSortingChange={managed ? handleSortingChange : onSortingChange}
+          // 托管模式排序交由服务端 request 执行，默认关掉客户端二次重排，避免打乱后端返回顺序；
+          // 展示模式维持默认 false（客户端排序），消费方仍可显式传 manualSorting 覆盖。
+          manualSorting={manualSortingProp ?? managed}
           getRowId={getRowId}
           loading={loading}
           // 骨架铺到每页条数那么高，数据到位时不跳版。放在 {...tableProps} 之前：
