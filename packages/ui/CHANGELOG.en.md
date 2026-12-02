@@ -1,5 +1,14 @@
 # @hulianui/ui
 
+## 0.88.0
+
+### Minor Changes
+
+- e3c5ce6: feat(ui): add `manualSorting` to `Table` and default `ProTable` managed mode to server-side sorting with page reset
+
+  - **Table**: add `manualSorting` prop (default `false`) to keep sortable headers, indicators, and `onSortingChange` while skipping client-side `getSortedRowModel()` re-sorting, preserving the exact row order returned by the server.
+  - **ProTable**: default `manualSorting` to `true` in managed (`request`) mode (still overridable via `manualSorting={false}`), and reset `page` pagination back to page one whenever sorting changes, matching filter, `params`, and `cursor` resets.
+
 ## 0.87.2
 
 ### Patch Changes
