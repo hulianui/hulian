@@ -560,10 +560,10 @@ async function buildTools() {
     },
     {
       name: "list_diagrams",
-      title: "查询 @hulianui/diagrams 的 54 种图示与导入器",
+      title: "查询 @hulianui/ui/diagram 的 54 种图示与导入器",
       description:
-        "按类型、布局家族、关键词或 9 种语义行为模式查询 `@hulianui/diagrams` 的 54 种编辑风 SVG 图示组件、" +
-        "导入语句、必填 Props、复杂度预算，以及 Mermaid / draw.io / Excalidraw / PlantUML 纯 TS 导入器用法。",
+        "按类型、布局家族、关键词或 9 种语义行为模式查询 `@hulianui/ui/diagram` 的 54 种编辑风 SVG 图示组件、" +
+        "导入语句、必填 Props、复杂度预算，以及 Mermaid / draw.io / Excalidraw / PlantUML 纯 TS 导入器与 Paper/Markdown 联动用法。",
       inputSchema: {
         type: "object",
         properties: {

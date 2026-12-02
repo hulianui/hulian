@@ -6,7 +6,6 @@ const siteShellContent: Dictionary = {
     nav: {
       start: t({ "zh-CN": "开始", en: "Start" }),
       components: t({ "zh-CN": "组件", en: "Components" }),
-      diagrams: t({ "zh-CN": "图示", en: "Diagrams" }),
       blocks: t({ "zh-CN": "区块", en: "Blocks" }),
       pages: t({ "zh-CN": "页面", en: "Pages" }),
       demos: t({ "zh-CN": "模版", en: "Demos" }),

@@ -2,7 +2,7 @@
 slug: gantt
 name: Gantt
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Gantt]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Gantt
 
-> 把任务排到时间轴上，展示分组、进度和今天的位置 · data-display/collection
+> 把任务排到时间轴上，展示分组、进度和今天的位置 · data-display/viz
 
 ## 何时用
 

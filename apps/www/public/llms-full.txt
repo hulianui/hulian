@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`) — 全量组件使用文档
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.88.0 · 414 个组件文档（自包含，供 AI 一次性消费）
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.88.0 · 415 个组件文档（自包含，供 AI 一次性消费）
 
 安装 `npm i @hulianui/ui @hulianui/tokens`（tokens 提供主题 CSS，必装）；默认从根 barrel 导入 `import { X } from "@hulianui/ui"`，每个组件也有同名子路径入口 `@hulianui/ui/<slug>`，只用少数几个组件时用它可少拉几百个文件。
 
@@ -2384,6 +2384,7 @@ import { Markdown, parseBlocks, extractHeadings, slugifyHeading } from "@hulianu
 | inheritTypography | `boolean` | `false` | 字号和行距跟父级走，内部不再钉 `text-base` / `leading-7`。阅读器把档位写在外层时打开。文档页保持关闭 |
 | headingIds | `boolean \| string` | `false` | 给渲染出的标题挂锚点 id（slug 规则见「标题锚点与目录」），使长文可做目录与 `#片段` 深链。默认关闭：id 是全局命名空间，默认生成会让存量调用点凭空多出一批可能与页面已有 id 撞车的锚点。传字符串则同时开启并把它当 id 前缀（`headingIds="doc-"` → `doc-props`），用于把这批 id 关进自己的命名空间 |
 | codeBlock | `Pick<CodeBlockProps, "lineNumbers" \| "defaultWrap" \| "maxLines" \| "copyable" \| "highlight">` | - | 透传给每个围栏代码块（内部是 CodeBlock）的展示选项，如 `{ maxLines: 20 }` 让 AI 回复里的长代码默认折叠、`{ defaultWrap: true }` 让日志默认换行。Markdown 是 memo 组件，对象要提到组件外常量或用 `useMemo` 固定，否则父级每次渲染都会整篇重解析 |
+| renderCodeBlock | `(block: MarkdownCodeBlockContext) => ReactNode \| null \| undefined` | - | 自定义围栏代码块渲染钩子；返回 `null` / `undefined` 时自动回落到默认 CodeBlock。配合 [Diagram](https://hulianui.haloritual.com/zh/components/diagram)（`@hulianui/ui/diagram`）的 `createMarkdownDiagramRenderer()` 可直接将 `mermaid` / `plantuml` / `drawio` / `excalidraw` / `diagram` 代码块重绘为编辑风图示 |
 | className | `string` | — | 透传容器类名 |
 
 ## Slots
@@ -11238,11 +11239,11 @@ import { Carousel } from "@hulianui/ui"
 
 **导出**：`AreaChart` · `BarChart` · `ComposedChart` · `LineChart` · `PieChart` · `RadarChart` · `RadialChart` · `categoryAxisWidth` · `chartColor`
 
-> 图表 · recharts 直裹 + chart token 皮肤(Area/Bar) · data-display/stat
+> 图表 · recharts 直裹 + chart token 皮肤(Area/Bar) · data-display/viz
 
 ## 何时用
 
-仪表盘里画趋势/分布/对比图（面积、柱、线、饼、环、雷达、径向），自动套瑚琏 chart token 配色。要展示单个 KPI 数字用 [Stat](https://hulianui.haloritual.com/zh/components/stat)/[Statistic](https://hulianui.haloritual.com/zh/components/statistic)；要轻量内联趋势走 [Sparkline]；本组件是完整的多序列坐标图，基于 recharts。
+仪表盘里画趋势/分布/对比图（面积、柱、线、饼、环、雷达、径向），自动套瑚琏 chart token 配色。要展示单个 KPI 数字用 [Stat](https://hulianui.haloritual.com/zh/components/stat)/[Statistic](https://hulianui.haloritual.com/zh/components/statistic)；要轻量内联趋势走 [Sparkline](https://hulianui.haloritual.com/zh/components/sparkline)；要画文档/架构评审/论文/AI 生成的 54 种编辑风静态结构图走 [Diagram](https://hulianui.haloritual.com/zh/components/diagram)（`@hulianui/ui/diagram`）；本组件是面向交互式仪表盘的多序列坐标图，基于 recharts。
 
 ## 导入
 ```ts
@@ -11950,7 +11951,7 @@ const [open, setOpen] = useState(false);
 
 **导出**：`ContributionGraph` · `buildContributionCalendar`
 
-> 贡献活动墙 · 日期驱动的格子图(GitHub 那面绿墙) · calendar 周列×星期行 / strip 单行最近 N 天(卡片右侧活动条) · 补齐区间每一天 + 月份标签落列 + 周起始 0/1 可切 + 星期标签只标奇数行 · 色阶复用 Heatmap 的 bucketize(同一口径) + tone 换色系 + 少→多图例 · 无点击时整块 role=img 播报总数·onDayClick 后格子成可聚焦按钮 · 日期算术是纯函数 buildContributionCalendar 可测(零新依赖·客户端组件) · data-display/collection
+> 贡献活动墙 · 日期驱动的格子图(GitHub 那面绿墙) · calendar 周列×星期行 / strip 单行最近 N 天(卡片右侧活动条) · 补齐区间每一天 + 月份标签落列 + 周起始 0/1 可切 + 星期标签只标奇数行 · 色阶复用 Heatmap 的 bucketize(同一口径) + tone 换色系 + 少→多图例 · 无点击时整块 role=img 播报总数·onDayClick 后格子成可聚焦按钮 · 日期算术是纯函数 buildContributionCalendar 可测(零新依赖·客户端组件) · data-display/viz
 
 ## 何时用
 
@@ -12604,6 +12605,87 @@ const next = moveRect(item, 0, 8, 8);
 [LayerTree](https://hulianui.haloritual.com/zh/components/layer-tree) · [InspectorPanel](https://hulianui.haloritual.com/zh/components/inspector-panel) · [Flow](https://hulianui.haloritual.com/zh/components/flow) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen) · [SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck) · [Kanban](https://hulianui.haloritual.com/zh/components/kanban) · [Sortable](https://hulianui.haloritual.com/zh/components/sortable)
 
 <!-- ════════════════════════════════════════════════════════ -->
+# Diagram
+
+**导出**：`Diagram` · `DIAGRAM_CATALOG` · `SEMANTIC_PATTERN_CATALOG` · `SIZE_PRESETS` · `ceil4` · `chooseSides` · `computeConnectorLabelPlacement` · `computeFanOffsets` · `getPortPoint` · `layoutLayeredNodes` · `pointsToRoundedOrthogonalPath` · `polylineHitsAnyObstacle` · `routeOrthogonalPoints` · `segmentIntersectsRect` · `snap4` · `DARK_TOKENS` · `EDITORIAL_TOKENS` · `LIGHT_TOKENS` · `TERMINAL_TOKENS` · `containsWideScript` · `estimateTextWidth` · `isWideCodePoint` · `resolveConnectorColor` · `resolveNodeTreatment` · `resolveTokens` · `seriesColor` · `truncateLabel` · `DIAGRAM_ICON_PATHS` · `DiagramIcon` · `DiagramCallout` · `DiagramConnectorEdge` · `DiagramFrame` · `DiagramLegend` · `DiagramNodeBox` · `DiagramZoneBox` · `downloadBlob` · `exportDiagramToPngBlob` · `exportDiagramToSvgString` · `serializeSvg` · `verifyDiagramSvg` · `GraphZoneKernel` · `computeGraphZoneLayout` · `computeSafeNodeWidth` · `ArchitectureDeltaDiagram` · `ArchitectureDiagram` · `DataFlowDiagram` · `DependencyGraphDiagram` · `DeploymentDiagram` · `DpIntegrationDiagram` · `EventModelingDiagram` · `FlowchartDiagram` · `HighLevelDiagram` · `ItCurrentStateDiagram` · `MedallionDiagram` · `ProcedureChartDiagram` · `ProcessDiagram` · `SbgnDiagram` · `ScheduleNetworkDiagram` · `StateMachineDiagram` · `SwimlaneDiagram` · `DatabaseSchemaDiagram` · `DiagramTree` · `ErDiagram` · `GitGraphDiagram` · `LayerStackDiagram` · `NestedDiagram` · `OrgChartDiagram` · `UmlClassDiagram` · `DpSecurityMatrixDiagram` · `QuadrantDiagram` · `RequirementTraceabilityDiagram` · `ServiceBlueprintDiagram` · `StoryMapDiagram` · `UserJourneyDiagram` · `WardleyMapDiagram` · `BarDiagram` · `FishboneDiagram` · `HeatmapDiagram` · `LineDiagram` · `LoopDiagram` · `PacketStructureDiagram` · `PolarDiagram` · `PyramidDiagram` · `RadarDiagram` · `ScatterDiagram` · `TreemapDiagram` · `UnitGridDiagram` · `VennDiagram` · `WaterfallDiagram` · `GanttDiagram` · `KanbanDiagram` · `SankeyDiagram` · `SequenceDiagram` · `StepsDiagram` · `TimelineDiagram` · `AxonometricPlanDiagram` · `ExplodedAxonometricDiagram` · `buildBudgetAndHubs` · `detectImportFormat` · `importDiagram` · `parseDrawio` · `parseExcalidraw` · `parseMermaid` · `parsePlantUml` · `MarkdownDiagramBlock` · `createMarkdownDiagramRenderer`
+
+> 54 种编辑风声明式 SVG 图示引擎 · data-display/viz
+
+## 何时用
+
+面向技术文档、架构评审（ADR）、博客文章、论文配图、幻灯片与 AI 结构化生成：通过一份强类型 JSON（或 Mermaid / draw.io / Excalidraw / PlantUML 源文本）渲染出版级编辑风 SVG，自带 4px 网格正交圆角布线、OKLCH 暗色零闪烁换肤、几何防重叠校验与离线兼容 SVG/PNG 导出。
+
+**在瑚琏可视化生态中的分工：**
+
+- **业务后台与实时交互仪表盘**（需要 hover tooltip、钻取、拖拽编排）：用 [Chart](https://hulianui.haloritual.com/zh/components/chart)、[Sankey](https://hulianui.haloritual.com/zh/components/sankey)、[Funnel](https://hulianui.haloritual.com/zh/components/funnel)、[Treemap](https://hulianui.haloritual.com/zh/components/treemap)、[Gantt](https://hulianui.haloritual.com/zh/components/gantt)、[Heatmap](https://hulianui.haloritual.com/zh/components/heatmap)、[SequenceDiagram](https://hulianui.haloritual.com/zh/components/sequence-diagram) 或 [Flow](https://hulianui.haloritual.com/zh/components/flow)。
+- **技术文档、论文、PPT、AI 生成的编辑风概念图与结构图**：用本组件 `Diagram`（`@hulianui/ui/diagram`）。
+- **动态论文与分步叙事容器**：把 `<Diagram>` 放进 [Paper](https://hulianui.haloritual.com/zh/components/paper)（`PaperFigure` + `FigRef`）即可随正文高亮节点并在打印态自动转纸面分图；放进 [SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck) / [StageDraw](https://hulianui.haloritual.com/zh/components/stage-draw) 可做演讲分步与实时画笔圈画；放进 [Markdown](https://hulianui.haloritual.com/zh/components/markdown) 可通过 `createMarkdownDiagramRenderer()` 自动重绘 `mermaid` 等代码块。
+
+## 导入
+
+为避免不画图示的消费方打包 54 种布局内核，本模块与 [Formula](https://hulianui.haloritual.com/zh/components/math) 一样采用独立子路径导出（无需安装额外 npm 包，装好 `@hulianui/ui` 即可直接使用）：
+
+```ts
+import {
+  Diagram,
+  ArchitectureDiagram,
+  DIAGRAM_CATALOG,
+  SEMANTIC_PATTERN_CATALOG,
+  createMarkdownDiagramRenderer,
+  importDiagram,
+  exportDiagramToSvgString,
+  verifyDiagramSvg,
+} from "@hulianui/ui/diagram";
+```
+
+同时支持按需细粒度导入：`@hulianui/ui/diagram/importers`、`@hulianui/ui/diagram/export`、`@hulianui/ui/diagram/verify`、`@hulianui/ui/diagram/catalog`。
+
+## 54 种视觉类型与 6 大布局家族
+
+| 布局家族 | 数量 | 覆盖类型 |
+|---|---|---|
+| 有向图与分区 (`graph-zone`) | 17 | `architecture`、`architecture-delta`、`it-current-state`、`deployment`、`high-level`、`data-flow`、`dp-integration`、`medallion`、`flowchart`、`state-machine`、`swimlane`、`process`、`procedure-chart`、`event-modeling`、`dependency-graph`、`schedule-network`、`sbgn` |
+| 层级与建模 (`hierarchy`) | 8 | `tree`、`org-chart`、`nested`、`layer-stack`、`er`、`database-schema`、`uml-class`、`git-graph` |
+| 矩阵与蓝图 (`matrix`) | 7 | `quadrant`、`wardley-map`、`user-journey`、`service-blueprint`、`story-map`、`dp-security-matrix`、`requirement-traceability` |
+| 统计与几何 (`analytical`) | 14 | `bar`、`line`、`radar`、`waterfall`、`scatter`、`polar`、`unit-grid`、`venn`、`loop`、`fishbone`、`packet-structure`、`heatmap`、`treemap`、`pyramid` |
+| 时序与流程 (`flow-time`) | 6 | `sequence`、`gantt`、`sankey`、`kanban`、`timeline`、`steps` |
+| 等距轴测 (`axonometric`) | 2 | `exploded-axonometric`、`axonometric-plan` |
+
+## 公共 Props（`DiagramCommonProps`）
+
+| 名称 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| title * | `string` | - | 图示标题，同时写入 SVG `<title>` 无障碍标签 |
+| eyebrow | `string` | 按类型自动生成 | 顶部等宽眉标 |
+| description | `string` | 自动生成 | 写入 SVG `<desc>` 供读屏与校验 |
+| skin | `"editorial" \| "light" \| "dark" \| "terminal"` | `"editorial"` | 默认直连 `@hulianui/tokens` OKLCH 语义色，随暗色主题零闪烁切换 |
+| variant | `"clean" \| "dots" \| "sketchy"` | `"clean"` | 画布纸面质感：纯纸面、点阵纸、手绘轻抖动 |
+| motion | `"none" \| "reveal" \| "step" \| "loop"` | `"none"` | 步进演示控制，遵守 `prefers-reduced-motion` |
+| activeStep | `number \| null` | - | 受控当前步进（0-based，`null` 为全量），用于和 [Paper](https://hulianui.haloritual.com/zh/components/paper) / [SlideDeck](https://hulianui.haloritual.com/zh/components/slide-deck) 同步 |
+| defaultActiveStep | `number \| null` | `null` | 非受控初始步进 |
+| onActiveStepChange | `(step: number \| null) => void` | - | 步进切换回调 |
+| highlightNodes | `readonly string[]` | - | 聚焦高亮的节点 ID 列表（支持与正文 `<FigRef>` 联动） |
+| highlightEdges | `readonly string[]` | - | 聚焦高亮的连线 ID 或 `"from->to"` 列表 |
+| dimOthers | `boolean` | `true` | 存在聚焦高亮目标时是否淡化其余非高亮节点/连线 |
+| adaptPaperPrint | `boolean` | `true` | 置于 `<Paper>` 内且处于 `print` 打印态时，自动切 `light` 纸面并隐藏交互步进条 |
+| sizePreset | `DiagramSizePreset` | `"fit"` | 常用画幅预设（`doc-inline`、`doc-wide`、`slide-16x9`、`print-a4-landscape` 等） |
+| showHeader | `boolean` | `true` | 嵌入 `PaperFigure` 等自带图注容器时可设为 `false` |
+| legend / callouts / summaryCards | 数组 | - | 底部图例、编辑风斜体批注、非等宽摘要卡 |
+
+## 生态联动
+
+### 1. 与 Paper 联动
+将 `<Diagram>` 或任意具名图示放进 `<PaperFigure>` 中，利用 `highlightNodes` / `activeStep` 响应正文 `<FigRef>` 的点击；当 `<Paper>` 切换到 `print` 打印态时，`Diagram` 会自动感知 `PaperContext`，将 `editorial` 皮肤切为干净的 `light` 纸面并隐藏步进工具栏。
+
+### 2. 与 Markdown 联动
+`createMarkdownDiagramRenderer(options?)` 返回一个可直接传给 `<Markdown renderCodeBlock={...} />` 的渲染器：
+- 自动识别 `mermaid`、`plantuml` / `puml`、`drawio`、`excalidraw`、`diagram`（JSON `DiagramSpec`）围栏代码块并重绘为编辑风图示；
+- 其余语言或解析失败时优雅回落到默认 [CodeBlock](https://hulianui.haloritual.com/zh/components/code-block)。
+
+### 3. 统一离线 SVG / PNG 导出
+`exportDiagramToSvgString(svg)` 底层复用 [Paper](https://hulianui.haloritual.com/zh/components/paper) 的 OKLCH → sRGB 颜色解析底座，把 `var(--color-*)` 与 `oklch()` / `oklab()` 统一转为 `#rrggbb` 与透明度属性，确保导出的 SVG 在 Word、Inkscape、LaTeX 与浏览器中离线打开不掉色。
+
+<!-- ════════════════════════════════════════════════════════ -->
 # DiffStat
 
 **导出**：`DiffStat` · `splitBlocks`
@@ -13255,7 +13337,7 @@ import { FilterChip, FilterChipGroup } from "@hulianui/ui"
 
 **导出**：`Flow` · `bezierPath` · `clampZoom` · `fitViewport` · `handleOffsetRatio` · `handlePoint` · `nodesBounds` · `screenToCanvas` · `zoomAtPoint`
 
-> 编排节点和连线，可拖节点、连桩、平移和缩放 · data-display/collection
+> 编排节点和连线，可拖节点、连桩、平移和缩放 · data-display/viz
 
 ## 何时用
 
@@ -13485,7 +13567,7 @@ import { Folder } from "@hulianui/ui"
 
 **导出**：`Funnel` · `computeFunnel` · `trapezoidClipPath`
 
-> 按各阶段数量画漏斗，并标出级间转化率 · data-display/collection
+> 按各阶段数量画漏斗，并标出级间转化率 · data-display/viz
 
 ## 何时用
 
@@ -13555,7 +13637,7 @@ FunnelStage.tone：`"neutral" \| "brand" \| "success" \| "warning" \| "danger"`�
 
 **导出**：`Gantt`
 
-> 把任务排到时间轴上，展示分组、进度和今天的位置 · data-display/collection
+> 把任务排到时间轴上，展示分组、进度和今天的位置 · data-display/viz
 
 ## 何时用
 
@@ -13669,7 +13751,7 @@ import { GitCommit, shortSha, branchTone, type BranchTone } from "@hulianui/ui"
 
 **导出**：`Heatmap` · `buildMatrix` · `bucketize`
 
-> 热力图 · 网格色阶映射(value→bucket→primary 透明度档·纯函数 buildMatrix/bucketize 可测) + 小数值域 domain/百分比 valueFormat + 色阶图例 + 无数据/值为 0 可分(emptyCellTone) + 行列标签 + 原生 hover 提示 + 点击下钻 · 代码热点/贡献活动/覆盖率/掌握率·库内首个热力图 · data-display/collection
+> 热力图 · 网格色阶映射(value→bucket→primary 透明度档·纯函数 buildMatrix/bucketize 可测) + 小数值域 domain/百分比 valueFormat + 色阶图例 + 无数据/值为 0 可分(emptyCellTone) + 行列标签 + 原生 hover 提示 + 点击下钻 · 代码热点/贡献活动/覆盖率/掌握率·库内首个热力图 · data-display/viz
 
 ## 何时用
 
@@ -14338,7 +14420,7 @@ const [selectedIds, setSelectedIds] = useState<string[]>(["title"]);
 
 **导出**：`Legend`
 
-> 独立图例 · 彩标记 + 系列名 + 可选数值 · dot/square/line 三标记 × row 横排自动换行/column 竖排(value 右对齐) × sm/md · 缺省色按序取 chart-1..6(与 Chart 同一套 token)·color 可覆盖 · onItemClick 后条目成按钮(aria-pressed 表开关)·显隐受控由调用方持有 · 给自绘图形(Sparkline/Heatmap/贡献墙/地图/卡片右上角)配图例(零依赖·RSC) · data-display/stat
+> 独立图例 · 彩标记 + 系列名 + 可选数值 · dot/square/line 三标记 × row 横排自动换行/column 竖排(value 右对齐) × sm/md · 缺省色按序取 chart-1..6(与 Chart 同一套 token)·color 可覆盖 · onItemClick 后条目成按钮(aria-pressed 表开关)·显隐受控由调用方持有 · 给自绘图形(Sparkline/Heatmap/贡献墙/地图/卡片右上角)配图例(零依赖·RSC) · data-display/viz
 
 ## 何时用
 
@@ -15346,11 +15428,11 @@ const [zones, setZones] = useState<Zone[]>([
 
 **导出**：`Paper` · `usePaperMode` · `PaperFigure` · `ProcessFigure` · `FigureStep` · `FigRef` · `EqRef` · `FigureRaster` · `PaperPresenter` · `usePaperExport` · `usePaperTerm` · `usePaperNavigate` · `PaperHeader` · `Cite` · `Bibliography` · `PaperSection` · `SecRef` · `PaperOutline`
 
-> 让论文里的图跟着正文一步步变化，并能切到投稿用的打印形态 · data-display/collection
+> 让论文里的图跟着正文一步步变化，并能切到投稿用的打印形态 · data-display/viz
 
 ## 何时用
 
-把论文、讲义、答辩材料里的图做成「会动的插图」：正文写到「如图 1(b) 所示」时点一下，图切到那一步；投稿或打印时，每张图定格在打印态，流程图展开成 (a)(b)(c) 分图。适合流程图、架构图逐步讲解（`ProcessFigure`），以及参数会变的公式曲线、权重分布（`PaperFigure`）。只是一张静态配图，用普通 `<figure>` 就够；要自由拖拽编排节点用 [Flow](https://hulianui.haloritual.com/zh/components/flow)；要讲服务之间的调用顺序用 [SequenceDiagram](https://hulianui.haloritual.com/zh/components/sequence-diagram)。
+把论文、讲义、答辩材料里的图做成「会动的插图」：正文写到「如图 1(b) 所示」时点一下，图切到那一步；投稿或打印时，每张图定格在打印态，流程图展开成 (a)(b)(c) 分图。适合流程图、架构图逐步讲解（`ProcessFigure`），以及参数会变的公式曲线、权重分布（`PaperFigure`）。**不想手写裸 SVG 时，可以直接在 `PaperFigure` 内放 [Diagram](https://hulianui.haloritual.com/zh/components/diagram)（`@hulianui/ui/diagram`）**：通过 `highlightNodes` / `activeStep` 响应正文引用，打印态自动切换为纸面浅色。只是一张静态配图，用普通 `<figure>` 或 [Diagram](https://hulianui.haloritual.com/zh/components/diagram) 就够；要自由拖拽编排节点用 [Flow](https://hulianui.haloritual.com/zh/components/flow)；要讲服务之间的调用顺序用 [SequenceDiagram](https://hulianui.haloritual.com/zh/components/sequence-diagram)。
 
 ## 导入
 ```ts
@@ -16749,7 +16831,7 @@ import { RowActions } from "@hulianui/ui"
 
 **导出**：`Sankey` · `assignLayers` · `computeSankeyLayout`
 
-> 用带宽度的流向图展示各阶段之间的分配与去向 · data-display/collection
+> 用带宽度的流向图展示各阶段之间的分配与去向 · data-display/viz
 
 ## 何时用
 
@@ -17186,7 +17268,7 @@ import { ScrollStack, ScrollStackItem } from "@hulianui/ui"
 
 **导出**：`SequenceDiagram` · `analyzeSequence` · `layoutSequence` · `validateSequence`
 
-> 按时间顺序画出参与者之间的调用、异步消息、返回和注释 · data-display/collection
+> 按时间顺序画出参与者之间的调用、异步消息、返回和注释 · data-display/viz
 
 ## 何时用
 
@@ -17658,7 +17740,7 @@ const [items, setItems] = useState(fields);
 
 **导出**：`Sparkline` · `normalize` · `linePath` · `areaPath` · `barRects`
 
-> 在一行里画出极简趋势，不带坐标轴和网格 · data-display/info
+> 在一行里画出极简趋势，不带坐标轴和网格 · data-display/viz
 
 ## 何时用
 
@@ -18753,7 +18835,7 @@ import { Tree, buildIndex, flattenVisible, getNodePath, toggleChecked, getCheckS
 
 **导出**：`Treemap` · `treemapLabelFit`
 
-> 按数值把矩形铺满，一眼看出谁占大头 · data-display/collection
+> 按数值把矩形铺满，一眼看出谁占大头 · data-display/viz
 
 ## 何时用
 
@@ -19077,7 +19159,7 @@ import { Watermark } from "@hulianui/ui"
 
 **导出**：`WorldMap`
 
-> 点阵世界地图 · 预烘点阵(零依赖·吃主题) + 经纬度动画弧线(pathLength 画入 + 端点脉冲) + 独立节点 points(value 分大小/可选标签) + onPointClick 可点击键盘下钻(交互态放开 aria-hidden) + flyingMarker 沿飞线移动标记(✈️飞机/光点彗尾/箭头·offset-path 动效自动转向) · data-display/stat · #animated
+> 点阵世界地图 · 预烘点阵(零依赖·吃主题) + 经纬度动画弧线(pathLength 画入 + 端点脉冲) + 独立节点 points(value 分大小/可选标签) + onPointClick 可点击键盘下钻(交互态放开 aria-hidden) + flyingMarker 沿飞线移动标记(✈️飞机/光点彗尾/箭头·offset-path 动效自动转向) · data-display/viz · #animated
 
 ## 何时用
 

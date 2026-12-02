@@ -2,7 +2,7 @@
 slug: legend
 name: Legend
 category: data-display
-group: stat
+group: viz
 tags: []
 exports: [Legend]
 status: enriched

@@ -103,9 +103,6 @@ importers:
       '@base-ui/react':
         specifier: ^1.6.0
         version: 1.6.0(@types/react@19.2.18)(react-dom@19.2.8)(react@19.2.8)
-      '@hulianui/diagrams':
-        specifier: workspace:*
-        version: link:../../packages/diagrams
       '@hulianui/mocks':
         specifier: workspace:*
         version: link:../../packages/mocks
@@ -179,40 +176,6 @@ importers:
       vitest:
         specifier: ^3.2.6
         version: 3.2.6(@types/node@22.19.19)(jsdom@25.0.1)
-
-  packages/diagrams:
-    dependencies:
-      '@hulianui/tokens':
-        specifier: '>=0.7.0'
-        version: link:../tokens
-    devDependencies:
-      '@testing-library/react':
-        specifier: ^16.3.0
-        version: 16.3.2(@testing-library/dom@10.4.1)(@types/react-dom@19.2.4)(@types/react@19.2.18)(react-dom@19.2.8)(react@19.2.8)
-      '@types/react':
-        specifier: ^19.2.18
-        version: 19.2.18
-      '@types/react-dom':
-        specifier: ^19.2.4
-        version: 19.2.4(@types/react@19.2.18)
-      '@vitejs/plugin-react':
-        specifier: ^4.7.0
-        version: 4.7.0(vite@7.3.6)
-      jsdom:
-        specifier: ^25.0.0
-        version: 25.0.1
-      react:
-        specifier: ^19.2.8
-        version: 19.2.8
-      react-dom:
-        specifier: ^19.2.8
-        version: 19.2.8(react@19.2.8)
-      typescript:
-        specifier: ^7.0.2
-        version: 7.0.2
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@vitest/browser@3.2.7)(jsdom@25.0.1)
 
   packages/guard:
     dependencies:

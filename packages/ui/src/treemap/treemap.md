@@ -2,7 +2,7 @@
 slug: treemap
 name: Treemap
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Treemap, treemapLabelFit]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Treemap
 
-> 按数值把矩形铺满，一眼看出谁占大头 · data-display/collection
+> 按数值把矩形铺满，一眼看出谁占大头 · data-display/viz
 
 ## 何时用
 

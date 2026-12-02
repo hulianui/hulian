@@ -2,7 +2,7 @@
 slug: funnel
 name: Funnel
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Funnel, computeFunnel]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Funnel
 
-> 按各阶段数量画漏斗，并标出级间转化率 · data-display/collection
+> 按各阶段数量画漏斗，并标出级间转化率 · data-display/viz
 
 ## 何时用
 

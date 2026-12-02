@@ -2,7 +2,7 @@
 slug: treemap
 name: Treemap
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Treemap, treemapLabelFit]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Treemap
 
-> Tiles a flat dataset into a rectangle with area proportional to value, so the biggest contributors read at a glance. · data-display/collection
+> Tiles a flat dataset into a rectangle with area proportional to value, so the biggest contributors read at a glance. · data-display/viz
 
 ## When to use
 

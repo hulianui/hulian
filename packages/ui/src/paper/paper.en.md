@@ -2,7 +2,7 @@
 slug: paper
 name: Paper
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Paper, PaperFigure, ProcessFigure, FigureStep, FigRef, EqRef, FigureRaster, PaperPresenter, usePaperMode, usePaperExport, usePaperTerm, usePaperNavigate, PaperHeader, Cite, Bibliography, PaperSection, SecRef, PaperOutline]
 status: enriched
@@ -10,11 +10,11 @@ status: enriched
 
 # Paper
 
-> Lets the figures of a paper change step by step with the text, and switch to a print form for submission. · data-display/collection
+> Lets the figures of a paper change step by step with the text, and switch to a print form for submission. · data-display/viz
 
 ## When to use
 
-Use it to turn the figures of a paper, lecture notes, or a thesis defense into figures that move with the argument. When the text says "as shown in Figure 1(b)", a click switches the figure to that step. For submission or printing, every figure freezes in its print state and a process figure expands into (a)(b)(c) sub-figures. It fits step-by-step process and architecture diagrams (`ProcessFigure`) and figures driven by parameters, such as formula curves or weight distributions (`PaperFigure`). For a static illustration, a plain `<figure>` is enough. To drag and wire nodes, use [Flow](../flow/flow.md). To show the call order between services, use [SequenceDiagram](../sequence-diagram/sequence-diagram.md).
+Use it to turn the figures of a paper, lecture notes, or a thesis defense into figures that move with the argument. When the text says "as shown in Figure 1(b)", a click switches the figure to that step. For submission or printing, every figure freezes in its print state and a process figure expands into (a)(b)(c) sub-figures. It fits step-by-step process and architecture diagrams (`ProcessFigure`) and figures driven by parameters, such as formula curves or weight distributions (`PaperFigure`). **Rather than hand-coding raw SVG, you can place [Diagram](../diagram/diagram.md) (`@hulianui/ui/diagram`) directly inside `PaperFigure`**: drive `highlightNodes` or `activeStep` from prose references, and it automatically adapts to light paper in print mode. For a static illustration, a plain `<figure>` or [Diagram](../diagram/diagram.md) is enough. To drag and wire nodes, use [Flow](../flow/flow.md). To show the call order between services, use [SequenceDiagram](../sequence-diagram/sequence-diagram.md).
 
 ## Import
 ```ts

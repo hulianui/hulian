@@ -2,7 +2,7 @@
 slug: contribution-graph
 name: ContributionGraph
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [ContributionGraph, buildContributionCalendar]
 status: enriched

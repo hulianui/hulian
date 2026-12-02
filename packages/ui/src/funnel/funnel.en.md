@@ -2,7 +2,7 @@
 slug: funnel
 name: Funnel
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Funnel, computeFunnel]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Funnel
 
-> Visualizes stage-by-stage quantities as a proportional conversion funnel. · data-display/collection
+> Visualizes stage-by-stage quantities as a proportional conversion funnel. · data-display/viz
 
 ## When to use
 

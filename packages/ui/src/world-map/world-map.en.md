@@ -2,7 +2,7 @@
 slug: world-map
 name: WorldMap
 category: data-display
-group: stat
+group: viz
 tags: [animated]
 exports: [WorldMap]
 status: enriched

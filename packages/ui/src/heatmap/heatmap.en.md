@@ -2,7 +2,7 @@
 slug: heatmap
 name: Heatmap
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Heatmap, buildMatrix, bucketize]
 status: enriched

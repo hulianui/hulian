@@ -2,7 +2,7 @@
 slug: sankey
 name: Sankey
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Sankey, assignLayers, computeSankeyLayout]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Sankey
 
-> Visualizes weighted flow between stages with proportional nodes and links. · data-display/collection
+> Visualizes weighted flow between stages with proportional nodes and links. · data-display/viz
 
 ## When to use
 

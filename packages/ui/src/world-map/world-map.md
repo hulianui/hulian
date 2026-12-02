@@ -2,7 +2,7 @@
 slug: world-map
 name: WorldMap
 category: data-display
-group: stat
+group: viz
 tags: [animated]
 exports: [WorldMap]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # WorldMap
 
-> 点阵世界地图 · 预烘点阵(零依赖·吃主题) + 经纬度动画弧线(pathLength 画入 + 端点脉冲) + 独立节点 points(value 分大小/可选标签) + onPointClick 可点击键盘下钻(交互态放开 aria-hidden) + flyingMarker 沿飞线移动标记(✈️飞机/光点彗尾/箭头·offset-path 动效自动转向) · data-display/stat · #animated
+> 点阵世界地图 · 预烘点阵(零依赖·吃主题) + 经纬度动画弧线(pathLength 画入 + 端点脉冲) + 独立节点 points(value 分大小/可选标签) + onPointClick 可点击键盘下钻(交互态放开 aria-hidden) + flyingMarker 沿飞线移动标记(✈️飞机/光点彗尾/箭头·offset-path 动效自动转向) · data-display/viz · #animated
 
 ## 何时用
 

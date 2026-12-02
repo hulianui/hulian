@@ -1,10 +1,14 @@
 /**
  * 纯浏览器端导出工具：将页面内渲染的 `<svg>` 序列化为独立 SVG 文件或 PNG Blob。
- * 自动把 `var(--color-*)` 计算为当前主题的真实色值，脱离页面后仍 100% 还原当前明暗皮肤。
+ * 复用 `paper/svg-export` 的 OKLCH → sRGB 颜色解析底座，把 `var(--color-*)` 与 `oklch()`/`oklab()`
+ * 计算值统一降级为 Word / Inkscape / LaTeX 100% 离线兼容的 `#rrggbb` + opacity。
  */
+import { createColorResolver, serializeSvg } from "../../paper/svg-export";
+
+export { serializeSvg };
 
 export interface ExportSvgOptions {
-  /** 是否将 CSS 变量解析为当前 computed 颜色，默认 true。 */
+  /** 是否将 CSS 变量与 OKLCH 颜色解析为离线兼容的 sRGB 真实色值，默认 true。 */
   inlineComputedStyles?: boolean;
   /** 可选覆盖背景色。 */
   backgroundColor?: string;
@@ -17,34 +21,67 @@ export interface ExportPngOptions extends ExportSvgOptions {
 
 const COLOR_STYLE_PROPS = ["fill", "stroke", "color", "stop-color"] as const;
 
+function applyResolvedColor(
+  dstEl: Element,
+  prop: (typeof COLOR_STYLE_PROPS)[number],
+  rawColor: string,
+  colors: ReturnType<typeof createColorResolver> | null,
+): void {
+  const trimmed = rawColor.trim();
+  if (!trimmed || trimmed === "none" || trimmed.startsWith("url(")) {
+    return;
+  }
+  const rgba = colors?.resolve(trimmed);
+  if (rgba) {
+    dstEl.setAttribute(prop, rgba.hex);
+    if (rgba.alpha < 1 && (prop === "fill" || prop === "stroke")) {
+      const opacityProp = `${prop}-opacity`;
+      const existing = Number.parseFloat(dstEl.getAttribute(opacityProp) ?? "1");
+      const combined = (Number.isFinite(existing) ? existing : 1) * rgba.alpha;
+      dstEl.setAttribute(opacityProp, String(Number(combined.toFixed(4))));
+    }
+    return;
+  }
+  dstEl.setAttribute(prop, trimmed);
+}
+
 function resolveCssVarsInClone(source: SVGSVGElement, clone: SVGSVGElement): void {
   if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") {
     return;
   }
-  const srcNodes = [source, ...Array.from(source.querySelectorAll("*"))];
-  const dstNodes = [clone, ...Array.from(clone.querySelectorAll("*"))];
-  const len = Math.min(srcNodes.length, dstNodes.length);
+  const doc = source.ownerDocument;
+  const colors = doc?.body ? createColorResolver(doc) : null;
+  try {
+    const srcNodes = [source, ...Array.from(source.querySelectorAll("*"))];
+    const dstNodes = [clone, ...Array.from(clone.querySelectorAll("*"))];
+    const len = Math.min(srcNodes.length, dstNodes.length);
 
-  for (let i = 0; i < len; i++) {
-    const srcEl = srcNodes[i]!;
-    const dstEl = dstNodes[i]!;
-    const computed = window.getComputedStyle(srcEl);
-    for (const prop of COLOR_STYLE_PROPS) {
-      const attrVal = dstEl.getAttribute(prop);
-      if (attrVal && attrVal.includes("var(")) {
-        const resolved = computed.getPropertyValue(prop);
-        if (resolved && resolved.trim()) {
-          dstEl.setAttribute(prop, resolved.trim());
+    for (let i = 0; i < len; i++) {
+      const srcEl = srcNodes[i]!;
+      const dstEl = dstNodes[i]!;
+      const computed = window.getComputedStyle(srcEl);
+      for (const prop of COLOR_STYLE_PROPS) {
+        const attrVal = dstEl.getAttribute(prop);
+        if (!attrVal) continue;
+        if (attrVal.includes("var(")) {
+          const resolved = computed.getPropertyValue(prop);
+          if (resolved && resolved.trim()) {
+            applyResolvedColor(dstEl, prop, resolved, colors);
+          }
+        } else if (/\b(?:oklch|oklab|lab|lch|color)\(/i.test(attrVal)) {
+          applyResolvedColor(dstEl, prop, attrVal, colors);
+        }
+      }
+      const fontFamily = dstEl.getAttribute("font-family");
+      if (fontFamily && fontFamily.includes("var(")) {
+        const resolvedFont = computed.getPropertyValue("font-family");
+        if (resolvedFont && resolvedFont.trim()) {
+          dstEl.setAttribute("font-family", resolvedFont.trim().replace(/"/g, "'"));
         }
       }
     }
-    const fontFamily = dstEl.getAttribute("font-family");
-    if (fontFamily && fontFamily.includes("var(")) {
-      const resolvedFont = computed.getPropertyValue("font-family");
-      if (resolvedFont && resolvedFont.trim()) {
-        dstEl.setAttribute("font-family", resolvedFont.trim());
-      }
-    }
+  } finally {
+    colors?.dispose();
   }
 }
 

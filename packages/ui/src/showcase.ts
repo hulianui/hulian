@@ -7,6 +7,7 @@ export { sortableShowcase } from "./sortable/sortable.showcase";
 export { kanbanShowcase } from "./kanban/kanban.showcase";
 export { flowShowcase } from "./flow/flow.showcase";
 export { sequenceDiagramShowcase } from "./sequence-diagram/sequence-diagram.showcase";
+export { diagramShowcase } from "./diagram/diagram.showcase";
 export { paperShowcase } from "./paper/paper.showcase";
 export { designCanvasShowcase } from "./design-canvas/design-canvas.showcase";
 export { layerTreeShowcase } from "./layer-tree/layer-tree.showcase";

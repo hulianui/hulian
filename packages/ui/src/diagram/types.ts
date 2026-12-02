@@ -167,6 +167,23 @@ export interface DiagramCommonProps {
   variant?: DiagramVariant;
   /** 动效模式，默认 `none`。 */
   motion?: DiagramMotion;
+  /** 受控步进索引（0-based；`null` 表示全量展示）。适合与 `PaperFigure` / `SlideDeck` 联动。 */
+  activeStep?: number | null;
+  /** 非受控初始步进索引。 */
+  defaultActiveStep?: number | null;
+  /** 步进索引变化回调。 */
+  onActiveStepChange?: (step: number | null) => void;
+  /** 需要聚焦高亮的节点 ID 列表（如与 `Paper` 的 `<FigRef>` 或公式术语联动）。 */
+  highlightNodes?: readonly string[];
+  /** 需要聚焦高亮的连线 ID 或 `"from->to"` 键列表。 */
+  highlightEdges?: readonly string[];
+  /** 传入 `highlightNodes` / `highlightEdges` 时是否淡化其余非高亮元素，默认 `true`。 */
+  dimOthers?: boolean;
+  /**
+   * 置于 `<Paper>` 内且切换到 `print` 打印/投稿态时，自动切换为 `light` 纸面皮肤并隐藏步进工具栏。
+   * @default true
+   */
+  adaptPaperPrint?: boolean;
   /** 尺寸预设，默认 `fit`。 */
   sizePreset?: DiagramSizePreset;
   /** 可选语义行为模式标注。 */

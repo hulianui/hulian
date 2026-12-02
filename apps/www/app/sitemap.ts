@@ -25,7 +25,6 @@ function bareRoutes(): { path: string; priority: number }[] {
   const staticPaths = [
     "/",
     "/components",
-    "/diagrams",
     "/blocks",
     "/pages",
     "/start",

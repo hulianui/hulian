@@ -1692,7 +1692,7 @@ test("list_diagrams 支持全量 54 种图检索、语义模式路由、单图�
   assert.equal(dataOf(byFamily).count, 2);
   assert.equal(dataOf(byPattern).diagrams[0].type, "data-flow");
   assert.match(bodyOf(single), /ArchitectureDiagram/);
-  assert.match(bodyOf(single), /import \{ ArchitectureDiagram, Diagram \} from "@hulianui\/diagrams"/);
+  assert.match(bodyOf(single), /import \{ ArchitectureDiagram, Diagram \} from "@hulianui\/ui\/diagram"/);
   assert.equal(typo.result?.isError, true);
   assert.match(bodyOf(typo), /architecture/);
 });

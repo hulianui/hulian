@@ -1,5 +1,11 @@
+import type { ReactNode } from "react";
 import type { ProseSize } from "../prose/prose.types";
 import type { CodeBlockProps } from "../code-block/code-block.types";
+
+export interface MarkdownCodeBlockContext {
+  code: string;
+  lang?: string;
+}
 
 export interface MarkdownProps {
   /** Markdown 源文本（只读渲染；编辑用 MarkdownEditor）。 */
@@ -35,5 +41,11 @@ export interface MarkdownProps {
    * 把对象提到组件外常量或用 useMemo 固定住。
    */
   codeBlock?: Pick<CodeBlockProps, "lineNumbers" | "defaultWrap" | "maxLines" | "copyable" | "highlight">;
+  /**
+   * 自定义围栏代码块渲染器（返回 `null` / `undefined` 时自动回落到默认 `<CodeBlock>`）。
+   * 例如配合 `@hulianui/ui/diagram` 的 `createMarkdownDiagramRenderer()`，即可将
+   * `mermaid` / `plantuml` / `drawio` / `excalidraw` / `diagram` 代码块直接渲染为编辑风图示。
+   */
+  renderCodeBlock?: (block: MarkdownCodeBlockContext) => ReactNode | null | undefined;
   className?: string;
 }

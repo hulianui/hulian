@@ -2,7 +2,7 @@
 slug: chart
 name: Chart
 category: data-display
-group: stat
+group: viz
 tags: []
 exports: [AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, RadialChart, chartColor, categoryAxisWidth]
 status: enriched
@@ -10,11 +10,11 @@ status: enriched
 
 # Chart
 
-> 图表 · recharts 直裹 + chart token 皮肤(Area/Bar) · data-display/stat
+> 图表 · recharts 直裹 + chart token 皮肤(Area/Bar) · data-display/viz
 
 ## 何时用
 
-仪表盘里画趋势/分布/对比图（面积、柱、线、饼、环、雷达、径向），自动套瑚琏 chart token 配色。要展示单个 KPI 数字用 [Stat](../stat/stat.md)/[Statistic](../statistic/statistic.md)；要轻量内联趋势走 [Sparkline]；本组件是完整的多序列坐标图，基于 recharts。
+仪表盘里画趋势/分布/对比图（面积、柱、线、饼、环、雷达、径向），自动套瑚琏 chart token 配色。要展示单个 KPI 数字用 [Stat](../stat/stat.md)/[Statistic](../statistic/statistic.md)；要轻量内联趋势走 [Sparkline](../sparkline/sparkline.md)；要画文档/架构评审/论文/AI 生成的 54 种编辑风静态结构图走 [Diagram](../diagram/diagram.md)（`@hulianui/ui/diagram`）；本组件是面向交互式仪表盘的多序列坐标图，基于 recharts。
 
 ## 导入
 ```ts

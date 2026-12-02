@@ -2,7 +2,7 @@
 slug: gantt
 name: Gantt
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Gantt]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Gantt
 
-> Plots grouped tasks and progress on scrollable day, week, or month timelines with a today marker. · data-display/collection
+> Plots grouped tasks and progress on scrollable day, week, or month timelines with a today marker. · data-display/viz
 
 ## When to use
 

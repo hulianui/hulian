@@ -2,7 +2,7 @@
 slug: chart
 name: Chart
 category: data-display
-group: stat
+group: viz
 tags: []
 exports: [AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, RadialChart, chartColor, categoryAxisWidth]
 status: enriched
@@ -14,7 +14,7 @@ status: enriched
 
 ## When to use
 
-Use Chart for complete dashboard trends, distributions, and comparisons with one or more series. Use [Stat](../stat/stat.md) or [Statistic](../statistic/statistic.md) for one KPI and Sparkline for a lightweight inline trend.
+Use Chart for complete interactive dashboard trends, distributions, and comparisons with one or more series. Use [Stat](../stat/stat.md) or [Statistic](../statistic/statistic.md) for one KPI, [Sparkline](../sparkline/sparkline.md) for a lightweight inline trend, and [Diagram](../diagram/diagram.md) (`@hulianui/ui/diagram`) for publication-grade editorial concept and architecture diagrams in docs, papers, or slides.
 
 ## Import
 ```ts

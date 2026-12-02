@@ -2,7 +2,7 @@
 slug: heatmap
 name: Heatmap
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Heatmap, buildMatrix, bucketize]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Heatmap
 
-> 热力图 · 网格色阶映射(value→bucket→primary 透明度档·纯函数 buildMatrix/bucketize 可测) + 小数值域 domain/百分比 valueFormat + 色阶图例 + 无数据/值为 0 可分(emptyCellTone) + 行列标签 + 原生 hover 提示 + 点击下钻 · 代码热点/贡献活动/覆盖率/掌握率·库内首个热力图 · data-display/collection
+> 热力图 · 网格色阶映射(value→bucket→primary 透明度档·纯函数 buildMatrix/bucketize 可测) + 小数值域 domain/百分比 valueFormat + 色阶图例 + 无数据/值为 0 可分(emptyCellTone) + 行列标签 + 原生 hover 提示 + 点击下钻 · 代码热点/贡献活动/覆盖率/掌握率·库内首个热力图 · data-display/viz
 
 ## 何时用
 
