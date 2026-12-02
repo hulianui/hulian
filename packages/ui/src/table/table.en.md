@@ -40,7 +40,7 @@ import {
 | getRowId | `(row: TData, index: number) => string` | By index | Stable row key. |
 | rowClassName | `(row: TData, index: number) => string \| undefined` | - | Additional row class merged with stripe and selection classes. |
 | cellClassName | `(ctx) => string \| undefined` | - | Additional **cell** class landing on the `<td>` itself, the equivalent of the el-table `cell-class-name` and the antd `column.onCell`. `ctx` is `{ row, rowIndex, rows, columnId, columnIndex, value }`, the same shape as `cellSpan`. Use it to colour cells by value, where one column paints a different background per row. Wrapping a coloured box inside `ColumnDef.cell` cannot do this: the cell padding still shows the stripe or pinned-column background underneath. Merged with the existing cell classes, never replacing them. |
-| layout | `"auto" \| "fixed"` | `"auto"` | Auto sizes only explicitly constrained columns; fixed emits every TanStack width and sums table width. |
+| layout | `"auto" \| "fixed"` | `"auto"` | Auto sizes only explicitly constrained columns; fixed emits every TanStack width, sums table width, and guards headers/cells against overflowing into adjacent columns (truncating overflowing text headers with a hover `title`, clipping cells with `overflow-hidden`, and defaulting unconfigured cells to `break-words`). |
 | resizable | `boolean` | `false` | Enables header-edge resizing and double-click reset, forcing fixed layout. |
 | columnSizing | `ColumnSizingState` | - | Controlled column widths by column id. |
 | onRowClick | `(row: TData, index: number) => void` | Off | Makes rows pointer- and keyboard-activatable while isolating embedded controls. |

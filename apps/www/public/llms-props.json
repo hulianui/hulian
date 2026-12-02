@@ -30252,7 +30252,7 @@
           ],
           "valueType": "string",
           "default": "\"auto\"",
-          "description": "列宽布局：auto 只让显式写了 size/minSize/maxSize 的列出宽度，其余按内容自适应；fixed 每列都按 `getSize()` 出实宽、表宽 = 各列之和"
+          "description": "列宽布局：auto 只让显式写了 size/minSize/maxSize 的列出宽度，其余按内容自适应；fixed 每列都按 `getSize()` 出实宽、表宽 = 各列之和，并自动对表头/单元格做防溢出兜底（文本表头超宽省略号 + 悬停 `title`，单元格 `overflow-hidden` 与默认 `break-words`）以杜绝相邻列重叠"
         },
         {
           "name": "resizable",

@@ -67,12 +67,14 @@ function widthStyle(
 const TableSkinContext = createContext<{
   density: TableDensity;
   striped: boolean;
+  layout: "auto" | "fixed";
   cellWhitespace?: TableCellWhitespace;
   cellAlign?: TableColumnAlign;
   headerAlign?: TableColumnAlign;
 }>({
   density: "default",
   striped: false,
+  layout: "auto",
 });
 
 /**
@@ -106,7 +108,9 @@ export function TableRoot({
       )}
       {...rest}
     >
-      <TableSkinContext.Provider value={{ density, striped, cellWhitespace, cellAlign, headerAlign }}>
+      <TableSkinContext.Provider
+        value={{ density, striped, layout, cellWhitespace, cellAlign, headerAlign }}
+      >
         <table
           style={{
             ...(layout === "fixed" ? { tableLayout: "fixed" as const } : null),
@@ -177,7 +181,7 @@ export function TableHead({
   className,
   ...rest
 }: TableHeadProps) {
-  const { density, cellAlign, headerAlign } = useContext(TableSkinContext);
+  const { density, layout, cellAlign, headerAlign } = useContext(TableSkinContext);
   // 表头对齐（#292）：按格 `align` 优先，缺省落表级 `headerAlign`，再落表级 `cellAlign`，都不写为左。
   const ha = align ?? headerAlign ?? cellAlign ?? "left";
   return (
@@ -188,6 +192,7 @@ export function TableHead({
         ALIGN_TEXT[ha],
         // 表头恒不换行：auto 布局下中文表头会被挤成一列一个字，列宽反而更窄（同高层 Table）
         "whitespace-nowrap font-semibold",
+        layout === "fixed" && "overflow-hidden text-ellipsis",
         className,
       )}
       {...rest}
@@ -206,7 +211,7 @@ export function TableCell({
   className,
   ...rest
 }: TableCellProps) {
-  const { density, cellWhitespace, cellAlign } = useContext(TableSkinContext);
+  const { density, layout, cellWhitespace, cellAlign } = useContext(TableSkinContext);
   const ws = whitespace ?? cellWhitespace;
   // 水平对齐（#292）：按格 `align` 优先，缺省落表级 `cellAlign`，都不写为左。
   const ca = align ?? cellAlign ?? "left";
@@ -218,6 +223,8 @@ export function TableCell({
         ALIGN_TEXT[ca],
         VALIGN_CLASS[verticalAlign],
         ws && TABLE_WHITESPACE_CLASS[ws],
+        layout === "fixed" && !ws && "break-words",
+        layout === "fixed" && "overflow-hidden",
         className,
       )}
       {...rest}
