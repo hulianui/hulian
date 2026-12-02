@@ -1,5 +1,15 @@
 # @hulianui/ui
 
+## 0.91.0
+
+### Minor Changes
+
+- 76e673c: feat(toast,chart): fix long-token overflow in `Toast` and add data label and layout controls to `BarChart` and `PieChart` (#472 #473 #474)
+
+  - **Toast** (#472): apply `[overflow-wrap:anywhere]` to `Toast.Title` and `Toast.Description` by default so unbroken URLs, IDs, or long tokens wrap inside the toast card instead of overflowing its right edge.
+  - **BarChart** (#473): add `showGrid` (default `true`), `showValueAxis` (default `true`, hiding ticks while preserving `yAxisDomain` and scale), `showDataLabels` / `dataLabelFormatter` (rendering Recharts `<LabelList />` at bar tops or horizontal bar ends with per-segment raw values even when stacked), and `barRadius` (pass `0` for square bar corners).
+  - **PieChart** (#474): add `showLabels` (`false | true | "inside" | "outside"`), `labelFormatter` (default `${Math.round(percent * 100)}%`), and `labelLine` (default `true`, disabled in `"inside"` mode) to render bold white in-slice percentage labels or outside labels with optional leader lines.
+
 ## 0.90.0
 
 ### Minor Changes
