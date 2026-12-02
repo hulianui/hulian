@@ -29746,7 +29746,12 @@
         {
           "name": "hint",
           "type": "ReactNode",
-          "description": "与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，位于趋势行下方"
+          "description": "与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，默认位于趋势行下方"
+        },
+        {
+          "name": "hintPlacement",
+          "type": "\"below\" | \"inline\"",
+          "description": "注脚放在哪：`\"below\"` 卡片底部（默认），`\"inline\"` 数值（与 inline 趋势）同一行右侧基线对齐"
         },
         {
           "name": "icon",

@@ -34,6 +34,7 @@ function StatImpl({
   deltaLabel,
   deltaPlacement = "below",
   hint,
+  hintPlacement = "below",
   icon,
   tone = "neutral",
   chart,
@@ -59,13 +60,15 @@ function StatImpl({
       "[hulian] Stat 的 tone 只作用于 icon 底座，没有传 icon 时不会有任何视觉变化。",
     );
   }
-  const inline = deltaPlacement === "inline";
+  const inlineDelta = deltaPlacement === "inline" && hasDelta;
+  const inlineHint = hintPlacement === "inline" && hint != null;
+  const hasInlineSuffix = inlineDelta || inlineHint;
   const trend = hasDelta ? (
     // flex-wrap + 子项 whitespace-nowrap：窄容器下「+x% / 标签」整块换行，
     // 不再把数字或 CJK 标签逐字裂行（健壮自适应）。
     <div
       className={cn(
-        inline
+        inlineDelta
           ? "flex flex-wrap items-center gap-x-1 text-sm font-medium tabular-nums"
           : "mt-2.5 flex flex-wrap items-center gap-x-1 text-sm font-medium tabular-nums",
         up ? "text-primary" : "text-danger",
@@ -124,14 +127,17 @@ function StatImpl({
           </span>
         ) : null}
       </div>
-      {inline && hasDelta ? (
-        // deltaPlacement="inline"：趋势紧贴它修饰的那个数，排在数值行右侧（基线对齐）；
-        // 图表独占卡底。读数 → 涨跌 → 走势，视线一路向下不回头。放不下时趋势整块换到下一行。
+      {hasInlineSuffix ? (
+        // inline：趋势 / 注脚紧贴它修饰的那个数，排在数值行右侧（基线对齐）；
+        // 图表独占卡底。读数 → 涨跌/口径 → 走势，视线一路向下不回头。放不下时整块换到下一行。
         <div className="mt-3 flex min-w-0 flex-wrap items-baseline gap-x-2.5 gap-y-1">
           <div className="min-w-0 truncate text-3xl font-semibold tracking-tight text-foreground tabular-nums">
             {value}
           </div>
-          {trend}
+          {inlineDelta ? trend : null}
+          {inlineHint ? (
+            <div className="text-xs text-muted-foreground tabular-nums">{hint}</div>
+          ) : null}
         </div>
       ) : (
         <div className="mt-3 truncate text-3xl font-semibold tracking-tight text-foreground tabular-nums">
@@ -139,8 +145,8 @@ function StatImpl({
         </div>
       )}
       {chart ? <div className="mt-3">{chart}</div> : null}
-      {hasDelta && !inline ? trend : null}
-      {hint != null ? (
+      {hasDelta && !inlineDelta ? trend : null}
+      {hint != null && !inlineHint ? (
         // 排在趋势行之下：趋势是对数值本身的解读，hint 是整张卡的注脚，语义层级更外。
         // 用 text-xs（比趋势行的 text-sm 小一档）拉开视觉层次，避免两行 muted 文字糊成一片。
         <div className="mt-1.5 text-xs text-muted-foreground">{hint}</div>

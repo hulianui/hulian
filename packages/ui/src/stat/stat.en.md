@@ -37,7 +37,8 @@ import { Stat } from "@hulianui/ui"
 | value* | `ReactNode` | Consumer-formatted metric value. |
 | deltaLabel | `ReactNode` | Comparison label rendered only with `delta`. |
 | deltaPlacement | `"below" \| "inline"` | Where the trend goes: `"below"` under the value (default), or `"inline"` beside the value with the chart taking the card bottom. Prefer `"inline"` when `chart` is set. |
-| hint | `ReactNode` | Independent footnote below the trend. |
+| hint | `ReactNode` | Independent footnote below the trend by default. |
+| hintPlacement | `"below" \| "inline"` | Where the footnote goes: `"below"` at the card bottom (default), or `"inline"` beside the value (and inline trend) on the same baseline. |
 | icon | `ReactNode` | Corner icon. |
 | chart | `ReactNode` | Graphic such as a KPI sparkline between value and delta. |
 

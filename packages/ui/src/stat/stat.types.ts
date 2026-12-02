@@ -23,6 +23,11 @@ export interface StatProps extends HTMLAttributes<HTMLDivElement> {
    * 适用于「数值 + 一句补充口径」而标签不该被撑长的 KPI 卡。
    */
   hint?: ReactNode;
+  /**
+   * 注脚（hint）放在哪。`"below"`：卡片底部（默认）；`"inline"`：紧随数值（与 inline 趋势）同一行右侧基线对齐，
+   * 适合空间紧凑的一排 KPI 卡。@default "below"
+   */
+  hintPlacement?: "below" | "inline";
   icon?: ReactNode;
   /**
    * 语气色，**只作用于 `icon` 底座**（浅底 `bg-*-subtle` + 语义色文字），
