@@ -38,6 +38,16 @@ describe("NumberField", () => {
     );
     expect((getByLabelText("增加") as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("placeholder 透传到内部 input，不落在外层根节点（#455）", () => {
+    const { container, getByPlaceholderText } = render(
+      <NumberField aria-label="限购次数" value={null} onValueChange={() => {}} placeholder="留空不限制" />,
+    );
+    const input = getByPlaceholderText("留空不限制") as HTMLInputElement;
+    expect(input.tagName).toBe("INPUT");
+    expect(input.value).toBe("");
+    expect((container.firstElementChild as HTMLElement).getAttribute("placeholder")).toBeNull();
+  });
 });
 
 // null = 空，两个方向都要成立（#220）。

@@ -2876,13 +2876,21 @@ import { Snippet, SnippetGroup } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | text | `string` | - | 复制到剪贴板的文本；缺省时取 children（仅当为字符串时） |
-| symbol | `string \| null` | `"$"` | 命令提示符；传 `null` 不显示，适合非命令片段 |
+| symbol | `string \| null` | `outline` 为 `"$"`，`plain` 为 `null` | 命令提示符；传 `null` 不显示，适合非命令或行内字段 |
 | lang | `string` | - | 语法着色语言（如 `"tsx"`/`"bash"`），仅 children 为字符串时生效 |
-| highlight | `boolean` | `true` | 是否语法着色，仅 children 为字符串时生效 |
+| highlight | `boolean` | `outline` 为 `true`，`plain` 无 `lang` 时为 `false` | 是否语法着色，仅 children 为字符串时生效 |
+| size | `"sm" \| "md"` | `"md"` | 尺寸；`sm` 适合表格单元格与 `Descriptions` 等紧凑行内场景 |
+| variant | `"outline" \| "plain"` | `"outline"` | 外观变体；`outline` 带边框与底色，`plain` 去边框/底色/内距并默认隐藏提示符与着色 |
 | copyLabel | `string` | 跟随 locale | 复制按钮无障碍标签；显式传值优先 |
 | copiedLabel | `string` | 跟随 locale | 复制成功后的无障碍标签；显式传值优先 |
 | muted | `boolean` | `false` | 次要行：沉一档底色、文字转次要灰（「也可以这样」的补充命令、给 AI 读的链接） |
 | className | `string` | - | 容器类名 |
+
+## Events
+
+| 事件 | 类型 | 说明 |
+|------|------|------|
+| onCopy | `(text: string) => void` | 写入剪贴板成功后触发，回传实际复制的文本（适合配合 `toast` 提示） |
 
 **SnippetGroup**（多条命令堆叠在同一张卡里，组画外框与行间分隔线，里面的 Snippet 自动去掉各自的边框 / 底色并铺满一行）
 
@@ -2903,6 +2911,11 @@ import { Snippet, SnippetGroup } from "@hulianui/ui"
 // 非命令片段，去掉提示符
 <Snippet symbol={null}>const theme = useTheme()</Snippet>
 
+// 表格单元格 / Descriptions 行内可复制字段（无边框、紧凑字号、复制后弹提示）
+<Snippet variant="plain" size="sm" onCopy={(v) => toast({ title: `已复制 ${v}` })}>
+  ORD-20261202-001
+</Snippet>
+
 // 一组上手步骤：堆叠在同一张卡里，最后一行是次要行
 <SnippetGroup overlay={<BorderBeam size={120} />}>
   <Snippet>pnpm add @hulianui/ui @hulianui/tokens</Snippet>
@@ -2916,6 +2929,7 @@ import { Snippet, SnippetGroup } from "@hulianui/ui"
 - `text`/`lang`/`highlight` 的着色与复制兜底仅在 `children` 为**字符串**时生效；传入节点时只能手动给 `text` 指定复制内容。
 - 默认复制标签跟随 `ConfigProvider locale`；无 Provider 时保持“复制 / 已复制”，`enUS` 为 “Copy / Copied”。
 - 宽度不会超过父容器：不带空格的长串（URL、token）装不下时会在任意位置折行。0.74.1 及以前它不折行，会把 Snippet 连同父级一起撑出视口。
+- 复制优先使用 `navigator.clipboard.writeText`，在内网 HTTP 等非安全上下文自动降级为离屏 `textarea` + `document.execCommand("copy")`；仅在确实写入成功后才切换对勾状态并触发 `onCopy`。
 
 ## 相关
 [Code](https://hulianui.haloritual.com/zh/components/code) · [CodeBlock](https://hulianui.haloritual.com/zh/components/code-block) · [CodeDiff](https://hulianui.haloritual.com/zh/components/code-diff) · [Kbd](https://hulianui.haloritual.com/zh/components/kbd) · [Text](https://hulianui.haloritual.com/zh/components/text) · [Heading](https://hulianui.haloritual.com/zh/components/heading)
@@ -7386,6 +7400,7 @@ import { NumberField } from "@hulianui/ui"
 | disabled | `boolean` | `false` | 禁用 |
 | readOnly | `boolean` | `false` | 只读 |
 | required | `boolean` | - | 表单必填 |
+| placeholder | `string` | - | 值为空时的占位文本（透传给内部输入框） |
 | name | `string` | - | 原生表单 name |
 | id | `string` | - | - |
 | className | `string` | - | - |
@@ -8821,6 +8836,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | onSearch* | `(values: Record<string, unknown>) => void` | 查询 / 回车提交 |
 | onChange | `(values: Record<string, unknown>) => void` | 任一字段编辑触发（受控回填） |
 | onReset | `(values: Record<string, unknown>) => void` | 重置（values = 各字段 default 后的值） |
+| onCollapsedChange | `(collapsed: boolean) => void` | 展开/收起切换时触发 |
 
 ## Slots
 
@@ -12019,15 +12035,17 @@ import { Coupon } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| kind | `"amount" \| "discount" \| "shipping"` | `"amount"` | 券类型：满减额 / 折扣 / 包邮，决定左侧面额区主视觉。 |
+| kind | `"amount" \| "discount" \| "shipping" \| "custom"` | `"amount"` | 券类型：满减额 / 折扣 / 包邮 / 自定义非面额权益券，决定左侧面额区主视觉。 |
 | amount | `number` | - | 面额（满减额，单位元）。kind=amount 时显示 ¥{amount}。 |
 | discount | `number` | - | 折扣（如 8.5 显示 8.5 折）。kind=discount 时使用。 |
-| threshold | `number` | - | 使用门槛（满 X 元可用）。0 / 省略 = 无门槛。 |
+| threshold | `number` | - | 使用门槛（满 X 元可用）。0 / 省略 = 无门槛（`kind="custom"` 省略时不显示门槛行）。 |
 | status | `"available" \| "claimed" \| "used" \| "expired"` | `"available"` | 券状态，驱动操作区文案与置灰。 |
 | tone | `"brand" \| "danger" \| "neutral"` | `"brand"` | 配色。 |
 | size | `"sm" \| "md"` | `"md"` | 尺寸。 |
 | shine | `boolean` | `false` | 面额区周期性扫光引导领取；建议仅对 available 券开启，已用/过期券自动不播。 |
 | selected | `boolean` | - | 选中态（结算页选券高亮 ring）。 |
+| showAction | `boolean` | 非 `readOnly` 时 `true` | 是否显示右侧操作/状态区；`false` 时隐去操作区让信息区占满宽度。 |
+| readOnly | `boolean` | `false` | 只读预览态（适合后台配置抽屉实时预览券面）：默认隐藏右侧操作区，且屏蔽点击与整券选择交互。 |
 | actionLabel | `string` | - | 覆盖操作区按钮文案。 |
 | className | `string` | - | - |
 
@@ -12046,6 +12064,9 @@ import { Coupon } from "@hulianui/ui"
 | title* | `ReactNode` | 券标题（如「全场通用券」）。 |
 | scope | `ReactNode` | 适用范围 / 副说明（如「仅限数码品类」）。 |
 | validUntil | `ReactNode` | 有效期文案（如「2026.06.30 前有效」）。 |
+| face | `ReactNode` | 自定义左侧面额区主视觉节点（`kind="custom"` 时优先渲染）。 |
+| faceLabel | `ReactNode` | 自定义左侧主标签（`kind="custom"` 且未传 `face` 时使用，如「礼品券」「护理券」）。 |
+| faceSubLabel | `ReactNode` | 左侧面额区副标签（如「到店兑换」）；传值时覆盖默认门槛文案，传 `null` 可隐藏。 |
 
 ## 示例
 ```tsx
@@ -12057,6 +12078,17 @@ import { Coupon } from "@hulianui/ui"
 ```tsx
 // 结算选券（受控高亮）
 <Coupon kind="amount" amount={30} threshold={199} title="结算选券" status="claimed" selected onSelect={() => {}} />
+
+// 后台配置抽屉预览：非面额类权益券 + 只读预览态
+<Coupon
+  kind="custom"
+  faceLabel="护理券"
+  faceSubLabel="到店兑换"
+  title="肩颈舒缓护理体验 1 次"
+  scope="全国直营门店通用"
+  validUntil="领取后 30 天内有效"
+  readOnly
+/>
 ```
 
 ## 禁忌 / 坑
@@ -16133,10 +16165,11 @@ import { ProTable } from "@hulianui/ui"
 | pageSizeOptions | `number[]` | - | 提供则渲染「每页条数」切换器（如 [10,20,50,100]） |
 | pagination | `ProTablePagination` | - | 展示模式集成分页（底部）；`{page,pageSize,total,onPageChange,showFirstLast?,onPageSizeChange?}` |
 | search | `Omit<SearchFormProps,"onSearch"> & { onSearch? }` | - | 集成查询区（复用 SearchForm）；托管模式下 onSearch 可省 |
+| filterChips | `boolean \| ProTableFilterChipsConfig` | `false` | 内置已选筛选回显栏（复用 `FilterChipGroup`）：存在生效筛选值时自动按 `search.fields` 的 `label` 与 `options` 渲染胶囊，支持点 `×` 单项移除并重查、点「清除全部」重置查询区；对象可配置 `when`（`"always" \| "collapsed"`）、`size`、`formatValue`、`clearAllLabel`、`className` |
 | toolbar | `boolean \| ProTableToolbarFeatures` | `true` | true=全开 / false=不渲染 / 对象逐项开关（reload/density/columnSetting/fullscreen） |
 | loading | `boolean` | - | 加载态（展示模式；托管模式由 `request` 自管，此项忽略）。刷新图标旋转，并按有无数据分两档：已有行时盖一层半透明遮罩（保留上一批内容），**一行都没有时**改由内部 `Table` 渲染骨架行、不出遮罩 —— 遮罩底下透出「暂无数据」等于同时说「正在加载」和「没有数据」 |
 | loadingRows | `number` | 每页条数 | 首轮骨架行数（透传 `Table`）。默认取当前 `pagination.pageSize`，不传分页时取托管模式的每页条数；显式传值可覆盖 |
-| actionRef | `Ref<ProTableActions>` | - | 命令式句柄：`reload()` 重新请求 / `clearSelection()` 清选 |
+| actionRef | `Ref<ProTableActions>` | - | 命令式句柄：`reload()` 重新请求 / `clearSelection()` 清选 / `getFilters()` 读取筛选 / `setFilters()` 设置筛选 / `removeFilter(name)` 移除单项 / `resetFilters()` 重置全部筛选 |
 | columnVisibility | `Record<string, boolean>` | - | 受控列显隐（`列 id → 是否可见`，**缺省的键视为可见**）。与 `rowSelection` / `sorting` 同口径：传了就受控、必须配 `onColumnVisibilityChange`，不传才内部自持。列 id 取 `ColumnDef.id`，没有则取 `accessorKey`。带 `meta.lockVisible` 的列恒可见，对它写 `false` 不生效 |
 | rootClassName | `string` | - | 外层容器类名（区别透传 Table 的 className） |
 

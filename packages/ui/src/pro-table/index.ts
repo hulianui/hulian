@@ -3,6 +3,7 @@ export type {
   ProTableProps,
   ProTablePagination,
   ProTableToolbarFeatures,
+  ProTableFilterChipsConfig,
   ProTableSort,
   ProTableRequestParams,
   ProTableRequestResult,

@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from "react";
 import type { SortingState } from "@tanstack/react-table";
 import type { TableProps } from "../table/table.types";
-import type { SearchFormProps } from "../search-form/search-form.types";
+import type { SearchField, SearchFormProps } from "../search-form/search-form.types";
 
 /** 内置工具栏功能开关（默认全开）。 */
 export interface ProTableToolbarFeatures {
@@ -72,12 +72,37 @@ export interface ProTableRequestResult<TData> {
   hasMore?: boolean;
 }
 
+/** 内置已选筛选胶囊栏配置（#456）。 */
+export interface ProTableFilterChipsConfig {
+  /** 自定义某字段的胶囊展示值；返回 null / undefined / "" 时跳过该条胶囊。缺省按字段类型与 options 自动格式化。 */
+  formatValue?: (field: SearchField, value: unknown) => ReactNode;
+  /** 胶囊尺寸。@default "sm" */
+  size?: "sm" | "md";
+  /** 显示时机：always=存在生效筛选即展示（默认）；collapsed=仅在查询区折叠且存在生效筛选时展示。@default "always" */
+  when?: "always" | "collapsed";
+  /** 覆盖「清除全部」按钮文案（默认跟随 ConfigProvider locale）。 */
+  clearAllLabel?: ReactNode;
+  className?: string;
+}
+
 /** actionRef 命令式句柄。 */
 export interface ProTableActions {
   /** 用当前 page/sort/filters 重新请求。 */
   reload: () => void;
   /** 清空行选择。 */
   clearSelection: () => void;
+  /** 读取当前生效的筛选值快照。 */
+  getFilters: () => Record<string, unknown>;
+  /** 命令式设置筛选值（同步回填查询区并回第 1 页重查）。 */
+  setFilters: (
+    next:
+      | Record<string, unknown>
+      | ((prev: Record<string, unknown>) => Record<string, unknown>),
+  ) => void;
+  /** 移除单个筛选条件（置为空值、同步查询区并回第 1 页重查）。 */
+  removeFilter: (name: string) => void;
+  /** 重置全部筛选条件（同步重置查询区并回第 1 页重查）。 */
+  resetFilters: () => void;
 }
 
 /** 批量操作区渲染上下文。 */
@@ -103,6 +128,13 @@ export interface ProTableProps<TData> extends Omit<TableProps<TData>, "data"> {
    * 消费者无需再写 noop onSearch。
    */
   search?: Omit<SearchFormProps, "onSearch"> & { onSearch?: SearchFormProps["onSearch"] };
+  /**
+   * 内置已选筛选回显栏（复用 FilterChipGroup，#456）。
+   * 传 `true` 或配置对象后，存在生效筛选值时自动按 `search.fields` 的 label 与 options 渲染胶囊，
+   * 支持点 `×` 单项移除并自动刷新列表、点「清除全部」重置查询区。
+   * @default false
+   */
+  filterChips?: boolean | ProTableFilterChipsConfig;
   /** 刷新回调（点击工具栏刷新图标触发）。 */
   onReload?: () => void;
   /**

@@ -203,7 +203,8 @@
     "CouponKind": [
       "amount",
       "discount",
-      "shipping"
+      "shipping",
+      "custom"
     ],
     "CouponStatus": [
       "available",
@@ -972,6 +973,14 @@
       "slide",
       "zoom",
       "cube"
+    ],
+    "SnippetSize": [
+      "sm",
+      "md"
+    ],
+    "SnippetVariant": [
+      "outline",
+      "plain"
     ],
     "SocialProvider": [
       "wechat",
@@ -6054,7 +6063,9 @@
       ],
       "types": [
         "SnippetProps",
-        "SnippetGroupProps"
+        "SnippetGroupProps",
+        "SnippetSize",
+        "SnippetVariant"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/snippet/snippet.md",
       "props": [
@@ -6071,8 +6082,8 @@
           "required": false,
           "kind": "other",
           "type": "string | null",
-          "default": "\"$\"",
-          "description": "命令提示符；传 `null` 不显示，适合非命令片段"
+          "default": "outline` 为 `\"$\"`，`plain` 为 `null",
+          "description": "命令提示符；传 `null` 不显示，适合非命令或行内字段"
         },
         {
           "name": "lang",
@@ -6087,8 +6098,34 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": "true",
+          "default": "outline` 为 `true`，`plain` 无 `lang` 时为 `false",
           "description": "是否语法着色，仅 children 为字符串时生效"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "kind": "enum",
+          "type": "\"sm\" | \"md\"",
+          "values": [
+            "sm",
+            "md"
+          ],
+          "valueType": "string",
+          "default": "\"md\"",
+          "description": "尺寸；`sm` 适合表格单元格与 `Descriptions` 等紧凑行内场景"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "kind": "enum",
+          "type": "\"outline\" | \"plain\"",
+          "values": [
+            "outline",
+            "plain"
+          ],
+          "valueType": "string",
+          "default": "\"outline\"",
+          "description": "外观变体；`outline` 带边框与底色，`plain` 去边框/底色/内距并默认隐藏提示符与着色"
         },
         {
           "name": "copyLabel",
@@ -6121,6 +6158,16 @@
           "type": "string",
           "default": null,
           "description": "容器类名"
+        }
+      ],
+      "events": [
+        {
+          "name": "onCopy",
+          "required": false,
+          "kind": "function",
+          "type": "(text: string) => void",
+          "default": null,
+          "description": "写入剪贴板成功后触发，回传实际复制的文本（适合配合 `toast` 提示）"
         },
         {
           "name": "overlay",
@@ -6131,7 +6178,6 @@
           "description": "绝对定位的装饰层（BorderBeam 等），画在分隔线列表之外，不会被当成一行"
         }
       ],
-      "events": [],
       "slots": [
         {
           "name": "children",
@@ -12685,6 +12731,14 @@
           "description": "表单必填"
         },
         {
+          "name": "placeholder",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "值为空时的占位文本（透传给内部输入框）"
+        },
+        {
           "name": "name",
           "required": false,
           "kind": "string",
@@ -14969,6 +15023,14 @@
           "type": "(values: Record<string, unknown>) => void",
           "default": null,
           "description": "重置（values = 各字段 default 后的值）"
+        },
+        {
+          "name": "onCollapsedChange",
+          "required": false,
+          "kind": "function",
+          "type": "(collapsed: boolean) => void",
+          "default": null,
+          "description": "展开/收起切换时触发"
         }
       ],
       "slots": [
@@ -20357,15 +20419,16 @@
           "name": "kind",
           "required": false,
           "kind": "enum",
-          "type": "\"amount\" | \"discount\" | \"shipping\"",
+          "type": "\"amount\" | \"discount\" | \"shipping\" | \"custom\"",
           "values": [
             "amount",
             "discount",
-            "shipping"
+            "shipping",
+            "custom"
           ],
           "valueType": "string",
           "default": "\"amount\"",
-          "description": "券类型：满减额 / 折扣 / 包邮，决定左侧面额区主视觉。"
+          "description": "券类型：满减额 / 折扣 / 包邮 / 自定义非面额权益券，决定左侧面额区主视觉。"
         },
         {
           "name": "amount",
@@ -20389,7 +20452,7 @@
           "kind": "number",
           "type": "number",
           "default": null,
-          "description": "使用门槛（满 X 元可用）。0 / 省略 = 无门槛。"
+          "description": "使用门槛（满 X 元可用）。0 / 省略 = 无门槛（`kind=\"custom\"` 省略时不显示门槛行）。"
         },
         {
           "name": "status",
@@ -20450,6 +20513,22 @@
           "description": "选中态（结算页选券高亮 ring）。"
         },
         {
+          "name": "showAction",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "非 `readOnly` 时 `true`",
+          "description": "是否显示右侧操作/状态区；`false` 时隐去操作区让信息区占满宽度。"
+        },
+        {
+          "name": "readOnly",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "只读预览态（适合后台配置抽屉实时预览券面）：默认隐藏右侧操作区，且屏蔽点击与整券选择交互。"
+        },
+        {
           "name": "actionLabel",
           "required": false,
           "kind": "string",
@@ -20507,6 +20586,21 @@
           "name": "validUntil",
           "type": "ReactNode",
           "description": "有效期文案（如「2026.06.30 前有效」）。"
+        },
+        {
+          "name": "face",
+          "type": "ReactNode",
+          "description": "自定义左侧面额区主视觉节点（`kind=\"custom\"` 时优先渲染）。"
+        },
+        {
+          "name": "faceLabel",
+          "type": "ReactNode",
+          "description": "自定义左侧主标签（`kind=\"custom\"` 且未传 `face` 时使用，如「礼品券」「护理券」）。"
+        },
+        {
+          "name": "faceSubLabel",
+          "type": "ReactNode",
+          "description": "左侧面额区副标签（如「到店兑换」）；传值时覆盖默认门槛文案，传 `null` 可隐藏。"
         }
       ]
     },
@@ -26599,6 +26693,7 @@
         "ProTableProps",
         "ProTablePagination",
         "ProTableToolbarFeatures",
+        "ProTableFilterChipsConfig",
         "ProTableSort",
         "ProTableRequestParams",
         "ProTableRequestResult",
@@ -26685,6 +26780,14 @@
           "description": "集成查询区（复用 SearchForm）；托管模式下 onSearch 可省"
         },
         {
+          "name": "filterChips",
+          "required": false,
+          "kind": "other",
+          "type": "boolean | ProTableFilterChipsConfig",
+          "default": "false",
+          "description": "内置已选筛选回显栏（复用 `FilterChipGroup`）：存在生效筛选值时自动按 `search.fields` 的 `label` 与 `options` 渲染胶囊，支持点 `×` 单项移除并重查、点「清除全部」重置查询区；对象可配置 `when`（`\"always\" | \"collapsed\"`）、`size`、`formatValue`、`clearAllLabel`、`className`"
+        },
+        {
           "name": "toolbar",
           "required": false,
           "kind": "other",
@@ -26714,7 +26817,7 @@
           "kind": "other",
           "type": "Ref<ProTableActions>",
           "default": null,
-          "description": "命令式句柄：`reload()` 重新请求 / `clearSelection()` 清选"
+          "description": "命令式句柄：`reload()` 重新请求 / `clearSelection()` 清选 / `getFilters()` 读取筛选 / `setFilters()` 设置筛选 / `removeFilter(name)` 移除单项 / `resetFilters()` 重置全部筛选"
         },
         {
           "name": "columnVisibility",

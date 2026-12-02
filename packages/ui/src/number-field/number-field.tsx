@@ -17,6 +17,7 @@ const btnClass =
 function NumberFieldImpl({
   className,
   "aria-label": ariaLabel,
+  placeholder,
   onValueChange,
   defaultValue,
   value,
@@ -65,7 +66,8 @@ function NumberFieldImpl({
         </BaseNumberField.Decrement>
         <BaseNumberField.Input
           aria-label={ariaLabel}
-          className="h-9 w-16 min-w-0 flex-1 bg-transparent text-center text-sm tabular-nums text-foreground outline-none"
+          placeholder={placeholder}
+          className="h-9 w-16 min-w-0 flex-1 bg-transparent text-center text-sm tabular-nums text-foreground outline-none placeholder:text-muted-foreground"
         />
         <BaseNumberField.Increment
           className={cn(btnClass, "border-l border-border")}

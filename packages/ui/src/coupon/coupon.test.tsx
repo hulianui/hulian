@@ -152,3 +152,83 @@ describe("Coupon", () => {
     expect(container.firstElementChild!.classList.contains("my-coupon")).toBe(true);
   });
 });
+
+describe("Coupon custom 面额区与只读预览态（#458）", () => {
+  it("kind='custom' 支持 faceLabel + faceSubLabel，不传 threshold 时不渲染默认无门槛文案", () => {
+    const { getByText, queryByText } = render(
+      <Coupon
+        kind="custom"
+        faceLabel="护理券"
+        faceSubLabel="到店兑换"
+        title="肩颈舒缓护理 1 次"
+      />,
+    );
+    expect(getByText("护理券")).toBeTruthy();
+    expect(getByText("到店兑换")).toBeTruthy();
+    expect(queryByText("无门槛")).toBeNull();
+  });
+
+  it("kind='custom' 支持 face 自定义 ReactNode，且可选配合 threshold", () => {
+    const { getByTestId, getByText } = render(
+      <Coupon
+        kind="custom"
+        face={<span data-testid="gift-face">赠礼</span>}
+        threshold={199}
+        title="满额随单赠礼"
+      />,
+    );
+    expect(getByTestId("gift-face").textContent).toBe("赠礼");
+    expect(getByText("满199可用")).toBeTruthy();
+  });
+
+  it("showAction={false} 隐藏右侧操作/状态区，同时保留整券 onSelect 交互", () => {
+    const onSelect = vi.fn();
+    const { queryByText, container } = render(
+      <Coupon
+        amount={30}
+        title="结算选券"
+        showAction={false}
+        onSelect={onSelect}
+        onClaim={() => {}}
+      />,
+    );
+    expect(queryByText("立即领取")).toBeNull();
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("role")).toBe("button");
+    fireEvent.click(root);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("readOnly 隐藏右侧操作区并禁用整券 onSelect 与按钮点击", () => {
+    const onSelect = vi.fn();
+    const onClaim = vi.fn();
+    const { queryByText, container } = render(
+      <Coupon
+        kind="custom"
+        faceLabel="体验券"
+        title="后台预览券"
+        readOnly
+        onSelect={onSelect}
+        onClaim={onClaim}
+      />,
+    );
+    expect(queryByText("立即领取")).toBeNull();
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("role")).toBeNull();
+    expect(root.getAttribute("tabindex")).toBeNull();
+    fireEvent.click(root);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(onClaim).not.toHaveBeenCalled();
+  });
+
+  it("readOnly + showAction={true} 仅展示静态状态文本，不渲染可点按钮", () => {
+    const onClaim = vi.fn();
+    const { getByText, container } = render(
+      <Coupon amount={50} title="静态状态预览" readOnly showAction onClaim={onClaim} />,
+    );
+    expect(getByText("立即领取").tagName).toBe("SPAN");
+    expect(container.querySelector("button")).toBeNull();
+    fireEvent.click(getByText("立即领取"));
+    expect(onClaim).not.toHaveBeenCalled();
+  });
+});

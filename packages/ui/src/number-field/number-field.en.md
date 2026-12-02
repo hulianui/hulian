@@ -33,6 +33,7 @@ import { NumberField } from "@hulianui/ui"
 | disabled | `boolean` | `false` | Disables interaction. |
 | readOnly | `boolean` | `false` | Makes the field read-only. |
 | required | `boolean` | - | Marks the native form field as required. |
+| placeholder | `string` | - | Placeholder text shown when the field is empty (forwarded to the inner input). |
 | name | `string` | - | Native form name |
 | id | `string` | - | - |
 | className | `string` | - | - |

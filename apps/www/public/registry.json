@@ -2324,7 +2324,9 @@
         ],
         "types": [
           "SnippetProps",
-          "SnippetGroupProps"
+          "SnippetGroupProps",
+          "SnippetSize",
+          "SnippetVariant"
         ],
         "group": "code",
         "tags": [],
@@ -11216,12 +11218,14 @@
         "https://hulianui.haloritual.com/zh/r/button.json",
         "https://hulianui.haloritual.com/zh/r/checkbox.json",
         "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/filter-chip.json",
         "https://hulianui.haloritual.com/zh/r/lib.json",
         "https://hulianui.haloritual.com/zh/r/pagination.json",
         "https://hulianui.haloritual.com/zh/r/popover.json",
         "https://hulianui.haloritual.com/zh/r/search-form.json",
         "https://hulianui.haloritual.com/zh/r/spin.json",
-        "https://hulianui.haloritual.com/zh/r/table.json"
+        "https://hulianui.haloritual.com/zh/r/table.json",
+        "https://hulianui.haloritual.com/zh/r/tree.json"
       ],
       "meta": {
         "import": "import { ProTable } from \"@hulianui/ui\"",
@@ -11232,6 +11236,7 @@
           "ProTableProps",
           "ProTablePagination",
           "ProTableToolbarFeatures",
+          "ProTableFilterChipsConfig",
           "ProTableSort",
           "ProTableRequestParams",
           "ProTableRequestResult",
@@ -11252,6 +11257,11 @@
           "path": "components/hulianui/pro-table/index.ts",
           "type": "registry:ui",
           "target": "components/hulianui/pro-table/index.ts"
+        },
+        {
+          "path": "components/hulianui/pro-table/pro-table.filter-chips.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/pro-table/pro-table.filter-chips.tsx"
         },
         {
           "path": "components/hulianui/pro-table/pro-table.tsx",
@@ -22816,6 +22826,11 @@
           "path": "components/hulianui/lib/cn.ts",
           "type": "registry:lib",
           "target": "components/hulianui/lib/cn.ts"
+        },
+        {
+          "path": "components/hulianui/lib/copy-to-clipboard.ts",
+          "type": "registry:lib",
+          "target": "components/hulianui/lib/copy-to-clipboard.ts"
         },
         {
           "path": "components/hulianui/lib/css-color.ts",

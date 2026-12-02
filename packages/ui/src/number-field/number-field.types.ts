@@ -24,6 +24,8 @@ export interface NumberFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
+  /** 值为空时的占位文本（透传给内部输入框，#455）。 */
+  placeholder?: string;
   name?: string;
   id?: string;
   className?: string;
