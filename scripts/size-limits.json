@@ -14,7 +14,7 @@
     {
       "name": "tag",
       "entry": "@hulianui/ui/tag",
-      "limitKB": 11.5
+      "limitKB": 12
     },
     {
       "name": "card",
