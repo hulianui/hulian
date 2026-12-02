@@ -23,6 +23,7 @@ import {
 import type { DiagramCommonProps, NodeTreatment } from "../types";
 import {
   computeGraphZoneLayout,
+  computeSafeNodeWidth,
   GraphZoneKernel,
   type GraphEdgeItem,
   type GraphNodeItem,
@@ -43,182 +44,348 @@ export function ArchitectureDiagram(props: ArchitectureDiagramProps): React.JSX.
 }
 
 // ─── 2. Architecture Delta (Before / After + Changes Ledger) ──────────────────
+export type ArchitectureDeltaChangeKind = "added" | "removed" | "modified" | "moved" | "rewired";
+
 export interface ArchitectureDeltaChange {
-  kind: "added" | "removed" | "modified";
+  kind: ArchitectureDeltaChangeKind;
   subject: string;
   detail: string;
 }
 
+export interface ArchitectureDeltaNode extends GraphNodeItem {
+  changeState?: "unchanged" | "added" | "removed" | "changed" | "moved";
+}
+
 export interface ArchitectureDeltaDiagramProps extends DiagramCommonProps {
-  before: { label?: string; nodes: GraphNodeItem[]; edges: GraphEdgeItem[] };
-  after: { label?: string; nodes: GraphNodeItem[]; edges: GraphEdgeItem[] };
+  before: { label?: string; sublabel?: string; nodes: ArchitectureDeltaNode[]; edges: GraphEdgeItem[] };
+  after: { label?: string; sublabel?: string; nodes: ArchitectureDeltaNode[]; edges: GraphEdgeItem[] };
   changes: ArchitectureDeltaChange[];
+  preserved?: string[];
 }
 
 export function ArchitectureDeltaDiagram({
   before,
   after,
   changes,
+  preserved,
+  legend,
   ...frameProps
 }: ArchitectureDeltaDiagramProps): React.JSX.Element {
-  const left = computeGraphZoneLayout(before.nodes, before.edges, [], {
+  const beforeIds = new Set(before.nodes.map((n) => n.id));
+  const afterIds = new Set(after.nodes.map((n) => n.id));
+  const changedSubjects = new Set(
+    changes
+      .filter((c) => c.kind === "modified")
+      .map((c) => c.subject.toLowerCase()),
+  );
+  const movedSubjects = new Set(
+    changes
+      .filter((c) => c.kind === "moved")
+      .map((c) => c.subject.toLowerCase()),
+  );
+
+  const inferState = (
+    node: ArchitectureDeltaNode,
+    side: "before" | "after",
+  ): NonNullable<ArchitectureDeltaNode["changeState"]> => {
+    if (node.changeState) return node.changeState;
+    const keyId = node.id.toLowerCase();
+    const keyLbl = node.label.toLowerCase();
+    if (side === "before" && !afterIds.has(node.id)) return "removed";
+    if (side === "after" && !beforeIds.has(node.id)) return "added";
+    if (movedSubjects.has(keyId) || movedSubjects.has(keyLbl)) return "moved";
+    if (changedSubjects.has(keyId) || changedSubjects.has(keyLbl)) return "changed";
+    return "unchanged";
+  };
+
+  const toDecoratedNode = (
+    node: ArchitectureDeltaNode,
+    side: "before" | "after",
+  ): GraphNodeItem & { _deltaState: NonNullable<ArchitectureDeltaNode["changeState"]> } => {
+    const state = inferState(node, side);
+    const prefix =
+      state === "added"
+        ? "+"
+        : state === "removed"
+          ? "-"
+          : state === "changed"
+            ? "~"
+            : state === "moved"
+              ? "↔"
+              : "=";
+    const stateLabel = state.toUpperCase();
+    const treatment: NodeTreatment =
+      node.treatment ??
+      (state === "changed"
+        ? "focal"
+        : state === "removed" || state === "moved"
+          ? "optional"
+          : "default");
+    const tag = node.tag ?? `${prefix} ${node.id} · ${stateLabel}`;
+    const minW = Math.max(168, ceil4(estimateTextWidth(tag.toUpperCase(), 7, "mono", 0.08) + 28));
+    return {
+      ...node,
+      tag,
+      width: node.width ?? Math.max(minW, computeSafeNodeWidth(node, minW)),
+      height: node.height ?? (node.sublabel ? 68 : 60),
+      treatment,
+      _deltaState: state,
+    };
+  };
+
+  const beforeDecorated = before.nodes.map((n) => toDecoratedNode(n, "before"));
+  const afterDecorated = after.nodes.map((n) => toDecoratedNode(n, "after"));
+
+  const left = computeGraphZoneLayout(beforeDecorated, before.edges, [], {
     direction: "TB",
-    layerGap: 52,
-    nodeGap: 28,
-    paddingX: 28,
-    paddingY: 44,
+    layerGap: 48,
+    nodeGap: 24,
+    paddingX: 20,
+    paddingY: 20,
   });
-  const right = computeGraphZoneLayout(after.nodes, after.edges, [], {
+  const right = computeGraphZoneLayout(afterDecorated, after.edges, [], {
     direction: "TB",
-    layerGap: 52,
-    nodeGap: 28,
-    paddingX: 28,
-    paddingY: 44,
+    layerGap: 48,
+    nodeGap: 24,
+    paddingX: 20,
+    paddingY: 20,
   });
 
-  const panelW = ceil4(Math.max(264, left.width, right.width));
-  const ledgerW = 280;
-  const gap = 24;
-  const minLedgerH = ceil4(72 + Math.max(1, changes.length) * 44);
-  const panelH = ceil4(Math.max(260, left.height, right.height, minLedgerH));
-  const totalW = ceil4(panelW * 2 + ledgerW + gap * 2 + 48);
-  const totalH = ceil4(panelH + 36);
+  const headerH = 54;
+  const panelW = ceil4(Math.max(256, left.width, right.width));
+  const ledgerW = 288;
+  const colGap = 28;
+  const preservedList =
+    preserved ??
+    beforeDecorated
+      .filter((n) => n._deltaState === "unchanged")
+      .map((n) => n.label);
+  const ledgerItemH = 48;
+  const minLedgerH = ceil4(
+    changes.length * ledgerItemH + (preservedList.length > 0 ? 44 : 16),
+  );
+  const bodyH = ceil4(Math.max(232, left.height, right.height, minLedgerH));
+  const totalW = ceil4(panelW * 2 + ledgerW + colGap * 2 + 48);
+  const totalH = ceil4(headerH + bodyH + 24);
 
   const leftX = 24;
-  const centerX = leftX + panelW + gap;
-  const rightX = centerX + ledgerW + gap;
+  const div1X = leftX + panelW + Math.floor(colGap / 2);
+  const centerX = leftX + panelW + colGap;
+  const div2X = centerX + ledgerW + Math.floor(colGap / 2);
+  const rightX = centerX + ledgerW + colGap;
 
   const renderPanel = (
     layout: ReturnType<typeof computeGraphZoneLayout>,
-    nodes: GraphNodeItem[],
+    nodes: Array<GraphNodeItem & { _deltaState: NonNullable<ArchitectureDeltaNode["changeState"]> }>,
     offsetX: number,
     panelTitle: string,
-    accent: boolean,
+    panelSub: string | undefined,
     tokens: Parameters<Parameters<typeof DiagramFrame>[0]["children"]>[0]["tokens"],
     idPrefix: string,
   ) => {
     const shiftX = offsetX + Math.floor((panelW - layout.width) / 2);
+    const shiftY = headerH;
     const shiftedBoxes = new Map<string, Rect>();
     for (const [id, r] of layout.boxes) {
-      shiftedBoxes.set(id, { ...r, x: r.x + shiftX, y: r.y + 16 });
+      shiftedBoxes.set(id, { ...r, x: r.x + shiftX, y: r.y + shiftY });
     }
     const obstacles = [...shiftedBoxes.values()];
+    const shiftedEdges = layout.edges.map((e) => ({
+      ...e,
+      points: e.points.map((p) => ({ x: p.x + shiftX, y: p.y + shiftY })),
+    }));
+    const placed: Rect[] = [];
+
     return (
       <g>
-        <DiagramZoneBox
-          x={offsetX}
-          y={16}
-          width={panelW}
-          height={panelH}
-          label={panelTitle}
-          dashed={false}
-          accent={accent}
-          tokens={tokens}
-        />
-        {layout.edges.map(({ edge, points, labelSide }, idx) => (
+        <text
+          x={offsetX + 8}
+          y={26}
+          fill={tokens.ink}
+          fontSize={13}
+          fontWeight={600}
+          fontFamily={tokens.fontSans}
+        >
+          {panelTitle}
+        </text>
+        {panelSub ? (
+          <text
+            x={offsetX + 8}
+            y={42}
+            fill={tokens.muted}
+            fontSize={9.5}
+            fontFamily={tokens.fontSans}
+          >
+            {panelSub}
+          </text>
+        ) : null}
+        {shiftedEdges.map(({ edge, points, labelSide }, idx) => (
           <DiagramConnectorEdge
             key={`${offsetX}-e-${idx}`}
-            points={points.map((p) => ({ x: p.x + shiftX, y: p.y + 16 }))}
+            points={points}
             idPrefix={idPrefix}
             label={edge.label}
             tone={edge.tone}
             dashed={edge.dashed}
             labelSide={labelSide}
             obstacles={obstacles}
+            placedLabels={placed}
             tokens={tokens}
           />
         ))}
         {nodes.map((node) => {
           const rect = shiftedBoxes.get(node.id);
           if (!rect) return null;
+          const isAdded = node._deltaState === "added";
           return (
-            <DiagramNodeBox
-              key={`${offsetX}-${node.id}`}
-              x={rect.x}
-              y={rect.y}
-              width={rect.width}
-              height={rect.height}
-              label={node.label}
-              sublabel={node.sublabel}
-              tag={node.tag}
-              treatment={node.treatment}
-              icon={node.icon}
-              watermark={node.watermark}
-              tokens={tokens}
-            />
+            <g key={`${offsetX}-${node.id}`}>
+              <DiagramNodeBox
+                x={rect.x}
+                y={rect.y}
+                width={rect.width}
+                height={rect.height}
+                label={node.label}
+                sublabel={node.sublabel}
+                tag={node.tag}
+                treatment={node.treatment}
+                icon={node.icon}
+                watermark={node.watermark}
+                tokens={tokens}
+              />
+              {isAdded ? (
+                <rect
+                  x={rect.x + 3}
+                  y={rect.y + 3}
+                  width={rect.width - 6}
+                  height={rect.height - 6}
+                  rx={4}
+                  fill="none"
+                  stroke={tokens.ink}
+                  strokeWidth={0.75}
+                  strokeOpacity={0.35}
+                  pointerEvents="none"
+                />
+              ) : null}
+            </g>
           );
         })}
       </g>
     );
   };
 
+  const defaultLegend = legend ?? [
+    { label: "= Unchanged", tone: "default" as const, shape: "box" as const },
+    { label: "+ Added", tone: "backend" as const, shape: "box" as const },
+    { label: "- Removed", tone: "default" as const, shape: "box" as const, dashed: true },
+    { label: "~ Changed", tone: "focal" as const, shape: "box" as const },
+    { label: "Rewired", tone: "accent" as const, shape: "line" as const },
+  ];
+
+  const totalCompCount = new Set([...beforeIds, ...afterIds]).size;
+  const totalRelCount = Math.max(before.edges.length, after.edges.length);
+
   return (
     <DiagramFrame
       {...frameProps}
+      legend={defaultLegend}
       defaultEyebrow="ARCHITECTURE DELTA · HULIAN"
       contentWidth={totalW}
       contentHeight={totalH}
     >
       {({ tokens, idPrefix }) => (
         <>
-          {renderPanel(left, before.nodes, leftX, before.label ?? "BEFORE", false, tokens, idPrefix)}
-          {/* Center Changes Ledger Column (matches diagram-design 3-column delta layout) */}
+          {renderPanel(
+            left,
+            beforeDecorated,
+            leftX,
+            before.label ?? "Before",
+            before.sublabel ?? `${before.nodes.length} components · v1`,
+            tokens,
+            idPrefix,
+          )}
+
+          {/* Crisp editorial vertical dividers */}
+          <line x1={div1X} y1={16} x2={div1X} y2={totalH - 12} stroke={tokens.rule} strokeWidth={0.9} />
+          <line x1={div2X} y1={16} x2={div2X} y2={totalH - 12} stroke={tokens.rule} strokeWidth={0.9} />
+
+          {/* Center Changes Ledger Column (matches diagram-design 3-column editorial delta layout) */}
           <g>
-            <DiagramZoneBox
-              x={centerX}
-              y={16}
-              width={ledgerW}
-              height={panelH}
-              label="CHANGES LEDGER"
-              dashed={false}
-              tokens={tokens}
-            />
+            <text
+              x={centerX + 4}
+              y={26}
+              fill={tokens.ink}
+              fontSize={13}
+              fontWeight={600}
+              fontFamily={tokens.fontSans}
+            >
+              Changes
+            </text>
+            <text
+              x={centerX + 4}
+              y={42}
+              fill={tokens.muted}
+              fontSize={9.5}
+              fontFamily={tokens.fontSans}
+            >
+              {`${totalCompCount} components · ${totalRelCount} relationships · ${changes.length} changes`}
+            </text>
             {changes.map((c, idx) => {
-              const cy = 56 + idx * 48;
+              const cy = headerH + 14 + idx * ledgerItemH;
+              const kindLabel =
+                c.kind === "added"
+                  ? "ADDED"
+                  : c.kind === "removed"
+                    ? "REMOVED"
+                    : c.kind === "moved"
+                      ? "MOVED"
+                      : c.kind === "rewired"
+                        ? "REWIRED"
+                        : "CHANGED";
               const badgeColor =
                 c.kind === "added"
                   ? tokens.success
                   : c.kind === "removed"
                     ? tokens.danger
-                    : tokens.accent;
+                    : c.kind === "modified"
+                      ? tokens.accent
+                      : tokens.muted;
               return (
                 <g key={idx}>
-                  <rect
-                    x={centerX + 14}
-                    y={cy}
-                    width={ledgerW - 28}
-                    height={38}
-                    rx={5}
-                    fill={tokens.surface}
-                    stroke={tokens.rule}
-                    strokeWidth={0.9}
-                  />
+                  {idx > 0 ? (
+                    <line
+                      x1={centerX + 26}
+                      y1={cy - 12}
+                      x2={centerX + ledgerW - 4}
+                      y2={cy - 12}
+                      stroke={tokens.rule}
+                      strokeWidth={0.75}
+                    />
+                  ) : null}
                   <text
-                    x={centerX + 24}
-                    y={cy + 15}
+                    x={centerX + 4}
+                    y={cy + 4}
+                    fill={tokens.soft}
+                    fontSize={8.5}
+                    fontFamily={tokens.fontMono}
+                  >
+                    {String(idx + 1).padStart(2, "0")}
+                  </text>
+                  <text
+                    x={centerX + 26}
+                    y={cy + 3}
                     fill={badgeColor}
                     fontSize={8}
                     fontWeight={600}
                     fontFamily={tokens.fontMono}
-                    letterSpacing="0.06em"
+                    letterSpacing="0.08em"
                   >
-                    {c.kind === "added" ? "+ ADDED" : c.kind === "removed" ? "- REMOVED" : "~ CHANGED"}
+                    {`${kindLabel} · ${c.subject}`}
                   </text>
                   <text
-                    x={centerX + 94}
-                    y={cy + 15}
+                    x={centerX + 26}
+                    y={cy + 20}
                     fill={tokens.ink}
                     fontSize={10.5}
-                    fontWeight={600}
-                    fontFamily={tokens.fontSans}
-                  >
-                    {c.subject}
-                  </text>
-                  <text
-                    x={centerX + 24}
-                    y={cy + 30}
-                    fill={tokens.muted}
-                    fontSize={9}
                     fontFamily={tokens.fontSans}
                   >
                     {c.detail}
@@ -226,8 +393,41 @@ export function ArchitectureDeltaDiagram({
                 </g>
               );
             })}
+            {preservedList.length > 0 ? (
+              <g>
+                <text
+                  x={centerX + 4}
+                  y={headerH + 22 + changes.length * ledgerItemH}
+                  fill={tokens.soft}
+                  fontSize={7.5}
+                  fontWeight={600}
+                  fontFamily={tokens.fontMono}
+                  letterSpacing="0.12em"
+                >
+                  PRESERVED
+                </text>
+                <text
+                  x={centerX + 4}
+                  y={headerH + 38 + changes.length * ledgerItemH}
+                  fill={tokens.muted}
+                  fontSize={9.5}
+                  fontFamily={tokens.fontSans}
+                >
+                  {preservedList.join(" · ")}
+                </text>
+              </g>
+            ) : null}
           </g>
-          {renderPanel(right, after.nodes, rightX, after.label ?? "AFTER", true, tokens, idPrefix)}
+
+          {renderPanel(
+            right,
+            afterDecorated,
+            rightX,
+            after.label ?? "After",
+            after.sublabel ?? `${after.nodes.length} components · v2`,
+            tokens,
+            idPrefix,
+          )}
         </>
       )}
     </DiagramFrame>
@@ -771,6 +971,23 @@ export function SwimlaneDiagram({
               tSide,
               snap4((tSide === "left" || tSide === "right" ? db.height : db.width) / 2),
             );
+            if ((sSide === "bottom" && tSide === "top") || (sSide === "top" && tSide === "bottom")) {
+              const minX = Math.max(sb.x + 12, db.x + 12);
+              const maxX = Math.min(sb.x + sb.width - 12, db.x + db.width - 12);
+              if (minX <= maxX) {
+                const alignedX = snap4(Math.max(minX, Math.min(maxX, (start.x + end.x) / 2)));
+                start.x = alignedX;
+                end.x = alignedX;
+              }
+            } else if ((sSide === "right" && tSide === "left") || (sSide === "left" && tSide === "right")) {
+              const minY = Math.max(sb.y + 10, db.y + 10);
+              const maxY = Math.min(sb.y + sb.height - 10, db.y + db.height - 10);
+              if (minY <= maxY) {
+                const alignedY = snap4(Math.max(minY, Math.min(maxY, (start.y + end.y) / 2)));
+                start.y = alignedY;
+                end.y = alignedY;
+              }
+            }
             const obs = allRects.filter((r) => r !== sb && r !== db);
             const pts = routeOrthogonalPoints(start, end, sSide, tSide, obs, 0);
             return (
@@ -1197,19 +1414,23 @@ export function DependencyGraphDiagram({
             const x2 = posX.get(edge.to);
             if (x1 === undefined || x2 === undefined || x1 === x2) return null;
             const forward = x2 > x1;
+            const nodeR = 7;
+            // 起止锚点落在圆周外沿（baselineY ± 9），避免箭头被 r=7 的节点圆遮盖
+            const anchorY = forward ? baselineY - (nodeR + 2) : baselineY + (nodeR + 2);
             const rx = Math.abs(x2 - x1) / 2;
-            const ry = Math.min(arcHeadroom - 16, rx * 0.72);
+            const ry = Math.min(arcHeadroom - 24, rx * 0.72);
             const sweep = forward ? 1 : 0;
-            const color = edge.tone === "accent" || !forward ? tokens.accent : tokens.link;
+            const isAccent = edge.tone === "accent" || !forward;
+            const color = isAccent ? tokens.accent : tokens.link;
             return (
               <path
                 key={edge.id ?? idx}
-                d={`M ${x1} ${baselineY} A ${rx} ${ry} 0 0 ${sweep} ${x2} ${baselineY}`}
+                d={`M ${x1} ${anchorY} A ${rx} ${ry} 0 0 ${sweep} ${x2} ${anchorY}`}
                 fill="none"
                 stroke={color}
                 strokeWidth={forward ? 1.3 : 1.6}
                 strokeDasharray={forward ? undefined : "4,3"}
-                markerEnd={`url(#${idPrefix}-${forward ? "arrow-link" : "arrow-accent"})`}
+                markerEnd={`url(#${idPrefix}-${isAccent ? "arrow-accent" : "arrow-link"})`}
               />
             );
           })}

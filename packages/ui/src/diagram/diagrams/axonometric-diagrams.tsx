@@ -142,9 +142,13 @@ export function AxonometricPlanDiagram({
 }: AxonometricPlanDiagramProps): React.JSX.Element {
   const totalW = 760;
   const totalH = 440;
-  const unit = 32;
-  const originX = 360;
-  const originY = 128;
+  const maxPlanX = Math.max(6, ...blocks.map((b) => b.x + b.w));
+  const maxPlanY = Math.max(5, ...blocks.map((b) => b.y + b.d));
+  const unit = Math.min(54, Math.max(32, Math.floor(420 / Math.max(maxPlanX, maxPlanY))));
+  const siteW = maxPlanX * unit;
+  const siteD = maxPlanY * unit;
+  const originX = Math.round(totalW / 2 + (siteD - siteW) * 0.43);
+  const originY = Math.round(totalH / 2 - (siteW + siteD) * 0.25 + 12);
 
   // Painter's algorithm sort: back-to-front by (x + y)
   const sorted = [...blocks].sort((a, b) => a.x + a.y - (b.x + b.y));
@@ -158,13 +162,17 @@ export function AxonometricPlanDiagram({
     >
       {({ tokens }) => (
         <>
-          {/* Base site plinth */}
-          <polygon
-            points={isoPrismPolygons(0, 0, -6, 8 * unit, 6 * unit, 6, originX, originY).top}
-            fill={tokens.paper2}
-            stroke={tokens.ruleSolid}
-            strokeWidth={1}
-          />
+          {/* Base site plinth (tightly fitted to plan footprint) */}
+          {(() => {
+            const plinth = isoPrismPolygons(-8, -8, -8, siteW + 16, siteD + 16, 8, originX, originY);
+            return (
+              <g>
+                <polygon points={plinth.left} fill={tokens.rule} fillOpacity={0.6} stroke={tokens.ruleSolid} strokeWidth={0.9} />
+                <polygon points={plinth.right} fill={tokens.paper2} stroke={tokens.ruleSolid} strokeWidth={0.9} />
+                <polygon points={plinth.top} fill={tokens.paper2} fillOpacity={0.75} stroke={tokens.ruleSolid} strokeWidth={1.1} />
+              </g>
+            );
+          })()}
           {sorted.map((b, idx) => {
             const poly = isoPrismPolygons(
               b.x * unit,
@@ -172,7 +180,7 @@ export function AxonometricPlanDiagram({
               0,
               b.w * unit,
               b.d * unit,
-              b.height ?? 26,
+              b.height ?? 32,
               originX,
               originY,
             );
@@ -180,13 +188,13 @@ export function AxonometricPlanDiagram({
             return (
               <g key={b.id}>
                 <polygon points={poly.left} fill={color} fillOpacity={0.28} stroke={color} strokeWidth={1.1} />
-                <polygon points={poly.right} fill={color} fillOpacity={0.18} stroke={color} strokeWidth={1.1} />
+                <polygon points={poly.right} fill={color} fillOpacity={0.16} stroke={color} strokeWidth={1.1} />
                 <polygon points={poly.top} fill={b.focal ? tokens.accentTint : tokens.surface} stroke={color} strokeWidth={1.4} />
                 <text
                   x={poly.centerTop.x}
                   y={poly.centerTop.y + 4}
-                  fill={tokens.ink}
-                  fontSize={10}
+                  fill={b.focal ? tokens.accent : tokens.ink}
+                  fontSize={10.5}
                   fontWeight={600}
                   fontFamily={tokens.fontSans}
                   textAnchor="middle"

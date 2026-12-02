@@ -15,6 +15,7 @@ import {
   computeConnectorLabelPlacement,
   pointsToRoundedOrthogonalPath,
   snap4,
+  type LabelBoxPlacement,
   type Point,
   type Rect,
 } from "./geometry";
@@ -292,7 +293,7 @@ export function DiagramFrame({
             aria-labelledby={`${titleId} ${descId}`}
             style={{
               width: "100%",
-              minWidth: `${vbWidth}px`,
+              minWidth: `${Math.min(vbWidth, 480)}px`,
               height: "auto",
               display: "block",
             }}
@@ -353,11 +354,12 @@ export function DiagramFrame({
               {variant === "dots" ? (
                 <pattern
                   id={`${safePrefix}-dots`}
-                  width="22"
-                  height="22"
+                  width="16"
+                  height="16"
                   patternUnits="userSpaceOnUse"
+                  patternContentUnits="userSpaceOnUse"
                 >
-                  <circle cx="1" cy="1" r="0.9" fill={tokens.dotColor} />
+                  <circle cx="8" cy="8" r="1.25" fill={tokens.dotColor} />
                 </pattern>
               ) : null}
               {variant === "sketchy" ? (
@@ -375,7 +377,12 @@ export function DiagramFrame({
 
             <rect width="100%" height="100%" fill={tokens.paper} />
             {variant === "dots" ? (
-              <rect width="100%" height="100%" fill={`url(#${safePrefix}-dots)`} opacity="0.7" />
+              <rect
+                data-layer="canvas-dots"
+                width="100%"
+                height="100%"
+                fill={`url(#${safePrefix}-dots)`}
+              />
             ) : null}
 
             <g filter={filterUrl}>
@@ -713,11 +720,23 @@ export function DiagramZoneBox({
   const gw = ceil4(width);
   const gh = ceil4(height);
   const isWide = containsWideScript(label);
-  const text = isWide ? label : label.toUpperCase();
+  const rawText = isWide ? label : label.toUpperCase();
   const fontSize = isWide ? 10 : 7.5;
+  const subFontSize = 7.5;
+  const subW = sublabel
+    ? ceil4(estimateTextWidth(sublabel, subFontSize, "mono") + 10)
+    : 0;
+  const maxLabelW = sublabel ? Math.max(48, gw - subW - 28) : Math.max(48, gw - 24);
+  const charUnit = isWide ? fontSize : fontSize * 0.7;
+  const text = truncateLabel(rawText, Math.max(6, Math.floor((maxLabelW - 12) / charUnit)));
   const lblW = ceil4(
-    Math.max(40, estimateTextWidth(text, fontSize, isWide ? "sans" : "mono", isWide ? 0 : 0.14) + 16),
+    Math.min(
+      maxLabelW,
+      Math.max(40, estimateTextWidth(text, fontSize, isWide ? "sans" : "mono", isWide ? 0 : 0.14) + 14),
+    ),
   );
+  const labelBoxX = sublabel ? gx + 10 : snap4(gx + (gw - lblW) / 2);
+  const labelTextX = sublabel ? gx + 16 : gx + gw / 2;
   return (
     <g data-diagram-zone="true">
       <rect
@@ -733,7 +752,7 @@ export function DiagramZoneBox({
         strokeDasharray={dashed ? "5,4" : undefined}
       />
       <rect
-        x={snap4(gx + (gw - lblW) / 2)}
+        x={labelBoxX}
         y={gy + 6}
         width={lblW}
         height={13}
@@ -742,14 +761,14 @@ export function DiagramZoneBox({
         fillOpacity={0.9}
       />
       <text
-        x={gx + gw / 2}
+        x={labelTextX}
         y={gy + 15}
         fill={accent ? tokens.accent : tokens.soft}
         fontSize={fontSize}
         fontWeight={500}
         fontFamily={isWide ? tokens.fontSans : tokens.fontMono}
         letterSpacing={isWide ? undefined : "0.14em"}
-        textAnchor="middle"
+        textAnchor={sublabel ? "start" : "middle"}
       >
         {text}
       </text>
@@ -758,7 +777,7 @@ export function DiagramZoneBox({
           x={gx + gw - 12}
           y={gy + 15}
           fill={tokens.muted}
-          fontSize={8}
+          fontSize={subFontSize}
           fontFamily={tokens.fontMono}
           textAnchor="end"
         >
@@ -777,18 +796,39 @@ export interface DiagramConnectorEdgeProps {
   dashed?: boolean;
   radius?: number;
   obstacles?: Rect[];
-  placedLabels?: Rect[];
+  placedLabels?: readonly Rect[];
+  avoidPaths?: Point[][];
   labelSide?: "above" | "below";
+  labelPlacement?: LabelBoxPlacement;
   tokens: DiagramThemeTokens;
   dimmed?: boolean;
   highlighted?: boolean;
   blocked?: boolean;
 }
 
+/** 测量连接器标签的显示文案与遮罩盒尺寸，供父级纯函数预先排布使用。 */
+export function measureConnectorLabel(label: string): {
+  display: string;
+  isWide: boolean;
+  fontSize: number;
+  maskW: number;
+  maskH: number;
+} {
+  const trimmed = label.trim();
+  const isWide = containsWideScript(trimmed);
+  const display = isWide ? truncateLabel(trimmed, 12) : truncateLabel(trimmed, 14).toUpperCase();
+  const fontSize = isWide ? 12 : 8;
+  const textW = estimateTextWidth(display, fontSize, isWide ? "sans" : "mono", isWide ? 0 : 0.06);
+  const maskW = ceil4(Math.min(184, Math.max(28, textW + 12)));
+  const maskH = isWide ? 16 : 12;
+  return { display, isWide, fontSize, maskW, maskH };
+}
+
 /**
  * 严格遵循六大铁律的正交圆角连接器：
  * - 圆角折线 r=8，无斜线
  * - 标签坐落在不透明 paper 遮罩上，与连线保持 8px 可见间隙，绝不压线且不与其他标签重叠
+ * - 渲染期纯函数（绝不 mutate 传入的 placedLabels），彻底兼容 React Strict Mode 双重渲染
  */
 export function DiagramConnectorEdge({
   points,
@@ -799,7 +839,9 @@ export function DiagramConnectorEdge({
   radius = 8,
   obstacles = [],
   placedLabels,
+  avoidPaths,
   labelSide = "above",
+  labelPlacement,
   tokens,
   dimmed = false,
   highlighted = false,
@@ -821,25 +863,19 @@ export function DiagramConnectorEdge({
 
   let labelEl: React.JSX.Element | null = null;
   if (label && label.trim()) {
-    const trimmed = label.trim();
-    const isWide = containsWideScript(trimmed);
-    const display = isWide ? truncateLabel(trimmed, 12) : truncateLabel(trimmed, 14).toUpperCase();
-    const fontSize = isWide ? 12 : 8;
-    const textW = estimateTextWidth(display, fontSize, isWide ? "sans" : "mono", isWide ? 0 : 0.06);
-    const maskW = ceil4(Math.min(184, Math.max(28, textW + 12)));
-    const maskH = isWide ? 16 : 12;
-    const placement = computeConnectorLabelPlacement(
-      points,
-      maskW,
-      maskH,
-      obstacles,
-      8,
-      labelSide,
-      placedLabels ?? [],
-    );
-    if (placedLabels) {
-      placedLabels.push(placement.rect);
-    }
+    const { display, isWide, fontSize, maskW, maskH } = measureConnectorLabel(label);
+    const placement =
+      labelPlacement ??
+      computeConnectorLabelPlacement(
+        points,
+        maskW,
+        maskH,
+        obstacles,
+        8,
+        labelSide,
+        placedLabels ? [...placedLabels] : [],
+        avoidPaths ?? [],
+      );
 
     labelEl = (
       <g data-diagram-label="true">

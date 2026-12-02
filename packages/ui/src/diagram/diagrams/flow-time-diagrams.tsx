@@ -382,6 +382,24 @@ export function SankeyDiagram({
 
   const outOffset = new Map<string, number>();
   const inOffset = new Map<string, number>();
+  const routedLinks = links
+    .map((lk, idx) => {
+      const g1 = nodeGeom.get(lk.from);
+      const g2 = nodeGeom.get(lk.to);
+      if (!g1 || !g2) return null;
+      const sTotal = nodeValue.get(lk.from) ?? 1;
+      const tTotal = nodeValue.get(lk.to) ?? 1;
+      const bandH = Math.max(4, Math.min((lk.value / sTotal) * g1.h, (lk.value / tTotal) * g2.h));
+      const sy = g1.y + (outOffset.get(lk.from) ?? 0) + bandH / 2;
+      const ty = g2.y + (inOffset.get(lk.to) ?? 0) + bandH / 2;
+      outOffset.set(lk.from, (outOffset.get(lk.from) ?? 0) + bandH);
+      inOffset.set(lk.to, (inOffset.get(lk.to) ?? 0) + bandH);
+      const sx = g1.x + nodeW;
+      const tx = g2.x;
+      const mid = (sx + tx) / 2;
+      return { idx, g1Idx: g1.idx, sx, sy, tx, ty, mid, bandH };
+    })
+    .filter((v): v is NonNullable<typeof v> => v !== null);
 
   return (
     <DiagramFrame
@@ -392,28 +410,15 @@ export function SankeyDiagram({
     >
       {({ tokens }) => (
         <>
-          {links.map((lk, idx) => {
-            const g1 = nodeGeom.get(lk.from);
-            const g2 = nodeGeom.get(lk.to);
-            if (!g1 || !g2) return null;
-            const sTotal = nodeValue.get(lk.from) ?? 1;
-            const tTotal = nodeValue.get(lk.to) ?? 1;
-            const bandH = Math.max(4, Math.min((lk.value / sTotal) * g1.h, (lk.value / tTotal) * g2.h));
-            const sy = g1.y + (outOffset.get(lk.from) ?? 0) + bandH / 2;
-            const ty = g2.y + (inOffset.get(lk.to) ?? 0) + bandH / 2;
-            outOffset.set(lk.from, (outOffset.get(lk.from) ?? 0) + bandH);
-            inOffset.set(lk.to, (inOffset.get(lk.to) ?? 0) + bandH);
-            const sx = g1.x + nodeW;
-            const tx = g2.x;
-            const mid = (sx + tx) / 2;
-            const color = seriesColor(g1.idx, tokens);
+          {routedLinks.map((rl) => {
+            const color = seriesColor(rl.g1Idx, tokens);
             return (
               <path
-                key={idx}
-                d={`M ${sx} ${sy} C ${mid} ${sy}, ${mid} ${ty}, ${tx} ${ty}`}
+                key={rl.idx}
+                d={`M ${rl.sx} ${rl.sy} C ${rl.mid} ${rl.sy}, ${rl.mid} ${rl.ty}, ${rl.tx} ${rl.ty}`}
                 fill="none"
                 stroke={color}
-                strokeWidth={bandH}
+                strokeWidth={rl.bandH}
                 strokeOpacity={0.28}
               />
             );
@@ -423,11 +428,24 @@ export function SankeyDiagram({
             const g = nodeGeom.get(n.id)!;
             const color = n.focal ? tokens.accent : seriesColor(g.idx, tokens);
             const isLast = n.column === maxCol;
+            const text = `${n.label} (${nodeValue.get(n.id)})`;
+            const lblW = ceil4(text.length * 6.5 + 12);
+            const tx = isLast ? g.x - 8 : g.x + nodeW + 8;
+            const rectX = isLast ? tx - lblW + 4 : tx - 4;
             return (
               <g key={n.id}>
                 <rect x={g.x} y={g.y} width={nodeW} height={g.h} rx={3} fill={color} />
+                <rect
+                  x={rectX}
+                  y={g.y + g.h / 2 - 8}
+                  width={lblW}
+                  height={16}
+                  rx={3}
+                  fill={tokens.paper}
+                  fillOpacity={0.9}
+                />
                 <text
-                  x={isLast ? g.x - 8 : g.x + nodeW + 8}
+                  x={tx}
                   y={g.y + g.h / 2 + 4}
                   fill={tokens.ink}
                   fontSize={11}
@@ -435,7 +453,7 @@ export function SankeyDiagram({
                   fontFamily={tokens.fontSans}
                   textAnchor={isLast ? "end" : "start"}
                 >
-                  {n.label} ({nodeValue.get(n.id)})
+                  {text}
                 </text>
               </g>
             );
@@ -637,10 +655,29 @@ export function StepsDiagram({
   steps,
   ...frameProps
 }: StepsDiagramProps): React.JSX.Element {
-  const cardW = 168;
-  const gap = 36;
+  const cardW = 204;
+  const gap = 32;
   const totalW = ceil4(64 + steps.length * cardW + Math.max(0, steps.length - 1) * gap);
-  const totalH = 196;
+  const totalH = 204;
+
+  const wrapDetail = (text: string, maxChars = 26): string[] => {
+    if (text.length <= maxChars) return [text];
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let curr = "";
+    for (const word of words) {
+      if (!curr) {
+        curr = word;
+      } else if (curr.length + 1 + word.length <= maxChars) {
+        curr += ` ${word}`;
+      } else {
+        lines.push(curr);
+        curr = word;
+      }
+    }
+    if (curr) lines.push(curr);
+    return lines.slice(0, 2);
+  };
 
   return (
     <DiagramFrame
@@ -654,7 +691,8 @@ export function StepsDiagram({
           {steps.map((s, idx) => {
             const x = 32 + idx * (cardW + gap);
             const y = 36;
-            const h = 120;
+            const h = 128;
+            const detailLines = s.detail ? wrapDetail(s.detail) : [];
             return (
               <g key={s.id}>
                 {idx < steps.length - 1 ? (
@@ -681,14 +719,21 @@ export function StepsDiagram({
                 {s.icon ? (
                   <DiagramIcon name={s.icon} x={x + cardW - 28} y={y + 12} size={16} color={s.focal ? tokens.accent : tokens.muted} />
                 ) : null}
-                <text x={x + 14} y={y + 56} fill={tokens.ink} fontSize={12} fontWeight={600} fontFamily={tokens.fontSans}>
+                <text x={x + 14} y={y + 56} fill={tokens.ink} fontSize={12.5} fontWeight={600} fontFamily={tokens.fontSans}>
                   {s.title}
                 </text>
-                {s.detail ? (
-                  <text x={x + 14} y={y + 78} fill={tokens.muted} fontSize={10} fontFamily={tokens.fontSans}>
-                    {s.detail}
+                {detailLines.map((line, lIdx) => (
+                  <text
+                    key={lIdx}
+                    x={x + 14}
+                    y={y + 78 + lIdx * 15}
+                    fill={tokens.muted}
+                    fontSize={10}
+                    fontFamily={tokens.fontSans}
+                  >
+                    {line}
                   </text>
-                ) : null}
+                ))}
               </g>
             );
           })}

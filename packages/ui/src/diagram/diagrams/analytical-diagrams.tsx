@@ -286,11 +286,11 @@ export function RadarDiagram({
   maxValue = 100,
   ...frameProps
 }: RadarDiagramProps): React.JSX.Element {
-  const totalW = 560;
+  const totalW = 620;
   const totalH = 440;
   const cx = totalW / 2;
-  const cy = totalH / 2;
-  const radius = 152;
+  const cy = totalH / 2 + 4;
+  const radius = 142;
   const n = Math.max(3, axes.length);
 
   const ptAt = (idx: number, val: number) => {
@@ -299,9 +299,20 @@ export function RadarDiagram({
     return { x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r };
   };
 
+  const defaultLegend =
+    frameProps.legend ??
+    (series.length > 1
+      ? series.map((s) => ({
+          label: s.label,
+          tone: (s.focal ? "focal" : "default") as "focal" | "default",
+          shape: "box" as const,
+        }))
+      : undefined);
+
   return (
     <DiagramFrame
       {...frameProps}
+      legend={defaultLegend}
       defaultEyebrow="RADAR / SPIDER · HULIAN"
       contentWidth={totalW}
       contentHeight={totalH}
@@ -309,27 +320,51 @@ export function RadarDiagram({
       {({ tokens }) => (
         <>
           {[0.25, 0.5, 0.75, 1].map((ring) => (
-            <polygon
-              key={ring}
-              points={axes
-                .map((_, i) => {
-                  const p = ptAt(i, maxValue * ring);
-                  return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-                })
-                .join(" ")}
-              fill="none"
-              stroke={tokens.rule}
-              strokeWidth={1}
-            />
+            <g key={ring}>
+              <polygon
+                points={axes
+                  .map((_, i) => {
+                    const p = ptAt(i, maxValue * ring);
+                    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
+                  })
+                  .join(" ")}
+                fill="none"
+                stroke={tokens.rule}
+                strokeWidth={1}
+              />
+              <text
+                x={cx + 4}
+                y={cy - radius * ring + 3}
+                fill={tokens.soft}
+                fontSize={8}
+                fontFamily={tokens.fontMono}
+              >
+                {Math.round(maxValue * ring)}
+              </text>
+            </g>
           ))}
 
           {axes.map((axis, i) => {
+            const angle = -Math.PI / 2 + (i / n) * Math.PI * 2;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
             const outer = ptAt(i, maxValue);
-            const lbl = ptAt(i, maxValue * 1.18);
+            const lx = cx + cos * (radius + 22);
+            const ly = cy + sin * (radius + 22);
+            const anchor = Math.abs(cos) < 0.2 ? "middle" : cos > 0 ? "start" : "end";
+            const dy = sin < -0.5 ? -2 : sin > 0.5 ? 10 : 4;
             return (
               <g key={axis}>
                 <line x1={cx} y1={cy} x2={outer.x} y2={outer.y} stroke={tokens.rule} />
-                <text x={lbl.x} y={lbl.y + 4} fill={tokens.ink} fontSize={10} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
+                <text
+                  x={lx}
+                  y={ly + dy}
+                  fill={tokens.ink}
+                  fontSize={10.5}
+                  fontWeight={600}
+                  fontFamily={tokens.fontSans}
+                  textAnchor={anchor}
+                >
                   {axis}
                 </text>
               </g>
@@ -378,10 +413,10 @@ export function WaterfallDiagram({
   unit = "",
   ...frameProps
 }: WaterfallDiagramProps): React.JSX.Element {
-  const totalW = ceil4(Math.max(560, 100 + steps.length * 92));
-  const totalH = 356;
-  const padL = 56;
-  const padT = 36;
+  const totalW = ceil4(Math.max(580, 108 + steps.length * 96));
+  const totalH = 368;
+  const padL = 60;
+  const padT = 44;
   const padB = 56;
   const plotW = totalW - padL - 36;
   const plotH = totalH - padT - padB;
@@ -403,10 +438,11 @@ export function WaterfallDiagram({
 
   const vals = bars.flatMap((b) => [b.start, b.end, 0]);
   const minV = Math.min(...vals);
-  const maxV = Math.max(minV + 1, ...vals);
+  const maxV = Math.max(minV + 1, ...vals) * 1.08;
   const yOf = (v: number) => padT + ((maxV - v) / (maxV - minV)) * plotH;
   const slotW = plotW / Math.max(1, bars.length);
-  const barW = Math.min(48, slotW * 0.56);
+  const barW = Math.min(54, slotW * 0.58);
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((r) => Math.round(minV + (maxV - minV) * r));
 
   return (
     <DiagramFrame
@@ -417,16 +453,29 @@ export function WaterfallDiagram({
     >
       {({ tokens }) => (
         <>
-          <line x1={padL} y1={yOf(0)} x2={totalW - 36} y2={yOf(0)} stroke={tokens.ruleSolid} />
+          {ticks.map((t, i) => (
+            <g key={i}>
+              <line x1={padL} y1={yOf(t)} x2={totalW - 36} y2={yOf(t)} stroke={tokens.rule} strokeDasharray={t === 0 ? undefined : "3,4"} />
+              <text x={padL - 8} y={yOf(t) + 3} fill={tokens.soft} fontSize={8.5} fontFamily={tokens.fontMono} textAnchor="end">
+                {t}
+              </text>
+            </g>
+          ))}
+          <line x1={padL} y1={yOf(0)} x2={totalW - 36} y2={yOf(0)} stroke={tokens.ruleSolid} strokeWidth={1.1} />
           {bars.map((b, idx) => {
             const x = padL + idx * slotW + (slotW - barW) / 2;
             const yTop = yOf(Math.max(b.start, b.end));
             const yBot = yOf(Math.min(b.start, b.end));
             const fill = b.isTotal
+              ? tokens.paper2
+              : b.delta >= 0
+                ? tokens.successTint
+                : tokens.accentTint;
+            const stroke = b.isTotal
               ? tokens.ink
               : b.delta >= 0
                 ? tokens.success
-                : tokens.danger;
+                : tokens.accent;
             const prev = idx > 0 ? bars[idx - 1] : null;
             return (
               <g key={`${b.label}-${idx}`}>
@@ -436,12 +485,22 @@ export function WaterfallDiagram({
                     y1={yOf(prev.end)}
                     x2={x}
                     y2={yOf(prev.end)}
-                    stroke={tokens.ruleSolid}
+                    stroke={tokens.muted}
+                    strokeWidth={0.9}
                     strokeDasharray="3,3"
                   />
                 ) : null}
-                <rect x={x} y={yTop} width={barW} height={Math.max(3, yBot - yTop)} rx={3} fill={fill} fillOpacity={0.85} />
-                <text x={x + barW / 2} y={yTop - 6} fill={fill} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
+                <rect
+                  x={x}
+                  y={yTop}
+                  width={barW}
+                  height={Math.max(3, yBot - yTop)}
+                  rx={2}
+                  fill={fill}
+                  stroke={stroke}
+                  strokeWidth={b.isTotal ? 1.2 : 1.3}
+                />
+                <text x={x + barW / 2} y={yTop - 7} fill={stroke} fontSize={9.5} fontWeight={600} fontFamily={tokens.fontMono} textAnchor="middle">
                   {b.isTotal ? b.end : b.delta > 0 ? `+${b.delta}` : b.delta}
                   {unit}
                 </text>
@@ -496,8 +555,8 @@ export function ScatterDiagram({
 }: ScatterDiagramProps): React.JSX.Element {
   const totalW = 680;
   const totalH = 400;
-  const padL = 64;
-  const padR = 36;
+  const padL = 68;
+  const padR = 52;
   const padT = 36;
   const padB = 52;
   const plotW = totalW - padL - padR;
@@ -560,13 +619,31 @@ export function ScatterDiagram({
 
         return (
           <>
+            {[0.25, 0.5, 0.75, 1].map((ratio) => {
+              const gy = padT + (1 - ratio) * plotH;
+              const gx = padL + ratio * plotW;
+              return (
+                <g key={ratio}>
+                  <line x1={padL} y1={gy} x2={padL + plotW} y2={gy} stroke={tokens.rule} strokeDasharray="3,4" />
+                  <line x1={gx} y1={padT} x2={gx} y2={padT + plotH} stroke={tokens.rule} strokeDasharray="3,4" />
+                </g>
+              );
+            })}
             <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke={tokens.ruleSolid} />
             <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke={tokens.ruleSolid} />
             <text x={padL + plotW / 2} y={padT + plotH + 34} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
               {xLabel.toUpperCase()}
             </text>
-            <text x={20} y={padT + plotH / 2} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono}>
-              {yLabel}
+            <text
+              x={18}
+              y={padT + plotH / 2}
+              fill={tokens.muted}
+              fontSize={9}
+              fontFamily={tokens.fontMono}
+              textAnchor="middle"
+              transform={`rotate(-90 18 ${padT + plotH / 2})`}
+            >
+              {yLabel.toUpperCase()}
             </text>
             {points.map((p, idx) => {
               const cx = padL + ((p.x - minX) / (maxX - minX)) * plotW;
@@ -578,11 +655,20 @@ export function ScatterDiagram({
                 variantMode === "bubble" ? Math.max(5, Math.min(24, (p.size ?? 10) * 0.4)) : 5;
               const gIdx = groups.indexOf(p.group ?? "default");
               const color = p.focal ? tokens.accent : seriesColor(gIdx, tokens);
+              const flipLeft = cx > padL + plotW * 0.78;
               return (
                 <g key={p.id}>
                   <circle cx={cx} cy={cy} r={r} fill={color} fillOpacity={0.7} stroke={color} strokeWidth={1.2} />
                   {p.label ? (
-                    <text x={cx + r + 5} y={cy + 3} fill={tokens.ink} fontSize={9} fontFamily={tokens.fontSans}>
+                    <text
+                      x={flipLeft ? cx - r - 6 : cx + r + 6}
+                      y={cy + 3}
+                      fill={tokens.ink}
+                      fontSize={9.5}
+                      fontWeight={500}
+                      fontFamily={tokens.fontSans}
+                      textAnchor={flipLeft ? "end" : "start"}
+                    >
                       {p.label}
                     </text>
                   ) : null}
@@ -629,27 +715,41 @@ export function PolarDiagram({
     >
       {({ tokens }) => (
         <>
-          {[0.33, 0.66, 1].map((r) => (
-            <circle key={r} cx={cx} cy={cy} r={maxR * r} fill="none" stroke={tokens.rule} strokeDasharray="3,3" />
+          {[0.25, 0.5, 0.75, 1].map((r) => (
+            <g key={r}>
+              <circle cx={cx} cy={cy} r={maxR * r} fill="none" stroke={tokens.ruleSolid} strokeOpacity={r === 1 ? 0.8 : 0.45} strokeWidth={r === 1 ? 1.1 : 0.9} />
+              <text x={cx + 4} y={cy - maxR * r + 3} fill={tokens.soft} fontSize={8} fontFamily={tokens.fontMono}>
+                {Math.round(ceiling * r)}
+              </text>
+            </g>
           ))}
           {data.map((d, idx) => {
             const angle = -Math.PI / 2 + (idx / Math.max(1, data.length)) * Math.PI * 2;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
             const len = (d.value / ceiling) * maxR;
-            const x = cx + Math.cos(angle) * len;
-            const y = cy + Math.sin(angle) * len;
-            const lx = cx + Math.cos(angle) * (maxR + 24);
-            const ly = cy + Math.sin(angle) * (maxR + 24);
+            const x = cx + cos * len;
+            const y = cy + sin * len;
+            const ox = cx + cos * maxR;
+            const oy = cy + sin * maxR;
+            const lx = cx + cos * (maxR + 24);
+            const ly = cy + sin * (maxR + 24);
             const color = d.focal ? tokens.accent : tokens.link;
             return (
               <g key={d.label}>
-                <line x1={cx} y1={cy} x2={x} y2={y} stroke={color} strokeWidth={2} />
-                <circle cx={x} cy={y} r={5} fill={color} />
-                <text x={lx} y={ly + 4} fill={tokens.ink} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
+                <line x1={cx} y1={cy} x2={ox} y2={oy} stroke={tokens.rule} strokeWidth={0.8} />
+                <line x1={cx} y1={cy} x2={x} y2={y} stroke={color} strokeWidth={d.focal ? 2.4 : 1.8} />
+                <circle cx={x} cy={y} r={d.focal ? 5.5 : 4.5} fill={d.focal ? color : tokens.surface} stroke={color} strokeWidth={1.8} />
+                <text x={lx} y={ly + 1} fill={tokens.ink} fontSize={9.5} fontWeight={600} fontFamily={tokens.fontMono} textAnchor="middle">
                   {d.label}
+                </text>
+                <text x={lx} y={ly + 12} fill={d.focal ? tokens.accent : tokens.muted} fontSize={8} fontFamily={tokens.fontMono} textAnchor="middle">
+                  {d.value}
                 </text>
               </g>
             );
           })}
+          <circle cx={cx} cy={cy} r={3} fill={tokens.ink} />
         </>
       )}
     </DiagramFrame>
@@ -856,8 +956,10 @@ export function LoopDiagram({
   const totalH = 480;
   const cx = totalW / 2;
   const cy = totalH / 2;
-  const orbitR = 160;
+  const orbitR = 166;
   const n = Math.max(3, steps.length);
+  const hubW = ceil4(Math.max(128, hubLabel.length * 7.5 + 28));
+  const hubH = hubSublabel ? 56 : 44;
 
   return (
     <DiagramFrame
@@ -871,25 +973,42 @@ export function LoopDiagram({
           {/* Orbit guide circle */}
           <circle cx={cx} cy={cy} r={orbitR} fill="none" stroke={tokens.ruleSolid} strokeWidth={1.4} strokeDasharray="5,4" />
 
-          {/* Center hub */}
-          <circle cx={cx} cy={cy} r={54} fill={tokens.accentTint} stroke={tokens.accent} strokeWidth={1.6} />
-          <text x={cx} y={cy + (hubSublabel ? -2 : 4)} fill={tokens.ink} fontSize={12} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
+          {/* Center hub (editorial rounded card sized to hubLabel so text never overflows) */}
+          <rect
+            x={cx - hubW / 2}
+            y={cy - hubH / 2}
+            width={hubW}
+            height={hubH}
+            rx={10}
+            fill={tokens.ink}
+            stroke={tokens.ink}
+            strokeWidth={1.5}
+          />
+          <text x={cx} y={cy + (hubSublabel ? -3 : 4)} fill={tokens.paper} fontSize={12} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
             {hubLabel}
           </text>
           {hubSublabel ? (
-            <text x={cx} y={cy + 14} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
+            <text x={cx} y={cy + 14} fill={tokens.paper} fillOpacity={0.75} fontSize={8.5} fontFamily={tokens.fontMono} textAnchor="middle">
               {hubSublabel}
             </text>
           ) : null}
 
           {steps.map((s, idx) => {
             const angle = -Math.PI / 2 + (idx / n) * Math.PI * 2;
-            const sx = snap4(cx + Math.cos(angle) * orbitR - 64);
+            const cardW = ceil4(Math.max(128, s.label.length * 7.2 + 24));
+            const sx = snap4(cx + Math.cos(angle) * orbitR - cardW / 2);
             const sy = snap4(cy + Math.sin(angle) * orbitR - 26);
-            const spokeX = cx + Math.cos(angle) * 56;
-            const spokeY = cy + Math.sin(angle) * 56;
-            const endX = cx + Math.cos(angle) * (orbitR - 32);
-            const endY = cy + Math.sin(angle) * (orbitR - 32);
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const hubEdgeDist =
+              Math.min(
+                Math.abs(cos) > 1e-3 ? hubW / 2 / Math.abs(cos) : Number.POSITIVE_INFINITY,
+                Math.abs(sin) > 1e-3 ? hubH / 2 / Math.abs(sin) : Number.POSITIVE_INFINITY,
+              ) + 6;
+            const spokeX = cx + cos * hubEdgeDist;
+            const spokeY = cy + sin * hubEdgeDist;
+            const endX = cx + cos * (orbitR - 36);
+            const endY = cy + sin * (orbitR - 36);
             return (
               <g key={s.id}>
                 {/* Radial write-back spoke (explicitly exempted from orthogonal rule) */}
@@ -904,18 +1023,18 @@ export function LoopDiagram({
                 <rect
                   x={sx}
                   y={sy}
-                  width={128}
+                  width={cardW}
                   height={52}
                   rx={6}
                   fill={s.focal ? tokens.accentTint : tokens.surface}
                   stroke={s.focal ? tokens.accent : tokens.ruleSolid}
                   strokeWidth={s.focal ? 1.5 : 1}
                 />
-                <text x={sx + 64} y={sy + (s.sublabel ? 22 : 30)} fill={tokens.ink} fontSize={11} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
+                <text x={sx + cardW / 2} y={sy + (s.sublabel ? 22 : 30)} fill={tokens.ink} fontSize={11} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
                   {s.label}
                 </text>
                 {s.sublabel ? (
-                  <text x={sx + 64} y={sy + 38} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
+                  <text x={sx + cardW / 2} y={sy + 38} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono} textAnchor="middle">
                     {s.sublabel}
                   </text>
                 ) : null}
@@ -949,10 +1068,11 @@ export function FishboneDiagram({
   const topCats = categories.filter((_, i) => i % 2 === 0);
   const botCats = categories.filter((_, i) => i % 2 === 1);
   const pairCount = Math.max(topCats.length, botCats.length, 1);
-  const totalW = ceil4(Math.max(760, 240 + pairCount * 200));
+  const pairSpacing = 228;
+  const totalW = ceil4(Math.max(760, 260 + pairCount * pairSpacing));
   const totalH = 420;
   const spineY = totalH / 2;
-  const headX = totalW - 168;
+  const headX = totalW - 172;
 
   return (
     <DiagramFrame
@@ -971,8 +1091,8 @@ export function FishboneDiagram({
             markerEnd={`url(#${idPrefix}-arrow)`}
           />
           {/* Effect head */}
-          <rect x={headX} y={spineY - 34} width={140} height={68} rx={6} fill={tokens.accentTint} stroke={tokens.accent} strokeWidth={1.6} />
-          <text x={headX + 70} y={spineY + 4} fill={tokens.ink} fontSize={12} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
+          <rect x={headX} y={spineY - 34} width={148} height={68} rx={6} fill={tokens.accentTint} stroke={tokens.accent} strokeWidth={1.6} />
+          <text x={headX + 74} y={spineY + 4} fill={tokens.ink} fontSize={11.5} fontWeight={600} fontFamily={tokens.fontSans} textAnchor="middle">
             {effect}
           </text>
 
@@ -982,15 +1102,15 @@ export function FishboneDiagram({
             { items: botCats, dir: 1 },
           ].map(({ items, dir }) =>
             items.map((cat, idx) => {
-              const attachX = 160 + idx * 192;
-              const endX = attachX - 56;
+              const attachX = 216 + idx * pairSpacing;
+              const endX = attachX - 60;
               const endY = spineY + dir * 144;
               const color = cat.focal ? tokens.accent : tokens.muted;
               return (
                 <g key={cat.id}>
                   <line x1={endX} y1={endY} x2={attachX} y2={spineY} stroke={color} strokeWidth={1.5} />
                   <rect
-                    x={endX - 52}
+                    x={endX - 54}
                     y={dir < 0 ? endY - 26 : endY + 4}
                     width={108}
                     height={22}
@@ -999,7 +1119,7 @@ export function FishboneDiagram({
                     stroke={color}
                   />
                   <text
-                    x={endX + 2}
+                    x={endX}
                     y={dir < 0 ? endY - 12 : endY + 18}
                     fill={tokens.ink}
                     fontSize={10}
@@ -1013,10 +1133,11 @@ export function FishboneDiagram({
                     const ratio = (cIdx + 1) / (Math.min(3, cat.causes.length) + 1);
                     const rx = endX + (attachX - endX) * ratio;
                     const ry = endY + (spineY - endY) * ratio;
+                    const twigW = 104;
                     return (
                       <g key={cIdx}>
-                        <line x1={rx - 44} y1={ry} x2={rx} y2={ry} stroke={tokens.ruleSolid} strokeWidth={1} />
-                        <text x={rx - 48} y={ry + 3} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontSans} textAnchor="end">
+                        <line x1={rx - twigW} y1={ry} x2={rx} y2={ry} stroke={tokens.ruleSolid} strokeWidth={1} />
+                        <text x={rx - 10} y={ry - 5} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontSans} textAnchor="end">
                           {cause}
                         </text>
                       </g>
@@ -1322,12 +1443,15 @@ export function TreemapDiagram({
                   stroke={color}
                   strokeWidth={1.2}
                 />
-                {t.w > 64 && t.h > 36 ? (
+                {t.w > 56 && t.h > 36 ? (
                   <>
-                    <text x={t.x + 12} y={t.y + 22} fill={tokens.ink} fontSize={11} fontWeight={600} fontFamily={tokens.fontSans}>
-                      {t.item.label}
+                    <text x={t.x + 10} y={t.y + 21} fill={tokens.ink} fontSize={t.w < 110 ? 9.5 : 11} fontWeight={600} fontFamily={tokens.fontSans}>
+                      {(() => {
+                        const maxC = Math.max(4, Math.floor((t.w - 18) / (t.w < 110 ? 5.8 : 6.8)));
+                        return t.item.label.length > maxC ? `${t.item.label.slice(0, maxC - 1)}…` : t.item.label;
+                      })()}
                     </text>
-                    <text x={t.x + 12} y={t.y + 38} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono}>
+                    <text x={t.x + 10} y={t.y + 36} fill={tokens.muted} fontSize={9} fontFamily={tokens.fontMono}>
                       {t.item.value}
                     </text>
                   </>
