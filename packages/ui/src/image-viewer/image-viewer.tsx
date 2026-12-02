@@ -8,9 +8,12 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../lib/cn";
+import { motionEaseCss, prefersReducedMotion } from "../motion";
+import { isCoarsePointer, REDUCED_FADE_DURATION } from "../motion/pill-flip";
 
 // 全屏图片查看器 / Lightbox。实现要点：
 // 1. 受控 index —— 外部传 index + onIndexChange，组件不自管当前页，翻页/点缩略图都回调出去。
@@ -46,6 +49,8 @@ export interface ImageViewerProps {
   onIndexChange: (index: number) => void;
   /** 开启预览大图内的悬停放大镜（1x 视图下生效，支持顶部按钮或按 L 键切换）。 */
   lens?: boolean | ImageViewerLensConfig;
+  /** 源缩略图 ref（如 Image 传入）：打开时从缩略图矩形平滑展开至居中大图，关闭或下拉时原路缩回。 */
+  sourceRef?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -53,6 +58,9 @@ const MIN_SCALE = 1;
 const MAX_SCALE = 4;
 const SCALE_STEP = 0.4;
 const DOUBLE_TAP_SCALE = 2;
+const DISMISS_DRAG_MIN_SCALE = 0.82;
+const DISMISS_DISTANCE_PX = 110;
+const DISMISS_VELOCITY_PX_MS = 0.55;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
@@ -63,6 +71,7 @@ export function ImageViewer({
   index,
   onIndexChange,
   lens = false,
+  sourceRef,
   className,
 }: ImageViewerProps) {
   const [mounted, setMounted] = useState(false);
@@ -92,15 +101,28 @@ export function ImageViewer({
   } | null>(null);
 
   const panelRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // 缩略图条自己要横向滚，wheel 不能被整层的 preventDefault 吃掉（见下方 onWheel）
   const stripRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
-  // 拖拽平移：记录起点指针与起点 offset，pointermove 时算增量
+  const closingRef = useRef(false);
+  const openAnimsRef = useRef<Animation[]>([]);
+  // 拖拽平移（>1x）：记录起点指针与起点 offset，pointermove 时算增量
   const dragRef = useRef<{ pointerId: number; startX: number; startY: number; ox: number; oy: number } | null>(
     null,
   );
+  // 下拉关闭（1x）：1:1 跟随 + 同步缩小至 0.82 + 松手继承释放速度
+  const dismissDragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    lastY: number;
+    lastTime: number;
+    vy: number;
+    engaged: boolean;
+  } | null>(null);
 
   const titleId = useId();
   const total = images.length;
@@ -128,7 +150,171 @@ export function ImageViewer({
     if (scale > MIN_SCALE || !lensEnabled) setLensPos(null);
   }, [scale, lensEnabled]);
 
-  const close = useCallback(() => onOpenChange(false), [onOpenChange]);
+  // 计算从当前大图到源缩略图的 FLIP transform（供打开展开与关闭缩回共用）
+  const computeSourceTransform = useCallback((): {
+    transform: string;
+    radius: string;
+  } | null => {
+    const srcEl = sourceRef?.current;
+    const dstEl = imgRef.current ?? stageRef.current;
+    if (!srcEl || !dstEl) return null;
+    const src = srcEl.getBoundingClientRect();
+    const dst = dstEl.getBoundingClientRect();
+    if (src.width <= 0 || src.height <= 0 || dst.width <= 0 || dst.height <= 0) return null;
+    const tx = Math.round((src.left + src.width / 2 - (dst.left + dst.width / 2)) * 100) / 100;
+    const ty = Math.round((src.top + src.height / 2 - (dst.top + dst.height / 2)) * 100) / 100;
+    const s = clamp(Math.min(src.width / dst.width, src.height / dst.height), 0.1, 1);
+    const radius =
+      typeof window.getComputedStyle === "function"
+        ? window.getComputedStyle(srcEl).borderRadius || "0px"
+        : "0px";
+    return {
+      transform: `translate3d(${tx}px, ${ty}px, 0) scale(${Math.round(s * 1000) / 1000})`,
+      radius,
+    };
+  }, [sourceRef]);
+
+  // 打开入场过渡：有源缩略图时做共享元素 FLIP 展开，顶栏与缩略图条在位移过半后淡入；reduced-motion 仅 150ms 淡入。
+  useLayoutEffect(() => {
+    if (!open || !mounted) return;
+    closingRef.current = false;
+    const panel = panelRef.current;
+    const img = imgRef.current;
+    if (!panel || typeof panel.animate !== "function") return;
+
+    const anims: Animation[] = [];
+    if (prefersReducedMotion()) {
+      anims.push(
+        panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: REDUCED_FADE_DURATION,
+          easing: "ease-out",
+        }),
+      );
+      openAnimsRef.current = anims;
+      return () => anims.forEach((a) => a.cancel());
+    }
+
+    const duration = isCoarsePointer() ? 460 : 320;
+    anims.push(
+      panel.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: Math.round(duration * 0.75),
+        easing: motionEaseCss.drawer,
+      }),
+    );
+
+    const srcMeta = computeSourceTransform();
+    if (img && typeof img.animate === "function") {
+      if (srcMeta) {
+        anims.push(
+          img.animate(
+            [
+              { transform: srcMeta.transform, borderRadius: srcMeta.radius },
+              { transform: "translate3d(0, 0, 0) scale(1)", borderRadius: "0px" },
+            ],
+            { duration, easing: motionEaseCss.drawer },
+          ),
+        );
+      } else {
+        anims.push(
+          img.animate(
+            [
+              { transform: "scale(0.94)", opacity: 0 },
+              { transform: "scale(1)", opacity: 1 },
+            ],
+            { duration, easing: motionEaseCss.drawer },
+          ),
+        );
+      }
+    }
+
+    for (const chrome of [headerRef.current, stripRef.current]) {
+      if (chrome && typeof chrome.animate === "function") {
+        anims.push(
+          chrome.animate(
+            [
+              { opacity: 0, offset: 0 },
+              { opacity: 0, offset: 0.48 },
+              { opacity: 1, offset: 1 },
+            ],
+            { duration, easing: motionEaseCss.drawer },
+          ),
+        );
+      }
+    }
+
+    openAnimsRef.current = anims;
+    return () => {
+      anims.forEach((a) => a.cancel());
+      openAnimsRef.current = [];
+    };
+  }, [open, mounted, computeSourceTransform]);
+
+  const close = useCallback(() => {
+    if (closingRef.current) return;
+    const panel = panelRef.current;
+    const img = imgRef.current;
+    const srcMeta = computeSourceTransform();
+
+    if (
+      !panel ||
+      typeof panel.animate !== "function" ||
+      prefersReducedMotion() ||
+      (!srcMeta && !dismissDragRef.current?.engaged)
+    ) {
+      onOpenChange(false);
+      return;
+    }
+
+    closingRef.current = true;
+    openAnimsRef.current.forEach((a) => a.cancel());
+    const duration = isCoarsePointer() ? 360 : 260;
+
+    if (headerRef.current && typeof headerRef.current.animate === "function") {
+      headerRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.round(duration * 0.35),
+        fill: "forwards",
+      });
+    }
+    if (stripRef.current && typeof stripRef.current.animate === "function") {
+      stripRef.current.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.round(duration * 0.35),
+        fill: "forwards",
+      });
+    }
+
+    const panelAnim = panel.animate(
+      [{ backgroundColor: panel.style.backgroundColor || "rgba(0, 0, 0, 0.9)" }, { backgroundColor: "rgba(0, 0, 0, 0)" }],
+      { duration, easing: motionEaseCss.drawer, fill: "forwards" },
+    );
+
+    if (img && typeof img.animate === "function") {
+      const currentTransform = img.style.transform || "translate3d(0, 0, 0) scale(1)";
+      const targetTransform = srcMeta
+        ? srcMeta.transform
+        : "translate3d(0, 120px, 0) scale(0.82)";
+      img.animate(
+        [
+          { transform: currentTransform, borderRadius: "0px", opacity: 1 },
+          {
+            transform: targetTransform,
+            borderRadius: srcMeta?.radius ?? "8px",
+            opacity: srcMeta ? 1 : 0,
+          },
+        ],
+        { duration, easing: motionEaseCss.drawer, fill: "forwards" },
+      );
+    }
+
+    const done = () => {
+      closingRef.current = false;
+      onOpenChange(false);
+    };
+    if (panelAnim.finished && typeof panelAnim.finished.then === "function") {
+      panelAnim.finished.then(done, done);
+    } else {
+      done();
+    }
+  }, [onOpenChange, computeSourceTransform]);
 
   const goPrev = useCallback(() => {
     if (index > 0) onIndexChange(index - 1);
@@ -264,16 +450,30 @@ export function ImageViewer({
     );
   }, []);
 
-  // 拖拽平移（仅放大后）
+  // 拖拽平移（>1x）或 1:1 下拉缩小关闭（1x）
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (scale <= MIN_SCALE) return;
+    if (closingRef.current) return;
+    if (scale > MIN_SCALE) {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      dragRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        ox: view.x,
+        oy: view.y,
+      };
+      return;
+    }
+    // 1x 态：允许竖向 1:1 下拉缩小关闭（不干扰双击与悬停放大镜）
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-    dragRef.current = {
+    dismissDragRef.current = {
       pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      ox: view.x,
-      oy: view.y,
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      vy: 0,
+      engaged: false,
     };
   };
 
@@ -282,6 +482,34 @@ export function ImageViewer({
     if (d && d.pointerId === e.pointerId) {
       // 增量从 pointerdown 时的快照算起（不依赖前一帧 state），所以是幂等的。
       setView((v) => ({ ...v, x: d.ox + (e.clientX - d.startX), y: d.oy + (e.clientY - d.startY) }));
+      return;
+    }
+    const dd = dismissDragRef.current;
+    if (dd && dd.pointerId === e.pointerId) {
+      const dx = e.clientX - dd.startX;
+      const dy = e.clientY - dd.startY;
+      if (!dd.engaged) {
+        if (Math.abs(dy) < 6) return;
+        dd.engaged = true;
+        setLensPos(null);
+      }
+      const now = performance.now();
+      const dt = Math.max(1, now - dd.lastTime);
+      dd.vy = (e.clientY - dd.lastY) / dt;
+      dd.lastY = e.clientY;
+      dd.lastTime = now;
+
+      const dragScale = clamp(1 - Math.abs(dy) / 900, DISMISS_DRAG_MIN_SCALE, 1);
+      const img = imgRef.current;
+      if (img) {
+        img.style.transition = "none";
+        img.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${Math.round(dragScale * 1000) / 1000})`;
+      }
+      const panel = panelRef.current;
+      if (panel) {
+        const bgAlpha = clamp(0.9 * (1 - Math.abs(dy) / 500), 0.15, 0.9);
+        panel.style.backgroundColor = `rgba(0, 0, 0, ${Math.round(bgAlpha * 100) / 100})`;
+      }
       return;
     }
     if (!lensAvailable || !lensEnabled || scale > MIN_SCALE || !loaded || e.pointerType === "touch") {
@@ -304,7 +532,44 @@ export function ImageViewer({
   };
 
   const endDrag = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
+    if (dragRef.current?.pointerId === e.pointerId) {
+      dragRef.current = null;
+      return;
+    }
+    const dd = dismissDragRef.current;
+    if (dd && dd.pointerId === e.pointerId) {
+      const dy = e.clientY - dd.startY;
+      const shouldDismiss =
+        dd.engaged &&
+        (Math.abs(dy) >= DISMISS_DISTANCE_PX ||
+          (Math.abs(dy) >= 48 && Math.abs(dd.vy) >= DISMISS_VELOCITY_PX_MS));
+      if (shouldDismiss) {
+        close();
+        dismissDragRef.current = null;
+        return;
+      }
+      const wasEngaged = dd.engaged;
+      dismissDragRef.current = null;
+      if (wasEngaged) {
+        const img = imgRef.current;
+        const panel = panelRef.current;
+        if (img) {
+          if (typeof img.animate === "function" && !prefersReducedMotion()) {
+            const fromT = img.style.transform || "translate3d(0, 0, 0) scale(1)";
+            img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+            img.animate(
+              [{ transform: fromT }, { transform: "translate(0px, 0px) scale(1)" }],
+              { duration: 240, easing: motionEaseCss.drawer },
+            );
+          } else {
+            img.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+          }
+        }
+        if (panel) {
+          panel.style.backgroundColor = "";
+        }
+      }
+    }
   };
 
   if (!mounted || !open || total === 0 || !current) return null;
@@ -335,7 +600,7 @@ export function ImageViewer({
       className={cn("fixed inset-0 z-[var(--hl-z-overlay,50)] flex flex-col bg-black/90 outline-none", className)}
     >
       {/* 顶部条：序号 + caption/alt + 关闭 */}
-      <div className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 text-white">
+      <div ref={headerRef} className="flex shrink-0 items-center justify-between gap-4 px-4 py-3 text-white">
         <div className="min-w-0 flex-1">
           <span id={titleId} className="text-sm font-medium tabular-nums">
             {index + 1} / {total}

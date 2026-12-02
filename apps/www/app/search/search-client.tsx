@@ -1,11 +1,12 @@
 "use client";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useIntlayer } from "next-intlayer";
 import { Card, Empty, Heading, Input, Tag, Text } from "@hulianui/ui";
 import { HulianMascot } from "../../components/hulian-mascot";
+import { useFlipList } from "../../lib/use-flip-list";
 import {
   TYPE_LABEL,
   TYPE_ORDER,
@@ -63,6 +64,9 @@ export function SearchClient() {
   const relaxed = useMemo(() => (hits.length === 0 && q.trim() ? relaxQuery(q) : null), [hits, q]);
   const categories = type ? categoriesOf(type) : [];
   const filtering = Boolean(type || category);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const flipSignature = hits.map((h) => h.id).join(",");
+  useFlipList(resultsRef, flipSignature);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-16">
@@ -147,7 +151,7 @@ export function SearchClient() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 space-y-8">
+        <div ref={resultsRef} className="mt-8 space-y-8">
           {groups.map((g) => (
             <section key={g.type}>
               <Heading level={2} size="lg" className="mb-3">
@@ -158,7 +162,7 @@ export function SearchClient() {
               </Heading>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {g.hits.map((h) => (
-                  <li key={h.id}>
+                  <li key={h.id} data-flip-id={h.id}>
                     <Card
                       variant="outline"
                       className="group relative h-full p-4 transition-colors hover:bg-surface-hover focus-within:ring-2 focus-within:ring-ring"

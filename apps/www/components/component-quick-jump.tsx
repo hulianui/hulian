@@ -2,9 +2,12 @@
 
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { animatePillFlip, resolveVisualRect, type PillRect } from "@hulianui/ui/motion";
 import { DOCS_LOCALE, stripDocsBasePath } from "../lib/docs-locale";
 import { searchAll, searchDocs, type SearchDoc } from "../lib/search-index";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export type ComponentQuickJumpPlacement = "home" | "catalog" | "navbar";
 
@@ -100,6 +103,12 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
   const router = useRouter();
   const baseId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const listboxRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLSpanElement>(null);
+  const prevHighlightRef = useRef<PillRect | null>(null);
+  const highlightAnimRef = useRef<Animation | null>(null);
+  const [highlightRect, setHighlightRect] = useState<PillRect | null>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(placement !== "navbar");
   const [active, setActive] = useState(-1);
@@ -108,6 +117,76 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
   useEffect(() => {
     setRecentSlugs(readRecentSlugs());
   }, []);
+
+  // navbar 浮层打开时自右上边角平滑展开（reduced-motion 仅保留 150ms 淡入）
+  useIsoLayoutEffect(() => {
+    if (placement !== "navbar" || !open) return;
+    const panel = panelRef.current;
+    if (!panel || typeof panel.animate !== "function") return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const anim = reduced
+      ? panel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" })
+      : panel.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, -6px, 0) scale(0.95)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+          ],
+          { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+        );
+    return () => anim.cancel();
+  }, [placement, open]);
+
+  // 结果列表滑动高亮块（模式 f）
+  useIsoLayoutEffect(() => {
+    const lb = listboxRef.current;
+    if (!open || !lb || active < 0) {
+      setHighlightRect(null);
+      prevHighlightRef.current = null;
+      return;
+    }
+    const target = document.getElementById(`${baseId}-option-${active}`);
+    if (!target || !lb.contains(target)) {
+      setHighlightRect(null);
+      return;
+    }
+    const tRect = target.getBoundingClientRect();
+    const lRect = lb.getBoundingClientRect();
+    if (tRect.width <= 0 || tRect.height <= 0 || lRect.width <= 0) {
+      setHighlightRect(null);
+      return;
+    }
+    setHighlightRect({
+      left: tRect.left - lRect.left + lb.scrollLeft - lb.clientLeft,
+      top: tRect.top - lRect.top + lb.scrollTop - lb.clientTop,
+      width: tRect.width,
+      height: tRect.height,
+    });
+  }, [open, active, baseId, query]);
+
+  useIsoLayoutEffect(() => {
+    if (!highlightRect || highlightRect.width <= 0 || highlightRect.height <= 0) return;
+    const el = highlightRef.current;
+    if (!prevHighlightRef.current || !el) {
+      prevHighlightRef.current = highlightRect;
+      return;
+    }
+    const fromRect = resolveVisualRect(el, prevHighlightRef.current, highlightAnimRef.current);
+    prevHighlightRef.current = highlightRect;
+    highlightAnimRef.current = animatePillFlip(el, fromRect, highlightRect, {
+      axis: "vertical",
+      compressCrossAxis: false,
+      duration: 140,
+      prevAnimation: highlightAnimRef.current,
+    });
+  }, [highlightRect]);
+
+  useEffect(
+    () => () => {
+      highlightAnimRef.current?.cancel();
+      highlightAnimRef.current = null;
+    },
+    [],
+  );
 
   const results = useMemo(
     () => (query.trim() ? searchAll(query, { type: "component", limit: MAX_RESULTS }) : []),
@@ -187,14 +266,31 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
     </div>
   );
 
+  const hasSlidingHighlight = Boolean(highlightRect && highlightRect.width > 0);
+
   const listbox = (
     <div
+      ref={listboxRef}
       id={`${baseId}-listbox`}
       role="listbox"
       aria-label={copy.label}
       hidden={!open}
-      className="max-h-80 overflow-y-auto p-1"
+      className="relative max-h-80 overflow-y-auto p-1"
     >
+      {hasSlidingHighlight && highlightRect && (
+        <span
+          ref={highlightRef}
+          aria-hidden
+          data-slot="quick-jump-highlight"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-[min(var(--radius),0.375rem)] bg-primary/10"
+          style={{
+            left: highlightRect.left,
+            top: highlightRect.top,
+            width: highlightRect.width,
+            height: highlightRect.height,
+          }}
+        />
+      )}
       {query.trim() ? (
         results.length > 0 ? (
           <OptionGroup
@@ -202,6 +298,7 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
             docs={results}
             offset={0}
             active={active}
+            hasSlidingHighlight={hasSlidingHighlight}
             baseId={baseId}
             onActive={setActive}
             onRemember={rememberComponent}
@@ -217,6 +314,7 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
               docs={recent}
               offset={0}
               active={active}
+              hasSlidingHighlight={hasSlidingHighlight}
               baseId={baseId}
               onActive={setActive}
               onRemember={rememberComponent}
@@ -227,6 +325,7 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
             docs={popular}
             offset={recent.length}
             active={active}
+            hasSlidingHighlight={hasSlidingHighlight}
             baseId={baseId}
             onActive={setActive}
             onRemember={rememberComponent}
@@ -258,9 +357,10 @@ export function ComponentQuickJump({ placement }: { placement: ComponentQuickJum
           <span className="hidden 2xl:inline">{copy.trigger}</span>
         </button>
         <div
+          ref={panelRef}
           id={`${baseId}-panel`}
           hidden={!open}
-          className="absolute right-0 top-full z-30 mt-2 w-[min(26rem,calc(100vw-1rem))] overflow-hidden rounded-[var(--radius)] border border-hairline bg-surface shadow-lg"
+          className="absolute right-0 top-full z-30 mt-2 w-[min(26rem,calc(100vw-1rem))] origin-top-right overflow-hidden rounded-[var(--radius)] border border-hairline bg-surface shadow-lg"
         >
           {input}
           {listbox}
@@ -288,6 +388,7 @@ function OptionGroup({
   docs,
   offset,
   active,
+  hasSlidingHighlight,
   baseId,
   onActive,
   onRemember,
@@ -296,12 +397,13 @@ function OptionGroup({
   docs: SearchDoc[];
   offset: number;
   active: number;
+  hasSlidingHighlight: boolean;
   baseId: string;
   onActive: (index: number) => void;
   onRemember: (slug: string) => void;
 }) {
   return (
-    <div role="group" aria-label={heading} className="py-1">
+    <div role="group" aria-label={heading} className="relative z-10 py-1">
       <p className="px-2 pb-1 pt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
         {heading}
       </p>
@@ -319,7 +421,11 @@ function OptionGroup({
             onFocus={() => onActive(index)}
             onClick={() => onRemember(slugOf(doc))}
             className={`flex min-h-11 items-center gap-3 rounded-[min(var(--radius),0.375rem)] px-2 py-2 text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
-              selected ? "bg-primary/10 text-primary" : "text-foreground hover:bg-surface-hover"
+              selected
+                ? hasSlidingHighlight
+                  ? "text-primary"
+                  : "bg-primary/10 text-primary"
+                : "text-foreground hover:bg-surface-hover"
             }`}
           >
             <span className="min-w-0 flex-1 truncate font-medium">{optionName(doc)}</span>

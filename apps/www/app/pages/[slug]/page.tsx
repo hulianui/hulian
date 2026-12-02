@@ -14,6 +14,7 @@ import {
   readRegistryMeta,
 } from "../../../lib/registry-source";
 import { DOCS_LOCALE, ROOT_LOCALE, canonicalPathForLocale } from "../../../lib/docs-locale";
+import { vtName } from "../../../lib/view-transition";
 import { blockMetaEn } from "../../../i18n/block-meta.en";
 import englishSources from "../page-fixture-sources.en.json";
 
@@ -89,28 +90,35 @@ export default async function PageDetailPage({ params }: { params: Promise<{ slu
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
       <header>
-        <h1 className="text-2xl font-semibold">{display.name}</h1>
+        <h1
+          style={{ viewTransitionName: vtName("title", `page-${slug}`) }}
+          className="text-2xl font-semibold"
+        >
+          {display.name}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">{display.description}</p>
       </header>
-      <PreviewViewer
-        src={`/preview/pages/${slug}`}
-        code={source}
-        title={display.name}
-        height={780}
-        // 文件树：本页在前，递归区块在后 —— 装完工程里会多出来的就是这些。
-        files={[
-          ...model.targets.map((path) => ({ path, note: content.fileNote })),
-          ...readDepFiles(model.registryDeps.map((d) => d.name)).flatMap((dep) =>
-            dep.targets.map((path) => ({
-              path,
-              note: content.dependencyNote.replace(
-                "{title}",
-                localizedDependencyTitle(dep.name, dep.title),
-              ),
-            })),
-          ),
-        ]}
-      />
+      <div style={{ viewTransitionName: vtName("preview", `page-${slug}`) }}>
+        <PreviewViewer
+          src={`/preview/pages/${slug}`}
+          code={source}
+          title={display.name}
+          height={780}
+          // 文件树：本页在前，递归区块在后 —— 装完工程里会多出来的就是这些。
+          files={[
+            ...model.targets.map((path) => ({ path, note: content.fileNote })),
+            ...readDepFiles(model.registryDeps.map((d) => d.name)).flatMap((dep) =>
+              dep.targets.map((path) => ({
+                path,
+                note: content.dependencyNote.replace(
+                  "{title}",
+                  localizedDependencyTitle(dep.name, dep.title),
+                ),
+              })),
+            ),
+          ]}
+        />
+      </div>
       <InstallPanel model={model} kind="page" />
     </div>
   );

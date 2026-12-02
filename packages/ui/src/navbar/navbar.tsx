@@ -1,6 +1,16 @@
 "use client";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Menu, X } from "../_icons";
 import { cn } from "../lib/cn";
+import {
+  animatePillFlip,
+  motionEaseCss,
+  POPUP_ITEM_STAGGER_MS,
+  prefersReducedMotion,
+  resolveVisualRect,
+  type PillRect,
+} from "../motion";
+import { isCoarsePointer, REDUCED_FADE_DURATION } from "../motion/pill-flip";
 import type {
   NavbarProps,
   NavbarBrandProps,
@@ -11,6 +21,8 @@ import type {
   NavbarBreakpoint,
 } from "./navbar.types";
 import { useComponentLocale } from "../config/locale-context";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // 复合导航栏皮肤（含可交互 MenuToggle 故 "use client"）。
 // 布局/路由由消费者用子件组合，本件只负责皮肤与无障碍语义。
@@ -84,11 +96,105 @@ export function NavbarContent({
   children,
   ...props
 }: NavbarContentProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+  const pillRef = useRef<HTMLLIElement>(null);
+  const prevRectRef = useRef<PillRect | null>(null);
+  const prevActiveElRef = useRef<HTMLElement | null>(null);
+  const animRef = useRef<Animation | null>(null);
+  const activeChangedRef = useRef(false);
+  const [pillRect, setPillRect] = useState<PillRect | null>(null);
+
+  const measure = useCallback(() => {
+    const ul = listRef.current;
+    if (!ul) return;
+    const activeEl = ul.querySelector<HTMLElement>('[aria-current="page"][data-navbar-variant="soft"]');
+    if (!activeEl || activeEl.offsetWidth <= 0 || activeEl.offsetHeight <= 0) {
+      prevActiveElRef.current = null;
+      setPillRect((prev) => (prev === null ? prev : null));
+      return;
+    }
+    if (prevActiveElRef.current && prevActiveElRef.current !== activeEl) {
+      activeChangedRef.current = true;
+    }
+    prevActiveElRef.current = activeEl;
+    const next: PillRect = {
+      left: activeEl.offsetLeft,
+      top: activeEl.offsetTop,
+      width: activeEl.offsetWidth,
+      height: activeEl.offsetHeight,
+    };
+    setPillRect((prev) =>
+      prev &&
+      prev.left === next.left &&
+      prev.top === next.top &&
+      prev.width === next.width &&
+      prev.height === next.height
+        ? prev
+        : next,
+    );
+  }, []);
+
+  useIsoLayoutEffect(() => {
+    measure();
+  });
+
+  useEffect(() => {
+    const ul = listRef.current;
+    if (!ul || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(ul);
+    return () => {
+      ro.disconnect();
+      animRef.current?.cancel();
+      animRef.current = null;
+    };
+  }, [measure]);
+
+  useIsoLayoutEffect(() => {
+    if (!pillRect || pillRect.width <= 0 || pillRect.height <= 0) {
+      prevRectRef.current = null;
+      activeChangedRef.current = false;
+      return;
+    }
+    const el = pillRef.current;
+    if (!activeChangedRef.current || !prevRectRef.current || !el) {
+      prevRectRef.current = pillRect;
+      activeChangedRef.current = false;
+      return;
+    }
+    const fromRect = resolveVisualRect(el, prevRectRef.current, animRef.current);
+    prevRectRef.current = pillRect;
+    activeChangedRef.current = false;
+    animRef.current = animatePillFlip(el, fromRect, pillRect, {
+      axis: "horizontal",
+      compressCrossAxis: true,
+      prevAnimation: animRef.current,
+    });
+  }, [pillRect]);
+
+  const hasPill = Boolean(pillRect && pillRect.width > 0);
+
   return (
     <ul
-      className={cn("flex flex-1 items-center gap-2 sm:gap-4", justifyClass[justify], className)}
+      ref={listRef}
+      data-has-pill={hasPill ? "" : undefined}
+      className={cn("relative flex flex-1 items-center gap-2 sm:gap-4", justifyClass[justify], className)}
       {...props}
     >
+      {hasPill && pillRect && (
+        <li
+          ref={pillRef}
+          aria-hidden="true"
+          data-slot="navbar-active-pill"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-[min(var(--radius),0.375rem)] bg-primary-subtle"
+          style={{
+            left: pillRect.left,
+            top: pillRect.top,
+            width: pillRect.width,
+            height: pillRect.height,
+          }}
+        />
+      )}
       {children}
     </ul>
   );
@@ -104,7 +210,7 @@ const ITEM_VARIANT = {
   // 内距挪到链接身上（li 自己归零），否则点到 li 的内边距那一圈不会跳转。
   soft: {
     base: "px-3 py-1.5 has-[>a]:p-0 [&>a]:block [&>a]:rounded-[inherit] [&>a]:px-3 [&>a]:py-1.5",
-    active: "bg-primary-subtle font-medium text-primary",
+    active: "bg-primary-subtle font-medium text-primary [[data-has-pill]_&]:bg-transparent",
     idle: "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
   },
 } as const;
@@ -120,8 +226,9 @@ export function NavbarItem({
   return (
     <li
       aria-current={isActive ? "page" : undefined}
+      data-navbar-variant={variant}
       className={cn(
-        "cursor-pointer rounded-[min(var(--radius),0.375rem)] text-sm transition-colors",
+        "relative z-10 cursor-pointer rounded-[min(var(--radius),0.375rem)] text-sm transition-colors",
         v.base,
         isActive ? v.active : v.idle,
         className,
@@ -178,11 +285,61 @@ export function NavbarMenu({
   children,
   ...props
 }: NavbarMenuProps) {
+  const listRef = useRef<HTMLUListElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const el = listRef.current;
+    if (!isOpen || !el || typeof el.animate !== "function") return;
+    const anims: Animation[] = [];
+    if (prefersReducedMotion()) {
+      anims.push(
+        el.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: REDUCED_FADE_DURATION,
+          easing: "ease-out",
+        }),
+      );
+      return () => anims.forEach((a) => a.cancel());
+    }
+
+    const duration = isCoarsePointer() ? 380 : 280;
+    anims.push(
+      el.animate(
+        [
+          { transform: "translate3d(0, -10px, 0) scaleY(0.96)", opacity: 0 },
+          { transform: "translate3d(0, 0, 0) scaleY(1)", opacity: 1 },
+        ],
+        { duration, easing: motionEaseCss.drawer },
+      ),
+    );
+    const items = Array.from(el.children) as HTMLElement[];
+    const baseDelay = Math.round(duration * 0.35);
+    for (let i = 0; i < Math.min(items.length, 10); i++) {
+      const item = items[i];
+      if (typeof item.animate !== "function") continue;
+      anims.push(
+        item.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, -4px, 0)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+          ],
+          {
+            duration: 180,
+            delay: baseDelay + i * POPUP_ITEM_STAGGER_MS,
+            easing: motionEaseCss.out,
+            fill: "backwards",
+          },
+        ),
+      );
+    }
+    return () => anims.forEach((a) => a.cancel());
+  }, [isOpen]);
+
   if (!isOpen) return null;
   return (
     <ul
+      ref={listRef}
       className={cn(
-        "flex flex-col gap-1 border-b border-border bg-bg p-2",
+        "flex origin-top flex-col gap-1 border-b border-border bg-bg p-2",
         HIDE_AT[breakpoint],
         className,
       )}

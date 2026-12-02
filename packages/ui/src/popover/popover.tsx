@@ -2,7 +2,7 @@
 import type { ComponentProps } from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { cn } from "../lib/cn";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, usePopupContinuity } from "../motion";
 import type { PopoverContentProps } from "./popover.types";
 
 export function Popover(props: ComponentProps<typeof BasePopover.Root>) {
@@ -25,6 +25,7 @@ export function PopoverContent({
   className,
 }: PopoverContentProps) {
   const hasHeader = title != null || description != null;
+  const { popupRef } = usePopupContinuity();
   return (
     <BasePopover.Portal>
       {/* anchor 原样透给 Positioner：不传时 Base UI 仍锚到 Trigger（行为与从前逐字相同），
@@ -38,6 +39,7 @@ export function PopoverContent({
         className="z-[var(--hl-z-overlay,50)]"
       >
         <BasePopover.Popup
+          ref={popupRef}
           className={cn(
             "w-[min(90vw,18rem)] rounded-[var(--radius)] border border-hairline bg-surface p-4 text-foreground shadow-xl outline-none",
             "origin-[var(--transform-origin)] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

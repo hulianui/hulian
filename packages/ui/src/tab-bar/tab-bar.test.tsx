@@ -79,4 +79,45 @@ describe("TabBar", () => {
     );
     expect(getByRole("navigation", { name: "Primary app navigation" })).toBeTruthy();
   });
+
+  it("切项时对底部栏共享胶囊触发瞬态 FLIP 动画并保持静止态透明", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const origLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft");
+    const origTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+    const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+    const origHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", {
+      configurable: true,
+      get() {
+        const btns = Array.from(this.parentElement?.querySelectorAll("button") ?? []);
+        const idx = btns.indexOf(this);
+        return idx >= 0 ? idx * 100 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", { configurable: true, get: () => 0 });
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 100 });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 48 });
+
+    try {
+      const { container, getByText } = render(<TabBar items={items} fixed={false} />);
+      const pill = container.querySelector('[data-slot="tab-bar-indicator"]') as HTMLElement;
+      expect(pill).toBeTruthy();
+      expect(pill.className).toContain("opacity-0");
+      expect(animateSpy).not.toHaveBeenCalled();
+
+      fireEvent.click(getByText("乙"));
+      expect(animateSpy).toHaveBeenCalledTimes(1);
+      const [frames] = animateSpy.mock.calls[0] as unknown as [Keyframe[]];
+      expect(frames[frames.length - 1].opacity).toBe(0);
+    } finally {
+      Element.prototype.animate = origAnimate;
+      if (origLeft) Object.defineProperty(HTMLElement.prototype, "offsetLeft", origLeft);
+      if (origTop) Object.defineProperty(HTMLElement.prototype, "offsetTop", origTop);
+      if (origWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", origWidth);
+      if (origHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", origHeight);
+    }
+  });
 });

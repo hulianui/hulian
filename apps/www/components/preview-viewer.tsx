@@ -1,10 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ExternalLink, Monitor, RotateCw, Smartphone, Tablet } from "lucide-react";
 import { Segmented, Tabs, TabsList, TabsPanel, TabsTab } from "@hulianui/ui";
 import { useIntlayer } from "next-intlayer";
 import { withDocsBasePath } from "../lib/docs-locale";
 import { DocsCodeBlock } from "./docs-code-block";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // 区块/页面详情的预览器 —— 预览 / 代码双 Tab + 视口切换 + 新窗口 + 刷新 + 文件树。
 //
@@ -79,6 +81,42 @@ export function PreviewViewer({
   const content = useIntlayer("preview");
   const [device, setDevice] = useState<Device>("desktop");
   const [nonce, setNonce] = useState(0);
+  const frameBoxRef = useRef<HTMLDivElement>(null);
+  const prevWidthRef = useRef<number | null>(null);
+  const frameAnimRef = useRef<Animation | null>(null);
+
+  // 视口切换改用纯 transform(scaleX) FLIP，避免对 width 做逐帧重排；窗口 resize 不触发。
+  useIsoLayoutEffect(() => {
+    const el = frameBoxRef.current;
+    if (!el) return;
+    const nextWidth = el.getBoundingClientRect().width;
+    const prevWidth = prevWidthRef.current;
+    prevWidthRef.current = nextWidth;
+    if (prevWidth == null || prevWidth <= 0 || nextWidth <= 0) return;
+    if (Math.abs(prevWidth - nextWidth) < 1) return;
+    if (typeof el.animate !== "function") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    frameAnimRef.current?.cancel();
+    const sx = Math.round((prevWidth / nextWidth) * 1000) / 1000;
+    frameAnimRef.current = el.animate(
+      [{ transform: `scaleX(${sx})` }, { transform: "scaleX(1)" }],
+      { duration: 260, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+    );
+  }, [device]);
+
+  useEffect(() => {
+    const el = frameBoxRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      prevWidthRef.current = el.getBoundingClientRect().width;
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      frameAnimRef.current?.cancel();
+    };
+  }, []);
   const deviceItems = [
     {
       value: "desktop",
@@ -130,7 +168,8 @@ export function PreviewViewer({
         <TabsPanel value="preview" className="mt-0 rounded-none">
           <div className="flex justify-center bg-subtle/60 p-0 md:p-4">
             <div
-              className="overflow-hidden bg-bg transition-[width] md:rounded-[var(--radius)] md:border md:border-border"
+              ref={frameBoxRef}
+              className="origin-center overflow-hidden bg-bg md:rounded-[var(--radius)] md:border md:border-border"
               style={{ width: DEVICE_WIDTH[device], maxWidth: "100%" }}
             >
               <iframe

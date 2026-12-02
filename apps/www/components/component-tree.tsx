@@ -1,11 +1,40 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Search, ChevronRight } from "lucide-react";
 import { Input } from "@hulianui/ui";
+import { animatePillFlip, resolveVisualRect, type PillRect } from "@hulianui/ui/motion";
 import { manifest, CATEGORIES, componentMeta, type CategoryKey } from "../lib/manifest";
 import { DOCS_LOCALE, stripDocsBasePath } from "../lib/docs-locale";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function TreeBranch({ children, animate }: { children: ReactNode; animate: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useIsoLayoutEffect(() => {
+    const el = ref.current;
+    if (!animate || !el || typeof el.animate !== "function") return;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const anim = reduced
+      ? el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" })
+      : el.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, -6px, 0)" },
+            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+          ],
+          { duration: 240, easing: "cubic-bezier(0.32, 0.72, 0, 1)" },
+        );
+    return () => anim.cancel();
+  }, [animate]);
+  return (
+    <div ref={ref} className="mt-1 space-y-2">
+      {children}
+    </div>
+  );
+}
 
 const copy =
   DOCS_LOCALE === "en"
@@ -40,12 +69,89 @@ export function ComponentTree() {
   const [openCats, setOpenCats] = useState<Set<CategoryKey>>(() =>
     activeCat ? new Set([activeCat]) : new Set(),
   );
+  const [toggledCat, setToggledCat] = useState<CategoryKey | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const prevRectRef = useRef<PillRect | null>(null);
+  const prevSlugRef = useRef<string>(activeSlug);
+  const slugChangedRef = useRef(false);
+  const animRef = useRef<Animation | null>(null);
+  const [pillRect, setPillRect] = useState<PillRect | null>(null);
+
+  if (activeSlug !== prevSlugRef.current) {
+    prevSlugRef.current = activeSlug;
+    slugChangedRef.current = true;
+  }
 
   // 跨大类跳转时，自动展开新落点所在大类（不动用户手动展开的其它组）。
   useEffect(() => {
     if (activeCat)
       setOpenCats((prev) => (prev.has(activeCat) ? prev : new Set(prev).add(activeCat)));
   }, [activeCat]);
+
+  const measureActivePill = useCallback(() => {
+    const nav = navRef.current;
+    if (!nav || !activeSlug) {
+      setPillRect(null);
+      return;
+    }
+    const activeLink = nav.querySelector<HTMLElement>('[data-tree-active="true"]');
+    if (!activeLink) {
+      setPillRect(null);
+      return;
+    }
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = activeLink.getBoundingClientRect();
+    if (linkRect.width <= 0 || linkRect.height <= 0 || navRect.width <= 0) {
+      setPillRect(null);
+      return;
+    }
+    setPillRect({
+      left: linkRect.left - navRect.left,
+      top: linkRect.top - navRect.top,
+      width: linkRect.width,
+      height: linkRect.height,
+    });
+  }, [activeSlug]);
+
+  useIsoLayoutEffect(() => {
+    measureActivePill();
+  }, [measureActivePill, openCats, query]);
+
+  useIsoLayoutEffect(() => {
+    if (!pillRect || pillRect.width <= 0 || pillRect.height <= 0) {
+      prevRectRef.current = null;
+      slugChangedRef.current = false;
+      return;
+    }
+    const el = pillRef.current;
+    if (!slugChangedRef.current || !prevRectRef.current || !el) {
+      prevRectRef.current = pillRect;
+      slugChangedRef.current = false;
+      return;
+    }
+    const fromRect = resolveVisualRect(el, prevRectRef.current, animRef.current);
+    prevRectRef.current = pillRect;
+    slugChangedRef.current = false;
+    animRef.current = animatePillFlip(el, fromRect, pillRect, {
+      axis: "vertical",
+      compressCrossAxis: false,
+      duration: 240,
+      prevAnimation: animRef.current,
+    });
+  }, [pillRect]);
+
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measureActivePill);
+    ro.observe(nav);
+    return () => {
+      ro.disconnect();
+      animRef.current?.cancel();
+      animRef.current = null;
+    };
+  }, [measureActivePill]);
 
   const q = query.trim().toLowerCase();
   const filtering = q !== "";
@@ -73,15 +179,33 @@ export function ComponentTree() {
     return { cat, groups, count };
   }).filter((t) => t.count > 0);
 
-  const toggle = (key: CategoryKey) =>
+  const toggle = (key: CategoryKey) => {
+    setToggledCat(key);
     setOpenCats((prev) => {
       const next = new Set(prev);
       next.has(key) ? next.delete(key) : next.add(key);
       return next;
     });
+  };
+
+  const hasPill = Boolean(pillRect && pillRect.width > 0);
 
   return (
-    <nav aria-label={copy.navLabel} className="space-y-3">
+    <nav ref={navRef} aria-label={copy.navLabel} className="relative space-y-3">
+      {hasPill && pillRect && (
+        <span
+          ref={pillRef}
+          aria-hidden
+          data-slot="component-tree-pill"
+          className="pointer-events-none absolute left-0 top-0 z-0 rounded-[var(--radius)] bg-surface-hover"
+          style={{
+            left: pillRect.left,
+            top: pillRect.top,
+            width: pillRect.width,
+            height: pillRect.height,
+          }}
+        />
+      )}
       {/* 搜索：解决「我知道要哪个」的滚动 —— 输名直达 */}
       <div>
         <Input
@@ -141,7 +265,7 @@ export function ComponentTree() {
             </button>
 
             {open && (
-              <div className="mt-1 space-y-2">
+              <TreeBranch animate={toggledCat === cat.key && !filtering}>
                 {groups.map((g) => (
                   <div key={g.key}>
                     <h4 className="px-2 pb-0.5 pl-7 text-xs font-medium text-muted-foreground">
@@ -158,22 +282,19 @@ export function ComponentTree() {
                           <li key={m.slug}>
                             <Link
                               href={href}
-                              className={`flex min-h-11 items-center gap-2 rounded-[var(--radius)] py-1.5 pl-7 pr-2 text-sm transition-colors ${
+                              data-tree-active={active ? "true" : undefined}
+                              className={`relative z-10 flex min-h-11 items-center gap-2 rounded-[var(--radius)] py-1.5 pl-7 pr-2 text-sm transition-colors ${
                                 active
-                                  ? "bg-surface-hover font-medium text-foreground"
+                                  ? hasPill
+                                    ? "font-medium text-foreground"
+                                    : "bg-surface-hover font-medium text-foreground"
                                   : "text-muted-foreground hover:bg-surface-hover hover:text-foreground"
                               }`}
                             >
-                              {/* 中文名可截断（min-w-0 + truncate）：名字本身按 ≤6 汉字维护，
-                                  这里只是防复发的兜底——再长也只是省略号，不会把英文名挤出行外。 */}
+                              {/* 中文名可截断（min-w-0 + truncate），防极窄屏溢出。 */}
                               <span className="flex min-w-0 items-center gap-1.5 truncate whitespace-nowrap">
                                 {localized.shortName}
                               </span>
-                              {m.name !== localized.shortName && (
-                                <span className="ml-auto min-w-0 truncate text-xs text-muted-foreground">
-                                  {m.name}
-                                </span>
-                              )}
                             </Link>
                           </li>
                         );
@@ -181,7 +302,7 @@ export function ComponentTree() {
                     </ul>
                   </div>
                 ))}
-              </div>
+              </TreeBranch>
             )}
           </div>
         );

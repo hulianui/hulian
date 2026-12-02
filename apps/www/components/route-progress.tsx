@@ -2,6 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import {
+  clearStampedCardTransitions,
+  consumeRememberedCard,
+  rememberTransitionCard,
+  stampCardTransition,
+} from "../lib/view-transition";
 
 /**
  * 全局路由进度条 —— App Router 客户端导航的即时反馈。
@@ -69,15 +75,53 @@ export function RouteProgress() {
       if (url.origin !== window.location.origin) return; // 外链不管
       // 同一路径（仅 hash/query 变化或原地点击）不起条，避免常驻
       if (url.pathname === window.location.pathname) return;
+
+      // 卡片 → 详情共享元素过渡（模式 a + b）：仅在点击瞬间给当前卡片动态打标，避免多卡重名。
+      const card = a.closest<HTMLElement>("[data-vt-card]");
+      const cardKey = card?.getAttribute("data-vt-card");
+      if (card && cardKey) {
+        stampCardTransition(card, cardKey);
+        rememberTransitionCard(cardKey);
+        document.documentElement.setAttribute("data-vt-nav", "");
+      }
+
       start();
     };
     document.addEventListener("click", onClick, { capture: true });
-    return () => document.removeEventListener("click", onClick, { capture: true });
+
+    // 跨文档返回（MPA pagereveal）时为源卡片短暂恢复 view-transition-name，实现原路缩回。
+    const onPageReveal = () => {
+      const key = consumeRememberedCard();
+      if (!key) return;
+      const escaped =
+        typeof CSS !== "undefined" && typeof CSS.escape === "function"
+          ? CSS.escape(key)
+          : key.replace(/["\\]/g, "\\$&");
+      const card = document.querySelector<HTMLElement>(`[data-vt-card="${escaped}"]`);
+      if (!card) return;
+      stampCardTransition(card, key);
+      document.documentElement.setAttribute("data-vt-nav", "");
+      window.setTimeout(() => {
+        clearStampedCardTransitions();
+        document.documentElement.removeAttribute("data-vt-nav");
+      }, 650);
+    };
+    window.addEventListener("pagereveal", onPageReveal);
+
+    return () => {
+      document.removeEventListener("click", onClick, { capture: true });
+      window.removeEventListener("pagereveal", onPageReveal);
+    };
   }, []);
 
-  // pathname 变化 = 导航真正完成 → 补满收尾。
+  // pathname 变化 = 导航真正完成 → 补满收尾，并清理过期的共享过渡标记。
   useEffect(() => {
     if (visible) finish();
+    const timer = window.setTimeout(() => {
+      clearStampedCardTransitions();
+      document.documentElement.removeAttribute("data-vt-nav");
+    }, 550);
+    return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 

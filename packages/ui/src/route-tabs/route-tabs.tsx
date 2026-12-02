@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "../_icons";
 import { useLocaleValue } from "../config/locale-context";
 import {
@@ -9,8 +9,16 @@ import {
   ContextMenuTrigger,
 } from "../context-menu";
 import { cn } from "../lib/cn";
+import {
+  animatePillFlip,
+  resolveVisualRect,
+  type PillInputSource,
+  type PillRect,
+} from "../motion";
 import { affectedKeys, isClosable, orderTabs, reorderTabs } from "./route-tabs-core";
 import type { RouteTabsAction, RouteTabsProps } from "./route-tabs.types";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // 路由页签条：中后台「多标签工作区」的那条页签栏，从 AdminLayout 里抽出来单独可用
 //（消费方要么用 AdminLayout 的内置版，要么自己搭骨架时直接用这个）。
@@ -61,8 +69,36 @@ export function RouteTabs({
   const ordered = orderTabs(items);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef(new Map<string, HTMLElement>());
+  const prevRectRef = useRef<PillRect | null>(null);
+  const animRef = useRef<Animation | null>(null);
+  const prevActiveRef = useRef<string | undefined>(activeKey);
+  const activeChangedRef = useRef(false);
+  const inputSourceRef = useRef<PillInputSource>("pointer");
+  const [indicator, setIndicator] = useState<PillRect | null>(null);
   const [overflowing, setOverflowing] = useState(false);
+
+  if (activeKey !== prevActiveRef.current) {
+    prevActiveRef.current = activeKey;
+    activeChangedRef.current = true;
+  }
+
+  const orderedKeys = ordered.map((t) => t.key).join("\u0001");
+
+  const measureIndicator = useCallback(() => {
+    const el = activeKey ? tabRefs.current.get(activeKey) : undefined;
+    if (!el || el.offsetWidth <= 0 || el.offsetHeight <= 0) {
+      setIndicator(null);
+      return;
+    }
+    setIndicator({
+      left: el.offsetLeft,
+      top: el.offsetTop,
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+    });
+  }, [activeKey]);
 
   // 激活项滚入视口：页签一多，用键盘/路由切过去的那个常常在视口外，用户以为没切成功。
   // `?.()` 不是多余的：jsdom 没实现 scrollIntoView，直接调会让**任何消费方**的组件测试整个崩掉，
@@ -72,17 +108,56 @@ export function RouteTabs({
     tabRefs.current.get(activeKey)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [activeKey, disableAutoScroll]);
 
-  // 是否溢出决定左右滚动按钮出不出。用 ResizeObserver 跟随容器与内容变化。
-  useEffect(() => {
+  // 是否溢出决定左右滚动按钮出不出，同时静默重测共享胶囊几何（ResizeObserver 不触发 FLIP 动画）。
+  useIsoLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const measure = () => setOverflowing(el.scrollWidth > el.clientWidth + 1);
-    measure();
+    const sync = () => {
+      setOverflowing(el.scrollWidth > el.clientWidth + 1);
+      measureIndicator();
+    };
+    sync();
     if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(sync);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [items.length]);
+  }, [orderedKeys, measureIndicator]);
+
+  useIsoLayoutEffect(() => {
+    if (!indicator || indicator.width <= 0 || indicator.height <= 0) {
+      prevRectRef.current = null;
+      activeChangedRef.current = false;
+      return;
+    }
+    const el = indicatorRef.current;
+    if (!activeChangedRef.current || !prevRectRef.current || !el) {
+      prevRectRef.current = indicator;
+      activeChangedRef.current = false;
+      return;
+    }
+
+    const fromRect = resolveVisualRect(el, prevRectRef.current, animRef.current);
+    prevRectRef.current = indicator;
+    activeChangedRef.current = false;
+
+    animRef.current = animatePillFlip(el, fromRect, indicator, {
+      axis: "horizontal",
+      compressCrossAxis: true,
+      inputSource: inputSourceRef.current,
+      prevAnimation: animRef.current,
+    });
+    inputSourceRef.current = "pointer";
+  }, [indicator]);
+
+  useEffect(
+    () => () => {
+      animRef.current?.cancel();
+      animRef.current = null;
+    },
+    [],
+  );
+
+  const hasPill = Boolean(indicator && indicator.width > 0);
 
   const scrollBy = (delta: number) =>
     scrollRef.current?.scrollBy({ left: delta, behavior: "smooth" });
@@ -168,8 +243,22 @@ export function RouteTabs({
       <div
         ref={scrollRef}
         role="tablist"
-        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth"
+        className="relative flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scroll-smooth"
       >
+        {hasPill && indicator && (
+          <span
+            ref={indicatorRef}
+            aria-hidden
+            data-slot="route-tabs-indicator"
+            className="pointer-events-none absolute left-0 top-0 rounded-[calc(var(--radius)-0.25rem)] bg-primary/12"
+            style={{
+              left: indicator.left,
+              top: indicator.top,
+              width: indicator.width,
+              height: indicator.height,
+            }}
+          />
+        )}
         {ordered.map((t) => {
           const isActive = t.key === activeKey;
           const closable = isClosable(t, items);
@@ -189,19 +278,25 @@ export function RouteTabs({
                       if (el) tabRefs.current.set(t.key, el);
                       else tabRefs.current.delete(t.key);
                     }}
-                    onClick={() => onChange?.(t.key)}
+                    onClick={() => {
+                      inputSourceRef.current = "pointer";
+                      onChange?.(t.key);
+                    }}
                     onKeyDown={(e: React.KeyboardEvent) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
+                        inputSourceRef.current = "keyboard";
                         onChange?.(t.key);
                       }
                     }}
                     {...dragProps(t.key)}
                     className={cn(
-                      "group relative flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius)-0.25rem)] pl-3 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                      "group relative z-10 flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-[calc(var(--radius)-0.25rem)] pl-3 text-sm whitespace-nowrap outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                       closable ? "pr-1.5" : "pr-3",
                       isActive
-                        ? "bg-primary/12 text-primary"
+                        ? hasPill
+                          ? "text-primary"
+                          : "bg-primary/12 text-primary"
                         : "text-muted-foreground hover:bg-surface-hover hover:text-foreground",
                       dragKey === t.key && "opacity-50",
                       dropHint?.key === t.key &&

@@ -11,7 +11,13 @@ import {
   type MouseEvent,
 } from "react";
 import { cn } from "../lib/cn";
-import { motionDurationCss, motionEaseCss, pressableClass } from "../motion";
+import {
+  animatePillFlip,
+  pressableClass,
+  resolveVisualRect,
+  type PillInputSource,
+  type PillRect,
+} from "../motion";
 import type { SegmentedIndicator, SegmentedProps, SegmentedTone } from "./segmented.types";
 
 // 尺寸：root 高度 + 段内边距。
@@ -87,13 +93,31 @@ export function Segmented({
   const itemCount = items.length;
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const btnRefs = useRef<(HTMLElement | null)[]>([]);
-  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  const prevRectRef = useRef<PillRect | null>(null);
+  const animRef = useRef<Animation | null>(null);
+  const prevSelectedRef = useRef<string | undefined>(selected);
+  const selectedChangedRef = useRef(false);
+  const inputSourceRef = useRef<PillInputSource>("pointer");
+  const [indicator, setIndicator] = useState<PillRect | null>(null);
+
+  if (selected !== prevSelectedRef.current) {
+    prevSelectedRef.current = selected;
+    selectedChangedRef.current = true;
+  }
 
   // 测量选中段几何 → 驱动滑块。jsdom 下 offsetWidth=0 → indicator.width 守卫使其不渲染。
   const measure = useCallback(() => {
     const el = btnRefs.current[selectedIndex];
-    if (el) setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+    if (el) {
+      setIndicator({
+        left: el.offsetLeft,
+        top: el.offsetTop,
+        width: el.offsetWidth,
+        height: el.offsetHeight,
+      });
+    }
   }, [selectedIndex]);
 
   useIsoLayoutEffect(() => {
@@ -113,7 +137,39 @@ export function Segmented({
     // 变化，于是永远等不到重测。
   }, [measure, selectedIndex, itemCount, indicatorMode, equalWidth]);
 
-  const select = (next: string) => {
+  // 纯 transform FLIP 过渡：只在选中项真正变化时触发，ResizeObserver 仅静默同步基准矩形（静态豁免）。
+  useIsoLayoutEffect(() => {
+    if (!indicator || indicator.width <= 0 || indicator.height <= 0) return;
+    const el = indicatorRef.current;
+    if (!selectedChangedRef.current || !prevRectRef.current || !el) {
+      prevRectRef.current = indicator;
+      selectedChangedRef.current = false;
+      return;
+    }
+
+    const fromRect = resolveVisualRect(el, prevRectRef.current, animRef.current);
+    prevRectRef.current = indicator;
+    selectedChangedRef.current = false;
+
+    animRef.current = animatePillFlip(el, fromRect, indicator, {
+      axis: "horizontal",
+      compressCrossAxis: true,
+      inputSource: inputSourceRef.current,
+      prevAnimation: animRef.current,
+    });
+    inputSourceRef.current = "pointer";
+  }, [indicator]);
+
+  useEffect(
+    () => () => {
+      animRef.current?.cancel();
+      animRef.current = null;
+    },
+    [],
+  );
+
+  const select = (next: string, source: PillInputSource = "pointer") => {
+    inputSourceRef.current = source;
     if (value === undefined) setInternal(next);
     onValueChange?.(next);
   };
@@ -124,7 +180,7 @@ export function Segmented({
     for (let step = 1; step <= n; step++) {
       const idx = (((from + dir * step) % n) + n) % n;
       if (!items[idx].disabled) {
-        select(items[idx].value);
+        select(items[idx].value, "keyboard");
         btnRefs.current[idx]?.focus();
         return;
       }
@@ -135,7 +191,7 @@ export function Segmented({
     const order = items.map((_, i) => (toStart ? i : items.length - 1 - i));
     for (const idx of order) {
       if (!items[idx].disabled) {
-        select(items[idx].value);
+        select(items[idx].value, "keyboard");
         btnRefs.current[idx]?.focus();
         return;
       }
@@ -165,13 +221,11 @@ export function Segmented({
     }
   };
 
+  // 静止几何直接落位（不给 width 加 CSS transition，消除重排），切项形变交由 WAAPI transform 驱动。
   const indicatorStyle: CSSProperties = indicator
     ? {
+        left: indicator.left,
         width: indicator.width,
-        transform: `translateX(${indicator.left}px)`,
-        transitionProperty: "transform, width",
-        transitionDuration: motionDurationCss.base,
-        transitionTimingFunction: motionEaseCss.out,
       }
     : {};
 
@@ -198,10 +252,11 @@ export function Segmented({
         className,
       )}
     >
-      {/* 滑块：测好的 left/width 经 CSS transition 平滑滑动（复用 Tabs active-tab 技法）。
+      {/* 滑块：静止落位在选中段几何处，切项由 WAAPI FLIP 驱动前缘先走 + 伸展 + 15% 高度压缩。
           未测量(width=0)时不渲染，避免初始闪一个 0 宽方块。 */}
       {indicator && indicator.width > 0 && (
         <span
+          ref={indicatorRef}
           aria-hidden
           className={cn(
             "pointer-events-none absolute bottom-1 left-0 top-1 bg-surface shadow-sm",

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeAll, afterEach } from "vitest";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { render, fireEvent, screen, cleanup } from "@testing-library/react";
 import { Command } from "./command";
 import { CommandTrigger } from "./command-trigger";
@@ -375,5 +375,66 @@ describe("CommandTrigger", () => {
     );
     expect(getByRole("button").className).toContain("max-sm:justify-center");
     expect(getByText("搜索").className).toContain("max-sm:hidden");
+  });
+});
+
+describe("Command 连续展开与滑动高亮块（模式 d + f）", () => {
+  it("带 triggerRef 打开时触发外壳 FLIP 展开与列表延迟淡入，移动高亮驱动滑动高亮块", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const origRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      if (this.tagName === "BUTTON") {
+        return { left: 400, top: 12, width: 240, height: 32, right: 640, bottom: 44, x: 400, y: 12, toJSON() {} };
+      }
+      return { left: 200, top: 120, width: 640, height: 420, right: 840, bottom: 540, x: 200, y: 120, toJSON() {} };
+    };
+    const origLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft");
+    const origTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+    const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+    const origHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", { configurable: true, get: () => 4 });
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", {
+      configurable: true,
+      get() {
+        const opts = Array.from(document.querySelectorAll('[role="option"]'));
+        const idx = opts.indexOf(this);
+        return idx >= 0 ? 28 + idx * 36 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 620 });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 36 });
+
+    function Harness() {
+      const ref = useRef<HTMLButtonElement>(null);
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <CommandTrigger ref={ref} aria-label="搜" onClick={() => setOpen(true)} />
+          <Command open={open} onOpenChange={setOpen} triggerRef={ref} groups={groups} />
+        </>
+      );
+    }
+
+    try {
+      render(<Harness />);
+      fireEvent.click(screen.getByRole("button", { name: "搜" }));
+      // 外壳 FLIP + 列表区延迟淡入（>= 2 次 animate 调用）
+      expect(animateSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+      expect(document.querySelector('[data-slot="command-highlight"]')).toBeTruthy();
+
+      const beforeMove = animateSpy.mock.calls.length;
+      fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+      expect(animateSpy.mock.calls.length).toBe(beforeMove + 1);
+    } finally {
+      Element.prototype.animate = origAnimate;
+      Element.prototype.getBoundingClientRect = origRect;
+      if (origLeft) Object.defineProperty(HTMLElement.prototype, "offsetLeft", origLeft);
+      if (origTop) Object.defineProperty(HTMLElement.prototype, "offsetTop", origTop);
+      if (origWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", origWidth);
+      if (origHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", origHeight);
+    }
   });
 });

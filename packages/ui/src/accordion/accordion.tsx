@@ -1,7 +1,7 @@
 "use client";
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { cn } from "../lib/cn";
-import { motionDurationCss, motionEaseCss } from "../motion";
+import { motionEaseCss, transitionCss } from "../motion";
 import type {
   AccordionProps,
   AccordionItemProps,
@@ -51,7 +51,7 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
           strokeWidth={2}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--hl-duration-base,200ms)] group-data-[panel-open]:rotate-180"
+          className="size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--hl-duration-base,200ms)] motion-reduce:transition-none group-data-[panel-open]:rotate-180"
         >
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -60,20 +60,24 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
   );
 }
 
-// Panel 本体零 padding（border-box 下 padding 会撑破塌零）；高度走 Base UI 内建
-// --accordion-panel-height 纯 CSS 过渡。时长/曲线复用 motion token CSS 镜像（同 Dialog）——
-// 与 Button(motion) 同手感、零混库。内层 div 承载 padding 与正文皮肤；plain 时整层不渲染（#162）。
+const panelTransition = {
+  transition: `${transitionCss(
+    { property: "opacity", duration: "fast" },
+    { property: "transform", duration: "base", ease: "drawer" },
+  )}, height calc(240ms * var(--hl-motion-transform-factor, 1)) ${motionEaseCss.drawer}`,
+};
+
+// Panel 本体零 padding（border-box 下 padding 会撑破塌零）；高度与位移均乘 --hl-motion-transform-factor
+// 在 reduced-motion 下归零瞬切（仅保留 150ms 淡入淡出），正常模式按 drawer 曲线平滑展开收起。
 export function AccordionPanel({ className, children, plain = false, ...props }: AccordionPanelProps) {
   return (
     <BaseAccordion.Panel
       {...props}
-      style={{
-        transitionDuration: motionDurationCss.base,
-        transitionTimingFunction: motionEaseCss.out,
-      }}
+      style={panelTransition}
       className={cn(
-        "h-[var(--accordion-panel-height)] overflow-hidden transition-[height]",
-        "data-[starting-style]:h-0 data-[ending-style]:h-0",
+        "h-[var(--accordion-panel-height)] overflow-hidden",
+        "data-[starting-style]:h-0 data-[starting-style]:-translate-y-1 data-[starting-style]:opacity-0",
+        "data-[ending-style]:h-0 data-[ending-style]:-translate-y-1 data-[ending-style]:opacity-0",
         className,
       )}
     >

@@ -245,3 +245,57 @@ describe("ImageViewer 放大镜（lens）", () => {
     expect(document.querySelector('[data-slot="image-viewer-lens"]')).not.toBeNull();
   });
 });
+
+describe("ImageViewer 共享缩略图展开与 1:1 下拉关闭（模式 e + b）", () => {
+  it("带 sourceRef 打开时播放缩略图 FLIP 展开，1x 下拉超过阈值关闭、轻拉取消回弹", () => {
+    const animateSpy = vi.fn(
+      () => ({ cancel: vi.fn(), finished: Promise.resolve() }) as unknown as Animation,
+    );
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const onOpenChange = vi.fn();
+    const srcEl = document.createElement("img");
+    vi.spyOn(srcEl, "getBoundingClientRect").mockReturnValue({
+      left: 20,
+      top: 40,
+      width: 120,
+      height: 80,
+      right: 140,
+      bottom: 120,
+      x: 20,
+      y: 40,
+      toJSON: () => ({}),
+    } as DOMRect);
+    const sourceRef = { current: srcEl };
+
+    try {
+      render(
+        <ImageViewer
+          open
+          images={images}
+          index={0}
+          onOpenChange={onOpenChange}
+          onIndexChange={vi.fn()}
+          sourceRef={sourceRef}
+        />,
+      );
+      expect(animateSpy.mock.calls.length).toBeGreaterThanOrEqual(2);
+
+      const img = stageImg()!;
+      // 轻拉 40px 取消 → 缩小跟随但不关闭，松手回弹
+      fireEvent.pointerDown(img, { pointerId: 1, clientX: 200, clientY: 200 });
+      fireEvent.pointerMove(img, { pointerId: 1, clientX: 200, clientY: 240 });
+      expect(img.style.transform).toContain("translate3d(0px, 40px, 0)");
+      fireEvent.pointerUp(img, { pointerId: 1, clientX: 200, clientY: 240 });
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      // 大幅下拉 160px → 缩小至 >=0.82 并触发关闭
+      fireEvent.pointerDown(img, { pointerId: 2, clientX: 200, clientY: 200 });
+      fireEvent.pointerMove(img, { pointerId: 2, clientX: 200, clientY: 360 });
+      expect(img.style.transform).toContain("scale(0.822)");
+      fireEvent.pointerUp(img, { pointerId: 2, clientX: 200, clientY: 360 });
+    } finally {
+      Element.prototype.animate = origAnimate;
+    }
+  });
+});

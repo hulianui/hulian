@@ -30,7 +30,7 @@ import {
 } from "../combobox/combobox";
 import type { ComboboxItemData } from "../combobox/combobox.types";
 import { Spinner } from "../spinner/spinner";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, usePopupContinuity } from "../motion";
 import type {
   SelectContentProps,
   SelectGroupLabelProps,
@@ -815,6 +815,11 @@ export function SelectContent({
     return map;
   }, [searchable, children]);
 
+  const { popupRef, highlightElRef, highlightRect, hasSlidingHighlight } = usePopupContinuity({
+    itemSelector: '[role="option"]',
+    slidingHighlight: true,
+  });
+
   if (searchable) {
     return (
       <ComboboxContent
@@ -854,17 +859,33 @@ export function SelectContent({
         className="z-[var(--hl-z-overlay,50)]"
       >
         <BaseSelect.Popup
+          ref={popupRef}
+          data-sliding-highlight={hasSlidingHighlight ? "" : undefined}
           className={cn(
             // 宽度两头都钉：只给下限时浮层是 shrink-to-fit，一个超长选项就能把它撑得比视口还宽，
             // 而项上的 `truncate` 在容器无上限时一点不起作用（#359 在 TreeSelect 上先暴露）。
             // 上限取 `min(32rem, 可用宽度)`；宽字段不受影响——min-width 恒赢过 max-width。
-            "max-h-[min(24rem,var(--available-height))] max-w-[min(32rem,var(--available-width))] min-w-[var(--anchor-width)] overflow-y-auto rounded-[var(--radius)] border border-hairline bg-surface p-1 text-foreground shadow-xl outline-none",
+            "relative max-h-[min(24rem,var(--available-height))] max-w-[min(32rem,var(--available-width))] min-w-[var(--anchor-width)] overflow-y-auto rounded-[var(--radius)] border border-hairline bg-surface p-1 text-foreground shadow-xl outline-none",
             "origin-[var(--transform-origin)] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",
             className,
           )}
           style={overlayTransitions.popup}
         >
-          <BaseSelect.List>
+          {hasSlidingHighlight && highlightRect && (
+            <span
+              ref={highlightElRef}
+              aria-hidden
+              data-slot="select-highlight"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-[calc(var(--radius)-0.25rem)] bg-surface-hover"
+              style={{
+                left: highlightRect.left,
+                top: highlightRect.top,
+                width: highlightRect.width,
+                height: highlightRect.height,
+              }}
+            />
+          )}
+          <BaseSelect.List className="relative z-10">
             {loadingNode ?? standardChildren}
           </BaseSelect.List>
         </BaseSelect.Popup>
@@ -896,7 +917,7 @@ export function SelectItem({ value, disabled, children, className }: SelectItemP
         // 或指针划过别的行，选中项就再没有任何可见标记 —— 长列表里等于让人逐行找 ✓。
         // 色值对齐库内既有的列表选中态（Tree / Listbox / Cascader 都是 bg-primary/12 + text-primary）。
         "data-[selected]:bg-primary/12 data-[selected]:font-medium data-[selected]:text-primary",
-        "data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground",
+        "data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground [[data-sliding-highlight]_&]:data-[highlighted]:bg-transparent",
         // 叠加态必须显式写：`[data-selected]` 与 `[data-highlighted]` 特异性相同，同时命中时
         // 谁赢取决于 Tailwind 的生成顺序而不是这里的书写顺序。写成两个属性的链式选择器
         // （特异性 0,3,0）才稳定压过上面两条（各 0,2,0）—— 键盘停在当前值上时，

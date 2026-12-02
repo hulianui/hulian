@@ -58,6 +58,9 @@ interface DragSession extends DragBounds {
   startY: number;
   baseLeft: number;
   baseTop: number;
+  lastDx: number;
+  lastDy: number;
+  savedTransition: string;
   /** 本次按住期间是否已经真的挪动过（用来只报一次「动了」，见 onFirstMove）。 */
   moved: boolean;
 }
@@ -116,9 +119,14 @@ export function usePopupDrag(
       startY: e.clientY,
       baseLeft: popup.offsetLeft,
       baseTop: popup.offsetTop,
+      lastDx: 0,
+      lastDy: 0,
+      savedTransition: popup.style.transition,
       moved: false,
       ...dragBounds(rect, { width: window.innerWidth, height: window.innerHeight }),
     };
+    // 拖拽期间切到合成层 transform: translate3d 1:1 跟手（零逐帧重排），释放时一次性落位到 left/top。
+    popup.style.transition = "none";
     // 不让浏览器起文字选择，也不把焦点从正文里的输入框抢走（拖完接着打字）。
     e.preventDefault();
     // 状态先落地、捕获后置且 best-effort：合成事件 / 边缘态下 setPointerCapture 会抛，
@@ -135,6 +143,8 @@ export function usePopupDrag(
     if (!s || e.pointerId !== s.pointerId) return;
     const dx = clamp(e.clientX - s.startX, s.minDx, s.maxDx);
     const dy = clamp(e.clientY - s.startY, s.minDy, s.maxDy);
+    s.lastDx = dx;
+    s.lastDy = dy;
     const popup = e.currentTarget;
     popup.style.left = `${s.baseLeft + dx}px`;
     popup.style.top = `${s.baseTop + dy}px`;
@@ -149,9 +159,11 @@ export function usePopupDrag(
   const onPointerEnd = (e: PopupPointerEvent) => {
     const s = session.current;
     if (!s || e.pointerId !== s.pointerId) return;
+    const popup = e.currentTarget;
+    popup.style.transition = s.savedTransition;
     session.current = null;
     try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
+      popup.releasePointerCapture(e.pointerId);
     } catch {
       /* noop */
     }

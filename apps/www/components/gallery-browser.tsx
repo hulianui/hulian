@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
@@ -7,6 +7,7 @@ import { Empty, Input } from "@hulianui/ui";
 import { HulianMascot } from "./hulian-mascot";
 import { useIntlayer } from "next-intlayer";
 import { categoriesOf, searchAll, type DocType } from "../lib/search-index";
+import { useFlipList } from "../lib/use-flip-list";
 
 // 画廊的搜索 / 分类筛选 —— /blocks 与 /pages 共用。
 //
@@ -62,6 +63,9 @@ export function GalleryBrowser({
   }, [q, category, items, type]);
 
   const total = items.length;
+  const listRef = useRef<HTMLDivElement>(null);
+  const flipSignature = visible.map((i) => i.slug).join(",");
+  useFlipList(listRef, flipSignature);
 
   return (
     <>
@@ -116,8 +120,12 @@ export function GalleryBrowser({
           </div>
         </div>
       ) : (
-        <div className="columns-1 gap-6 sm:columns-2 lg:columns-3">
-          {visible.map((i) => cards[i.slug])}
+        <div ref={listRef} className="columns-1 gap-6 sm:columns-2 lg:columns-3">
+          {visible.map((i) => (
+            <div key={i.slug} data-flip-id={i.slug} className="break-inside-avoid">
+              {cards[i.slug]}
+            </div>
+          ))}
         </div>
       )}
     </>

@@ -15,7 +15,6 @@ import {
   Input,
   Link as HLink,
   Progress,
-  Reveal,
   SectionHeader,
   Segmented,
   Switch,
@@ -240,12 +239,11 @@ export function HomeProductLines({ counts }: { counts: [number, number, number, 
 
         {VALUES.map((value, i) => (
           <TabsPanel key={value} value={value} className="mt-0 min-w-0">
-            {/* 窗口栏：三个圆点 + 当前档名，像一张产品截图 */}
+            {/* 窗口栏：三个圆点 + 当前档名，像一张产品截图；切档同侧位移由外层 TabsPanel 统一驱动 */}
             <WindowFrame title={copy.tabs[i].title.toLowerCase()}>
-              {/* 切档时整块上浮淡入：面板随档重挂载，Reveal 挂载即播 */}
-              <Reveal trigger="mount" y={10} blur={0} className="h-[30rem] overflow-hidden bg-bg">
+              <div className="h-[30rem] overflow-hidden bg-bg">
                 <Preview index={i} />
-              </Reveal>
+              </div>
             </WindowFrame>
           </TabsPanel>
         ))}
