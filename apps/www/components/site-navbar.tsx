@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useIntlayer } from "next-intlayer";
 import {
+  AnimatedGradientText,
   AnimatedThemeToggler,
   Brand,
   Button,
@@ -13,9 +14,11 @@ import {
   NavbarItem,
   NavbarMenu,
   NavbarMenuToggle,
+  NumberTicker,
   Separator,
   Tag,
 } from "@hulianui/ui";
+import { manifest } from "../lib/manifest";
 import { UI_VERSION } from "../lib/ui-version";
 import { DocsSearch } from "./docs-search";
 import { LanguageSwitcher } from "./language-switcher";
@@ -24,6 +27,13 @@ import { withDocsBasePath } from "../lib/docs-locale";
 // 站点统一顶栏(dogfood @hulianui/ui Navbar)—— 首页 + 区块/页面画廊共用。
 // 品牌回首页 + 五档导航(开始/组件/区块/页面/模版)+ 更新日志 + 主题切换;移动端折叠菜单。
 const REPO = "https://github.com/hulianui/hulian";
+// 组件数直接从 manifest 现算，增删组件自动同步，与首页统计 / 搜索框 / 组件目录保持同源。
+const COMPONENT_COUNT = manifest.length;
+// 流光渐变停靠色：围绕 --hl-accent-hue 左右偏 40°，在首页随 AccentScope 实时换色，
+// 其余页面走默认品牌色相 258；亮色压低明度保可读，暗色抬高明度保通透。
+const countGradientStop = (offset: number) =>
+  `light-dark(oklch(0.46 0.19 calc(var(--hl-accent-hue) + ${offset})), oklch(0.78 0.15 calc(var(--hl-accent-hue) + ${offset})))`;
+const COUNT_GRADIENT_COLORS = [countGradientStop(0), countGradientStop(40), countGradientStop(-40)];
 
 // GitHub mark 内联在这里，不进 packages/ui/src/_icons —— 那个图标集只收「组件运行时真正
 // 需要的」结构性图标，品牌 logo 不属于此列，进去会白白撑大每个消费方的产物。
@@ -45,6 +55,7 @@ export function SiteNavbar() {
   const tiers = [
     { href: "/start", label: content.nav.start, match: "/start" },
     { href: "/components", label: content.nav.components, match: "/components" },
+    { href: "/diagrams", label: content.nav.diagrams, match: "/diagrams" },
     { href: "/blocks", label: content.nav.blocks, match: "/blocks" },
     { href: "/pages", label: content.nav.pages, match: "/pages" },
     { href: "/demos", label: content.nav.demos, match: "/demos" },
@@ -82,6 +93,36 @@ export function SiteNavbar() {
             className="ml-2 hidden lg:inline-flex"
           >
             v{UI_VERSION}
+          </Tag>
+          <Tag
+            variant="soft"
+            tone="brand"
+            size="sm"
+            shape="pill"
+            aria-label={content.componentCountAria.replace("{count}", String(COMPONENT_COUNT))}
+            render={<Link href="/components" />}
+            className="hidden lg:inline-flex"
+          >
+            {/* 幽灵占位锁死胶囊终态宽度，避免 NumberTicker 从 1 位滚到 3 位时顶动右侧导航项；
+                NumberTicker 覆写为 inline + text-transparent，让外层 AnimatedGradientText 的
+                bg-clip-text 在 Safari / Chromium 都能无缝透出流光渐变。 */}
+            <span aria-hidden className="inline-grid">
+              <span className="invisible col-start-1 row-start-1 select-none font-semibold tabular-nums">
+                {COMPONENT_COUNT} {content.componentCountUnit}
+              </span>
+              <AnimatedGradientText
+                colors={COUNT_GRADIENT_COLORS}
+                speed={1.2}
+                className="col-start-1 row-start-1 font-semibold tabular-nums"
+              >
+                <NumberTicker
+                  value={COMPONENT_COUNT}
+                  duration={0.9}
+                  className="inline text-transparent"
+                />{" "}
+                {content.componentCountUnit}
+              </AnimatedGradientText>
+            </span>
           </Tag>
         </NavbarBrand>
 
