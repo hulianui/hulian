@@ -316,6 +316,20 @@ function EllipsisCell({ value, children }: { value: unknown; children: React.Rea
   );
 }
 
+/**
+ * 截断表头的原生提示同步：仅在真实溢出（scrollWidth > clientWidth）时挂 title，
+ * 避免未截断的表头悬停出多余气泡；列宽拖宽（resizable）后再次悬停会自动清掉。
+ */
+function syncTruncatedTitle(e: React.MouseEvent<HTMLSpanElement>) {
+  const el = e.currentTarget;
+  if (el.scrollWidth > el.clientWidth) {
+    const text = el.textContent?.trim();
+    if (text) el.title = text;
+  } else if (el.title) {
+    el.removeAttribute("title");
+  }
+}
+
 // ── 行拖拽排序（@dnd-kit）──────────────────────────────────────────────────
 // 库内 Sortable 渲染的是 <ul><li>，塞进 <tbody> 是非法 DOM，故这里在 <tr> 上直接挂
 // useSortable（DndContext / SortableContext 都不产出 DOM 节点，可安全穿过 table 结构）。
@@ -1144,6 +1158,7 @@ export function Table<TData>({
           const key = spanKey(index, colIndex);
           if (spanPlan?.hidden.has(key)) return null;
           const span = spanPlan?.spans.get(key);
+          const ws = meta?.whitespace ?? cellWhitespace;
           return (
             <td
               key={cell.id}
@@ -1159,13 +1174,13 @@ export function Table<TData>({
                 // 垂直对齐与换行按列可控（#194）：一旦某列允许换行，同一行的短单元格再垂直居中
                 // 就会与长单元格的首行对不齐，整行读起来是散的 —— 所以这两件事总是成对出现。
                 VALIGN_CLASS[(meta?.verticalAlign ?? cellVerticalAlign ?? "middle") as keyof typeof VALIGN_CLASS],
-                (meta?.whitespace ?? cellWhitespace) &&
-                  WHITESPACE_CLASS[
-                    (meta?.whitespace ?? cellWhitespace) as keyof typeof WHITESPACE_CLASS
-                  ],
+                ws && WHITESPACE_CLASS[ws as keyof typeof WHITESPACE_CLASS],
+                // fixed 布局下列宽钉死：未显式声明 whitespace 且非 ellipsis 时补 break-words，
+                // 避免连续长串（单号/openid/URL）冲破列宽；overflow-hidden 兜底防任何宽元素与邻列重叠。
+                fixedLayout && !meta?.ellipsis && !ws && "break-words",
                 // 水平对齐（#292）：列 `meta.align` 优先，缺省落表级 `cellAlign`，都不写才不落类（左）
                 (meta?.align ?? cellAlign) && ALIGN_TEXT[(meta?.align ?? cellAlign) as Align],
-                meta?.ellipsis && "overflow-hidden",
+                (meta?.ellipsis || fixedLayout) && "overflow-hidden",
                 stickyClass(cell.column, shellMeasuresOverflow),
                 // 指示线走 inset box-shadow 而非真 border：<table> 是 border-collapse，
                 // 加 border 会与相邻行分隔线合并、把行高顶掉 1~2px（拖拽中抖动）。
@@ -1254,7 +1269,11 @@ export function Table<TData>({
               ...colWidthStyle(column, fixedLayout, declaredWidths),
               ...stickyStyle(column),
             }}
-            className={cn(cellPad, stickyClass(column, shellMeasuresOverflow))}
+            className={cn(
+              cellPad,
+              fixedLayout && "overflow-hidden",
+              stickyClass(column, shellMeasuresOverflow),
+            )}
           >
             <div
               // 占位块不进无障碍树：几十个灰块逐个念一遍毫无信息量。
@@ -1394,6 +1413,7 @@ export function Table<TData>({
             className={cn(
               cellPad,
               "font-normal",
+              fixedLayout && "overflow-hidden",
               stickyClass(column, shellMeasuresOverflow),
               headerSticks && column.getIsPinned() && "bg-surface",
             )}
@@ -1500,13 +1520,25 @@ export function Table<TData>({
                     cellAlign ??
                     (colSpan > 1 ? "center" : "left")) as Align;
                   // 内建前插列（__select__ / __expander__ / __drag__）是固定几何的图标列，恒不可调宽
+                  const isBuiltIn = BUILT_IN_COL.test(header.column.id);
                   const canResize =
-                    resizable &&
-                    header.column.getCanResize() &&
-                    !BUILT_IN_COL.test(header.column.id);
+                    resizable && header.column.getCanResize() && !isBuiltIn;
                   const label = flexRender(header.column.columnDef.header, header.getContext());
-                  const labelNode = meta?.ellipsis ? (
-                    <span className="block min-w-0 truncate">{label}</span>
+                  // fixed 布局下列宽钉死，而表头恒 nowrap：未配 meta.ellipsis 时，若列名+排序图标+内距
+                  // 宽于声明的 size，居中对齐会把按钮向两侧溢出，直接与相邻列表头重叠。
+                  // 对文本列名统一包一层 min-w-0 max-w-full truncate（悬停溢出时补 title），
+                  // 跳过内建图标列（如全选 Checkbox）以免裁掉焦点环。
+                  const truncateLabel =
+                    !isBuiltIn &&
+                    (Boolean(meta?.ellipsis) ||
+                      (fixedLayout && (typeof label === "string" || typeof label === "number")));
+                  const labelNode = truncateLabel ? (
+                    <span
+                      className="block min-w-0 max-w-full truncate"
+                      onMouseEnter={syncTruncatedTitle}
+                    >
+                      {label}
+                    </span>
                   ) : (
                     label
                   );
@@ -1544,11 +1576,11 @@ export function Table<TData>({
                         // 表头恒不换行：auto 布局下列宽收缩到 min-content，中文表头会被挤成
                         // 「拆／出／条／目」每行一个字（英文则按空格断开），列宽反而更窄。
                         // 表头是短标签，nowrap 让它成为列的宽度下界，才是正确的度量基准。
-                        // 需要截断的列走 meta.ellipsis + maxWidth，不靠折行省地方。
+                        // fixed 布局下列宽已钉死，由 overflow-hidden + labelNode truncate 兜底不与邻列重叠。
                         "whitespace-nowrap",
                         // 拖拽手柄绝对定位在 th 右缘（sticky 列的 position:sticky 同样是包含块）
                         canResize && "relative",
-                        meta?.ellipsis && "overflow-hidden",
+                        (meta?.ellipsis || fixedLayout) && "overflow-hidden",
                         // 纵向跨行的格子（独立列与分组列混排时）在两行之间居中，
                         // 否则名字吊在第一行、下半格空着
                         rowSpan > 1 && "align-middle",

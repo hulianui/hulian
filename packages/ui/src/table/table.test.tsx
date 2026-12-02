@@ -2366,3 +2366,79 @@ describe("树形表格异步懒加载（#417）", () => {
     expect(getBtn().getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("layout=fixed 防列溢出重叠兜底", () => {
+  it("fixed 下未配 meta.ellipsis 的 th/td 也带 overflow-hidden，文本表头包 truncate，内建选择列不包 truncate", () => {
+    const cols: ColumnDef<{ a: string; b: string }, any>[] = [
+      { accessorKey: "a", header: "小程序积分记录", size: 110 },
+      { accessorKey: "b", header: "小程序兑换记录", size: 110, meta: { whitespace: "nowrap" } },
+    ];
+    const { container } = render(
+      <Table
+        columns={cols}
+        data={[{ a: "ORD20261202000012345678", b: "100 条" }]}
+        layout="fixed"
+        cellAlign="center"
+        enableRowSelection
+      />,
+    );
+    const ths = Array.from(container.querySelectorAll("thead th"));
+    // ths[0] 是内建 __select__ 列，ths[1..2] 是数据列
+    expect(ths[0]!.className).toContain("overflow-hidden");
+    expect(ths[0]!.querySelector("span.truncate")).toBeNull();
+
+    for (const th of ths.slice(1)) {
+      expect(th.className).toContain("overflow-hidden");
+      const labelSpan = th.querySelector("span.truncate");
+      expect(labelSpan).not.toBeNull();
+      expect(labelSpan!.className).toContain("min-w-0");
+      expect(labelSpan!.className).toContain("max-w-full");
+    }
+
+    const tds = firstRowCells(container);
+    expect(tds[1]!.className).toContain("overflow-hidden");
+    expect(tds[1]!.className).toContain("break-words");
+    // 显式 whitespace="nowrap" 时不注入 break-words，但仍保留 overflow-hidden 守住列边界
+    expect(tds[2]!.className).toContain("overflow-hidden");
+    expect(tds[2]!.className).toContain("whitespace-nowrap");
+    expect(tds[2]!.className).not.toContain("break-words");
+  });
+
+  it("原语 TableRoot layout=fixed 下 TableHead/TableCell 同步防溢出；默认 auto 不加", () => {
+    const { container: fixedC } = render(
+      <TableRoot layout="fixed">
+        <TableHeader>
+          <TableRow>
+            <TableHead width={100}>很长的表头名称</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>ORD20261202000012345678</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableRoot>,
+    );
+    expect(fixedC.querySelector("th")!.className).toContain("overflow-hidden");
+    expect(fixedC.querySelector("th")!.className).toContain("text-ellipsis");
+    expect(fixedC.querySelector("td")!.className).toContain("overflow-hidden");
+    expect(fixedC.querySelector("td")!.className).toContain("break-words");
+
+    const { container: autoC } = render(
+      <TableRoot>
+        <TableHeader>
+          <TableRow>
+            <TableHead>普通表头</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableCell>普通内容</TableCell>
+          </TableRow>
+        </TableBody>
+      </TableRoot>,
+    );
+    expect(autoC.querySelector("th")!.className).not.toContain("overflow-hidden");
+    expect(autoC.querySelector("td")!.className).not.toContain("overflow-hidden");
+  });
+});

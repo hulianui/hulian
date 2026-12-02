@@ -18102,7 +18102,7 @@ import {
 | getRowId | `(row: TData, index: number) => string` | 按 index | 行稳定 key |
 | rowClassName | `(row: TData, index: number) => string \| undefined` | - | 行级附加 className（与斑马/选中类合并，不覆盖） |
 | cellClassName | `(ctx) => string \| undefined` | - | **单元格级**附加 className，落在 `<td>` 本体上（对标 el-table `cell-class-name`、antd `column.onCell`）。`ctx = { row, rowIndex, rows, columnId, columnIndex, value }`，与 `cellSpan` 同形。用于「按值着色」——同一列不同行不同底色；走 `ColumnDef.cell` 在格子里套色块顶不上（内边距那圈会露出 td 自己的斑马/固定列底色）。与既有单元格类合并，不覆盖 |
-| layout | `"auto" \| "fixed"` | `"auto"` | 列宽布局：auto 只让显式写了 size/minSize/maxSize 的列出宽度，其余按内容自适应；fixed 每列都按 `getSize()` 出实宽、表宽 = 各列之和 |
+| layout | `"auto" \| "fixed"` | `"auto"` | 列宽布局：auto 只让显式写了 size/minSize/maxSize 的列出宽度，其余按内容自适应；fixed 每列都按 `getSize()` 出实宽、表宽 = 各列之和，并自动对表头/单元格做防溢出兜底（文本表头超宽省略号 + 悬停 `title`，单元格 `overflow-hidden` 与默认 `break-words`）以杜绝相邻列重叠 |
 | resizable | `boolean` | `false` | 列宽拖拽（表头右缘手柄，双击复位）。开启即强制 `layout="fixed"`；单列可用 `ColumnDef.enableResizing=false` 关掉，内建选择/展开器/拖拽列恒不可调宽 |
 | columnSizing | `ColumnSizingState` | - | 受控列宽态（列 id → 像素宽）；不传走内部非受控 |
 | onRowClick | `(row: TData, index: number) => void` | 关 | 行点击：整行 cursor-pointer + tabIndex=0 + 键盘 Enter/Space 可达（保持 row 语义）；行内交互元素冒泡隔离 |
