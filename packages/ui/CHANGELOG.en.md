@@ -1,5 +1,15 @@
 # @hulianui/ui
 
+## 0.89.0
+
+### Minor Changes
+
+- 25dfa73: feat(diagram,markdown,mcp): add `@hulianui/ui/diagram` with all 54 editorial diagram types and integrate with `Paper`, `Markdown`, and `@hulianui/mcp`
+
+  - **`@hulianui/ui/diagram`**: ships directly inside `@hulianui/ui` as a dedicated subpath (no extra package to install), covering all 54 visual types and 9 semantic patterns powered by `@hulianui/tokens` OKLCH variables for zero-flash dark mode, with 4px-grid rounded orthogonal routing, 36 IT/cloud SVG icons, `verifyDiagramSvg` geometry & accessibility checks, and pure TypeScript importers for Mermaid, draw.io, Excalidraw, and PlantUML.
+  - **Ecosystem & shared export**: `Diagram` supports controlled `activeStep`, `highlightNodes` / `highlightEdges` narrative focus, and automatic `Paper` print-mode adaptation; SVG export shares `Paper`'s OKLCH-to-sRGB resolver for offline Word/LaTeX/Inkscape fidelity; `Markdown` adds a `renderCodeBlock` hook paired with `createMarkdownDiagramRenderer()` to redraw `mermaid`, `plantuml`, `drawio`, `excalidraw`, and `diagram` fences in editorial style.
+  - **`@hulianui/mcp`**: adds the read-only `list_diagrams` tool so AI agents can query all 54 diagram types by type, layout family, keyword, or semantic pattern with exact imports, required props, and complexity budgets.
+
 ## 0.88.0
 
 ### Minor Changes
