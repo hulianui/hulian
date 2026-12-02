@@ -1405,6 +1405,9 @@ export function Table<TData>({
     );
   })();
 
+  const headerGroups = table.getHeaderGroups();
+  const isGroupedHeader = headerGroups.length > 1;
+
   const shell = (
     <div
       ref={scrollRef}
@@ -1452,6 +1455,17 @@ export function Table<TData>({
           }}
           className={cn("border-collapse text-sm", fixedLayout ? "min-w-full" : "w-full")}
         >
+          {/* 多级表头 + fixed 布局：CSS 规定 table-layout:fixed 只认 <colgroup> 或第一行 <tr> 的宽度。
+              无 <colgroup> 时第一行的跨列组头 <th colSpan=N> 会把 N 个子列按组头宽度均分（且
+              column.getSize() 对分组列返回默认 150px 而非叶子列之和），导致子列声明的 size 全部失效、
+              表头文字被截断成单字。仅在 fixed + 多级表头时输出 <colgroup>，单级表头 DOM 逐字不变。 */}
+          {fixedLayout && isGroupedHeader && (
+            <colgroup>
+              {table.getVisibleLeafColumns().map((col) => (
+                <col key={col.id} style={{ width: col.getSize() }} />
+              ))}
+            </colgroup>
+          )}
           <thead
             style={headerStickyStyle}
             className={cn(
@@ -1464,9 +1478,9 @@ export function Table<TData>({
               headerSticks && "sticky top-0 z-[2] bg-surface",
             )}
           >
-            {planHeaderRows(table.getHeaderGroups()).map((row, rowIndex) => (
+            {planHeaderRows(headerGroups).map((row, rowIndex) => (
               <tr
-                key={table.getHeaderGroups()[rowIndex]!.id}
+                key={headerGroups[rowIndex]!.id}
                 className="border-b border-border"
               >
                 {row.map(({ header, colSpan, rowSpan }) => {
@@ -1503,7 +1517,15 @@ export function Table<TData>({
                       colSpan={colSpan > 1 ? colSpan : undefined}
                       rowSpan={rowSpan > 1 ? rowSpan : undefined}
                       style={{
-                        ...colWidthStyle(header.column, fixedLayout, declaredWidths),
+                        ...(colSpan > 1
+                          ? fixedLayout
+                            ? {
+                                width: header.getSize(),
+                                minWidth: header.getSize(),
+                                maxWidth: header.getSize(),
+                              }
+                            : undefined
+                          : colWidthStyle(header.column, fixedLayout, declaredWidths)),
                         ...stickyStyle(header.column),
                       }}
                       aria-sort={
@@ -1567,6 +1589,8 @@ export function Table<TData>({
                               {meta?.headerTooltip != null && (
                                 <Tooltip>
                                   <TooltipTrigger
+                                    delay={100}
+                                    closeOnClick={false}
                                     render={
                                       <button
                                         type="button"
@@ -1576,13 +1600,15 @@ export function Table<TData>({
                                             ? header.column.columnDef.header
                                             : header.column.id
                                         }
-                                        className="inline-flex shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        className="inline-flex shrink-0 cursor-help items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                       >
                                         <CircleHelp className="size-3.5" aria-hidden />
                                       </button>
                                     }
                                   />
-                                  <TooltipContent>{meta.headerTooltip}</TooltipContent>
+                                  <TooltipContent className="max-w-xs break-words whitespace-normal">
+                                    {meta.headerTooltip}
+                                  </TooltipContent>
                                 </Tooltip>
                               )}
                               {meta?.headerExtra != null && (

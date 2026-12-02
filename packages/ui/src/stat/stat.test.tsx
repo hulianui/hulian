@@ -50,6 +50,35 @@ describe("Stat", () => {
     expect(chart.compareDocumentPosition(trend) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('hintPlacement="inline" → 注脚与数值同一行右侧', () => {
+    const { getByText } = render(
+      <Stat label="活跃导购率" value="44.8%" hint="95 / 212 人" hintPlacement="inline" />,
+    );
+    const valueRow = getByText("44.8%").parentElement as HTMLElement;
+    const hint = getByText("95 / 212 人");
+    expect(valueRow.contains(hint)).toBe(true);
+    expect(hint.className).toContain("text-muted-foreground");
+  });
+
+  it('deltaPlacement="inline" + hintPlacement="inline" → 趋势与注脚都在数值同一行', () => {
+    const { getByText } = render(
+      <Stat
+        label="客户增长"
+        value="+1434"
+        delta={107.8}
+        deltaLabel="环比"
+        deltaPlacement="inline"
+        hint="上周 690"
+        hintPlacement="inline"
+      />,
+    );
+    const valueRow = getByText("+1434").parentElement as HTMLElement;
+    const trend = getByText(/\+107\.8%/).closest("div") as HTMLElement;
+    const hint = getByText("上周 690");
+    expect(valueRow.contains(trend)).toBe(true);
+    expect(valueRow.contains(hint)).toBe(true);
+  });
+
   it("delta<0 → text-danger + 负号", () => {
     const { getByText } = render(<Stat label="退款" value="3" delta={-5} />);
     const trend = getByText(/-5%/).closest("div") as HTMLElement;

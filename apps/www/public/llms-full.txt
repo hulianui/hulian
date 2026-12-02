@@ -17863,7 +17863,8 @@ import { Stat } from "@hulianui/ui"
 | value* | `ReactNode` | 指标数值（自行格式化好的字符串/节点） |
 | deltaLabel | `ReactNode` | 趋势旁说明文案（如「较上月」）。**依附于 delta**，不传 delta 则不渲染 |
 | deltaPlacement | `"below" \| "inline"` | 趋势放在哪：`"below"` 数值下方（默认），`"inline"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `"inline"` |
-| hint | `ReactNode` | 与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，位于趋势行下方 |
+| hint | `ReactNode` | 与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，默认位于趋势行下方 |
+| hintPlacement | `"below" \| "inline"` | 注脚放在哪：`"below"` 卡片底部（默认），`"inline"` 数值（与 inline 趋势）同一行右侧基线对齐 |
 | icon | `ReactNode` | 角标图标 |
 | chart | `ReactNode` | 图表插槽（如 KPI 趋势 sparkline），渲染在数值行下方、delta 上方 |
 
