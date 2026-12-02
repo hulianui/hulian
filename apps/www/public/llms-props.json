@@ -19050,6 +19050,7 @@
         "RadarChartProps",
         "ChartSeries",
         "ChartDatum",
+        "PieChartLabelInfo",
         "PieChartProps",
         "RadialChartProps"
       ],
@@ -19234,6 +19235,51 @@
           "description": "**BarChart / ComposedChart 专属**：逐柱着色回调（底层渲染 `<Cell />`）；返回值走 `resolveTone`（支持 `\"danger\"` / `\"warning\"` / `\"success\"` 等语义色名或任意 CSS 颜色），返回 `undefined` 回落序列色"
         },
         {
+          "name": "showGrid",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "**BarChart 专属**：是否渲染背景网格线（`<CartesianGrid />`），传 `false` 可关闭（#473）"
+        },
+        {
+          "name": "showValueAxis",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "**BarChart 专属**：是否显示值轴（横向模式为 X 轴，纵向模式为 Y 轴）；传 `false` 隐藏刻度与轴线但仍保留 `yAxisDomain` 比例尺（#473）"
+        },
+        {
+          "name": "showDataLabels",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "**BarChart 专属**：是否在柱顶（纵向）或柱尾（横向）渲染数值标签（`<LabelList />`，#473）"
+        },
+        {
+          "name": "dataLabelFormatter",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "function",
+          "type": "(value: number, datum: TDatum, index: number) => string",
+          "default": "String(value)",
+          "description": "**BarChart 专属**：数据标签格式化函数，仅在 `showDataLabels` 开启时生效；返回空串时跳过该条标签（#473）"
+        },
+        {
+          "name": "barRadius",
+          "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
+          "required": false,
+          "kind": "other",
+          "type": "number | [number, number, number, number]",
+          "default": "横向 `[0,4,4,0]` / 纵向 `[4,4,0,0]`",
+          "description": "**BarChart 专属**：覆盖柱体圆角，传 `0` 渲染直角柱体（#473）"
+        },
+        {
           "name": "axisMax",
           "owner": "AreaChart / BarChart / LineChart / ComposedChart / RadarChart（笛卡尔类）",
           "required": false,
@@ -19322,6 +19368,38 @@
           "type": "number",
           "default": "2",
           "description": "**PieChart 专属**：扇区描边宽度（px）；传 `0` 去掉扇区描边白缝（#442）"
+        },
+        {
+          "name": "showLabels",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "union",
+          "type": "boolean | \"inside\" | \"outside\"",
+          "values": [
+            "inside",
+            "outside"
+          ],
+          "valueType": "string",
+          "default": "false",
+          "description": "**PieChart 专属**：扇区数据标签显示模式（#474）；`\"inside\"` 在扇区内部显示加粗白色标签，`\"outside\"` 或 `true` 在扇区外侧显示标签"
+        },
+        {
+          "name": "labelFormatter",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "function",
+          "type": "(info: PieChartLabelInfo) => string",
+          "default": "${Math.round(percent * 100)}%",
+          "description": "**PieChart 专属**：扇区标签格式化函数，入参 `{ name, value, percent, index }`（#474）"
+        },
+        {
+          "name": "labelLine",
+          "owner": "PieChart / RadialChart（扁平数据类）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "**PieChart 专属**：外侧标签是否绘制牵引线（仅 `showLabels` 为 `\"outside\"` 或 `true` 时生效，`\"inside\"` 恒为 `false`，#474）"
         },
         {
           "name": "height",

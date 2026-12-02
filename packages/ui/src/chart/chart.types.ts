@@ -180,6 +180,33 @@ export interface BarChartProps<TDatum = Record<string, unknown>> extends Cartesi
    * 返回 `undefined` 时回落到序列色 `series[i].color` 或默认 `chartColor(i)`。
    */
   getBarColor?: (datum: TDatum, index: number, seriesKey: string) => string | undefined;
+  /**
+   * 是否渲染背景网格线（`<CartesianGrid />`，#473）。
+   * 演示文稿或配合数据标签的极简条形图可传 `false` 关闭网格。
+   * @default true
+   */
+  showGrid?: boolean;
+  /**
+   * 是否显示值轴（#473：横向模式为 X 轴，纵向模式为 Y 轴）。
+   * 关闭时使用 Recharts `hide` 隐藏轴线与刻度，但仍保留 `yAxisDomain` 与数值比例尺。
+   * @default true
+   */
+  showValueAxis?: boolean;
+  /**
+   * 是否在柱顶（纵向）或柱尾（横向）渲染数据标签（`<LabelList />`，#473）。
+   * @default false
+   */
+  showDataLabels?: boolean;
+  /**
+   * 数据标签格式化函数（#473），仅在 `showDataLabels` 开启时生效。
+   * 缺省直接转字符串显示原始数值；返回空字符串时不渲染该条标签。
+   */
+  dataLabelFormatter?: (value: number, datum: TDatum, index: number) => string;
+  /**
+   * 柱体圆角（#473），覆盖默认圆角（横向 `[0, 4, 4, 0]` / 纵向 `[4, 4, 0, 0]`）。
+   * 传 `0` 渲染直角柱体（如演示文稿排行条形图、瀑布堆叠柱状图）。
+   */
+  barRadius?: number | [number, number, number, number];
 }
 
 /** 饼图/环形图/径向图的扁平数据点 */
@@ -209,6 +236,15 @@ export interface RadialChartProps {
    * 只在扇区上触发，点在留白处不触发。
    */
   onPointClick?: (info: ChartDatumClickInfo) => void;
+}
+
+/** PieChart 扇区数据标签格式化入参（#474）。 */
+export interface PieChartLabelInfo {
+  name: string;
+  value: number;
+  /** 占比（0–1 之间的小数）。 */
+  percent: number;
+  index: number;
 }
 
 export interface PieChartProps extends RadialChartProps {
@@ -244,4 +280,20 @@ export interface PieChartProps extends RadialChartProps {
    * @default 2
    */
   strokeWidth?: number;
+  /**
+   * 扇区数据标签显示模式（#474）：`"inside"` 在扇区内部显示加粗白色标签；
+   * `"outside"`（或 `true`）在扇区外侧显示标签。
+   * @default false
+   */
+  showLabels?: boolean | "inside" | "outside";
+  /**
+   * 扇区数据标签格式化函数（#474），缺省格式化为 `${Math.round(percent * 100)}%`。
+   */
+  labelFormatter?: (info: PieChartLabelInfo) => string;
+  /**
+   * 外侧标签是否显示牵引线（#474），仅在 `showLabels` 为 `true` 或 `"outside"` 时生效；
+   * `"inside"` 模式下恒不显示牵引线。
+   * @default true
+   */
+  labelLine?: boolean;
 }

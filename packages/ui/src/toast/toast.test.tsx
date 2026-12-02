@@ -294,3 +294,27 @@ describe("ToastProvider position（#227）", () => {
     expect(cls).not.toContain("data-[starting-style]:translate-x-4");
   });
 });
+
+describe("Toast 长串防溢出（#472）", () => {
+  it("Toast.Title 与 Toast.Description 默认携带 [overflow-wrap:anywhere]，长 URL 在卡片内折行", () => {
+    render(<ToastProvider />);
+    const longUrl = "http://localhost:4320/present/deck_mx5w8qay_ayblqca_verylongtokenwithoutspaces";
+    act(() => {
+      toast({
+        title: "已复制放映分享链接_deck_mx5w8qay_ayblqca",
+        description: longUrl,
+        tone: "success",
+        timeout: 0,
+      });
+    });
+    const title = titleEl("已复制放映分享链接_deck_mx5w8qay_ayblqca", "text-success");
+    expect(title).toBeTruthy();
+    expect(title!.className.split(/\s+/)).toContain("[overflow-wrap:anywhere]");
+
+    const desc = screen
+      .getAllByText(longUrl)
+      .find((el) => el.className.includes("text-muted-foreground"));
+    expect(desc).toBeTruthy();
+    expect(desc!.className.split(/\s+/)).toContain("[overflow-wrap:anywhere]");
+  });
+});

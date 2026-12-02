@@ -11274,6 +11274,11 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | leftAxisLabel / rightAxisLabel | `string` | - | **ComposedChart 专属**：轴标题。左右各画各的量纲时不标名字，读者分不出哪条线读哪根轴 |
 | leftAxisDomain / rightAxisDomain | `[number \| "auto", number \| "auto"]` | 自适应 | **ComposedChart 专属**：逐轴 domain，语义同 `yAxisDomain`。右轴的第一大用户是百分比轴（帕累托累计占比、退货率、达成率），锁 `rightAxisDomain={[0, 100]}` 满量程后，`referenceLines={[{ y: 95, axis: "right" }]}` 不再因越界被丢弃 |
 | getBarColor | `(datum, index, seriesKey) => string \| undefined` | - | **BarChart / ComposedChart 专属**：逐柱着色回调（底层渲染 `<Cell />`）；返回值走 `resolveTone`（支持 `"danger"` / `"warning"` / `"success"` 等语义色名或任意 CSS 颜色），返回 `undefined` 回落序列色 |
+| showGrid | `boolean` | `true` | **BarChart 专属**：是否渲染背景网格线（`<CartesianGrid />`），传 `false` 可关闭（#473） |
+| showValueAxis | `boolean` | `true` | **BarChart 专属**：是否显示值轴（横向模式为 X 轴，纵向模式为 Y 轴）；传 `false` 隐藏刻度与轴线但仍保留 `yAxisDomain` 比例尺（#473） |
+| showDataLabels | `boolean` | `false` | **BarChart 专属**：是否在柱顶（纵向）或柱尾（横向）渲染数值标签（`<LabelList />`，#473） |
+| dataLabelFormatter | `(value: number, datum: TDatum, index: number) => string` | `String(value)` | **BarChart 专属**：数据标签格式化函数，仅在 `showDataLabels` 开启时生效；返回空串时跳过该条标签（#473） |
+| barRadius | `number \| [number, number, number, number]` | 横向 `[0,4,4,0]` / 纵向 `[4,4,0,0]` | **BarChart 专属**：覆盖柱体圆角，传 `0` 渲染直角柱体（#473） |
 | axisMax | `Record<string, number>` | - | **RadarChart 专属**：每根角轴各自的满量程，键是角轴维度值。见下方「量纲差很多的雷达图」 |
 | className | `string` | - | 透传类名（宽度在此设，如 `w-[32rem]`） |
 
@@ -11289,6 +11294,9 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | endAngle | `number` | `360` | **PieChart 专属**：结束角度（度，#442） |
 | paddingAngle | `number` | `donut ? 2 : 0` | **PieChart 专属**：扇区之间的间隔角度（度）；传 `0` 消除环形扇区缝隙（#442） |
 | strokeWidth | `number` | `2` | **PieChart 专属**：扇区描边宽度（px）；传 `0` 去掉扇区描边白缝（#442） |
+| showLabels | `boolean \| "inside" \| "outside"` | `false` | **PieChart 专属**：扇区数据标签显示模式（#474）；`"inside"` 在扇区内部显示加粗白色标签，`"outside"` 或 `true` 在扇区外侧显示标签 |
+| labelFormatter | `(info: PieChartLabelInfo) => string` | `${Math.round(percent * 100)}%` | **PieChart 专属**：扇区标签格式化函数，入参 `{ name, value, percent, index }`（#474） |
+| labelLine | `boolean` | `true` | **PieChart 专属**：外侧标签是否绘制牵引线（仅 `showLabels` 为 `"outside"` 或 `true` 时生效，`"inside"` 恒为 `false`，#474） |
 | height | `number` | `280` | 高度 |
 | legend | `boolean \| "top" \| "bottom"` | `true` | 图例（色点 + `data[].name`），语义同上但**默认开**（这两件历来自带图例）。传 `false` 关掉——自绘图例时必须关，否则两份图例并排 |
 | legendScroll | `boolean` | `false` | 同上：图例恒为单行 + 横向滚动 |

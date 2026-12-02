@@ -7858,6 +7858,7 @@
           "RadarChartProps",
           "ChartSeries",
           "ChartDatum",
+          "PieChartLabelInfo",
           "PieChartProps",
           "RadialChartProps"
         ],

@@ -607,3 +607,208 @@ describe("onPointClick · 扁平图种的扇区点击（#275）", () => {
     expect(onPointClick).toHaveBeenCalledWith({ datum: flat[0], index: 0 });
   });
 });
+
+describe("BarChart 数据标签、网格/值轴显隐与柱体圆角（#473）", () => {
+  const settleAnimation = () => {
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const ranks = [
+    { name: "格式类", value: 95 },
+    { name: "事实类", value: 80 },
+    { name: "责任类", value: 0 },
+  ];
+
+  it("默认渲染网格与值轴且不渲染数据标签；showGrid=false 与 showValueAxis=false 可分别关闭", () => {
+    const defaultView = render(
+      <BarChart data={ranks} xKey="name" series={[{ key: "value" }]} horizontal yAxisDomain={[0, 100]} />,
+    );
+    settleAnimation();
+    expect(defaultView.container.querySelector(".recharts-cartesian-grid")).not.toBeNull();
+    expect(defaultView.container.querySelector(".recharts-xAxis")).not.toBeNull();
+    expect(defaultView.container.querySelector(".recharts-label-list")).toBeNull();
+    defaultView.unmount();
+
+    const cleanView = render(
+      <BarChart
+        data={ranks}
+        xKey="name"
+        series={[{ key: "value" }]}
+        horizontal
+        yAxisDomain={[0, 100]}
+        showGrid={false}
+        showValueAxis={false}
+      />,
+    );
+    settleAnimation();
+    expect(cleanView.container.querySelector(".recharts-cartesian-grid")).toBeNull();
+    expect(cleanView.container.querySelector(".recharts-xAxis")).toBeNull();
+    // 类目轴（YAxis）仍保留
+    expect(cleanView.container.querySelector(".recharts-yAxis")).not.toBeNull();
+    expect(cleanView.container.textContent).toContain("格式类");
+  });
+
+  it("纵向模式 showValueAxis=false 隐藏 YAxis 但保留类目 XAxis", () => {
+    const { container } = render(
+      <BarChart
+        data={ranks}
+        xKey="name"
+        series={[{ key: "value" }]}
+        showValueAxis={false}
+        showGrid={false}
+      />,
+    );
+    settleAnimation();
+    expect(container.querySelector(".recharts-yAxis")).toBeNull();
+    expect(container.querySelector(".recharts-xAxis")).not.toBeNull();
+  });
+
+  it("showDataLabels + dataLabelFormatter 渲染标签并回传 (value, datum, index)，堆叠时传递单段原值", () => {
+    const formatter = vi.fn(
+      (value: number, datum: { name: string; value: number }, index: number) =>
+        `${index}:${datum.name}=${value}%`,
+    );
+    const { container } = render(
+      <BarChart
+        data={ranks}
+        xKey="name"
+        series={[{ key: "value" }]}
+        horizontal
+        yAxisDomain={[0, 100]}
+        showDataLabels
+        dataLabelFormatter={formatter}
+      />,
+    );
+    settleAnimation();
+    expect(container.querySelector(".recharts-label-list")).not.toBeNull();
+    expect(container.textContent).toContain("0:格式类=95%");
+    expect(container.textContent).toContain("1:事实类=80%");
+    expect(container.textContent).toContain("2:责任类=0%");
+    expect(formatter).toHaveBeenCalledWith(95, ranks[0], 0);
+    expect(formatter).toHaveBeenCalledWith(0, ranks[2], 2);
+  });
+
+  it("堆叠柱图开启 showDataLabels 时传给 dataLabelFormatter 的是单段原值而非累计值", () => {
+    const stackedData = [{ name: "Q1", base: 40, delta: 25 }];
+    const formatter = vi.fn((value: number) => `${value}`);
+    const { container } = render(
+      <BarChart
+        data={stackedData}
+        xKey="name"
+        series={[
+          { key: "base", color: "transparent" },
+          { key: "delta", color: "primary" },
+        ]}
+        stacked
+        showDataLabels
+        dataLabelFormatter={formatter}
+      />,
+    );
+    settleAnimation();
+    expect(formatter).toHaveBeenCalledWith(40, stackedData[0], 0);
+    expect(formatter).toHaveBeenCalledWith(25, stackedData[0], 0);
+    expect(container.textContent).toContain("25");
+  });
+
+  it("barRadius=0 渲染直角柱体（SVG path 不含圆弧 A 命令），默认仍带圆角", () => {
+    const rounded = render(
+      <BarChart data={ranks} xKey="name" series={[{ key: "value" }]} horizontal />,
+    );
+    settleAnimation();
+    const roundedPath = rounded.container.querySelector(".recharts-bar-rectangle path")?.getAttribute("d") ?? "";
+    expect(roundedPath).toContain("A");
+    rounded.unmount();
+
+    const square = render(
+      <BarChart data={ranks} xKey="name" series={[{ key: "value" }]} horizontal barRadius={0} />,
+    );
+    settleAnimation();
+    const squarePath = square.container.querySelector(".recharts-bar-rectangle path")?.getAttribute("d") ?? "";
+    expect(squarePath.length).toBeGreaterThan(0);
+    expect(squarePath).not.toContain("A");
+  });
+});
+
+describe("PieChart 扇区数据标签（#474）", () => {
+  const settleAnimation = () => {
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const slices = [
+    { name: "协调", value: 60, color: "#007B9D" },
+    { name: "担责", value: 40, color: "#E67300" },
+  ];
+
+  it("默认 showLabels=false 不渲染扇区标签", () => {
+    const { container } = render(<PieChart data={slices} legend={false} />);
+    settleAnimation();
+    expect(container.querySelector(".recharts-pie-labels")).toBeNull();
+  });
+
+  it("showLabels='inside' 默认渲染加粗白色百分比（60% / 40%）且不画牵引线", () => {
+    const { container } = render(
+      <PieChart
+        data={slices}
+        startAngle={90}
+        endAngle={-270}
+        strokeWidth={2}
+        legend={false}
+        showLabels="inside"
+      />,
+    );
+    settleAnimation();
+    const labelTexts = Array.from(container.querySelectorAll('text[data-pie-label="inside"]'));
+    expect(labelTexts.map((el) => el.textContent)).toEqual(["60%", "40%"]);
+    expect(labelTexts[0]?.getAttribute("fill")).toBe("#ffffff");
+    expect(labelTexts[0]?.getAttribute("font-weight")).toBe("600");
+    expect(container.querySelectorAll(".recharts-pie-label-line").length).toBe(0);
+  });
+
+  it("showLabels='outside' / true 渲染外侧标签与牵引线；labelLine=false 关闭牵引线；支持 labelFormatter", () => {
+    const formatter = vi.fn(
+      ({ name, percent }: { name: string; value: number; percent: number; index: number }) =>
+        `${name} ${Math.round(percent * 100)}%`,
+    );
+    const withLine = render(
+      <PieChart
+        data={slices}
+        legend={false}
+        showLabels="outside"
+        labelFormatter={formatter}
+      />,
+    );
+    settleAnimation();
+    expect(withLine.container.textContent).toContain("协调 60%");
+    expect(withLine.container.textContent).toContain("担责 40%");
+    expect(withLine.container.querySelectorAll(".recharts-pie-label-line").length).toBe(2);
+    expect(formatter).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "协调", value: 60, index: 0 }),
+    );
+    withLine.unmount();
+
+    const noLine = render(
+      <PieChart data={slices} legend={false} showLabels labelLine={false} />,
+    );
+    settleAnimation();
+    expect(noLine.container.textContent).toContain("60%");
+    expect(noLine.container.querySelectorAll(".recharts-pie-label-line").length).toBe(0);
+  });
+});
