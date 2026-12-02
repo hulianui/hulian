@@ -1,5 +1,21 @@
 # @hulianui/ui
 
+## 0.85.1
+
+### Patch Changes
+
+- fb2185c: fix(ui,tokens): fix interaction and rendering issues in ModelViewer, TargetCursor, StickerPeel, StarBorder, OrbitImages, GhostCursor, GridScan, LightRays, PillNav, and ScoreRing, plus docs demo polish
+
+  - **ModelViewer**: invert vertical drag and inertia pitch delta (`-dy`) so upward/downward rotation matches pointer movement.
+  - **TargetCursor**: drive translation, click scale, idle spin, and target framing inside a single rAF loop (eliminating origin-orbiting from independent CSS `rotate` + `transform` and misaligned paused angles), use explicit two-edge L-bracket borders, and remove `mix-blend-mode: difference` that hid the cursor in light mode.
+  - **StickerPeel**: move `drop-shadow` outside `clip-path`, expand clip padding, mask white lighting to the sticker image alpha to eliminate outer gray boxes and hard shadow cuts, and align initial flap `top` with top clip padding to prevent hover-start clipping.
+  - **StarBorder & tokens**: update `@keyframes hulian-star-border` and comet band geometry (`w-[200%] right-[-100%]`, `translate(0% -> -50%)`) so top and bottom border trails remain vivid throughout the cycle.
+  - **OrbitImages**: lower default `radiusX` from `700` to `560` to leave horizontal clearance and prevent orbit items from clipping at container edges.
+  - **GhostCursor**: fix double-alpha darkening under `premultipliedAlpha: false` and connect trail samples with capsule segments for bright, continuous smoke while keeping the 4-sample / 0.4x render-scale budget.
+  - **GridScan / LightRays**: isolate the `useGlCanvas` mount element in an `absolute inset-0 z-0` layer so `h-full` `children` no longer push `<canvas>` below the viewport, and attach `GridScan` parallax listeners to the host container.
+  - **ScoreRing**: scale default `thickness` proportionally with `size` and adapt inner typography to net inner diameter and row count so compact rings never overflow.
+  - **PillNav**: allow callers to override `aria-label`, and adopt `PillNav` in the docs sidebar section switcher.
+
 ## 0.85.0
 
 ### Minor Changes
