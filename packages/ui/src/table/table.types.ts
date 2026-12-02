@@ -249,6 +249,13 @@ export interface TableProps<TData> {
   data: TData[];
   /** 默认 true；false 则表头不可点、不渲染排序箭头、不写 aria-sort */
   enableSorting?: boolean;
+  /**
+   * 服务端排序模式：传 `true` 时保留表头排序图标、点击交互与 `onSortingChange`，
+   * 但跳过客户端 `getSortedRowModel()` 二次重排，严格按传入 `data` 的原始顺序渲染
+   * （避免服务端按数据库排序规则返回当前页后被前端再次打乱）。
+   * @default false
+   */
+  manualSorting?: boolean;
   /** 受控排序态；不传则组件内部非受控 useState */
   sorting?: SortingState;
   onSortingChange?: OnChangeFn<SortingState>;

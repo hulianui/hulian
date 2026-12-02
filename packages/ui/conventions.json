@@ -7483,7 +7483,7 @@
       "id": "component/pro-table/pitfall/2",
       "scope": "pro-table",
       "title": "ProTable",
-      "rule": "托管模式（传 `request`）下 `data`/`pagination`/`loading` 三个 prop 被忽略——别两种模式混用。cursor 分页无 total/不能随机跳页，且 filters/sort/pageSize 任一变化会自动重置回第 1 页。",
+      "rule": "托管模式（传 `request`）下 `data`/`pagination`/`loading` 三个 prop 被忽略——别两种模式混用。托管模式默认开启 `manualSorting`（排序交由 `request` 在服务端执行，不再对当前页做客户端二次重排；如需覆写可显式传 `manualSorting={false}`），且切换排序时 `page` / `cursor` 模式均会自动回到第 1 页。cursor 分页无 total/不能随机跳页，且 filters/sort/pageSize 任一变化会自动重置回第 1 页。",
       "source": "packages/ui/src/pro-table/pro-table.md"
     },
     {

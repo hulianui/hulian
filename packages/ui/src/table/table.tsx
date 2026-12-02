@@ -543,6 +543,7 @@ export function Table<TData>({
   columns,
   data,
   enableSorting = true,
+  manualSorting = false,
   sorting: sortingProp,
   onSortingChange,
   striped = true,
@@ -812,6 +813,7 @@ export function Table<TData>({
       columnSizing,
     },
     enableSorting,
+    manualSorting,
     enableRowSelection,
     enableColumnResizing: resizable,
     // onChange：拖拽过程中实时改宽，固定列 offset 跟着 getStart/getAfter 同帧重算

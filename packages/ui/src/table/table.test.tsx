@@ -74,6 +74,26 @@ describe("排序（点表头切换 + aria-sort）", () => {
     fireEvent.click(getByText("姓名"));
     expect(nameOrder(container)).toEqual(["Charlie", "Alice", "Bob"]);
   });
+
+  it("manualSorting=true：点表头更新 aria-sort 与 onSortingChange，但不对 data 做客户端二次重排", () => {
+    const onSortingChange = vi.fn();
+    const { getByRole, container } = render(
+      <Table
+        columns={columns}
+        data={data}
+        manualSorting
+        sorting={[{ id: "name", desc: false }]}
+        onSortingChange={onSortingChange}
+      />,
+    );
+    expect(getByRole("columnheader", { name: /姓名/ }).getAttribute("aria-sort")).toBe("ascending");
+    // 严格保留传入顺序（不按 Alice/Bob/Charlie 客户端重排）
+    expect(nameOrder(container)).toEqual(["Charlie", "Alice", "Bob"]);
+
+    fireEvent.click(getByRole("button", { name: /姓名/ }));
+    expect(onSortingChange).toHaveBeenCalledTimes(1);
+    expect(nameOrder(container)).toEqual(["Charlie", "Alice", "Bob"]);
+  });
 });
 
 describe("空态", () => {

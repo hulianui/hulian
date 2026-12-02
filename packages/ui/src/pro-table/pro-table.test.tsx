@@ -211,6 +211,75 @@ describe("ProTable 托管模式", () => {
     );
   });
 
+  it("托管模式默认 manualSorting=true：严格保留服务端返回顺序，不做客户端二次重排", async () => {
+    // 模拟服务端按数据库排序规则返回顺序（故意与 JS 字母序相反，用于验证前端不再打乱）
+    const serverOrder: Row[] = [
+      { id: 3, name: "Charlie" },
+      { id: 1, name: "Alice" },
+      { id: 2, name: "Bob" },
+    ];
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: serverOrder,
+      total: serverOrder.length,
+    }));
+    const { container, findByText } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        defaultSorting={[{ id: "name", desc: false }]}
+        getRowId={(r) => String(r.id)}
+      />,
+    );
+    await findByText("Charlie");
+    const renderedNames = Array.from(container.querySelectorAll("tbody tr td:nth-child(2)")).map(
+      (td) => td.textContent,
+    );
+    expect(renderedNames).toEqual(["Charlie", "Alice", "Bob"]);
+  });
+
+  it("托管模式允许显式 manualSorting=false 切回客户端排序", async () => {
+    const serverOrder: Row[] = [
+      { id: 3, name: "Charlie" },
+      { id: 1, name: "Alice" },
+      { id: 2, name: "Bob" },
+    ];
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: serverOrder,
+      total: serverOrder.length,
+    }));
+    const { container, findByText } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        manualSorting={false}
+        defaultSorting={[{ id: "name", desc: false }]}
+        getRowId={(r) => String(r.id)}
+      />,
+    );
+    await findByText("Charlie");
+    const renderedNames = Array.from(container.querySelectorAll("tbody tr td:nth-child(2)")).map(
+      (td) => td.textContent,
+    );
+    expect(renderedNames).toEqual(["Alice", "Bob", "Charlie"]);
+  });
+
+  it("托管模式 page 分页下切换排序：自动回到第 1 页并只发一次新排序请求", async () => {
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({ data, total: 40 }));
+    const { getByText, findByLabelText } = render(
+      <ProTable<Row> columns={cols} request={request} getRowId={(r) => String(r.id)} />,
+    );
+    fireEvent.click(await findByLabelText("第 2 页"));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    expect(request.mock.calls.at(-1)![0]).toMatchObject({ page: 2, sort: null });
+
+    fireEvent.click(getByText("姓名"));
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(3));
+    expect(request.mock.calls.at(-1)![0]).toMatchObject({
+      page: 1,
+      sort: { field: "name", order: "asc" },
+    });
+  });
+
   it("actionRef.reload() 触发重新请求", async () => {
     const request = vi.fn(async (_p: ProTableRequestParams) => ({ data: [], total: 0 }));
     function Host() {

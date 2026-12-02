@@ -33,6 +33,7 @@ import {
 | columns* | `ColumnDef<TData, any>[]` | - | TanStack column definitions, including accessor, header, cell, and metadata. |
 | data* | `TData[]` | - | Row data. |
 | enableSorting | `boolean` | `true` | Disables sortable headers, arrows, and `aria-sort` when false. |
+| manualSorting | `boolean` | `false` | Server-side sorting mode: keeps sortable headers, indicators, and `onSortingChange`, but skips client-side `getSortedRowModel()` re-sorting so rows render strictly in the order supplied by `data`. |
 | sorting | `SortingState` | - | Controlled sorting; omission uses internal state. |
 | striped | `boolean` | `true` | Applies alternating row backgrounds. |
 | bordered | `boolean` | `true` | Adds outer border and radius; disable inside ProTable to avoid a double border. |
