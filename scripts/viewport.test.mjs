@@ -30,6 +30,7 @@ const desktopProbe = {
   headingText: "Button",
   headingVisible: true,
   siderDisplay: "flex",
+  siderNavOverflow: 0,
   documentScrolls: false,
   scrollWidth: 1280,
   overflowX: false,
@@ -117,6 +118,7 @@ test("桌面必须保留侧栏且由 Content 独立滚动", () => {
   assert.match(desktop({ siderDisplay: "none" }).join("\n"), /桌面侧栏缺失/);
   assert.match(desktop({ siderDisplay: "absent" }).join("\n"), /桌面侧栏缺失/);
   assert.match(desktop({ documentScrolls: true }).join("\n"), /桌面整页在滚动/);
+  assert.match(desktop({ siderNavOverflow: 12 }).join("\n"), /桌面侧栏导航横向溢出 12px/);
 });
 
 test("移动端必须收起侧栏，且不检查桌面专属的滚动归属", () => {

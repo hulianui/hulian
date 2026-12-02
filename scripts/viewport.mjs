@@ -78,6 +78,9 @@ export function checkProbe({ route, locale, heading, width, probe }) {
     if (probe.documentScrolls) {
       failures.push("桌面整页在滚动，应由 Layout.Content 独立滚动");
     }
+    if (probe.siderNavOverflow > 0) {
+      failures.push(`桌面侧栏导航横向溢出 ${probe.siderNavOverflow}px（胶囊分区切换或导航项超出外框）`);
+    }
   } else {
     // 移动端退化为单列：侧栏收起，正文随文档滚动（不再有定高的内滚容器）。
     if (probe.siderDisplay !== "none" && probe.siderDisplay !== "absent") {
@@ -115,6 +118,28 @@ function probeDocsLayout() {
   const contentRect = rect(content);
   const heading = document.querySelector("h1");
   const sider = document.querySelector("aside[data-layout-sider]");
+  let siderNavOverflow = 0;
+  if (sider && visible(sider)) {
+    const siderRect = rect(sider);
+    const menubar = sider.querySelector('nav ul[role="menubar"]');
+    const menubarRect = rect(menubar);
+    if (menubar && menubarRect) {
+      siderNavOverflow = Math.max(
+        siderNavOverflow,
+        Math.ceil(menubar.scrollWidth - menubar.clientWidth),
+      );
+      for (const item of menubar.querySelectorAll("a")) {
+        const r = rect(item);
+        if (r) {
+          siderNavOverflow = Math.max(
+            siderNavOverflow,
+            Math.ceil(r.right - menubarRect.right),
+            Math.ceil(r.right - siderRect.right),
+          );
+        }
+      }
+    }
+  }
   return {
     contentCount: contentOutlets.length,
     contentWidth: contentRect ? Math.round(contentRect.width) : 0,
@@ -122,6 +147,7 @@ function probeDocsLayout() {
     headingText: heading ? heading.textContent : null,
     headingVisible: visible(heading),
     siderDisplay: sider ? getComputedStyle(sider).display : "absent",
+    siderNavOverflow,
     documentScrolls: document.documentElement.scrollHeight > window.innerHeight + 1,
     scrollWidth: document.documentElement.scrollWidth,
     overflowX: document.documentElement.scrollWidth > window.innerWidth,
