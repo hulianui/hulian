@@ -14,6 +14,19 @@
   },
   {
     "pkg": "@hulianui/ui",
+    "version": "0.88.0",
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "sha": "e3c5ce6",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): `Table` 支持 `manualSorting` 且 `ProTable` 托管模式默认服务端排序并切排序回第 1 页\n\n- **Table**：新增 `manualSorting` prop（默认 `false`），传 `true` 时保留表头排序图标、点击交互与 `onSortingChange`，但跳过 TanStack 客户端 `getSortedRowModel()` 二次重排，严格按传入 `data` 的原始顺序渲染，避免服务端按数据库排序规则返回当前页后被前端再次打乱。\n- **ProTable**：托管模式（传 `request`）默认向内部 `Table` 传 `manualSorting={true}`（支持消费方显式传 `manualSorting={false}` 覆写）；切换表头排序时同步将 `page` 模式页码重置回第 1 页，与 `filters`/`params`/`cursor` 保持一致。"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.87.2",
     "date": "2026-12-02",
     "entries": [
