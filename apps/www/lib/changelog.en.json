@@ -14,6 +14,19 @@
   },
   {
     "pkg": "@hulianui/ui",
+    "version": "0.87.0",
+    "date": "2026-12-02",
+    "entries": [
+      {
+        "sha": "82ae69c",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(ui): enhance `NumberField`, `Snippet`, `Coupon`, and `ProTable` for admin workflows (#455 #456 #457 #458)\n\n- **NumberField** (#455): expose `placeholder?: string` and forward it to the inner input for empty tri-state numeric fields.\n- **ProTable / SearchForm** (#456):\n  - add `filterChips?: boolean | ProTableFilterChipsConfig` to `ProTable` for a built-in `FilterChipGroup` summary bar with single-chip removal and clear-all reset synced with `SearchForm`.\n  - add `getFilters()`, `setFilters()`, `removeFilter(name)`, and `resetFilters()` imperative methods to `ProTableActions`.\n  - add `onCollapsedChange?: (collapsed: boolean) => void` to `SearchForm`.\n- **Snippet** (#457): add `size?: \"sm\" | \"md\"`, `variant?: \"outline\" | \"plain\"`, `onCopy?: (text: string) => void`, and an off-screen `textarea` + `document.execCommand(\"copy\")` fallback for non-HTTPS environments, only showing copied feedback and firing `onCopy` when copying succeeds.\n- **Coupon** (#458): add `kind=\"custom\"` (`face`, `faceLabel`, `faceSubLabel`) for non-denomination privilege vouchers, plus `showAction?: boolean` and `readOnly?: boolean` for read-only preview cards."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.86.0",
     "date": "2026-12-02",
     "entries": [

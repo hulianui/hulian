@@ -1,5 +1,19 @@
 # @hulianui/ui
 
+## 0.87.0
+
+### Minor Changes
+
+- 82ae69c: feat(ui): enhance `NumberField`, `Snippet`, `Coupon`, and `ProTable` for admin workflows (#455 #456 #457 #458)
+
+  - **NumberField** (#455): expose `placeholder?: string` and forward it to the inner input for empty tri-state numeric fields.
+  - **ProTable / SearchForm** (#456):
+    - add `filterChips?: boolean | ProTableFilterChipsConfig` to `ProTable` for a built-in `FilterChipGroup` summary bar with single-chip removal and clear-all reset synced with `SearchForm`.
+    - add `getFilters()`, `setFilters()`, `removeFilter(name)`, and `resetFilters()` imperative methods to `ProTableActions`.
+    - add `onCollapsedChange?: (collapsed: boolean) => void` to `SearchForm`.
+  - **Snippet** (#457): add `size?: "sm" | "md"`, `variant?: "outline" | "plain"`, `onCopy?: (text: string) => void`, and an off-screen `textarea` + `document.execCommand("copy")` fallback for non-HTTPS environments, only showing copied feedback and firing `onCopy` when copying succeeds.
+  - **Coupon** (#458): add `kind="custom"` (`face`, `faceLabel`, `faceSubLabel`) for non-denomination privilege vouchers, plus `showAction?: boolean` and `readOnly?: boolean` for read-only preview cards.
+
 ## 0.86.0
 
 ### Minor Changes
