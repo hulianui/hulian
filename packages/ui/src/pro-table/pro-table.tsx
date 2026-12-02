@@ -5,15 +5,24 @@ import { Columns3, Maximize, Minimize, RefreshCw, Rows2, Rows3, Rows4 } from "..
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { useLocaleValue } from "../config/locale-context";
+import { FilterChip, FilterChipGroup } from "../filter-chip/filter-chip";
 import { cn } from "../lib/cn";
 import { warnOnce } from "../lib/warn-once";
 import { Pagination } from "../pagination/pagination";
 import { PageSizeSelect } from "../pagination/pagination.page-size-select";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover";
 import { SearchForm } from "../search-form/search-form";
+import { canCollapse } from "../search-form/search-form.layout";
 import { Spin } from "../spin/spin";
 import { Table } from "../table/table";
+import {
+  buildActiveFilterChips,
+  emptySearchFieldValue,
+  emptySearchFormValues,
+  seedSearchFormDefaults,
+} from "./pro-table.filter-chips";
 import type {
+  ProTableFilterChipsConfig,
   ProTableProps,
   ProTableRequestParams,
   ProTableSort,
@@ -70,6 +79,7 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     toolbarActions,
     toolbar = true,
     search,
+    filterChips = false,
     onReload,
     loading: loadingProp,
     pagination: paginationProp,
@@ -159,7 +169,20 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
   // —— 托管模式状态 ——
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
-  const [filters, setFilters] = useState<Record<string, unknown>>({});
+  const [filters, setFilters] = useState<Record<string, unknown>>(() =>
+    !request && search?.values ? { ...search.values } : {},
+  );
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
+  const searchControlled = search?.values !== undefined;
+  const [draftValues, setDraftValues] = useState<Record<string, unknown>>(() =>
+    search ? seedSearchFormDefaults(search.fields) : {},
+  );
+  const draftValuesRef = useRef(draftValues);
+  draftValuesRef.current = draftValues;
+  const [searchCollapsed, setSearchCollapsed] = useState<boolean>(
+    () => search?.defaultCollapsed ?? true,
+  );
   // defaultSorting 只做首次挂载初值（非受控默认值语义），之后由用户点表头接管。
   const [sorting, setSorting] = useState<SortingState>(defaultSorting ?? []);
   const [reloadKey, setReloadKey] = useState(0);
@@ -285,17 +308,99 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     if (cursorMode) resetCursor();
   };
 
+  // —— 筛选回显与命令式联动（#456）——
+  const syncSearchValues = (nextFormValues: Record<string, unknown>) => {
+    if (!search) return;
+    if (!searchControlled) {
+      draftValuesRef.current = nextFormValues;
+      setDraftValues(nextFormValues);
+    }
+    search.onChange?.(nextFormValues);
+  };
+
+  const commitFilters = (next: Record<string, unknown>, trigger: "search" | "reset") => {
+    filtersRef.current = next;
+    setFilters(next);
+    if (managed) {
+      setPage(1);
+      if (cursorMode) resetCursor();
+    }
+    if (trigger === "reset") search?.onReset?.(next);
+    else search?.onSearch?.(next);
+  };
+
+  const getFilters = () => ({ ...filtersRef.current });
+
+  const setFiltersImperative = (
+    next:
+      | Record<string, unknown>
+      | ((prev: Record<string, unknown>) => Record<string, unknown>),
+  ) => {
+    const resolved = typeof next === "function" ? next({ ...filtersRef.current }) : { ...next };
+    if (search) {
+      syncSearchValues({ ...emptySearchFormValues(search.fields), ...resolved });
+    }
+    commitFilters(resolved, "search");
+  };
+
+  const removeFilter = (name: string) => {
+    const field = search?.fields.find((f) => f.name === name);
+    const nextFilters = { ...filtersRef.current };
+    if (field) {
+      const emptyVal = emptySearchFieldValue(field);
+      nextFilters[name] = emptyVal;
+      const baseForm = searchControlled
+        ? { ...(search?.values ?? {}) }
+        : { ...draftValuesRef.current };
+      baseForm[name] = emptyVal;
+      syncSearchValues(baseForm);
+    } else {
+      delete nextFilters[name];
+    }
+    commitFilters(nextFilters, "search");
+  };
+
+  const clearAllFilters = () => {
+    const cleared = search ? emptySearchFormValues(search.fields) : {};
+    syncSearchValues(cleared);
+    commitFilters(cleared, "reset");
+  };
+
+  const resetFilters = () => {
+    const defaults = search ? seedSearchFormDefaults(search.fields) : {};
+    syncSearchValues(defaults);
+    commitFilters(defaults, "reset");
+  };
+
   // 句柄的实现体走 ref（与本文件的 requestRef / onRequestErrorRef 同一惯例）：
   // useImperativeHandle 一旦建好句柄，闭包里的 onReload / onRowSelectionChange 就定格在那一次
   // 渲染，而这两个 prop 写成内联箭头（每次渲染新身份）是常态。#356 之后 clearSelection 从
   // prop 读「受控与否」和写回出口，命令式那条路更不能拿首渲染那一份去调。
-  const latestActions = useRef({ reload: doReload, clearSelection });
-  latestActions.current = { reload: doReload, clearSelection };
+  const latestActions = useRef({
+    reload: doReload,
+    clearSelection,
+    getFilters,
+    setFilters: setFiltersImperative,
+    removeFilter,
+    resetFilters,
+  });
+  latestActions.current = {
+    reload: doReload,
+    clearSelection,
+    getFilters,
+    setFilters: setFiltersImperative,
+    removeFilter,
+    resetFilters,
+  };
   useImperativeHandle(
     actionRef,
     () => ({
       reload: () => latestActions.current.reload(),
       clearSelection: () => latestActions.current.clearSelection(),
+      getFilters: () => latestActions.current.getFilters(),
+      setFilters: (next) => latestActions.current.setFilters(next),
+      removeFilter: (name) => latestActions.current.removeFilter(name),
+      resetFilters: () => latestActions.current.resetFilters(),
     }),
     [],
   );
@@ -354,6 +459,24 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
   const reloadVisible = features?.reload && (managed || onReload != null);
   const DensityIcon = DENSITY_ICON[density];
 
+  const filterChipsConfig: ProTableFilterChipsConfig | null =
+    filterChips === true ? {} : filterChips && typeof filterChips === "object" ? filterChips : null;
+  const searchIsCollapsible =
+    search != null &&
+    (search.collapsible ?? true) &&
+    canCollapse(search.fields, search.columns ?? 3);
+  const filterChipsVisible =
+    filterChipsConfig != null &&
+    search != null &&
+    (filterChipsConfig.when !== "collapsed" || (searchIsCollapsible && searchCollapsed));
+  const activeFilterChips = useMemo(
+    () =>
+      filterChipsVisible && search
+        ? buildActiveFilterChips(search.fields, filters, filterChipsConfig?.formatValue)
+        : [],
+    [filterChipsVisible, search, filters, filterChipsConfig?.formatValue],
+  );
+
   return (
     <div
       className={cn(
@@ -367,25 +490,58 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
       {search && (
         <SearchForm
           {...search}
+          values={searchControlled ? search.values : draftValues}
+          onChange={(next) => {
+            if (!searchControlled) {
+              draftValuesRef.current = next;
+              setDraftValues(next);
+            }
+            search.onChange?.(next);
+          }}
+          onCollapsedChange={(c) => {
+            setSearchCollapsed(c);
+            search.onCollapsedChange?.(c);
+          }}
           className={cn("m-0", search.className)}
           loading={managed ? fetching : search.loading}
           onSearch={(values) => {
+            filtersRef.current = values;
+            setFilters(values);
             if (managed) {
-              setFilters(values);
               setPage(1);
               if (cursorMode) resetCursor();
             }
             search.onSearch?.(values);
           }}
           onReset={(values) => {
+            filtersRef.current = values;
+            setFilters(values);
             if (managed) {
-              setFilters(values);
               setPage(1);
               if (cursorMode) resetCursor();
             }
             search.onReset?.(values);
           }}
         />
+      )}
+
+      {activeFilterChips.length > 0 && filterChipsConfig && (
+        <FilterChipGroup
+          onClearAll={clearAllFilters}
+          clearAllLabel={filterChipsConfig.clearAllLabel}
+          className={filterChipsConfig.className}
+        >
+          {activeFilterChips.map((chip) => (
+            <FilterChip
+              key={chip.name}
+              subject={chip.subject}
+              subjectLabel={chip.subjectLabel}
+              value={chip.value}
+              size={filterChipsConfig.size ?? "sm"}
+              onRemove={() => removeFilter(chip.name)}
+            />
+          ))}
+        </FilterChipGroup>
       )}
 
       {showToolbar && (

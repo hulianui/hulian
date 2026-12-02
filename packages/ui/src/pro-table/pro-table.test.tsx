@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, fireEvent, waitFor, act } from "@testing-library/react";
+import { render, fireEvent, waitFor, act, within } from "@testing-library/react";
 import { useRef, useState } from "react";
 import type { ColumnDef } from "../table/table.types";
 import { ProTable } from "./pro-table";
@@ -1133,5 +1133,245 @@ describe("ProTable 首轮加载（#349）", () => {
       />,
     );
     expect(container.querySelectorAll("tbody tr").length).toBe(3);
+  });
+});
+
+describe("ProTable 内置 FilterChipGroup 筛选回显栏与命令式筛选能力（#456）", () => {
+  const cols: ColumnDef<Row, any>[] = [
+    { accessorKey: "id", header: "工号" },
+    { accessorKey: "name", header: "姓名" },
+  ];
+
+  it("filterChips=true：提交后渲染已选胶囊（含 options 映射），点 × 单项移除并同步清空表单与重查", async () => {
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: [{ id: 1, name: "甲" }],
+      total: 1,
+    }));
+    const { getByText, getByLabelText, queryByRole } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        getRowId={(r) => String(r.id)}
+        filterChips
+        search={{
+          collapsible: false,
+          fields: [
+            { name: "name", label: "姓名" },
+            {
+              name: "status",
+              label: "状态",
+              type: "select",
+              options: [
+                { value: "active", label: "在职" },
+                { value: "leave", label: "离职" },
+              ],
+            },
+          ],
+        }}
+      />,
+    );
+
+    await waitFor(() => expect((getByText("查询") as HTMLButtonElement).disabled).toBe(false));
+    expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeNull();
+
+    // 填写「姓名」并提交
+    const nameInput = getByLabelText("姓名") as HTMLInputElement;
+    fireEvent.change(nameInput, { target: { value: "张三" } });
+    fireEvent.click(getByText("查询"));
+
+    await waitFor(() => expect(getByText("张三")).toBeTruthy());
+    const chipGroup = queryByRole("group", { name: "已应用的筛选条件" });
+    expect(chipGroup).toBeTruthy();
+
+    // 点击单项移除 ×
+    fireEvent.click(getByLabelText("移除筛选条件：姓名"));
+
+    await waitFor(() =>
+      expect(request.mock.calls.at(-1)![0]).toMatchObject({ page: 1, filters: { name: "" } }),
+    );
+    expect(nameInput.value).toBe("");
+    expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeNull();
+  });
+
+  it("actionRef.setFilters / getFilters / removeFilter / resetFilters 联动查询区与胶囊与请求", async () => {
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: [{ id: 1, name: "甲" }],
+      total: 1,
+    }));
+    const actionRef = { current: null as ProTableActions | null };
+    const { getByText, getByLabelText, queryByRole } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        actionRef={actionRef}
+        getRowId={(r) => String(r.id)}
+        filterChips
+        search={{
+          collapsible: false,
+          fields: [
+            { name: "name", label: "姓名" },
+            {
+              name: "status",
+              label: "状态",
+              type: "select",
+              options: [
+                { value: "active", label: "在职" },
+                { value: "leave", label: "离职" },
+              ],
+            },
+            { name: "range", label: "薪资区间", type: "number-range" },
+          ],
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    // 命令式设置多个筛选条件
+    act(() => {
+      actionRef.current!.setFilters({ name: "李四", status: "active", range: ["10000", "20000"] });
+    });
+
+    await waitFor(() =>
+      expect(request.mock.calls.at(-1)![0]).toMatchObject({
+        page: 1,
+        filters: { name: "李四", status: "active", range: ["10000", "20000"] },
+      }),
+    );
+    expect(actionRef.current!.getFilters()).toEqual({
+      name: "李四",
+      status: "active",
+      range: ["10000", "20000"],
+    });
+    expect((getByLabelText("姓名") as HTMLInputElement).value).toBe("李四");
+    // 选项映射与区间格式均展示在胶囊栏（同时查询区 Select 也已同步回显「在职」）
+    const chipGroup = queryByRole("group", { name: "已应用的筛选条件" })!;
+    expect(within(chipGroup).getByText("在职")).toBeTruthy();
+    expect(within(chipGroup).getByText("10000 ~ 20000")).toBeTruthy();
+
+    // 命令式移除单项
+    act(() => {
+      actionRef.current!.removeFilter("status");
+    });
+    await waitFor(() =>
+      expect(request.mock.calls.at(-1)![0].filters).toMatchObject({
+        name: "李四",
+        status: "",
+        range: ["10000", "20000"],
+      }),
+    );
+
+    // 点「清除全部」重置查询区并清空胶囊
+    fireEvent.click(getByText("清除全部"));
+    await waitFor(() =>
+      expect(request.mock.calls.at(-1)![0].filters).toEqual({
+        name: "",
+        status: "",
+        range: ["", ""],
+      }),
+    );
+    expect((getByLabelText("姓名") as HTMLInputElement).value).toBe("");
+    expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeNull();
+
+    // 再次设置后测试 resetFilters()
+    act(() => {
+      actionRef.current!.setFilters((prev) => ({ ...prev, name: "王五" }));
+    });
+    await waitFor(() => expect(actionRef.current!.getFilters().name).toBe("王五"));
+
+    act(() => {
+      actionRef.current!.resetFilters();
+    });
+    await waitFor(() =>
+      expect(request.mock.calls.at(-1)![0].filters).toEqual({
+        name: "",
+        status: "",
+        range: ["", ""],
+      }),
+    );
+  });
+
+  it("filterChips={{ when: 'collapsed' }} 仅在查询区折叠时展示已选筛选胶囊", async () => {
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: [{ id: 1, name: "甲" }],
+      total: 1,
+    }));
+    const actionRef = { current: null as ProTableActions | null };
+    const { getByText, queryByRole } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        actionRef={actionRef}
+        getRowId={(r) => String(r.id)}
+        filterChips={{ when: "collapsed" }}
+        search={{
+          columns: 3,
+          defaultCollapsed: true,
+          fields: [
+            { name: "f1", label: "字段1" },
+            { name: "f2", label: "字段2" },
+            { name: "f3", label: "字段3" },
+            { name: "f4", label: "字段4" },
+          ],
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      actionRef.current!.setFilters({ f4: "深层筛选" });
+    });
+
+    // 折叠态下可见深层筛选胶囊
+    await waitFor(() =>
+      expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeTruthy(),
+    );
+    expect(getByText("深层筛选")).toBeTruthy();
+
+    // 展开查询区后隐藏胶囊
+    fireEvent.click(getByText("展开"));
+    expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeNull();
+
+    // 再次收起后重新出现
+    fireEvent.click(getByText("收起"));
+    expect(queryByRole("group", { name: "已应用的筛选条件" })).toBeTruthy();
+  });
+
+  it("filterChips={{ formatValue }} 支持自定义字段值格式化与返回 null 隐藏胶囊", async () => {
+    const request = vi.fn(async (_p: ProTableRequestParams) => ({
+      data: [{ id: 1, name: "甲" }],
+      total: 1,
+    }));
+    const actionRef = { current: null as ProTableActions | null };
+    const { getByText, getByRole } = render(
+      <ProTable<Row>
+        columns={cols}
+        request={request}
+        actionRef={actionRef}
+        getRowId={(r) => String(r.id)}
+        filterChips={{
+          formatValue: (field, val) =>
+            field.name === "secret" ? null : `定制:${String(val)}`,
+        }}
+        search={{
+          collapsible: false,
+          fields: [
+            { name: "name", label: "姓名" },
+            { name: "secret", label: "隐藏字段" },
+          ],
+        }}
+      />,
+    );
+
+    await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+
+    act(() => {
+      actionRef.current!.setFilters({ name: "甲", secret: "skip-me" });
+    });
+
+    await waitFor(() => expect(getByText("定制:甲")).toBeTruthy());
+    const chipGroup = getByRole("group", { name: "已应用的筛选条件" });
+    expect(within(chipGroup).queryByText("隐藏字段")).toBeNull();
   });
 });

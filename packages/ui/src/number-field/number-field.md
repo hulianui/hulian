@@ -33,6 +33,7 @@ import { NumberField } from "@hulianui/ui"
 | disabled | `boolean` | `false` | 禁用 |
 | readOnly | `boolean` | `false` | 只读 |
 | required | `boolean` | - | 表单必填 |
+| placeholder | `string` | - | 值为空时的占位文本（透传给内部输入框） |
 | name | `string` | - | 原生表单 name |
 | id | `string` | - | - |
 | className | `string` | - | - |

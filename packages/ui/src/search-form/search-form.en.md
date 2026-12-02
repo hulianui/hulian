@@ -43,6 +43,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | onSearch* | `(values: Record<string, unknown>) => void` | Called with the current filter values when Search is clicked or Enter is pressed. |
 | onChange | `(values: Record<string, unknown>) => void` | Called after any field changes; use it to write back controlled values. |
 | onReset | `(values: Record<string, unknown>) => void` | Called after reset with each field restored to its default or type-specific empty value. |
+| onCollapsedChange | `(collapsed: boolean) => void` | Called when the expand/collapse toggle changes the collapsed state. |
 
 ## Slots
 

@@ -9545,6 +9545,13 @@
       "source": "packages/ui/src/snippet/snippet.md"
     },
     {
+      "id": "component/snippet/pitfall/4",
+      "scope": "snippet",
+      "title": "Snippet",
+      "rule": "复制优先使用 `navigator.clipboard.writeText`，在内网 HTTP 等非安全上下文自动降级为离屏 `textarea` + `document.execCommand(\"copy\")`；仅在确实写入成功后才切换对勾状态并触发 `onCopy`。",
+      "source": "packages/ui/src/snippet/snippet.md"
+    },
+    {
       "id": "component/social-button/pitfall/1",
       "scope": "social-button",
       "title": "SocialButton",
@@ -11642,7 +11649,7 @@
   ],
   "stats": {
     "componentDocs": 414,
-    "componentAdvisories": 1624,
-    "totalAdvisories": 1634
+    "componentAdvisories": 1625,
+    "totalAdvisories": 1635
   }
 }

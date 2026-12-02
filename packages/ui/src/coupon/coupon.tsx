@@ -28,14 +28,32 @@ function Denomination({
   kind,
   amount,
   discount,
+  face,
+  faceLabel,
   size,
   formatDiscount,
   freeShipping,
-}: Pick<CouponProps, "kind" | "amount" | "discount" | "threshold" | "size"> & {
+}: Pick<CouponProps, "kind" | "amount" | "discount" | "face" | "faceLabel" | "size"> & {
   formatDiscount: (discount: number) => string;
   freeShipping: string;
 }) {
   const big = size === "sm" ? "text-2xl" : "text-3xl";
+  if (kind === "custom") {
+    if (face != null) return <>{face}</>;
+    if (faceLabel != null) {
+      return (
+        <div
+          className={cn(
+            "text-center font-bold leading-tight",
+            size === "sm" ? "text-base" : "text-lg",
+          )}
+        >
+          {faceLabel}
+        </div>
+      );
+    }
+    return null;
+  }
   if (kind === "discount") {
     return (
       <div className="font-bold leading-none">
@@ -63,6 +81,9 @@ export function Coupon({
   amount,
   discount,
   threshold,
+  face,
+  faceLabel,
+  faceSubLabel,
   title,
   scope,
   validUntil,
@@ -71,6 +92,8 @@ export function Coupon({
   size = "md",
   shine,
   selected,
+  showAction,
+  readOnly = false,
   onClaim,
   onUse,
   actionLabel,
@@ -89,27 +112,38 @@ export function Coupon({
   };
   const formatDiscount = labels.formatDiscount ?? ((discount: number) => `${discount}折`);
   const inactive = status === "used" || status === "expired";
-  const thresholdText =
-    kind === "shipping"
-      ? labels.noMinimumSpend
-      : threshold
-      ? labels.minimumSpend(threshold)
-      : labels.noMinimumSpend;
+  const subLabel =
+    faceSubLabel !== undefined
+      ? faceSubLabel
+      : kind === "custom"
+        ? threshold != null
+          ? threshold > 0
+            ? labels.minimumSpend(threshold)
+            : labels.noMinimumSpend
+          : null
+        : kind === "shipping"
+          ? labels.noMinimumSpend
+          : threshold
+            ? labels.minimumSpend(threshold)
+            : labels.noMinimumSpend;
   const action = status === "available" ? onClaim : status === "claimed" ? onUse : undefined;
   const label = actionLabel ?? labels[status];
+  const actionVisible = showAction ?? !readOnly;
+  const interactiveSelect = Boolean(onSelect) && !inactive && !readOnly;
+  const interactiveAction = Boolean(action) && !inactive && !readOnly;
 
   return (
     <div
-      role={onSelect ? "button" : undefined}
-      tabIndex={onSelect && !inactive ? 0 : undefined}
-      aria-pressed={onSelect ? !!selected : undefined}
-      onClick={onSelect && !inactive ? onSelect : undefined}
+      role={interactiveSelect ? "button" : undefined}
+      tabIndex={interactiveSelect ? 0 : undefined}
+      aria-pressed={interactiveSelect ? !!selected : undefined}
+      onClick={interactiveSelect ? onSelect : undefined}
       onKeyDown={
-        onSelect && !inactive
+        interactiveSelect
           ? (e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onSelect();
+                onSelect?.();
               }
             }
           : undefined
@@ -120,8 +154,7 @@ export function Coupon({
         HEIGHT[size],
         selected && "border-primary ring-2 ring-ring",
         inactive && "opacity-60 grayscale",
-        onSelect &&
-          !inactive &&
+        interactiveSelect &&
           "cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
@@ -146,12 +179,17 @@ export function Coupon({
           kind={kind}
           amount={amount}
           discount={discount}
-          threshold={threshold}
+          face={face}
+          faceLabel={faceLabel}
           size={size}
           formatDiscount={formatDiscount}
           freeShipping={labels.freeShipping}
         />
-        <span className="text-center text-[length:var(--hl-text-2xs,0.6875rem)] leading-tight opacity-90">{thresholdText}</span>
+        {subLabel != null && subLabel !== "" && (
+          <span className="text-center text-[length:var(--hl-text-2xs,0.6875rem)] leading-tight opacity-90">
+            {subLabel}
+          </span>
+        )}
       </div>
 
       {/* 中缝：虚线 + 上下半圆穿孔（穿孔色 = 页底色，营造凿穿） */}
@@ -187,27 +225,29 @@ export function Coupon({
           {validUntil && <div className="mt-0.5 truncate text-[length:var(--hl-text-2xs,0.6875rem)] text-muted-foreground">{validUntil}</div>}
         </div>
 
-        <div className="shrink-0">
-          {action && !inactive ? (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                action();
-              }}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                status === "available"
-                  ? "bg-primary text-primary-foreground hover:bg-primary-hover"
-                  : cn("border", toneText[tone], "border-current hover:bg-surface-hover"),
-              )}
-            >
-              {label}
-            </button>
-          ) : (
-            <span className="text-xs font-medium text-muted-foreground">{label}</span>
-          )}
-        </div>
+        {actionVisible && (
+          <div className="shrink-0">
+            {interactiveAction ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  action?.();
+                }}
+                className={cn(
+                  "rounded-full px-3 py-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  status === "available"
+                    ? "bg-primary text-primary-foreground hover:bg-primary-hover"
+                    : cn("border", toneText[tone], "border-current hover:bg-surface-hover"),
+                )}
+              >
+                {label}
+              </button>
+            ) : (
+              <span className="text-xs font-medium text-muted-foreground">{label}</span>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

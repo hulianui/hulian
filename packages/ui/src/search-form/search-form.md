@@ -43,6 +43,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | onSearch* | `(values: Record<string, unknown>) => void` | 查询 / 回车提交 |
 | onChange | `(values: Record<string, unknown>) => void` | 任一字段编辑触发（受控回填） |
 | onReset | `(values: Record<string, unknown>) => void` | 重置（values = 各字段 default 后的值） |
+| onCollapsedChange | `(collapsed: boolean) => void` | 展开/收起切换时触发 |
 
 ## Slots
 

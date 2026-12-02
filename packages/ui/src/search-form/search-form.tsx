@@ -279,6 +279,7 @@ export function SearchForm({
   gap = 4,
   collapsible = true,
   defaultCollapsed = true,
+  onCollapsedChange,
   submitText,
   resetText,
   loading = false,
@@ -379,7 +380,11 @@ export function SearchForm({
             <button
               type="button"
               data-slot="search-form-toggle"
-              onClick={() => setCollapsed((c) => !c)}
+              onClick={() => {
+                const next = !collapsed;
+                setCollapsed(next);
+                onCollapsedChange?.(next);
+              }}
               className="inline-flex h-10 shrink-0 items-center gap-1 text-sm text-primary hover:underline"
             >
               {collapsed ? labels.expand : labels.collapse}

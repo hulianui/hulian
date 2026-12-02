@@ -1,7 +1,8 @@
 "use client";
-import { createContext, memo, useContext, type ReactNode } from "react";
+import { createContext, memo, useContext, useEffect, useRef, type ReactNode } from "react";
 import { Copy, Check } from "../_icons";
 import { cn } from "../lib/cn";
+import { copyToClipboard } from "../lib/copy-to-clipboard";
 import { useCopiedFlag } from "../lib/use-copied-flag";
 import { HighlightedCode } from "../code-block/highlighted-code";
 import type { SnippetGroupProps, SnippetProps } from "./snippet.types";
@@ -12,12 +13,17 @@ const SnippetGroupContext = createContext(false);
 
 // 可复制命令/代码片段（含剪贴板交互故 "use client"）。复制成功反馈 1.5s 切回。
 // children 为字符串时默认语法着色（命令多为纯色，JS 片段会着色）；非字符串原样渲染。
+// variant="plain" 面向表格单元格 / Descriptions 的行内可复制字段（订单号/openid/手机号）：
+// 去边框/底色/内距，未显式传 symbol 时不加 "$" 提示符，未显式传 highlight/lang 时不着色。
 function SnippetImpl({
   children,
   text,
-  symbol = "$",
+  symbol,
   lang,
-  highlight = true,
+  highlight,
+  size = "md",
+  variant = "outline",
+  onCopy: onCopyProp,
   copyLabel,
   copiedLabel,
   muted = false,
@@ -28,15 +34,33 @@ function SnippetImpl({
   const resolvedCopyLabel = copyLabel ?? locale.copy;
   const resolvedCopiedLabel = copiedLabel ?? locale.copied;
   const [copied, markCopied] = useCopiedFlag();
-  const copyText = text ?? (typeof children === "string" ? children : "");
-  const colorable = highlight && typeof children === "string";
-  // 带 `$`/`>` 等提示符的片段默认按 shell 着色（命令名+flag 上色）；symbol={null} 视作代码片段走默认(JS)。
-  const effLang = lang ?? (symbol != null ? "bash" : undefined);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
 
-  const onCopy = () => {
-    void navigator.clipboard?.writeText(copyText);
-    markCopied();
+  const plain = !grouped && variant === "plain";
+  const resolvedSymbol = symbol === undefined ? (plain ? null : "$") : symbol;
+  const resolvedHighlight = highlight === undefined ? (!plain || lang != null) : highlight;
+
+  const copyText = text ?? (typeof children === "string" ? children : "");
+  const colorable = resolvedHighlight && typeof children === "string";
+  // 带 `$`/`>` 等提示符的片段默认按 shell 着色（命令名+flag 上色）；symbol={null} 视作代码片段走默认(JS)。
+  const effLang = lang ?? (resolvedSymbol != null ? "bash" : undefined);
+
+  const handleCopy = async () => {
+    const ok = await copyToClipboard(copyText);
+    if (!ok) return;
+    if (mounted.current) markCopied();
+    onCopyProp?.(copyText);
   };
+
+  const isSm = size === "sm";
+  const btnSizeClass = isSm ? "size-5" : plain ? "size-6" : "size-7";
+  const iconSizeClass = isSm ? "size-3" : plain ? "size-3.5" : "size-4";
 
   return (
     <div
@@ -44,17 +68,32 @@ function SnippetImpl({
         // max-w-full + code 的 min-w-0 / overflow-wrap:anywhere：一整串不带空格的内容（URL、长 token）
         // 在窄容器里折行，而不是把 Snippet 连同父级一起撑出视口。anywhere 只在装不下时才断，
         // 带空格的命令仍然按词换行。
-        "inline-flex max-w-full items-center gap-3 font-mono text-sm",
+        "inline-flex max-w-full items-center font-mono",
+        isSm ? (plain ? "gap-1 text-xs" : "gap-1.5 text-xs") : plain ? "gap-1.5 text-sm" : "gap-3 text-sm",
         grouped
-          ? "flex w-full px-4 py-3"
-          : "rounded-[var(--hl-radius-control,var(--radius))] border border-border px-3 py-2",
+          ? isSm
+            ? "flex w-full px-3 py-2"
+            : "flex w-full px-4 py-3"
+          : plain
+            ? "bg-transparent p-0"
+            : cn(
+                "rounded-[var(--hl-radius-control,var(--radius))] border border-border",
+                isSm ? "px-2 py-0.5" : "px-3 py-2",
+              ),
         // muted：次要行（「也可以这样」的补充命令、给 AI 读的链接）—— 沉一档底色、文字转次要灰。
-        muted ? "bg-muted/50 text-muted-foreground" : grouped ? "" : "bg-surface",
+        // plain 下保持无底色，仅转次要灰。
+        muted
+          ? plain
+            ? "text-muted-foreground"
+            : "bg-muted/50 text-muted-foreground"
+          : grouped || plain
+            ? ""
+            : "bg-surface",
         className,
       )}
     >
-      {symbol != null && (
-        <span className="shrink-0 select-none text-muted-foreground">{symbol}</span>
+      {resolvedSymbol != null && (
+        <span className="shrink-0 select-none text-muted-foreground">{resolvedSymbol}</span>
       )}
       <code
         className={cn(
@@ -66,12 +105,19 @@ function SnippetImpl({
       </code>
       <button
         type="button"
-        onClick={onCopy}
+        onClick={handleCopy}
         aria-label={copied ? resolvedCopiedLabel : resolvedCopyLabel}
         // hover 走品牌色高亮：Snippet 自身是 surface 底，surface-hover 只沉一档，在白底上几乎看不出「这是个能点的东西」。
-        className="ml-auto inline-flex size-7 shrink-0 items-center justify-center rounded-[min(var(--radius),0.375rem)] text-muted-foreground outline-none transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
+        className={cn(
+          "ml-auto inline-flex shrink-0 items-center justify-center rounded-[min(var(--radius),0.375rem)] text-muted-foreground outline-none transition-colors hover:bg-primary-subtle hover:text-primary focus-visible:ring-2 focus-visible:ring-ring",
+          btnSizeClass,
+        )}
       >
-        {copied ? <Check className="size-4 text-primary" /> : <Copy className="size-4" />}
+        {copied ? (
+          <Check className={cn(iconSizeClass, "text-primary")} />
+        ) : (
+          <Copy className={iconSizeClass} />
+        )}
       </button>
     </div>
   );

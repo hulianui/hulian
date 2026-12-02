@@ -25,15 +25,17 @@ import { Coupon } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| kind | `"amount" \| "discount" \| "shipping"` | `"amount"` | 券类型：满减额 / 折扣 / 包邮，决定左侧面额区主视觉。 |
+| kind | `"amount" \| "discount" \| "shipping" \| "custom"` | `"amount"` | 券类型：满减额 / 折扣 / 包邮 / 自定义非面额权益券，决定左侧面额区主视觉。 |
 | amount | `number` | - | 面额（满减额，单位元）。kind=amount 时显示 ¥{amount}。 |
 | discount | `number` | - | 折扣（如 8.5 显示 8.5 折）。kind=discount 时使用。 |
-| threshold | `number` | - | 使用门槛（满 X 元可用）。0 / 省略 = 无门槛。 |
+| threshold | `number` | - | 使用门槛（满 X 元可用）。0 / 省略 = 无门槛（`kind="custom"` 省略时不显示门槛行）。 |
 | status | `"available" \| "claimed" \| "used" \| "expired"` | `"available"` | 券状态，驱动操作区文案与置灰。 |
 | tone | `"brand" \| "danger" \| "neutral"` | `"brand"` | 配色。 |
 | size | `"sm" \| "md"` | `"md"` | 尺寸。 |
 | shine | `boolean` | `false` | 面额区周期性扫光引导领取；建议仅对 available 券开启，已用/过期券自动不播。 |
 | selected | `boolean` | - | 选中态（结算页选券高亮 ring）。 |
+| showAction | `boolean` | 非 `readOnly` 时 `true` | 是否显示右侧操作/状态区；`false` 时隐去操作区让信息区占满宽度。 |
+| readOnly | `boolean` | `false` | 只读预览态（适合后台配置抽屉实时预览券面）：默认隐藏右侧操作区，且屏蔽点击与整券选择交互。 |
 | actionLabel | `string` | - | 覆盖操作区按钮文案。 |
 | className | `string` | - | - |
 
@@ -52,6 +54,9 @@ import { Coupon } from "@hulianui/ui"
 | title* | `ReactNode` | 券标题（如「全场通用券」）。 |
 | scope | `ReactNode` | 适用范围 / 副说明（如「仅限数码品类」）。 |
 | validUntil | `ReactNode` | 有效期文案（如「2026.06.30 前有效」）。 |
+| face | `ReactNode` | 自定义左侧面额区主视觉节点（`kind="custom"` 时优先渲染）。 |
+| faceLabel | `ReactNode` | 自定义左侧主标签（`kind="custom"` 且未传 `face` 时使用，如「礼品券」「护理券」）。 |
+| faceSubLabel | `ReactNode` | 左侧面额区副标签（如「到店兑换」）；传值时覆盖默认门槛文案，传 `null` 可隐藏。 |
 
 ## 示例
 ```tsx
@@ -63,6 +68,17 @@ import { Coupon } from "@hulianui/ui"
 ```tsx
 // 结算选券（受控高亮）
 <Coupon kind="amount" amount={30} threshold={199} title="结算选券" status="claimed" selected onSelect={() => {}} />
+
+// 后台配置抽屉预览：非面额类权益券 + 只读预览态
+<Coupon
+  kind="custom"
+  faceLabel="护理券"
+  faceSubLabel="到店兑换"
+  title="肩颈舒缓护理体验 1 次"
+  scope="全国直营门店通用"
+  validUntil="领取后 30 天内有效"
+  readOnly
+/>
 ```
 
 ## 禁忌 / 坑

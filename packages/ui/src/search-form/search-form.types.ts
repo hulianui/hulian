@@ -191,6 +191,8 @@ export interface SearchFormProps {
   collapsible?: boolean;
   /** 初始折叠。@default true */
   defaultCollapsed?: boolean;
+  /** 展开/收起切换回调。 */
+  onCollapsedChange?: (collapsed: boolean) => void;
   /** 主按钮文案。@default "查询" */
   submitText?: ReactNode;
   /** 重置按钮文案。@default "重置" */
