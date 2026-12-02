@@ -35,6 +35,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 | surface | `"solid" \| "glass" \| "none"` | `"solid"` | Surface skin of the panel shell, covering only fill, border, and shadow; size and position always stay with the component. `glass` is translucent with a backdrop blur and needs artwork behind it; `none` draws no skin classes at all and hands fill, border, and shadow to `className`. |
 | className | `string` | - | Additional class name for the panel shell. |
 | backdropClassName | `string` | - | Appended to the backdrop, whose default is `bg-black/40 backdrop-blur-sm`. Classes merge with twMerge, so the dimming and blur can follow your own design system. |
+| triggerRef | `RefObject<HTMLElement \| null>` | - | Optional ref to the trigger element (such as `<CommandTrigger ref={...} />`); when provided, the palette expands smoothly from the trigger bounds on open. |
 | aria-label | `string` | `"\u547d\u4ee4\u9762\u677f"` | Accessible label. The built-in Chinese copy means “Command palette.” |
 
 ## Events

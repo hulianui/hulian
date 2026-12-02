@@ -29,17 +29,21 @@ export default function PagesGalleryPage() {
         <Card
           key={p.slug}
           variant="outline"
+          data-vt-card={`page-${p.slug}`}
           className="group relative mb-6 block break-inside-avoid overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-ring"
         >
           <div className="border-b border-border bg-surface/40 p-3">
-            <div className="overflow-hidden rounded-[var(--radius-sm,0.5rem)] border border-border bg-bg shadow-sm">
+            <div
+              data-vt-preview=""
+              className="overflow-hidden rounded-[var(--radius-sm,0.5rem)] border border-border bg-bg shadow-sm"
+            >
               {/* 整页很高,缩略图只露「首屏 + 一屏」即可,封顶 360px 让瀑布流卡片高度收敛、更整齐。 */}
               <PreviewThumbnail maxHeight={360}>{pagePreviews[p.slug]()}</PreviewThumbnail>
             </div>
           </div>
           <div className="flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
-              <Heading level={2} size="base" weight="semibold">
+              <Heading level={2} size="base" weight="semibold" data-vt-title="">
                 {display.name}
               </Heading>
               <Tag variant="soft" tone="neutral" size="sm" className="shrink-0">

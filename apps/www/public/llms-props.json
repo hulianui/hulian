@@ -33691,6 +33691,14 @@
           "description": "追加到遮罩层（默认 `bg-black/40 backdrop-blur-sm`），走 twMerge，可调浓度/模糊"
         },
         {
+          "name": "triggerRef",
+          "required": false,
+          "kind": "other",
+          "type": "RefObject<HTMLElement | null>",
+          "default": null,
+          "description": "可选触发器元素 ref（如 `<CommandTrigger ref={...} />`）：打开时面板从触发器矩形框平滑展开。"
+        },
+        {
           "name": "aria-label",
           "required": false,
           "kind": "string",

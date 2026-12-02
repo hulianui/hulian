@@ -82,24 +82,25 @@ export function QuadrantDiagram({
             {quadrantLabels[3].toUpperCase()}
           </text>
 
-          {/* Axis labels */}
-          <text x={padL} y={padT + plotH + 24} fill={tokens.soft} fontSize={9} fontFamily={tokens.fontMono}>
-            ← {xAxisLabel[0]}
+          {/* Axis labels (placed along crosshair ends so they never collide with quadrant corner titles) */}
+          <text x={padL + 12} y={midY + 14} fill={tokens.soft} fontSize={8.5} fontFamily={tokens.fontMono}>
+            ← {xAxisLabel[0].toUpperCase()}
           </text>
-          <text x={padL + plotW} y={padT + plotH + 24} fill={tokens.soft} fontSize={9} fontFamily={tokens.fontMono} textAnchor="end">
-            {xAxisLabel[1]} →
+          <text x={padL + plotW - 12} y={midY + 14} fill={tokens.soft} fontSize={8.5} fontFamily={tokens.fontMono} textAnchor="end">
+            {xAxisLabel[1].toUpperCase()} →
           </text>
-          <text x={padL - 12} y={padT + 10} fill={tokens.soft} fontSize={9} fontFamily={tokens.fontMono} textAnchor="end">
-            ↑ {yAxisLabel[1]}
+          <text x={midX + 8} y={padT + 14} fill={tokens.soft} fontSize={8.5} fontFamily={tokens.fontMono}>
+            ↑ {yAxisLabel[1].toUpperCase()}
           </text>
-          <text x={padL - 12} y={padT + plotH - 4} fill={tokens.soft} fontSize={9} fontFamily={tokens.fontMono} textAnchor="end">
-            ↓ {yAxisLabel[0]}
+          <text x={midX + 8} y={padT + plotH - 8} fill={tokens.soft} fontSize={8.5} fontFamily={tokens.fontMono}>
+            ↓ {yAxisLabel[0].toUpperCase()}
           </text>
 
           {/* Plotted items */}
           {points.map((pt) => {
             const cx = padL + (Math.max(2, Math.min(98, pt.x)) / 100) * plotW;
             const cy = padT + ((100 - Math.max(2, Math.min(98, pt.y))) / 100) * plotH;
+            const flipLeft = pt.x > 74;
             return (
               <g key={pt.id}>
                 <circle
@@ -111,12 +112,13 @@ export function QuadrantDiagram({
                   strokeWidth={2}
                 />
                 <text
-                  x={cx + 10}
+                  x={flipLeft ? cx - 10 : cx + 10}
                   y={cy + 4}
                   fill={pt.focal ? tokens.accent : tokens.ink}
                   fontSize={11}
                   fontWeight={pt.focal ? 600 : 500}
                   fontFamily={tokens.fontSans}
+                  textAnchor={flipLeft ? "end" : "start"}
                 >
                   {pt.label}
                 </text>
@@ -256,6 +258,13 @@ export function WardleyMapDiagram({
           {/* Nodes */}
           {nodes.map((n) => {
             const p = posOf(n);
+            const nearRight = n.evolution > 80;
+            const hasArrow = typeof n.evolveTo === "number";
+            const lx = hasArrow ? p.x : nearRight ? p.x - 10 : p.x + 10;
+            const ly = hasArrow ? p.y - 12 : p.y - 6;
+            const anchor = hasArrow ? "middle" : nearRight ? "end" : "start";
+            const lblW = ceil4(n.label.length * 6.5 + 10);
+            const rectX = anchor === "middle" ? lx - lblW / 2 : anchor === "end" ? lx - lblW + 4 : lx - 4;
             return (
               <g key={n.id}>
                 <circle
@@ -266,13 +275,23 @@ export function WardleyMapDiagram({
                   stroke={n.focal ? tokens.accent : tokens.ink}
                   strokeWidth={1.8}
                 />
+                <rect
+                  x={rectX}
+                  y={ly - 11}
+                  width={lblW}
+                  height={15}
+                  rx={2}
+                  fill={tokens.surface}
+                  fillOpacity={0.88}
+                />
                 <text
-                  x={p.x + 10}
-                  y={p.y - 4}
+                  x={lx}
+                  y={ly}
                   fill={n.focal ? tokens.accent : tokens.ink}
                   fontSize={11}
                   fontWeight={600}
                   fontFamily={tokens.fontSans}
+                  textAnchor={anchor}
                 >
                   {n.label}
                 </text>
@@ -410,6 +429,7 @@ export interface ServiceBlueprintColumn {
   frontstage: string;
   backstage: string;
   support?: string;
+  focal?: boolean;
 }
 
 export interface ServiceBlueprintDiagramProps extends DiagramCommonProps {
@@ -475,8 +495,9 @@ export function ServiceBlueprintDiagram({
                         width={colW - 12}
                         height={rowH - 16}
                         rx={5}
-                        fill={rIdx < 2 ? tokens.surface : tokens.paper2}
-                        stroke={tokens.rule}
+                        fill={col.focal && rIdx === 2 ? tokens.accentTint : rIdx < 2 ? tokens.surface : tokens.paper2}
+                        stroke={col.focal && rIdx === 2 ? tokens.accent : tokens.rule}
+                        strokeWidth={col.focal && rIdx === 2 ? 1.4 : 1}
                       />
                       <text
                         x={x + (colW - 12) / 2}

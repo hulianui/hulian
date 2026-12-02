@@ -1,3 +1,4 @@
+import React from "react";
 import { render, fireEvent } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -124,5 +125,108 @@ describe("core tokens, geometry & verification engine", () => {
     expect(codes).toContain("a11y-title-first");
     expect(codes).toContain("node-overlap");
     expect(codes).toContain("diagonal-connector");
+  });
+
+  it("distinguishes clean and dots canvas variants with an explicit dot pattern layer", () => {
+    const baseProps = {
+      title: "Surface Check",
+      nodes: [{ id: "a", label: "Gateway" }],
+      edges: [],
+    };
+
+    const cleanRender = render(<ArchitectureDiagram {...baseProps} variant="clean" />);
+    expect(cleanRender.container.querySelector("pattern")).toBeNull();
+    expect(cleanRender.container.querySelector('[data-layer="canvas-dots"]')).toBeNull();
+
+    const dotsRender = render(<ArchitectureDiagram {...baseProps} variant="dots" />);
+    const pattern = dotsRender.container.querySelector("pattern");
+    const circle = pattern?.querySelector("circle");
+    const overlay = dotsRender.container.querySelector('[data-layer="canvas-dots"]');
+    expect(pattern).toBeTruthy();
+    expect(pattern?.getAttribute("width")).toBe("16");
+    expect(circle?.getAttribute("cx")).toBe("8");
+    expect(circle?.getAttribute("cy")).toBe("8");
+    expect(Number(circle?.getAttribute("r"))).toBeGreaterThanOrEqual(1.2);
+    expect(overlay?.getAttribute("fill")).toBe(`url(#${pattern?.getAttribute("id")})`);
+    expect(overlay?.getAttribute("opacity")).toBeNull();
+  });
+
+  it("places Architecture connector labels above/below accurately even under React StrictMode", () => {
+    const { container } = render(
+      <React.StrictMode>
+        <ArchitectureDiagram
+          title="Edge SSR & Content Architecture"
+          zones={[{ id: "content", label: "Content" }]}
+          nodes={[
+            { id: "reader", label: "Reader", sublabel: "Browser", tag: "EXT", treatment: "external" },
+            { id: "edge", label: "Cloudflare", sublabel: "Pages · cache", tag: "EDGE" },
+            { id: "origin", label: "Astro Origin", sublabel: "SSR + MDX", tag: "ORIG", treatment: "focal" },
+            { id: "mdx", label: "MDX Bundle", sublabel: "src/content/*.mdx", tag: "BUN", zone: "content" },
+            { id: "cms", label: "Content CMS", sublabel: "assets · og images", tag: "CMS", zone: "content" },
+          ]}
+          edges={[
+            { from: "reader", to: "edge", label: "HTTPS", tone: "link" },
+            { from: "edge", to: "reader", label: "RESP", dashed: true },
+            { from: "edge", to: "origin", label: "SSR", tone: "accent" },
+            { from: "origin", to: "mdx", label: "READ MDX" },
+            { from: "origin", to: "cms", label: "QUERY" },
+          ]}
+        />
+      </React.StrictMode>,
+    );
+
+    const connectors = Array.from(container.querySelectorAll('[data-diagram-connector="true"]'));
+    const byLabel = new Map<string, { pathY: number; labelY: number }>();
+    for (const g of connectors) {
+      const txt = g.querySelector('[data-diagram-label="true"] text')?.textContent?.trim();
+      const rect = g.querySelector('[data-diagram-label="true"] rect');
+      const d = g.querySelector("path")?.getAttribute("d") ?? "";
+      const m = d.match(/^M\s+[\d.-]+\s+([\d.-]+)/);
+      if (txt && rect && m) {
+        byLabel.set(txt, { pathY: Number(m[1]), labelY: Number(rect.getAttribute("y")) });
+      }
+    }
+
+    // HTTPS, SSR, READ MDX sit ABOVE their connector lines; RESP and QUERY sit BELOW
+    expect(byLabel.get("HTTPS")!.labelY).toBeLessThan(byLabel.get("HTTPS")!.pathY);
+    expect(byLabel.get("RESP")!.labelY).toBeGreaterThan(byLabel.get("RESP")!.pathY);
+    expect(byLabel.get("SSR")!.labelY).toBeLessThan(byLabel.get("SSR")!.pathY);
+    expect(byLabel.get("READ MDX")!.labelY).toBeLessThan(byLabel.get("READ MDX")!.pathY);
+    expect(byLabel.get("QUERY")!.labelY).toBeGreaterThan(byLabel.get("QUERY")!.pathY);
+  });
+
+  it("keeps same-column vertical and aligned horizontal edges strictly straight without 4px S-jogs", () => {
+    const { container } = render(
+      <ArchitectureDiagram
+        title="Aligned Columns"
+        nodes={[
+          { id: "a", label: "Point-of-Sale Exports", sublabel: "nightly · CSV", layer: 0, order: 0 },
+          { id: "b", label: "Online Store Export", sublabel: "orders · flat file", layer: 0, order: 1 },
+          { id: "s", label: "Supplier Price Lists", sublabel: "external · XLSX", layer: 0, order: 2 },
+          { id: "c", label: "Shared Drive", sublabel: "no version control", layer: 1, order: 0 },
+          { id: "d", label: "Spreadsheet Handoffs", sublabel: "macros · manual reconcile", layer: 1, order: 1 },
+          { id: "e", label: "On-prem RDBMS", sublabel: "inventory · finance", layer: 1, order: 2 },
+        ]}
+        edges={[
+          { from: "a", to: "c", label: "CSV" },
+          { from: "b", to: "c", label: "EXPORT" },
+          { from: "s", to: "c", label: "XLSX" },
+          { from: "c", to: "d", label: "COPY" },
+          { from: "d", to: "e", label: "LOAD" },
+        ]}
+      />,
+    );
+
+    const pathsByLabel = new Map<string, string>();
+    for (const g of container.querySelectorAll('[data-diagram-connector="true"]')) {
+      const lbl = g.querySelector('[data-diagram-label="true"] text')?.textContent?.trim();
+      const d = g.querySelector("path")?.getAttribute("d") ?? "";
+      if (lbl) pathsByLabel.set(lbl, d);
+    }
+
+    // CSV, COPY, LOAD must be straight 2-point segments (no A-arc elbows / S-jogs)
+    expect(pathsByLabel.get("CSV")).toMatch(/^M [\d.-]+ [\d.-]+ L [\d.-]+ [\d.-]+$/);
+    expect(pathsByLabel.get("COPY")).toMatch(/^M [\d.-]+ [\d.-]+ L [\d.-]+ [\d.-]+$/);
+    expect(pathsByLabel.get("LOAD")).toMatch(/^M [\d.-]+ [\d.-]+ L [\d.-]+ [\d.-]+$/);
   });
 });

@@ -35,6 +35,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 | surface | `"solid" \| "glass" \| "none"` | `"solid"` | 外壳表面皮肤（只管填充/描边/阴影，尺寸与定位始终由组件负责）。`glass` = 半透明 + 背景模糊（需身后有底图）；`none` = 一个皮肤类都不画，全交给 `className` |
 | className | `string` | - | 追加到面板外壳 |
 | backdropClassName | `string` | - | 追加到遮罩层（默认 `bg-black/40 backdrop-blur-sm`），走 twMerge，可调浓度/模糊 |
+| triggerRef | `RefObject<HTMLElement \| null>` | - | 可选触发器元素 ref（如 `<CommandTrigger ref={...} />`）：打开时面板从触发器矩形框平滑展开。 |
 | aria-label | `string` | - | - |
 
 ## Events

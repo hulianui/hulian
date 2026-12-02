@@ -9,6 +9,7 @@ import { InstallPanel } from "../../../components/install-panel";
 import { buildInstallModel, depNameOf } from "../../../lib/install-model";
 import { readDepTitles, readRegistryItem, readRegistryMeta } from "../../../lib/registry-source";
 import { DOCS_LOCALE, ROOT_LOCALE, canonicalPathForLocale } from "../../../lib/docs-locale";
+import { vtName } from "../../../lib/view-transition";
 import englishSources from "../block-fixture-sources.en.json";
 
 const content = getIntlayer("blocks", DOCS_LOCALE).detail;
@@ -75,15 +76,22 @@ export default async function BlockDetailPage({ params }: { params: Promise<{ sl
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <header>
-        <h1 className="text-2xl font-semibold">{display.name}</h1>
+        <h1
+          style={{ viewTransitionName: vtName("title", `block-${slug}`) }}
+          className="text-2xl font-semibold"
+        >
+          {display.name}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">{display.description}</p>
       </header>
-      <PreviewViewer
-        src={`/preview/blocks/${slug}`}
-        code={source}
-        title={display.name}
-        files={model.targets.map((path) => ({ path, note: content.fileNote }))}
-      />
+      <div style={{ viewTransitionName: vtName("preview", `block-${slug}`) }}>
+        <PreviewViewer
+          src={`/preview/blocks/${slug}`}
+          code={source}
+          title={display.name}
+          files={model.targets.map((path) => ({ path, note: content.fileNote }))}
+        />
+      </div>
       <InstallPanel model={model} kind="block" />
     </div>
   );

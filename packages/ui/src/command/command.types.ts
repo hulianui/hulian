@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, RefObject } from "react";
 
 export interface CommandItemData {
   /** 唯一值（执行回调入参 + React key + 默认过滤兜底文本）。 */
@@ -77,6 +77,8 @@ export interface CommandProps {
    * 传 `bg-black/10 backdrop-blur-none` 即可把遮罩浓度调成自家设计系统的口径。
    */
   backdropClassName?: string;
+  /** 可选触发器元素 ref（如 `<CommandTrigger ref={...} />`）：点击打开时面板从触发器矩形框平滑展开。 */
+  triggerRef?: RefObject<HTMLElement | null>;
   "aria-label"?: string;
 }
 

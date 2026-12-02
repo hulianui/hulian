@@ -146,6 +146,7 @@ export const Image = forwardRef<HTMLImageElement, ImageProps>(function Image(
           index={viewerIndex}
           onIndexChange={setViewerIndex}
           lens={previewConfig?.lens}
+          sourceRef={imgRef}
         />
       )}
     </>

@@ -79,4 +79,30 @@ describe("Navbar 三段布局（真实浏览器）", () => {
     const grown = screen.getByText("瑚琏企业级组件库").closest("div")!.getBoundingClientRect().width;
     expect(grown).toBeGreaterThan(tight);
   });
+
+  it("soft 激活项在真实布局下测量共享胶囊不会陷入无限重渲染，且切项时胶囊随之移动", () => {
+    const makeTree = (active: "a" | "b") => (
+      <div style={{ width: NAV_WIDTH }}>
+        <Navbar>
+          <NavbarContent justify="center" aria-label="主导航">
+            <NavbarItem variant="soft" isActive={active === "a"}>
+              组件
+            </NavbarItem>
+            <NavbarItem variant="soft" isActive={active === "b"}>
+              区块
+            </NavbarItem>
+          </NavbarContent>
+        </Navbar>
+      </div>
+    );
+
+    const { rerender } = render(makeTree("a"));
+    const pill = document.querySelector<HTMLElement>('[data-slot="navbar-active-pill"]');
+    expect(pill).toBeTruthy();
+    const firstLeft = Number.parseFloat(pill!.style.left);
+
+    rerender(makeTree("b"));
+    const secondLeft = Number.parseFloat(pill!.style.left);
+    expect(secondLeft).toBeGreaterThan(firstLeft);
+  });
 });

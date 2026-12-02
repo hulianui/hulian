@@ -13,7 +13,7 @@ import {
 } from "../calendar/calendar-core";
 import { cn } from "../lib/cn";
 import { useComponentLocale } from "../config/locale-context";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, usePopupContinuity } from "../motion";
 import type { DatePickerProps } from "./date-picker.types";
 
 // 零依赖单日期选择器：触发器 + Base UI Popover + 常驻面板组件 <Calendar>。
@@ -73,6 +73,7 @@ function DatePickerImpl({
   const selected = parseValue(value, picker, weekStartsOn);
 
   const [open, setOpen] = useState(false);
+  const { popupRef } = usePopupContinuity();
 
   function commit(next: string | null) {
     if (!isControlled) setInternal(next);
@@ -139,6 +140,7 @@ function DatePickerImpl({
       <BasePopover.Portal>
         <BasePopover.Positioner side="bottom" align="start" sideOffset={8} className="z-[var(--hl-z-overlay,50)]">
           <BasePopover.Popup
+            ref={popupRef}
             className={cn(
               "rounded-[var(--radius)] border border-hairline bg-surface p-3 text-foreground shadow-xl outline-none",
               "origin-[var(--transform-origin)] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0",

@@ -1,16 +1,27 @@
 "use client";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import type { ComponentProps } from "react";
+import { createContext, useCallback, useContext, useRef, type ComponentProps } from "react";
 import { cn } from "../lib/cn";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, useSheetDragDismiss } from "../motion";
 import type { ActionSheetContentProps } from "./action-sheet.types";
 
 // 移动端动作面板（底滑·建在 Base UI Dialog 上，同 drawer 范式：overlay 自管 mount，motion token CSS 镜像驱动过渡，零 motion 运行时）。
 // 每个动作即一个 Dialog.Close（点击先跑 onClick 再自然关闭）；底部独立「取消」块。底部吃安全区 inset。
 // 面板整块从屏底滑上来，与 Drawer 同属"大面积位移"，故同样走 drawer 曲线 + slow —— 这也是
 // 用户对底部弹层的肌肉记忆来源（iOS 原生 action sheet 就是这条曲线）。遮罩仍走通用淡入档。
-export function ActionSheet(props: ComponentProps<typeof BaseDialog.Root>) {
-  return <BaseDialog.Root {...props} />;
+const ActionSheetDismissContext = createContext<(() => void) | null>(null);
+
+export function ActionSheet({ actionsRef: userActionsRef, ...props }: ComponentProps<typeof BaseDialog.Root>) {
+  const internalActionsRef = useRef<BaseDialog.Root.Actions | null>(null);
+  const actionsRef = userActionsRef ?? internalActionsRef;
+  const dismiss = useCallback(() => {
+    actionsRef.current?.close();
+  }, [actionsRef]);
+  return (
+    <ActionSheetDismissContext.Provider value={dismiss}>
+      <BaseDialog.Root actionsRef={actionsRef} {...props} />
+    </ActionSheetDismissContext.Provider>
+  );
 }
 
 export const ActionSheetTrigger = BaseDialog.Trigger;
@@ -24,9 +35,20 @@ export function ActionSheetContent({
   container,
   className,
 }: ActionSheetContentProps) {
+  const dismiss = useContext(ActionSheetDismissContext);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const dragHandlers = useSheetDragDismiss({
+    side: "bottom",
+    popupRef,
+    backdropRef,
+    onDismiss: () => dismiss?.(),
+    enabled: dismiss != null,
+  });
   return (
     <BaseDialog.Portal container={container}>
       <BaseDialog.Backdrop
+        ref={backdropRef}
         className={cn(
           // 有 container 时用 absolute（贴容器）；否则 fixed（贴视口）。
           container ? "absolute" : "fixed",
@@ -35,6 +57,7 @@ export function ActionSheetContent({
         style={overlayTransitions.backdrop}
       />
       <BaseDialog.Popup
+        ref={popupRef}
         className={cn(
           container ? "absolute" : "fixed",
           "inset-x-0 bottom-0 z-[var(--hl-z-overlay,50)] mx-auto flex max-w-md flex-col gap-2 p-3 outline-none",
@@ -42,6 +65,7 @@ export function ActionSheetContent({
           className,
         )}
         style={{ ...overlayTransitions.slide, paddingBottom: "max(0.75rem, env(safe-area-inset-bottom, 0px))" }}
+        {...dragHandlers}
       >
         {(title || description) && (
           <div className="rounded-[var(--radius)] bg-surface px-4 py-3 text-center">

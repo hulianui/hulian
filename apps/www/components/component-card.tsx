@@ -27,17 +27,20 @@ export function ComponentCard({
   return (
     <div
       data-component-card={slug}
+      data-vt-card={`component-${slug}`}
       className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] border border-border bg-surface transition-colors hover:bg-surface-hover focus-within:ring-2 focus-within:ring-ring"
     >
       {/* 判据与理由见 canPreviewCategory */}
       {canPreviewCategory(categoryKey) && (
-        <div className="border-b border-border">
+        <div data-vt-preview="" className="border-b border-border">
           <ComponentThumbnail slug={slug} />
         </div>
       )}
       <div className="p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="font-medium text-foreground">{name}</span>
+          <span data-vt-title="" className="font-medium text-foreground">
+            {name}
+          </span>
           {animated && (
             <Sparkles
               className="size-3.5 shrink-0 text-primary/60"

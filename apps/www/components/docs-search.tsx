@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useIntlayer } from "next-intlayer";
 import { Command, CommandTrigger, Tag, type CommandGroupData } from "@hulianui/ui";
@@ -41,6 +41,7 @@ function hitItems(hits: SearchHit[], go: (href: string) => void) {
 export function DocsSearch() {
   const content = useIntlayer("docs-search");
   const router = useRouter();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
@@ -137,6 +138,7 @@ export function DocsSearch() {
       {/* 顶栏入口：全断点常驻。窄屏收成图标钮（不折进汉堡菜单——搜索和主题切换一样是站点级动作）。
           键帽吃主色：与顶栏导航选中态同一档，首页跟着主题色轮换。 */}
       <CommandTrigger
+        ref={triggerRef}
         shape="pill"
         size="sm"
         collapseBelow="sm"
@@ -149,6 +151,7 @@ export function DocsSearch() {
       <Command
         open={open}
         onOpenChange={setOpen}
+        triggerRef={triggerRef}
         shortcut
         groups={groups}
         filter={() => true}

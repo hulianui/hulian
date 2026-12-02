@@ -67,7 +67,7 @@ export const EDITORIAL_TOKENS: DiagramThemeTokens = {
     'var(--hl-font-serif, "Instrument Serif", "Noto Serif", Georgia, serif)',
   fontMono:
     'var(--hl-font-mono, "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace)',
-  dotColor: "var(--color-border, rgba(45, 49, 66, 0.14))",
+  dotColor: "color-mix(in oklab, var(--color-muted-foreground, #4f5d75) 38%, transparent)",
 };
 
 export const LIGHT_TOKENS: DiagramThemeTokens = {
@@ -95,7 +95,7 @@ export const LIGHT_TOKENS: DiagramThemeTokens = {
   fontSans: '"Geist", "PingFang SC", "Noto Sans SC", system-ui, sans-serif',
   fontSerif: '"Instrument Serif", "Noto Serif", Georgia, serif',
   fontMono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  dotColor: "rgba(45, 49, 66, 0.12)",
+  dotColor: "rgba(45, 49, 66, 0.28)",
 };
 
 export const DARK_TOKENS: DiagramThemeTokens = {
@@ -123,7 +123,7 @@ export const DARK_TOKENS: DiagramThemeTokens = {
   fontSans: '"Geist", "PingFang SC", "Noto Sans SC", system-ui, sans-serif',
   fontSerif: '"Instrument Serif", "Noto Serif", Georgia, serif',
   fontMono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  dotColor: "rgba(245, 245, 245, 0.12)",
+  dotColor: "rgba(245, 245, 245, 0.26)",
 };
 
 export const TERMINAL_TOKENS: DiagramThemeTokens = {
@@ -151,7 +151,7 @@ export const TERMINAL_TOKENS: DiagramThemeTokens = {
   fontSans: '"Geist", "PingFang SC", system-ui, sans-serif',
   fontSerif: '"Instrument Serif", Georgia, serif',
   fontMono: '"Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
-  dotColor: "rgba(245, 245, 245, 0.08)",
+  dotColor: "rgba(245, 245, 245, 0.22)",
 };
 
 export function resolveTokens(skin: DiagramSkin = "editorial"): DiagramThemeTokens {

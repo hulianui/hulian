@@ -1,12 +1,39 @@
 "use client";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { cva } from "class-variance-authority";
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { Search } from "../_icons";
 import { cn } from "../lib/cn";
 import { Empty } from "../empty";
-import { overlayTransitions } from "../motion";
+import {
+  animatePillFlip,
+  motionEaseCss,
+  overlayTransitions,
+  prefersReducedMotion,
+  resolveVisualRect,
+  type PillInputSource,
+  type PillRect,
+} from "../motion";
 import type { CommandItemData, CommandProps } from "./command.types";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+function isCoarse(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function clampScale(v: number, lo: number, hi: number): number {
+  return Math.min(Math.max(v, lo), hi);
+}
 
 // 模态外壳复用瑚琏 Dialog 引擎（Base UI Dialog：Portal + Backdrop + Popup + focus-trap + Esc + 点外关闭），
 // 同 drawer.tsx 装配；overlay 自管 mount/unmount，用 motion token CSS 镜像驱动原生过渡，零 motion 运行时。
@@ -75,6 +102,7 @@ export function Command({
   surface = "solid",
   className,
   backdropClassName,
+  triggerRef,
   "aria-label": ariaLabel = "命令面板",
 }: CommandProps) {
   const baseId = useId();
@@ -85,7 +113,19 @@ export function Command({
   // 高亮项的 value 快照：索引会随过滤变、数组引用更不可靠，跨批次找回原项只能认 value。
   const activeValueRef = useRef<string | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [popupNode, setPopupNode] = useState<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const highlightRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const openedByKeyboardRef = useRef(false);
+  const popupAnimRef = useRef<Animation | null>(null);
+  const bodyAnimRef = useRef<Animation | null>(null);
+  const highlightAnimRef = useRef<Animation | null>(null);
+  const prevHighlightRectRef = useRef<PillRect | null>(null);
+  const highlightInputRef = useRef<PillInputSource>("pointer");
+  const prevActiveIndexRef = useRef<number>(-1);
+  const activeMovedRef = useRef(false);
+  const [highlightRect, setHighlightRect] = useState<PillRect | null>(null);
 
   // 内置快捷键（可选）：⌘K/Ctrl+K 切换开合。条件分支放 effect 内（不可条件调用 hook）。
   useEffect(() => {
@@ -93,6 +133,7 @@ export function Command({
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
+        if (!open) openedByKeyboardRef.current = true;
         onOpenChange(!open);
       }
     };
@@ -153,8 +194,158 @@ export function Command({
     itemRefs.current[active]?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
+  // 触发源 → 命令面板外壳 FLIP 展开（模式 d）：不改动 width/height，纯 transform + 圆角过渡；
+  // 列表区与页脚在位移完成 ~45% 后淡入；键盘 ⌘K 唤起走 180ms 短位移微缩展开；减弱动效下走原生 150ms 淡入。
+  useIsoLayoutEffect(() => {
+    if (!open) {
+      openedByKeyboardRef.current = false;
+      popupAnimRef.current?.cancel();
+      bodyAnimRef.current?.cancel();
+      highlightAnimRef.current?.cancel();
+      popupAnimRef.current = bodyAnimRef.current = highlightAnimRef.current = null;
+      prevHighlightRectRef.current = null;
+      setHighlightRect(null);
+      return;
+    }
+
+    const popup = popupNode;
+    if (!popup || typeof popup.animate !== "function" || prefersReducedMotion()) return;
+
+    const dst = popup.getBoundingClientRect();
+    if (dst.width <= 0 || dst.height <= 0) return;
+
+    const byKeyboard = openedByKeyboardRef.current;
+    openedByKeyboardRef.current = false;
+
+    const srcEl = !byKeyboard
+      ? (triggerRef?.current ??
+        (document.activeElement instanceof HTMLElement &&
+        document.activeElement !== document.body &&
+        !popup.contains(document.activeElement)
+          ? document.activeElement
+          : null))
+      : null;
+
+    const src = srcEl?.getBoundingClientRect();
+    const hasSrc = Boolean(src && src.width > 0 && src.height > 0);
+
+    popupAnimRef.current?.cancel();
+    bodyAnimRef.current?.cancel();
+
+    if (hasSrc && src) {
+      const tx = Math.round((src.left + src.width / 2 - (dst.left + dst.width / 2)) * 100) / 100;
+      const ty = Math.round((src.top + src.height / 2 - (dst.top + dst.height / 2)) * 100) / 100;
+      const sx = clampScale(src.width / dst.width, 0.25, 1.2);
+      const sy = clampScale(src.height / dst.height, 0.12, 1);
+      const srcRadius =
+        typeof window.getComputedStyle === "function"
+          ? window.getComputedStyle(srcEl!).borderRadius
+          : undefined;
+      const dstRadius =
+        typeof window.getComputedStyle === "function"
+          ? window.getComputedStyle(popup).borderRadius
+          : undefined;
+      const duration = isCoarse() ? 400 : 270;
+
+      popupAnimRef.current = popup.animate(
+        [
+          {
+            transform: `translate3d(${tx}px, ${ty}px, 0) scale(${sx}, ${sy})`,
+            ...(srcRadius ? { borderRadius: srcRadius } : null),
+            opacity: 0.72,
+          },
+          {
+            transform: "translate3d(0, 0, 0) scale(1, 1)",
+            ...(dstRadius ? { borderRadius: dstRadius } : null),
+            opacity: 1,
+          },
+        ],
+        { duration, easing: motionEaseCss.drawer },
+      );
+
+      if (bodyRef.current && typeof bodyRef.current.animate === "function") {
+        bodyAnimRef.current = bodyRef.current.animate(
+          [
+            { opacity: 0, transform: "translate3d(0, 6px, 0)", offset: 0 },
+            { opacity: 0, transform: "translate3d(0, 6px, 0)", offset: 0.45 },
+            { opacity: 1, transform: "translate3d(0, 0, 0)", offset: 1 },
+          ],
+          { duration, easing: motionEaseCss.drawer },
+        );
+      }
+    } else {
+      const duration = byKeyboard ? 180 : isCoarse() ? 360 : 220;
+      popupAnimRef.current = popup.animate(
+        [
+          { transform: "translate3d(0, -10px, 0) scale(0.97)", opacity: 0 },
+          { transform: "translate3d(0, 0, 0) scale(1, 1)", opacity: 1 },
+        ],
+        { duration, easing: motionEaseCss.drawer },
+      );
+    }
+  }, [open, popupNode, triggerRef]);
+
+  // 结果列表共享滑动高亮块（模式 f）：随指针与方向键在选项间平滑滑动，随时可打断。
+  if (active !== prevActiveIndexRef.current) {
+    prevActiveIndexRef.current = active;
+    activeMovedRef.current = true;
+  }
+
+  useIsoLayoutEffect(() => {
+    if (!open || active < 0 || active >= flatItems.length) {
+      setHighlightRect(null);
+      prevHighlightRectRef.current = null;
+      activeMovedRef.current = false;
+      return;
+    }
+    const itemEl = itemRefs.current[active];
+    if (!itemEl || itemEl.offsetWidth <= 0 || itemEl.offsetHeight <= 0) {
+      setHighlightRect(null);
+      return;
+    }
+    setHighlightRect({
+      left: itemEl.offsetLeft,
+      top: itemEl.offsetTop,
+      width: itemEl.offsetWidth,
+      height: itemEl.offsetHeight,
+    });
+  }, [open, popupNode, active, flatItems]);
+
+  useIsoLayoutEffect(() => {
+    if (!highlightRect || highlightRect.width <= 0 || highlightRect.height <= 0) return;
+    const el = highlightRef.current;
+    if (!activeMovedRef.current || !prevHighlightRectRef.current || !el) {
+      prevHighlightRectRef.current = highlightRect;
+      activeMovedRef.current = false;
+      return;
+    }
+
+    const fromRect = resolveVisualRect(el, prevHighlightRectRef.current, highlightAnimRef.current);
+    prevHighlightRectRef.current = highlightRect;
+    activeMovedRef.current = false;
+
+    highlightAnimRef.current = animatePillFlip(el, fromRect, highlightRect, {
+      axis: "vertical",
+      compressCrossAxis: false,
+      duration: highlightInputRef.current === "keyboard" ? 130 : 180,
+      inputSource: highlightInputRef.current,
+      prevAnimation: highlightAnimRef.current,
+    });
+    highlightInputRef.current = "pointer";
+  }, [highlightRect]);
+
+  useEffect(
+    () => () => {
+      popupAnimRef.current?.cancel();
+      bodyAnimRef.current?.cancel();
+      highlightAnimRef.current?.cancel();
+    },
+    [],
+  );
+
   // 点亮某项：state 与 value 快照必须同时更新，否则下一批结果会把高亮拉回旧项。
-  const highlight = (i: number) => {
+  const highlight = (i: number, source: PillInputSource = "pointer") => {
+    highlightInputRef.current = source;
     setActive(i);
     activeValueRef.current = i < 0 ? undefined : flatItems[i]?.value;
   };
@@ -167,7 +358,7 @@ export function Command({
     for (let s = 0; s < n; s++) {
       i = (i + dir + n) % n;
       if (!flatItems[i]?.disabled) {
-        highlight(i);
+        highlight(i, "keyboard");
         return;
       }
     }
@@ -177,7 +368,7 @@ export function Command({
     const order = flatItems.map((_, i) => i);
     if (dir === -1) order.reverse();
     const i = order.find((idx) => !flatItems[idx].disabled);
-    if (i !== undefined) highlight(i);
+    if (i !== undefined) highlight(i, "keyboard");
   };
 
   const execute = (i: number) => {
@@ -215,6 +406,7 @@ export function Command({
   };
 
   const activeId = active >= 0 && flatItems.length ? `${baseId}-opt-${active}` : undefined;
+  const hasHighlightPill = Boolean(highlightRect && highlightRect.width > 0);
   let flatIdx = -1; // 渲染时与 flatItems 同序递增，得到每项的展平索引（驱动 id/ref/高亮）。
 
   return (
@@ -228,6 +420,7 @@ export function Command({
           style={overlayTransitions.fade}
         />
         <BaseDialog.Popup
+          ref={setPopupNode}
           initialFocus={inputRef}
           className={cn(
             // 布局与尺寸（恒定）
@@ -261,76 +454,99 @@ export function Command({
             />
           </div>
 
-          {/* 过滤列表 */}
-          <div id={listId} role="listbox" aria-label={ariaLabel} className="flex-1 overflow-y-auto p-1">
-            {flatItems.length === 0 ? (
-              <Empty size="sm" title={emptyMessage} />
-            ) : (
-              visibleGroups.map((g, gi) => (
-                <div
-                  key={gi}
-                  role="group"
-                  aria-labelledby={g.heading != null ? `${baseId}-grp-${gi}` : undefined}
-                  className="mb-1 last:mb-0"
-                >
-                  {g.heading != null && (
-                    <div id={`${baseId}-grp-${gi}`} className="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">
-                      {g.heading}
-                    </div>
-                  )}
-                  {g.items.map((it) => {
-                    flatIdx += 1;
-                    const i = flatIdx;
-                    const isActive = i === active;
-                    return (
-                      <div
-                        key={it.value}
-                        id={`${baseId}-opt-${i}`}
-                        ref={(el) => {
-                          itemRefs.current[i] = el;
-                        }}
-                        role="option"
-                        aria-selected={isActive}
-                        aria-disabled={it.disabled || undefined}
-                        onClick={() => {
-                          if (it.disabled) return;
-                          highlight(i);
-                          execute(i);
-                        }}
-                        onMouseMove={() => {
-                          if (!it.disabled && !isActive) highlight(i);
-                        }}
-                        className={cn(
-                          "flex cursor-pointer select-none items-center gap-2 rounded-[min(var(--radius),0.375rem)] px-2 py-2 text-sm outline-none",
-                          it.disabled
-                            ? "cursor-not-allowed text-muted-foreground opacity-50"
-                            : isActive
-                              ? "bg-primary/12 text-primary"
-                              : "text-foreground",
-                        )}
-                      >
-                        {it.icon && <span className="shrink-0 [&_svg]:size-4">{it.icon}</span>}
-                        <span className="flex min-w-0 flex-1 flex-col">
-                          <span className="truncate">{it.label}</span>
-                          {it.description != null && (
-                            <span className="truncate text-xs text-muted-foreground">{it.description}</span>
-                          )}
-                        </span>
-                        {it.shortcut != null && <span className="shrink-0 text-xs text-muted-foreground">{it.shortcut}</span>}
+          {/* 过滤列表与页脚：展开位移过半后淡入 */}
+          <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={ariaLabel}
+              className="relative flex-1 overflow-y-auto p-1"
+            >
+              {hasHighlightPill && highlightRect && (
+                <span
+                  ref={highlightRef}
+                  aria-hidden
+                  data-slot="command-highlight"
+                  className="pointer-events-none absolute left-0 top-0 rounded-[min(var(--radius),0.375rem)] bg-primary/12"
+                  style={{
+                    left: highlightRect.left,
+                    top: highlightRect.top,
+                    width: highlightRect.width,
+                    height: highlightRect.height,
+                  }}
+                />
+              )}
+              {flatItems.length === 0 ? (
+                <Empty size="sm" title={emptyMessage} />
+              ) : (
+                visibleGroups.map((g, gi) => (
+                  <div
+                    key={gi}
+                    role="group"
+                    aria-labelledby={g.heading != null ? `${baseId}-grp-${gi}` : undefined}
+                    className="relative z-10 mb-1 last:mb-0"
+                  >
+                    {g.heading != null && (
+                      <div id={`${baseId}-grp-${gi}`} className="px-2 pb-1 pt-2 text-xs font-medium text-muted-foreground">
+                        {g.heading}
                       </div>
-                    );
-                  })}
-                </div>
-              ))
+                    )}
+                    {g.items.map((it) => {
+                      flatIdx += 1;
+                      const i = flatIdx;
+                      const isActive = i === active;
+                      return (
+                        <div
+                          key={it.value}
+                          id={`${baseId}-opt-${i}`}
+                          ref={(el) => {
+                            itemRefs.current[i] = el;
+                          }}
+                          role="option"
+                          aria-selected={isActive}
+                          aria-disabled={it.disabled || undefined}
+                          onClick={() => {
+                            if (it.disabled) return;
+                            highlight(i, "pointer");
+                            execute(i);
+                          }}
+                          onMouseMove={() => {
+                            if (!it.disabled && !isActive) highlight(i, "pointer");
+                          }}
+                          className={cn(
+                            "flex cursor-pointer select-none items-center gap-2 rounded-[min(var(--radius),0.375rem)] px-2 py-2 text-sm outline-none",
+                            it.disabled
+                              ? "cursor-not-allowed text-muted-foreground opacity-50"
+                              : isActive
+                                ? hasHighlightPill
+                                  ? "text-primary"
+                                  : "bg-primary/12 text-primary"
+                                : "text-foreground",
+                          )}
+                        >
+                          {it.icon && <span className="shrink-0 [&_svg]:size-4">{it.icon}</span>}
+                          <span className="flex min-w-0 flex-1 flex-col">
+                            <span className="truncate">{it.label}</span>
+                            {it.description != null && (
+                              <span className="truncate text-xs text-muted-foreground">{it.description}</span>
+                            )}
+                          </span>
+                          {it.shortcut != null && <span className="shrink-0 text-xs text-muted-foreground">{it.shortcut}</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* 页脚在列表之外：不参与列表滚动，故「模式切换 / 提示 / 计数」不会被列表滚动或换一批结果顶走
+                （与 ComboboxContent.footer 同口径）。分隔线与顶部搜索框的 border-b 对称；
+                内部只给版式（分隔线 + 内边距 + 面板自身的 text-sm 字号），布局与配色由页脚内容自己定。 */}
+            {footer != null && (
+              <div className="shrink-0 border-t border-border px-3 py-2 text-sm">{footer}</div>
             )}
           </div>
-
-          {/* 页脚在列表之外：不参与列表滚动，故「模式切换 / 提示 / 计数」不会被列表滚动或换一批结果顶走
-              （与 ComboboxContent.footer 同口径）。分隔线与顶部搜索框的 border-b 对称；
-              内部只给版式（分隔线 + 内边距 + 面板自身的 text-sm 字号），布局与配色由页脚内容自己定。 */}
-          {footer != null && (
-            <div className="shrink-0 border-t border-border px-3 py-2 text-sm">{footer}</div>
-          )}
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

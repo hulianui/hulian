@@ -82,6 +82,8 @@ describe("SiteNavbar", () => {
     });
 
     expect(versionLink.getAttribute("href")).toBe("/changelog");
+    expect(versionLink.textContent).toBe(`v${UI_VERSION}`);
+    expect(versionLink.querySelector("span")?.className).toContain("hulian-shiny-text");
     expect(countLink.getAttribute("href")).toBe("/components");
     expect(versionLink.nextElementSibling).toBe(countLink);
     expect(countLink.textContent).toContain(`${manifest.length} 组件`);

@@ -7,6 +7,7 @@ import {
   verifyDiagramSvg,
   type DiagramSpec,
 } from "../index";
+import { DIAGRAM_DEMO_SPECS } from "../diagram.demo-specs";
 
 const ALL_54_SPECS: DiagramSpec[] = [
   // 1-17 Graph & Zone
@@ -627,4 +628,17 @@ describe("full 54 visual types & 9 semantic patterns coverage", () => {
     expect(report.errors).toEqual([]);
     expect(report.ok).toBe(true);
   });
+
+  it.each(Object.values(DIAGRAM_DEMO_SPECS))(
+    "renders showcase demo $type cleanly and passes accessible + geometry verification",
+    (spec) => {
+      const { container } = render(<Diagram spec={spec} />);
+      const svg = container.querySelector("svg") as SVGSVGElement;
+      expect(svg).toBeTruthy();
+
+      const report = verifyDiagramSvg(svg);
+      expect(report.errors).toEqual([]);
+      expect(report.ok).toBe(true);
+    },
+  );
 });

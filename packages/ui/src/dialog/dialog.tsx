@@ -1,13 +1,16 @@
 "use client";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { useRef, type ComponentProps } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { X } from "../_icons";
 import { useLocaleValue } from "../config/locale-context";
 import { cn } from "../lib/cn";
 import { warnOnce } from "../lib/warn-once";
-import { overlayTransitions } from "../motion";
-import { DRAG_HANDLE_ATTR, DRAGGED_ATTR, usePopupDrag } from "./dialog-drag";
+import { motionEaseCss, overlayTransitions, prefersReducedMotion } from "../motion";
+import { isCoarsePointer } from "../motion/pill-flip";
+import { clamp, DRAG_HANDLE_ATTR, DRAGGED_ATTR, usePopupDrag } from "./dialog-drag";
 import type { DialogContentProps } from "./dialog.types";
+
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 // overlay 自管 mount/unmount（Base UI 等过渡结束才卸载），故不接 motion 的 AnimatePresence，
 // 改用瑚琏动效 token 驱动其原生过渡 —— 与 Button(motion) 共享同一手感曲线，零混库。
@@ -45,9 +48,43 @@ export function DialogContent({
   // 于是「浓度不跨开关保留」和既有的「位置不跨开关保留」自动同步。换成 state 反倒要另找复位时机：
   // DialogContent 这个组件本身并不随对话框开关卸载（卸载的是 Portal 里的那两个元素）。
   const backdropRef = useRef<HTMLDivElement>(null);
+  const [popupNode, setPopupNode] = useState<HTMLDivElement | null>(null);
   const dragHandlers = usePopupDrag(draggable, () => {
     backdropRef.current?.setAttribute(DRAGGED_ATTR, "");
   });
+
+  // 触发源生长过渡（模式 b）：若打开前有明确的触发按钮/卡片，桌面端从触发源柔和生长至弹窗落位（不缩放整窗），
+  // 无触发源（程序化打开）或 reduced-motion 时优雅回落至 Base UI 原生淡入缩放。
+  useIsoLayoutEffect(() => {
+    const popup = popupNode;
+    if (!popup || typeof popup.animate !== "function" || prefersReducedMotion()) return;
+    const trigger =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body &&
+      !popup.contains(document.activeElement)
+        ? document.activeElement
+        : null;
+    if (!trigger) return;
+    const src = trigger.getBoundingClientRect();
+    const dst = popup.getBoundingClientRect();
+    if (src.width <= 0 || src.height <= 0 || dst.width <= 0 || dst.height <= 0) return;
+
+    const rawTx = src.left + src.width / 2 - (dst.left + dst.width / 2);
+    const rawTy = src.top + src.height / 2 - (dst.top + dst.height / 2);
+    const tx = Math.round(clamp(rawTx, -220, 220) * 100) / 100;
+    const ty = Math.round(clamp(rawTy, -180, 180) * 100) / 100;
+    const s = Math.round(clamp(Math.min(src.width / dst.width, src.height / dst.height), 0.72, 0.96) * 1000) / 1000;
+    const duration = isCoarsePointer() ? 380 : 260;
+
+    const anim = popup.animate(
+      [
+        { transform: `translate3d(${tx}px, ${ty}px, 0) scale(${s})`, opacity: 0.2 },
+        { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
+      ],
+      { duration, easing: motionEaseCss.drawer },
+    );
+    return () => anim.cancel();
+  }, [popupNode]);
   // 把手落在标题行上（title 单独成行时是 <h2> 本身，有 extra 时是那一行的容器）：
   // 用 data 属性而不是 ref 认把手，消费方自己画 header 时给自家元素标同一个属性就接上了。
   // touch-none：触控下按住标题拖动不能被浏览器当成滚动页面。
@@ -88,6 +125,7 @@ export function DialogContent({
         />
       )}
       <BaseDialog.Popup
+        ref={setPopupNode}
         className={cn(
           // 三段式：max-h 封顶 + flex column，标题/footer 不压缩，正文自己滚。
           // 不封顶时长表单会顶穿视口，footer 被推到屏幕外 → 确定按钮点不到（DrawerContent

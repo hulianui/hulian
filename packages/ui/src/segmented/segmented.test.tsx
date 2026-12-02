@@ -265,4 +265,48 @@ describe("Segmented · indicator=\"dot\" / equalWidth（#434）", () => {
     expect(getByRole("radiogroup").className).toContain("inline-flex");
     expect(getByRole("radiogroup").className).not.toContain("inline-grid");
   });
+
+  it("滑块以 WAAPI FLIP 驱动且不对 width 做 CSS transition（键盘切换走短时长 190ms）", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const origLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft");
+    const origTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+    const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+    const origHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", {
+      configurable: true,
+      get() {
+        const siblings = Array.from(this.parentElement?.querySelectorAll('[role="radio"]') ?? []);
+        const idx = siblings.indexOf(this);
+        return idx >= 0 ? 4 + idx * 84 : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "offsetTop", { configurable: true, get: () => 4 });
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 80 });
+    Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 32 });
+
+    try {
+      const { container, getAllByRole } = render(<Segmented items={items} aria-label="周期" />);
+      const slider = container.querySelector('[role="radiogroup"] > span') as HTMLElement;
+      expect(slider).toBeTruthy();
+      expect(slider.style.transitionProperty).toBe("");
+      expect(animateSpy).not.toHaveBeenCalled();
+
+      const radios = getAllByRole("radio");
+      fireEvent.keyDown(radios[0], { key: "ArrowRight" });
+      expect(animateSpy).toHaveBeenCalledTimes(1);
+      const [frames, opts] = animateSpy.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions];
+      expect(frames).toHaveLength(3);
+      expect(opts.duration).toBe(190);
+      expect(opts.easing).toBe("cubic-bezier(0.32, 0.72, 0, 1)");
+    } finally {
+      Element.prototype.animate = origAnimate;
+      if (origLeft) Object.defineProperty(HTMLElement.prototype, "offsetLeft", origLeft);
+      if (origTop) Object.defineProperty(HTMLElement.prototype, "offsetTop", origTop);
+      if (origWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", origWidth);
+      if (origHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", origHeight);
+    }
+  });
 });

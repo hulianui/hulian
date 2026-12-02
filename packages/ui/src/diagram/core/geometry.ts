@@ -381,7 +381,7 @@ function rectsOverlap(a: Rect, b: Rect, pad = 2): boolean {
 }
 
 /**
- * 为箭头标签计算不压线（间距 6–10px）、不与任何节点重叠、也不与已有标签重叠的遮罩位置。
+ * 为箭头标签计算不压线（间距 6–10px）、不与任何节点重叠、不撞其他连线、也不与已有标签重叠的遮罩位置。
  * 支持 `preferSide`（above/below）和横段自由区间滑移，防止两根相邻平行线的标签互相挤到狭缝里。
  */
 export function computeConnectorLabelPlacement(
@@ -392,6 +392,7 @@ export function computeConnectorLabelPlacement(
   gap = 8,
   preferSide: "above" | "below" = "above",
   placedLabels: Rect[] = [],
+  avoidPaths: Point[][] = [],
 ): LabelBoxPlacement {
   const w = ceil4(labelWidth);
   const h = ceil4(labelHeight);
@@ -406,51 +407,64 @@ export function computeConnectorLabelPlacement(
   }
   segs.sort((x, y) => y.len - x.len);
 
-  const isClear = (rect: Rect) =>
+  const hitsAnyPath = (rect: Rect) =>
+    avoidPaths.some((path) => {
+      for (let i = 0; i < path.length - 1; i++) {
+        if (segmentIntersectsRect(path[i]!, path[i + 1]!, rect, 2)) return true;
+      }
+      return false;
+    });
+
+  const isClear = (rect: Rect, checkPaths = true) =>
+    rect.y >= 4 &&
+    rect.x >= 4 &&
     !nodes.some((n) => rectsOverlap(rect, n, 4)) &&
-    !placedLabels.some((l) => rectsOverlap(rect, l, 2));
+    !placedLabels.some((l) => rectsOverlap(rect, l, 2)) &&
+    (!checkPaths || !hitsAnyPath(rect));
 
-  for (const seg of segs) {
-    if (seg.horiz) {
-      const minX = Math.min(seg.a.x, seg.b.x);
-      const maxX = Math.max(seg.a.x, seg.b.x);
-      const midX = (minX + maxX) / 2;
-      // 优先尝试中点，再尝试偏源端/偏自由端（如 35% / 65%），保持 preferSide 优先！
-      const anchorXs = [
-        midX,
-        minX + (maxX - minX) * 0.35,
-        minX + (maxX - minX) * 0.65,
-      ];
-      const yOrder =
-        preferSide === "below"
-          ? [snap4(seg.a.y + gap), snap4(seg.a.y - gap - h)]
-          : [snap4(seg.a.y - gap - h), snap4(seg.a.y + gap)];
+  for (const checkPaths of [true, false]) {
+    for (const seg of segs) {
+      if (seg.horiz) {
+        const minX = Math.min(seg.a.x, seg.b.x);
+        const maxX = Math.max(seg.a.x, seg.b.x);
+        const midX = (minX + maxX) / 2;
+        // 优先尝试中点，再尝试偏源端/偏自由端（如 35% / 65%），保持 preferSide 优先！
+        const anchorXs = [
+          midX,
+          minX + (maxX - minX) * 0.35,
+          minX + (maxX - minX) * 0.65,
+        ];
+        const yOrder =
+          preferSide === "below"
+            ? [snap4(seg.a.y + gap), snap4(seg.a.y - gap - h)]
+            : [snap4(seg.a.y - gap - h), snap4(seg.a.y + gap)];
 
-      for (const y of yOrder) {
-        for (const ax of anchorXs) {
-          const rect: Rect = { x: snap4(ax - w / 2), y, width: w, height: h };
-          if (isClear(rect)) {
+        for (const y of yOrder) {
+          for (const ax of anchorXs) {
+            const rect: Rect = { x: snap4(ax - w / 2), y, width: w, height: h };
+            if (isClear(rect, checkPaths)) {
+              return {
+                rect,
+                textX: rect.x + rect.width / 2,
+                textY: rect.y + rect.height / 2 + 3,
+              };
+            }
+          }
+        }
+      } else {
+        const midY = (seg.a.y + seg.b.y) / 2;
+        const candidates: Rect[] = [
+          { x: snap4(seg.a.x + gap), y: snap4(midY - h / 2), width: w, height: h },
+          { x: snap4(seg.a.x - gap - w), y: snap4(midY - h / 2), width: w, height: h },
+        ];
+        for (const rect of candidates) {
+          if (isClear(rect, checkPaths)) {
             return {
               rect,
               textX: rect.x + rect.width / 2,
               textY: rect.y + rect.height / 2 + 3,
             };
           }
-        }
-      }
-    } else {
-      const midY = (seg.a.y + seg.b.y) / 2;
-      const candidates: Rect[] = [
-        { x: snap4(seg.a.x + gap), y: snap4(midY - h / 2), width: w, height: h },
-        { x: snap4(seg.a.x - gap - w), y: snap4(midY - h / 2), width: w, height: h },
-      ];
-      for (const rect of candidates) {
-        if (isClear(rect)) {
-          return {
-            rect,
-            textX: rect.x + rect.width / 2,
-            textY: rect.y + rect.height / 2 + 3,
-          };
         }
       }
     }

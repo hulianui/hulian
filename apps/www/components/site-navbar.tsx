@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useIntlayer } from "next-intlayer";
 import {
   AnimatedGradientText,
+  AnimatedShinyText,
   AnimatedThemeToggler,
   Brand,
   Button,
@@ -91,7 +92,14 @@ export function SiteNavbar() {
             render={<Link href="/changelog" />}
             className="ml-2 hidden lg:inline-flex xl:hidden 2xl:inline-flex"
           >
-            v{UI_VERSION}
+            {/* 扫光高光：中性描边胶囊用 AnimatedShinyText 银色扫光，与右侧品牌流光计数胶囊形成主次呼应；
+                color 带 /65 透明通道，让 bg-clip-text 的高光带从字形背后透出。 */}
+            <AnimatedShinyText
+              shimmerWidth={48}
+              className="font-medium tabular-nums text-muted-foreground/65"
+            >
+              v{UI_VERSION}
+            </AnimatedShinyText>
           </Tag>
           <Tag
             variant="soft"

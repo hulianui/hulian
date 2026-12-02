@@ -13,7 +13,13 @@ import {
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
-import { motionDurationCss, motionEaseCss } from "../motion";
+import {
+  animatePanelEnter,
+  animatePillFlip,
+  resolveVisualRect,
+  type PillInputSource,
+  type PillRect,
+} from "../motion";
 import type {
   TabsIndicator,
   TabsListProps,
@@ -199,11 +205,128 @@ function AutoPlayProgress({ ctx }: { ctx: AutoPlayContextValue }) {
   );
 }
 
+interface TabsMotionState {
+  transitionId: number;
+  direction: -1 | 0 | 1;
+  orientation: "horizontal" | "vertical";
+  inputSource: PillInputSource;
+  /** 当受控 value 程序化变化且无 activationDirection 时，由 TabsList 写回几何推断方向供 TabsPanel 读取。 */
+  lastDirectionRef: { current: -1 | 0 | 1 };
+}
+
+const DEFAULT_TABS_MOTION: TabsMotionState = {
+  transitionId: 0,
+  direction: 0,
+  orientation: "horizontal",
+  inputSource: "pointer",
+  lastDirectionRef: { current: 0 },
+};
+
+const TabsMotionContext = createContext<TabsMotionState>(DEFAULT_TABS_MOTION);
+
+function directionFromDetails(details: unknown): -1 | 0 | 1 {
+  const dir = (details as { activationDirection?: string } | undefined)?.activationDirection;
+  if (dir === "right" || dir === "down") return 1;
+  if (dir === "left" || dir === "up") return -1;
+  return 0;
+}
+
+function inputSourceFromDetails(details: unknown): PillInputSource {
+  const ev = (details as { event?: Event } | undefined)?.event;
+  if (!ev) return "programmatic";
+  if (ev.type === "keydown" || ev.type === "keyup") return "keyboard";
+  if (typeof KeyboardEvent !== "undefined" && ev instanceof KeyboardEvent) return "keyboard";
+  if (ev.type === "autoplay") return "programmatic";
+  return "pointer";
+}
+
 // 根：透传 Base UI Tabs.Root（value/defaultValue/onValueChange/orientation）。默认非受控。
-// 传了 autoPlay（毫秒）才走自动轮播那一层；不传时与之前逐字相同。
-export function Tabs({ autoPlay, ...props }: TabsProps) {
-  if (autoPlay && autoPlay > 0) return <AutoPlayTabs autoPlay={autoPlay} {...props} />;
-  return <BaseTabs.Root {...props} />;
+// 传了 autoPlay（毫秒）才走自动轮播那一层；同时提供 TabsMotionContext 驱动胶囊 FLIP 与内容同侧进入。
+export function Tabs({ autoPlay, onValueChange, value, orientation, ...props }: TabsProps) {
+  const controlled = value !== undefined;
+  const resolvedOrientation = orientation === "vertical" ? "vertical" : "horizontal";
+  const lastDirectionRef = useRef<-1 | 0 | 1>(0);
+  const pendingMetaRef = useRef<{ direction: -1 | 0 | 1; inputSource: PillInputSource } | null>(
+    null,
+  );
+  const [prevControlledValue, setPrevControlledValue] = useState<TabValue>(value);
+
+  const [motion, setMotion] = useState<{
+    transitionId: number;
+    direction: -1 | 0 | 1;
+    inputSource: PillInputSource;
+  }>({ transitionId: 0, direction: 0, inputSource: "pointer" });
+
+  // 受控模式下仅当外部 value 真正变更时推进 transitionId（避免父级未回写时误触发面板入场）。
+  if (controlled && !Object.is(value, prevControlledValue)) {
+    setPrevControlledValue(value);
+    const meta = pendingMetaRef.current ?? {
+      direction: 0 as const,
+      inputSource: "programmatic" as const,
+    };
+    pendingMetaRef.current = null;
+    lastDirectionRef.current = meta.direction;
+    setMotion((prev) => ({
+      transitionId: prev.transitionId + 1,
+      direction: meta.direction,
+      inputSource: meta.inputSource,
+    }));
+  }
+
+  const handleValueChange = useCallback<NonNullable<TabsProps["onValueChange"]>>(
+    (nextValue, details) => {
+      const dir = directionFromDetails(details);
+      const source = inputSourceFromDetails(details);
+      if (controlled) {
+        pendingMetaRef.current = { direction: dir, inputSource: source };
+      }
+      onValueChange?.(nextValue, details);
+      if ((details as { isCanceled?: boolean } | undefined)?.isCanceled) {
+        pendingMetaRef.current = null;
+        return;
+      }
+      if (!controlled) {
+        lastDirectionRef.current = dir;
+        setMotion((prev) => ({
+          transitionId: prev.transitionId + 1,
+          direction: dir,
+          inputSource: source,
+        }));
+      }
+    },
+    [controlled, onValueChange],
+  );
+
+  const motionCtx = useMemo<TabsMotionState>(
+    () => ({
+      transitionId: motion.transitionId,
+      direction: motion.direction,
+      orientation: resolvedOrientation,
+      inputSource: motion.inputSource,
+      lastDirectionRef,
+    }),
+    [motion.transitionId, motion.direction, motion.inputSource, resolvedOrientation],
+  );
+
+  const content =
+    autoPlay && autoPlay > 0 ? (
+      <AutoPlayTabs
+        autoPlay={autoPlay}
+        value={value}
+        orientation={orientation}
+        onValueChange={handleValueChange}
+        {...props}
+      />
+    ) : (
+      <BaseTabs.Root
+        value={value}
+        orientation={orientation}
+        onValueChange={handleValueChange}
+        {...props}
+      />
+    );
+
+  return <TabsMotionContext.Provider value={motionCtx}>{content}</TabsMotionContext.Provider>;
 }
 
 // tab 条容器皮肤：underline=下划线条；solid=分段药丸轨道。relative 锚定内嵌 Indicator。
@@ -309,22 +432,15 @@ const underlineIndicatorByTone: Record<TabsTone, string> = {
   danger: "bg-danger",
 };
 
-// Indicator 过渡：复用 motion-token 的 CSS 镜像，手感同 Dialog/Button，零 motion 运行时。
-const indicatorTransition: CSSProperties = {
-  transitionDuration: motionDurationCss.base,
-  transitionTimingFunction: motionEaseCss.out,
-};
-
+// Indicator 静止几何：直接由 Base UI 测好的 CSS 变量落位（不给 width/height 加 CSS transition，
+// 零布局重排），状态切换间的伸展、15% 高度压缩与落位全部交由 WAAPI FLIP 纯 transform 驱动。
 const boxIndicatorStyle: CSSProperties = {
-  ...indicatorTransition,
-  transitionProperty: "transform, width, height",
   width: "var(--active-tab-width)",
   height: "var(--active-tab-height)",
-  transform: "translate(var(--active-tab-left), var(--active-tab-top))",
+  left: "var(--active-tab-left)",
+  top: "var(--active-tab-top)",
 };
 
-// Indicator 绑 Base UI 测好的 6 个几何变量 → 纯 CSS 平滑滑动。
-// underline 只动 width + translateX；solid / pill 动 width/height + translate(x,y)。
 const indicatorByVariant: Record<
   "underline" | "solid" | "pill",
   { className: string; style: CSSProperties }
@@ -332,10 +448,8 @@ const indicatorByVariant: Record<
   underline: {
     className: "pointer-events-none absolute bottom-0 left-0 h-0.5 rounded-full bg-primary",
     style: {
-      ...indicatorTransition,
-      transitionProperty: "transform, width",
       width: "var(--active-tab-width)",
-      transform: "translateX(var(--active-tab-left))",
+      left: "var(--active-tab-left)",
     },
   },
   solid: {
@@ -348,6 +462,16 @@ const indicatorByVariant: Record<
     style: boxIndicatorStyle,
   },
 };
+
+function readOffsetRect(el: HTMLElement): PillRect | null {
+  if (el.offsetWidth <= 0 || el.offsetHeight <= 0) return null;
+  return {
+    left: el.offsetLeft,
+    top: el.offsetTop,
+    width: el.offsetWidth,
+    height: el.offsetHeight,
+  };
+}
 
 export function TabsList({
   className,
@@ -365,6 +489,77 @@ export function TabsList({
   const sh = shape ?? "rounded";
   const ind = indicator ?? "text";
 
+  const motion = useContext(TabsMotionContext);
+  const listRef = useRef<HTMLDivElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  const prevRectRef = useRef<PillRect | null>(null);
+  const animRef = useRef<Animation | null>(null);
+  const lastSeqRef = useRef<number>(motion.transitionId);
+
+  // 仅在激活项真正切换（transitionId 推进）时播放胶囊 FLIP；首次挂载只记录基准矩形不播动画。
+  useIsoLayoutEffect(() => {
+    if (v === "card") return;
+    const el = indicatorRef.current;
+    if (!el) return;
+    const toRect = readOffsetRect(el);
+    if (!toRect) return;
+
+    const seqChanged = motion.transitionId !== lastSeqRef.current;
+    lastSeqRef.current = motion.transitionId;
+
+    if (!seqChanged || !prevRectRef.current) {
+      prevRectRef.current = toRect;
+      return;
+    }
+
+    const fromRect = resolveVisualRect(el, prevRectRef.current, animRef.current);
+    prevRectRef.current = toRect;
+
+    // 受控外部变更缺少 activationDirection 时，由胶囊起止几何回填方向供 TabsPanel 同侧进入。
+    if (motion.direction === 0) {
+      const delta =
+        motion.orientation === "vertical"
+          ? toRect.top + toRect.height / 2 - (fromRect.top + fromRect.height / 2)
+          : toRect.left + toRect.width / 2 - (fromRect.left + fromRect.width / 2);
+      if (Math.abs(delta) >= 0.5) {
+        motion.lastDirectionRef.current = delta > 0 ? 1 : -1;
+      }
+    }
+
+    animRef.current = animatePillFlip(el, fromRect, toRect, {
+      axis: motion.orientation,
+      compressCrossAxis: v !== "underline",
+      inputSource: motion.inputSource,
+      prevAnimation: animRef.current,
+    });
+  }, [
+    v,
+    motion.transitionId,
+    motion.direction,
+    motion.orientation,
+    motion.inputSource,
+    motion.lastDirectionRef,
+  ]);
+
+  // 静态豁免：窗口缩放或断点变化仅静默同步基准矩形，不播放任何转场动画。
+  useEffect(() => {
+    if (v === "card" || typeof ResizeObserver === "undefined") return;
+    const list = listRef.current;
+    if (!list) return;
+    const ro = new ResizeObserver(() => {
+      const el = indicatorRef.current;
+      if (!el) return;
+      const rect = readOffsetRect(el);
+      if (rect) prevRectRef.current = rect;
+    });
+    ro.observe(list);
+    return () => {
+      ro.disconnect();
+      animRef.current?.cancel();
+      animRef.current = null;
+    };
+  }, [v]);
+
   const indicatorClassName =
     v === "card"
       ? ""
@@ -377,11 +572,16 @@ export function TabsList({
   return (
     <BaseTabs.List
       {...props}
+      ref={listRef}
       className={cn(tabsListVariants({ variant: v, size: s, shape: sh }), className)}
     >
       {/* card 档没有滑块：选中卡自己铺底。 */}
       {v !== "card" && (
-        <BaseTabs.Indicator className={indicatorClassName} style={indicatorByVariant[v].style} />
+        <BaseTabs.Indicator
+          ref={indicatorRef}
+          className={indicatorClassName}
+          style={indicatorByVariant[v].style}
+        />
       )}
       <TabsVariantContext.Provider value={v}>
         <TabsSizeContext.Provider value={s}>
@@ -479,11 +679,57 @@ export function TabsTab({ className, children, value, ...props }: TabsTabProps) 
 }
 
 export function TabsPanel({ className, ...props }: TabsPanelProps) {
+  const motion = useContext(TabsMotionContext);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const animRef = useRef<Animation | null>(null);
+  const lastPlayedSeqRef = useRef<number>(0);
+
+  useIsoLayoutEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    // Base UI 切换时会先给旧面板打上 inert / data-ending-style，等下一帧 useOpenChangeComplete
+    // 检查完 getAnimations() 再卸载或设 hidden。若只判 el.hidden，会对关闭中的旧面板也启动
+    // 入场动画，或残留上一次未播完的入场动画，让 Base UI 等完整个动画时长才卸载，导致新旧两个面板同时出现。
+    const isInactive =
+      el.hidden ||
+      el.hasAttribute("inert") ||
+      (el as HTMLElement & { inert?: boolean }).inert === true;
+    if (isInactive) {
+      animRef.current?.cancel();
+      animRef.current = null;
+      return;
+    }
+    if (motion.transitionId === 0 || motion.transitionId === lastPlayedSeqRef.current) return;
+    lastPlayedSeqRef.current = motion.transitionId;
+    const dir = motion.direction || motion.lastDirectionRef.current;
+    if (dir === 0) return;
+    animRef.current = animatePanelEnter(el, dir, {
+      orientation: motion.orientation,
+      inputSource: motion.inputSource,
+      prevAnimation: animRef.current,
+    });
+  }, [
+    motion.transitionId,
+    motion.direction,
+    motion.orientation,
+    motion.inputSource,
+    motion.lastDirectionRef,
+  ]);
+
+  useEffect(
+    () => () => {
+      animRef.current?.cancel();
+      animRef.current = null;
+    },
+    [],
+  );
+
   return (
     <BaseTabs.Panel
       {...props}
+      ref={panelRef}
       className={cn(
-        "mt-3 rounded-[var(--radius)] text-sm text-foreground",
+        "mt-3 rounded-[var(--radius)] text-sm text-foreground [&[inert]]:hidden!",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         className,
       )}

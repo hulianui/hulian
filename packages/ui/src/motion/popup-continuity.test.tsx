@@ -1,0 +1,130 @@
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { cleanup, render, act } from "@testing-library/react";
+import { POPUP_ITEM_STAGGER_MS, usePopupContinuity } from "./popup-continuity";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+function TestPopup({ count = 3 }: { count?: number }) {
+  const { popupRef, highlightElRef, highlightRect, hasSlidingHighlight } = usePopupContinuity({
+    itemSelector: '[role="menuitem"]',
+    slidingHighlight: true,
+  });
+  return (
+    <div ref={popupRef} data-testid="popup">
+      {hasSlidingHighlight && highlightRect && (
+        <span
+          ref={highlightElRef}
+          data-slot="test-highlight"
+          style={{
+            left: highlightRect.left,
+            top: highlightRect.top,
+            width: highlightRect.width,
+            height: highlightRect.height,
+          }}
+        />
+      )}
+      {Array.from({ length: count }).map((_, i) => (
+        <div key={i} role="menuitem" data-idx={i}>
+          项 {i}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+describe("usePopupContinuity（模式 f）", () => {
+  it("展开时驱动面板缩放 + 条目按 25ms 交错淡入", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    try {
+      render(<TestPopup count={3} />);
+      // 1 次面板展开 + 3 次条目交错
+      expect(animateSpy).toHaveBeenCalledTimes(4);
+      const itemCalls = animateSpy.mock.calls.slice(1) as unknown as Array<
+        [Keyframe[], KeyframeAnimationOptions]
+      >;
+      const delays = itemCalls.map(([, opts]) => Number(opts.delay));
+      expect(delays[1] - delays[0]).toBe(POPUP_ITEM_STAGGER_MS);
+      expect(delays[2] - delays[1]).toBe(POPUP_ITEM_STAGGER_MS);
+    } finally {
+      Element.prototype.animate = origAnimate;
+    }
+  });
+
+  it("超长列表（>24 项）跳过逐项交错，避免尾项延迟过大", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    try {
+      render(<TestPopup count={30} />);
+      // 仅面板自身展开 1 次
+      expect(animateSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      Element.prototype.animate = origAnimate;
+    }
+  });
+
+  it("data-highlighted 切换时驱动滑动高亮块", async () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const origRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      const idx = this.getAttribute("data-idx");
+      if (idx != null) {
+        const i = Number(idx);
+        return { left: 4, top: 4 + i * 32, width: 160, height: 32, right: 164, bottom: 36 + i * 32, x: 4, y: 4 + i * 32, toJSON() {} };
+      }
+      return { left: 0, top: 0, width: 168, height: 120, right: 168, bottom: 120, x: 0, y: 0, toJSON() {} };
+    };
+    try {
+      const { container } = render(<TestPopup count={3} />);
+      const items = container.querySelectorAll('[role="menuitem"]');
+      await act(async () => {
+        items[0].setAttribute("data-highlighted", "");
+        await Promise.resolve();
+      });
+      expect(container.querySelector('[data-slot="test-highlight"]')).toBeTruthy();
+
+      const beforeMove = animateSpy.mock.calls.length;
+      await act(async () => {
+        items[0].removeAttribute("data-highlighted");
+        items[2].setAttribute("data-highlighted", "");
+        await Promise.resolve();
+      });
+      expect(animateSpy.mock.calls.length).toBe(beforeMove + 1);
+    } finally {
+      Element.prototype.animate = origAnimate;
+      Element.prototype.getBoundingClientRect = origRect;
+    }
+  });
+
+  it("prefers-reduced-motion: reduce 时跳过缩放与交错动画", () => {
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    try {
+      render(<TestPopup count={3} />);
+      expect(animateSpy).not.toHaveBeenCalled();
+    } finally {
+      Element.prototype.animate = origAnimate;
+    }
+  });
+});

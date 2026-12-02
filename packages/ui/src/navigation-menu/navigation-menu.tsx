@@ -13,16 +13,18 @@ import type {
   NavigationMenuTriggerProps,
 } from "./navigation-menu.types";
 
-// Popup 尺寸形变：宽高跟随 Base UI 实测的 --popup-width/height 平滑过渡，配 --transform-origin。
+// Popup 尺寸形变：宽高与变换均乘 --hl-motion-transform-factor（reduced-motion 下瞬切仅留 150ms 淡入），
+// 曲线采用 drawer（cubic-bezier(0.32, 0.72, 0, 1)），配 --transform-origin。
+const reducibleSizeDuration = "calc(240ms * var(--hl-motion-transform-factor, 1))";
 const popupMorph: CSSProperties = {
   width: "var(--popup-width)",
   height: "var(--popup-height)",
   transformOrigin: "var(--transform-origin)",
   transition: transitionCss(
-    { property: "width", duration: "base" },
-    { property: "height", duration: "base" },
-    { property: "opacity", duration: "base" },
-    { property: "transform", duration: "base" },
+    { property: "width", duration: reducibleSizeDuration, ease: "drawer" },
+    { property: "height", duration: reducibleSizeDuration, ease: "drawer" },
+    { property: "opacity", duration: "fast" },
+    { property: "transform", duration: "base", ease: "drawer" },
   ),
 };
 

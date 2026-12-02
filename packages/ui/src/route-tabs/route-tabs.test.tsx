@@ -139,4 +139,46 @@ describe("RouteTabs", () => {
       expect(tabOf("订单").getAttribute("draggable")).toBeNull();
     });
   });
+
+  describe("共享选中胶囊（模式 g）", () => {
+    it("切页签时对共享胶囊触发 WAAPI FLIP 伸展滑移，空列表不报错", () => {
+      const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+      const origAnimate = Element.prototype.animate;
+      Element.prototype.animate = animateSpy;
+      const origLeft = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft");
+      const origTop = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetTop");
+      const origWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetWidth");
+      const origHeight = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetHeight");
+
+      Object.defineProperty(HTMLElement.prototype, "offsetLeft", {
+        configurable: true,
+        get() {
+          const tabs = Array.from(this.parentElement?.querySelectorAll('[role="tab"]') ?? []);
+          const idx = tabs.indexOf(this);
+          return idx >= 0 ? idx * 88 : 0;
+        },
+      });
+      Object.defineProperty(HTMLElement.prototype, "offsetTop", { configurable: true, get: () => 6 });
+      Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, get: () => 84 });
+      Object.defineProperty(HTMLElement.prototype, "offsetHeight", { configurable: true, get: () => 28 });
+
+      try {
+        const { container, rerender } = render(<RouteTabs items={TABS} activeKey="a" />);
+        expect(container.querySelector('[data-slot="route-tabs-indicator"]')).toBeTruthy();
+        expect(animateSpy).not.toHaveBeenCalled();
+
+        rerender(<RouteTabs items={TABS} activeKey="c" />);
+        expect(animateSpy).toHaveBeenCalledTimes(1);
+
+        rerender(<RouteTabs items={[]} activeKey={undefined} />);
+        expect(container.querySelector('[data-slot="route-tabs-indicator"]')).toBeNull();
+      } finally {
+        Element.prototype.animate = origAnimate;
+        if (origLeft) Object.defineProperty(HTMLElement.prototype, "offsetLeft", origLeft);
+        if (origTop) Object.defineProperty(HTMLElement.prototype, "offsetTop", origTop);
+        if (origWidth) Object.defineProperty(HTMLElement.prototype, "offsetWidth", origWidth);
+        if (origHeight) Object.defineProperty(HTMLElement.prototype, "offsetHeight", origHeight);
+      }
+    });
+  });
 });

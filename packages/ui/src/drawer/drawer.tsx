@@ -1,12 +1,12 @@
 "use client";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { cva } from "class-variance-authority";
-import type { ComponentProps } from "react";
+import { createContext, useCallback, useContext, useRef, type ComponentProps } from "react";
 import { X } from "../_icons";
 import { useLocaleValue } from "../config/locale-context";
 import { cn } from "../lib/cn";
 import { warnOnce } from "../lib/warn-once";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, useSheetDragDismiss } from "../motion";
 import type { DrawerContentProps, DrawerSide, DrawerSize } from "./drawer.types";
 
 // 同 dialog.tsx：overlay 自管 mount/unmount，用 motion token CSS 镜像驱动原生过渡，零 motion 运行时。
@@ -76,8 +76,19 @@ export const drawerVariants = cva(
   },
 );
 
-export function Drawer(props: ComponentProps<typeof BaseDialog.Root>) {
-  return <BaseDialog.Root {...props} />;
+const DrawerDismissContext = createContext<(() => void) | null>(null);
+
+export function Drawer({ actionsRef: userActionsRef, ...props }: ComponentProps<typeof BaseDialog.Root>) {
+  const internalActionsRef = useRef<BaseDialog.Root.Actions | null>(null);
+  const actionsRef = userActionsRef ?? internalActionsRef;
+  const dismiss = useCallback(() => {
+    actionsRef.current?.close();
+  }, [actionsRef]);
+  return (
+    <DrawerDismissContext.Provider value={dismiss}>
+      <BaseDialog.Root actionsRef={actionsRef} {...props} />
+    </DrawerDismissContext.Provider>
+  );
 }
 
 export const DrawerTrigger = BaseDialog.Trigger;
@@ -120,6 +131,17 @@ export function DrawerContent({
       "[hulian] DrawerContent 既没有 title 也没有 aria-label / aria-labelledby，读屏用户拿到的是一个没有名字的对话框。可见 header 由你自己画时（铺满型抽屉），传 aria-label 即可。",
     );
   }
+  const dismiss = useContext(DrawerDismissContext);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const backdropRef = useRef<HTMLDivElement>(null);
+  const dragHandlers = useSheetDragDismiss({
+    side,
+    popupRef,
+    backdropRef,
+    onDismiss: () => dismiss?.(),
+    enabled: dismiss != null,
+  });
+
   // 提供 container（如手机框 ref）→ 抽屉就地 portal 进该元素并改用 absolute 定位，
   // 贴该容器的边而非视口（容器须 position:relative + overflow-hidden）。否则默认 fixed 贴视口。
   const contained = container != null;
@@ -131,6 +153,7 @@ export function DrawerContent({
           Backdrop 那层 inset-0 即使透明也照样吃掉整屏点击。 */}
       {backdrop && (
         <BaseDialog.Backdrop
+          ref={backdropRef}
           className={cn(
             place,
             "inset-0 z-[calc(var(--hl-z-overlay,50)-10)] bg-black/40 backdrop-blur-sm data-[starting-style]:opacity-0 data-[ending-style]:opacity-0",
@@ -140,8 +163,10 @@ export function DrawerContent({
         />
       )}
       <BaseDialog.Popup
+        ref={popupRef}
         className={cn("relative", place, drawerVariants({ side, size }), className)}
         style={{ ...overlayTransitions.slide, ...style }}
+        {...dragHandlers}
         // 消费方给的 aria-* 最后落，压过 Base UI 由 Dialog.Title 派生的那份（#272）。
         // **必须条件展开，不能写 aria-labelledby={ariaLabelledBy}**：Base UI 的 mergeProps 用
         // `for...in` 遍历外部 props，键存在即覆盖，不看值是不是 undefined

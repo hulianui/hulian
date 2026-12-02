@@ -30,17 +30,21 @@ export default function BlocksGalleryPage() {
         <Card
           key={b.slug}
           variant="outline"
+          data-vt-card={`block-${b.slug}`}
           className="group relative mb-6 block break-inside-avoid overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md focus-within:ring-2 focus-within:ring-ring"
         >
           {/* 缩略图:内嵌一层带阴影的小框,像「截图」 */}
           <div className="border-b border-border bg-surface/40 p-3">
-            <div className="overflow-hidden rounded-[var(--radius-sm,0.5rem)] border border-border bg-bg shadow-sm">
+            <div
+              data-vt-preview=""
+              className="overflow-hidden rounded-[var(--radius-sm,0.5rem)] border border-border bg-bg shadow-sm"
+            >
               <PreviewThumbnail>{blockPreviews[b.slug]()}</PreviewThumbnail>
             </div>
           </div>
           <div className="flex flex-col gap-2 p-4">
             <div className="flex items-center justify-between gap-2">
-              <Heading level={2} size="base" weight="semibold">
+              <Heading level={2} size="base" weight="semibold" data-vt-title="">
                 {display.name}
               </Heading>
               <Tag variant="soft" tone="neutral" size="sm" className="shrink-0">

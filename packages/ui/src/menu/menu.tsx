@@ -4,7 +4,7 @@ import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
 import { Check, ChevronRight } from "../_icons";
-import { overlayTransitions } from "../motion";
+import { overlayTransitions, usePopupContinuity } from "../motion";
 import type {
   MenuContentProps,
   MenuItemProps,
@@ -21,6 +21,8 @@ import type {
 // 高度上限跟 Select / Combobox / TreeSelect 同一套：放得下时 min() 取 24rem 一档不产生
 // 任何视觉差异；放不下时改为滚动，而不是让菜单项长到视口外——浮层是 fixed 的，溢出的
 // 那截既点不到也滚不出来（#198）。
+const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
+
 const popupClass =
   "max-h-[min(24rem,var(--available-height))] min-w-[8rem] overflow-y-auto rounded-[var(--radius)] border border-hairline bg-surface p-1 text-foreground shadow-xl outline-none origin-[var(--transform-origin)] data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0";
 
@@ -38,10 +40,33 @@ export function MenuContent({
   sideOffset = 6,
   className,
 }: MenuContentProps) {
+  const { popupRef, highlightElRef, highlightRect, hasSlidingHighlight } = usePopupContinuity({
+    itemSelector: MENU_ITEM_SELECTOR,
+    slidingHighlight: true,
+  });
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner side={side} align={align} sideOffset={sideOffset} className="z-[var(--hl-z-overlay,50)]">
-        <BaseMenu.Popup className={cn(popupClass, className)} style={overlayTransitions.popup}>
+        <BaseMenu.Popup
+          ref={popupRef}
+          data-sliding-highlight={hasSlidingHighlight ? "" : undefined}
+          className={cn(popupClass, className)}
+          style={{ ...overlayTransitions.popup, position: "relative" }}
+        >
+          {hasSlidingHighlight && highlightRect && (
+            <span
+              ref={highlightElRef}
+              aria-hidden
+              data-slot="menu-highlight"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-[min(var(--radius),0.375rem)] bg-surface-hover"
+              style={{
+                left: highlightRect.left,
+                top: highlightRect.top,
+                width: highlightRect.width,
+                height: highlightRect.height,
+              }}
+            />
+          )}
           {children}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>
@@ -53,13 +78,14 @@ export function MenuContent({
 // （非 button → 禁 hover/focus/:disabled 伪类）。圆角封顶避小盒过圆。
 export const menuItemVariants = cva(
   [
-    "flex cursor-default select-none items-center gap-2 rounded-[min(var(--radius),0.375rem)] px-2 py-1.5 text-sm outline-none transition-colors",
+    "relative z-10 flex cursor-default select-none items-center gap-2 rounded-[min(var(--radius),0.375rem)] px-2 py-1.5 text-sm outline-none transition-colors",
     "data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--hl-opacity-disabled,0.5)]",
   ],
   {
     variants: {
       variant: {
-        default: "text-foreground data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground",
+        default:
+          "text-foreground data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground [[data-sliding-highlight]_&]:data-[highlighted]:bg-transparent",
         danger: "text-danger data-[highlighted]:bg-danger/10 data-[highlighted]:text-danger",
       },
     },
@@ -163,10 +189,33 @@ export function MenuSubTrigger({ variant, className, children, ...props }: MenuS
 
 // 子菜单面板：锚到父项右侧（side=right / align=start），复用主面板皮肤。
 export function MenuSubContent({ children, className }: MenuSubContentProps) {
+  const { popupRef, highlightElRef, highlightRect, hasSlidingHighlight } = usePopupContinuity({
+    itemSelector: MENU_ITEM_SELECTOR,
+    slidingHighlight: true,
+  });
   return (
     <BaseMenu.Portal>
       <BaseMenu.Positioner className="z-[var(--hl-z-overlay,50)]" side="right" align="start" sideOffset={4}>
-        <BaseMenu.Popup className={cn(popupClass, className)} style={overlayTransitions.popup}>
+        <BaseMenu.Popup
+          ref={popupRef}
+          data-sliding-highlight={hasSlidingHighlight ? "" : undefined}
+          className={cn(popupClass, className)}
+          style={{ ...overlayTransitions.popup, position: "relative" }}
+        >
+          {hasSlidingHighlight && highlightRect && (
+            <span
+              ref={highlightElRef}
+              aria-hidden
+              data-slot="menu-highlight"
+              className="pointer-events-none absolute left-0 top-0 z-0 rounded-[min(var(--radius),0.375rem)] bg-surface-hover"
+              style={{
+                left: highlightRect.left,
+                top: highlightRect.top,
+                width: highlightRect.width,
+                height: highlightRect.height,
+              }}
+            />
+          )}
           {children}
         </BaseMenu.Popup>
       </BaseMenu.Positioner>

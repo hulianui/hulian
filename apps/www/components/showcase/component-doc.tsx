@@ -11,6 +11,7 @@ import { StatesGallery } from "./states-gallery";
 import { Playground } from "./playground";
 import { CopyMarkdownButton } from "../copy-markdown-button";
 import { ComponentDocNav, localizeComponentMarkdownLinks } from "./component-doc-nav";
+import { vtName } from "../../lib/view-transition";
 
 // md 章节的锚点统一带前缀。判据：本页的 id 命名空间不止 sec-* 这批分节 —— 「用法」区渲染的是
 // 组件自己的示例，示例里可以出现任何 id（Anchor 的示例就实打实渲染出一批 sec-* 分节，其中
@@ -76,7 +77,12 @@ export function ComponentDoc({
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h1 className="text-[1.7rem] font-semibold tracking-tight">{meta.name}</h1>
+                <h1
+                  style={{ viewTransitionName: vtName("title", `component-${slug}`) }}
+                  className="text-[1.7rem] font-semibold tracking-tight"
+                >
+                  {meta.name}
+                </h1>
                 <span className="rounded-md bg-subtle px-2 py-0.5 font-mono text-xs text-muted-foreground">
                   {slug}
                 </span>
@@ -97,7 +103,11 @@ export function ComponentDoc({
             <ExamplesSection examples={examples} />
           </section>
         ) : (
-          <section id="sec-preview" className="scroll-mt-6">
+          <section
+            id="sec-preview"
+            style={{ viewTransitionName: vtName("preview", `component-${slug}`) }}
+            className="scroll-mt-6"
+          >
             <ComponentPreview code={spec.toCode(defaultProps(spec))}>
               {spec.states[0]?.render()}
             </ComponentPreview>

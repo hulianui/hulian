@@ -202,8 +202,13 @@ export function NestedDiagram({ root, ...frameProps }: NestedDiagramProps): Reac
   const totalW = 760;
   const calcDepth = (n: NestedScopeItem): number =>
     !n.children || n.children.length === 0 ? 1 : 1 + Math.max(...n.children.map(calcDepth));
+  const calcWeight = (n: NestedScopeItem): number => {
+    if (!n.children || n.children.length === 0) return 1;
+    return Math.max(1.5, n.children.reduce((sum, c) => sum + calcWeight(c), 0));
+  };
+
   const depth = calcDepth(root);
-  const totalH = ceil4(Math.max(260, depth * 116));
+  const totalH = ceil4(Math.max(260, depth * 108));
 
   const renderNested = (
     node: NestedScopeItem,
@@ -212,13 +217,24 @@ export function NestedDiagram({ root, ...frameProps }: NestedDiagramProps): Reac
     tokens: Parameters<Parameters<typeof DiagramFrame>[0]["children"]>[0]["tokens"],
   ): React.JSX.Element => {
     const kids = node.children ?? [];
-    const padX = 20;
-    const padTop = 38;
-    const padBottom = 18;
-    const innerW = rect.width - padX * 2;
-    const innerH = rect.height - padTop - padBottom;
-    const gap = 16;
-    const childW = kids.length > 0 ? Math.floor((innerW - gap * (kids.length - 1)) / kids.length) : 0;
+    const padX = 16;
+    const padTop = 36;
+    const padBottom = 16;
+    const innerW = Math.max(40, rect.width - padX * 2);
+    const innerH = Math.max(56, rect.height - padTop - padBottom);
+    const gap = 14;
+    const usableW = Math.max(40, innerW - gap * Math.max(0, kids.length - 1));
+    const weights = kids.map((c) => calcWeight(c));
+    const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+    let cursorX = rect.x + padX;
+    const childRects = kids.map((_, idx) => {
+      const w = Math.floor((usableW * weights[idx]!) / totalWeight);
+      const r: Rect = { x: cursorX, y: rect.y + padTop, width: w, height: innerH };
+      cursorX += w + gap;
+      return r;
+    });
+    const showSubInline =
+      Boolean(node.sublabel) && rect.width > (node.label.length + (node.sublabel?.length ?? 0)) * 6.5 + 36;
 
     return (
       <g key={node.id}>
@@ -233,18 +249,18 @@ export function NestedDiagram({ root, ...frameProps }: NestedDiagramProps): Reac
           strokeWidth={node.accent ? 1.5 : 1}
         />
         <text
-          x={snap4(rect.x + 14)}
+          x={snap4(rect.x + 12)}
           y={snap4(rect.y + 22)}
           fill={node.accent ? tokens.accent : tokens.ink}
-          fontSize={12}
+          fontSize={rect.width < 150 ? 10.5 : 12}
           fontWeight={600}
           fontFamily={tokens.fontSans}
         >
           {node.label}
         </text>
-        {node.sublabel ? (
+        {node.sublabel && showSubInline ? (
           <text
-            x={snap4(rect.x + rect.width - 14)}
+            x={snap4(rect.x + rect.width - 12)}
             y={snap4(rect.y + 22)}
             fill={tokens.muted}
             fontSize={9}
@@ -253,19 +269,19 @@ export function NestedDiagram({ root, ...frameProps }: NestedDiagramProps): Reac
           >
             {node.sublabel}
           </text>
+        ) : node.sublabel && kids.length === 0 ? (
+          <text
+            x={snap4(rect.x + 12)}
+            y={snap4(rect.y + 38)}
+            fill={tokens.muted}
+            fontSize={9}
+            fontFamily={tokens.fontMono}
+          >
+            {node.sublabel}
+          </text>
         ) : null}
         {kids.map((child, idx) =>
-          renderNested(
-            child,
-            {
-              x: rect.x + padX + idx * (childW + gap),
-              y: rect.y + padTop,
-              width: childW,
-              height: Math.max(56, innerH),
-            },
-            level + 1,
-            tokens,
-          ),
+          renderNested(child, childRects[idx]!, level + 1, tokens),
         )}
       </g>
     );
@@ -343,6 +359,17 @@ export function LayerStackDiagram({
                   fontFamily={tokens.fontSans}
                 >
                   {layer.label}
+                </text>
+                <text
+                  x={22}
+                  y={y + layerH / 2 + 3}
+                  fill={layer.focal ? tokens.accent : tokens.soft}
+                  fontSize={8}
+                  fontWeight={600}
+                  fontFamily={tokens.fontMono}
+                  textAnchor="end"
+                >
+                  L{layers.length - idx}
                 </text>
                 {layer.sublabel ? (
                   <text
@@ -469,10 +496,10 @@ function EntityModelCanvas({
   defaultEyebrow,
   ...frameProps
 }: ErDiagramProps & { defaultEyebrow: string }): React.JSX.Element {
-  const cols = Math.min(3, Math.max(1, entities.length));
-  const cardW = 224;
-  const gapX = 76;
-  const gapY = 56;
+  const cols = entities.length === 4 ? 2 : Math.min(3, Math.max(1, entities.length));
+  const cardW = 228;
+  const gapX = 104;
+  const gapY = 72;
   const headerH = 34;
   const rowH = 22;
 
@@ -854,17 +881,33 @@ export function GitGraphDiagram({
                     </text>
                   </g>
                 ) : null}
-                <text
-                  x={pos.x}
-                  y={pos.y + 22}
-                  fill={tokens.ink}
-                  fontSize={10}
-                  fontWeight={500}
-                  fontFamily={tokens.fontSans}
-                  textAnchor="middle"
-                >
-                  {c.message}
-                </text>
+                {(() => {
+                  const msgW = ceil4(Math.max(40, c.message.length * 6.4 + 12));
+                  return (
+                    <g>
+                      <rect
+                        x={pos.x - msgW / 2}
+                        y={pos.y + 11}
+                        width={msgW}
+                        height={14}
+                        rx={3}
+                        fill={tokens.paper}
+                        fillOpacity={0.92}
+                      />
+                      <text
+                        x={pos.x}
+                        y={pos.y + 21}
+                        fill={tokens.ink}
+                        fontSize={10}
+                        fontWeight={500}
+                        fontFamily={tokens.fontSans}
+                        textAnchor="middle"
+                      >
+                        {c.message}
+                      </text>
+                    </g>
+                  );
+                })()}
               </g>
             );
           })}

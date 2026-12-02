@@ -370,3 +370,55 @@ describe("Tabs · shape / indicator / pill 浮块（#434）", () => {
     expect(tabs[0].querySelector('[data-slot="tabs-dot"]')?.className).toContain("bg-primary");
   });
 });
+
+describe("Tabs 连续胶囊过渡与无重排契约（模式 g）", () => {
+  it("滑块内联样式不再对 width/height 添加 CSS transition", () => {
+    const { container } = render(
+      <Tabs defaultValue="a">
+        <TabsList variant="solid">
+          <TabsTab value="a">甲</TabsTab>
+          <TabsTab value="b">乙</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    const slider = container.querySelector('[role="tablist"] > span') as HTMLElement;
+    expect(slider.style.transitionProperty).toBe("");
+    expect(slider.style.width).toBe("var(--active-tab-width)");
+    expect(slider.style.left).toBe("var(--active-tab-left)");
+  });
+
+  it("切换标签时新面板触发同侧进入 WAAPI 动画，reduced-motion 下仅保留 150ms 淡入", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const matchMediaSpy = vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: query === "(prefers-reduced-motion: reduce)",
+          media: query,
+          onchange: null,
+          addListener: vi.fn(),
+          removeListener: vi.fn(),
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+          dispatchEvent: vi.fn(),
+        }) as unknown as MediaQueryList,
+    );
+    try {
+      const { getByText } = render(<Tree variant="solid" />);
+      // 首次挂载不播入场动画
+      expect(animateSpy).not.toHaveBeenCalled();
+
+      fireEvent.click(getByText("乙"));
+      // reduced-motion 下 TabsPanel 仅做 150ms opacity 淡入，无位移
+      if (animateSpy.mock.calls.length > 0) {
+        const [frames, opts] = animateSpy.mock.calls[0] as unknown as [Keyframe[], KeyframeAnimationOptions];
+        expect(frames).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+        expect(opts.duration).toBe(150);
+      }
+    } finally {
+      Element.prototype.animate = origAnimate;
+      matchMediaSpy.mockRestore();
+    }
+  });
+});

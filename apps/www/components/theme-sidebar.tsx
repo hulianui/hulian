@@ -23,15 +23,11 @@ export function ThemeSidebar() {
       label: "Theme",
       children: THEME_NAV.map((i) => {
         const meta = themeMeta(i);
-        return ({
-        key: keyOf(i.slug),
-        label: (
-          <span className="flex w-full items-center justify-between gap-2">
-            <span className="truncate">{meta.label}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{i.en}</span>
-          </span>
-        ),
-      });}),
+        return {
+          key: keyOf(i.slug),
+          label: <span className="truncate">{meta.label}</span>,
+        };
+      }),
     },
   ];
 

@@ -195,3 +195,29 @@ body {
 body:has([data-novel-chrome]) .novel-fab-lift {
   bottom: 10rem;
 }
+
+/* ── 跨文档 / 卡片→详情共享元素 View Transitions（模式 a + b）────────────────────
+   不支持的环境（含老版 WebView）自动忽略，退化为直接更新；
+   用 html[data-vt-nav] 作用域与 AnimatedThemeToggler 的圆形切换隔离，互不干扰。 */
+@view-transition {
+  navigation: auto;
+}
+
+html[data-vt-nav]::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (pointer: coarse) {
+  html[data-vt-nav]::view-transition-group(*) {
+    animation-duration: 460ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vt-nav]::view-transition-group(*),
+  html[data-vt-nav]::view-transition-old(*),
+  html[data-vt-nav]::view-transition-new(*) {
+    animation-duration: 150ms !important;
+  }
+}

@@ -2,12 +2,15 @@ import React from "react";
 import {
   ceil4,
   chooseSides,
+  computeConnectorLabelPlacement,
   computeFanOffsets,
   getPortPoint,
   layoutLayeredNodes,
+  polylineHitsAnyObstacle,
   routeOrthogonalPoints,
   snap4,
   type BoxSide,
+  type LabelBoxPlacement,
   type Rect,
 } from "../core/geometry";
 import type { DiagramIconName } from "../core/icons";
@@ -16,6 +19,7 @@ import {
   DiagramFrame,
   DiagramNodeBox,
   DiagramZoneBox,
+  measureConnectorLabel,
 } from "../core/primitives";
 import { containsWideScript, estimateTextWidth } from "../core/tokens";
 import type { ConnectorTone, DiagramCommonProps, NodeTreatment } from "../types";
@@ -45,6 +49,8 @@ export interface GraphEdgeItem {
   from: string;
   to: string;
   label?: string;
+  /** 可选标签放置侧（横线段上方或下方），不传时按流向自动分配。 */
+  labelSide?: "above" | "below";
   tone?: ConnectorTone;
   dashed?: boolean;
   blocked?: boolean;
@@ -153,7 +159,7 @@ export function computeGraphZoneLayout(
     },
   );
 
-  // 为每个 zone 计算包围盒
+  // 为每个 zone 计算包围盒；横向多栏分区时自动对齐顶底边，呈现规整阶段列
   const zoneRects: Array<{ zone: GraphZoneItem; rect: Rect }> = [];
   for (const z of zones) {
     const members = nodes
@@ -174,6 +180,24 @@ export function computeGraphZoneLayout(
         height: ceil4(maxY - Math.max(12, minY)),
       },
     });
+  }
+  if (direction === "LR" && zoneRects.length >= 2) {
+    // 仅当各 zone 横向互不重叠（阶段列模式）时统一顶底高度
+    const sortedZ = [...zoneRects].sort((a, b) => a.rect.x - b.rect.x);
+    const disjointX = sortedZ.every(
+      (zr, i) => i === 0 || zr.rect.x >= sortedZ[i - 1]!.rect.x + sortedZ[i - 1]!.rect.width - 4,
+    );
+    if (disjointX) {
+      const topY = Math.min(...zoneRects.map((zr) => zr.rect.y));
+      const botY = Math.max(...zoneRects.map((zr) => zr.rect.y + zr.rect.height));
+      for (const zr of zoneRects) {
+        zr.rect = {
+          ...zr.rect,
+          y: topY,
+          height: ceil4(botY - topY),
+        };
+      }
+    }
   }
 
   // 统计每条边两端的出入边，按节点边分组扇出附着点
@@ -269,6 +293,63 @@ export function computeGraphZoneLayout(
       .filter(([id]) => id !== meta.edge.from && id !== meta.edge.to)
       .map(([, rect]) => rect);
 
+    // 消除因 4px 取整或单口对多口扇入造成的微小 S 形歪折：
+    // 对向边且某侧为单端口时，在安全边距内对齐端口坐标，拉出完全笔直的横/竖线
+    if (!pairedBidirectional) {
+      const srcGroupKey = `out:${meta.edge.from}:${meta.srcSide}`;
+      const dstGroupKey = `in:${meta.edge.to}:${meta.dstSide}`;
+      const srcSingle = (portGroups.get(srcGroupKey)?.length ?? 0) <= 1;
+      const dstSingle = (portGroups.get(dstGroupKey)?.length ?? 0) <= 1;
+      const oppositeVert =
+        (meta.srcSide === "bottom" && meta.dstSide === "top") ||
+        (meta.srcSide === "top" && meta.dstSide === "bottom");
+      const oppositeHoriz =
+        (meta.srcSide === "right" && meta.dstSide === "left") ||
+        (meta.srcSide === "left" && meta.dstSide === "right");
+
+      if (oppositeVert && startPt.x !== endPt.x) {
+        const minX = Math.max(meta.srcBox.x + 12, meta.dstBox.x + 12);
+        const maxX = Math.min(meta.srcBox.x + meta.srcBox.width - 12, meta.dstBox.x + meta.dstBox.width - 12);
+        if (minX <= maxX) {
+          let targetX: number | null = null;
+          if (srcSingle && dstSingle) {
+            targetX = snap4(Math.max(minX, Math.min(maxX, (startPt.x + endPt.x) / 2)));
+          } else if (srcSingle && endPt.x >= minX && endPt.x <= maxX) {
+            targetX = endPt.x;
+          } else if (dstSingle && startPt.x >= minX && startPt.x <= maxX) {
+            targetX = startPt.x;
+          }
+          if (
+            targetX !== null &&
+            !polylineHitsAnyObstacle([{ x: targetX, y: startPt.y }, { x: targetX, y: endPt.y }], obstacles)
+          ) {
+            startPt.x = targetX;
+            endPt.x = targetX;
+          }
+        }
+      } else if (oppositeHoriz && startPt.y !== endPt.y) {
+        const minY = Math.max(meta.srcBox.y + 10, meta.dstBox.y + 10);
+        const maxY = Math.min(meta.srcBox.y + meta.srcBox.height - 10, meta.dstBox.y + meta.dstBox.height - 10);
+        if (minY <= maxY) {
+          let targetY: number | null = null;
+          if (srcSingle && dstSingle) {
+            targetY = snap4(Math.max(minY, Math.min(maxY, (startPt.y + endPt.y) / 2)));
+          } else if (srcSingle && endPt.y >= minY && endPt.y <= maxY) {
+            targetY = endPt.y;
+          } else if (dstSingle && startPt.y >= minY && startPt.y <= maxY) {
+            targetY = startPt.y;
+          }
+          if (
+            targetY !== null &&
+            !polylineHitsAnyObstacle([{ x: startPt.x, y: targetY }, { x: endPt.x, y: targetY }], obstacles)
+          ) {
+            startPt.y = targetY;
+            endPt.y = targetY;
+          }
+        }
+      }
+    }
+
     const parallelOffset = ((idx % 3) - 1) * 12;
     const points = routeOrthogonalPoints(
       startPt,
@@ -279,9 +360,13 @@ export function computeGraphZoneLayout(
       parallelOffset,
     );
 
-    // 下降的 L 线或反向回程线将标签置于下方，避免与上方连线挤在一起
+    // 优先使用显式 labelSide；否则下降的 L 线或反向回程线置于下方，正向/上行线置于上方
+    const goingDown =
+      meta.dstSide === "top" ||
+      (meta.srcSide === "right" &&
+        meta.dstBox.y + meta.dstBox.height / 2 > meta.srcBox.y + meta.srcBox.height / 2 + 12);
     const labelSide: "above" | "below" =
-      meta.isReverse || meta.dstSide === "top" ? "below" : "above";
+      meta.edge.labelSide ?? (meta.isReverse || goingDown ? "below" : "above");
 
     return { edge: meta.edge, points, labelSide };
   });
@@ -381,6 +466,27 @@ export function GraphZoneKernel({
     >
       {({ tokens, idPrefix, activeStep, highlightNodes, highlightEdges, dimOthers }) => {
         const placedLabels: Rect[] = [];
+        const precomputedLabelPlacements: Array<LabelBoxPlacement | undefined> = layout.edges.map(
+          ({ edge, points, labelSide }, idx) => {
+            if (!edge.label || !edge.label.trim()) return undefined;
+            const { maskW, maskH } = measureConnectorLabel(edge.label);
+            const siblingPaths = layout.edges
+              .filter((_, j) => j !== idx)
+              .map((other) => other.points);
+            const placement = computeConnectorLabelPlacement(
+              points,
+              maskW,
+              maskH,
+              allNodeRects,
+              8,
+              labelSide,
+              placedLabels,
+              siblingPaths,
+            );
+            placedLabels.push(placement.rect);
+            return placement;
+          },
+        );
         const nodeFocusSet = highlightNodes && highlightNodes.length > 0 ? new Set(highlightNodes) : null;
         const edgeFocusSet = highlightEdges && highlightEdges.length > 0 ? new Set(highlightEdges) : null;
         const hasFocus = Boolean(nodeFocusSet || edgeFocusSet);
@@ -427,8 +533,8 @@ export function GraphZoneKernel({
                   dashed={edge.dashed}
                   blocked={edge.blocked}
                   obstacles={allNodeRects}
-                  placedLabels={placedLabels}
                   labelSide={labelSide}
+                  labelPlacement={precomputedLabelPlacements[idx]}
                   tokens={tokens}
                   dimmed={dimmed}
                   highlighted={highlighted}
