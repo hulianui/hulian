@@ -1,4 +1,5 @@
-import type { DiagramSpec, DiagramType } from "@hulianui/diagrams";
+import type { DiagramSpec } from "./diagrams/diagram";
+import type { DiagramType } from "./types";
 
 /**
  * 覆盖全部 54 种视觉类型的活示例数据（中英文双语站共享纯英文技术标签，确保英文构建零中文泄漏）。
@@ -256,7 +257,7 @@ export const DIAGRAM_DEMO_SPECS: Record<DiagramType, DiagramSpec> = {
       { id: "tokens", label: "@hulianui/tokens" },
       { id: "guard", label: "@hulianui/guard" },
       { id: "ui", label: "@hulianui/ui", treatment: "focal" },
-      { id: "diagrams", label: "@hulianui/diagrams" },
+      { id: "diagrams", label: "@hulianui/ui/diagram" },
       { id: "www", label: "apps/www" },
     ],
     edges: [
@@ -597,7 +598,7 @@ export const DIAGRAM_DEMO_SPECS: Record<DiagramType, DiagramSpec> = {
       { id: "b", label: "OKLCH Theme", focal: true },
       { id: "c", label: "Geometry Guard" },
     ],
-    intersectionLabel: "@hulianui/diagrams",
+    intersectionLabel: "@hulianui/ui/diagram",
   },
   loop: {
     type: "loop",
@@ -745,7 +746,7 @@ export const DIAGRAM_DEMO_SPECS: Record<DiagramType, DiagramSpec> = {
     type: "steps",
     title: "Three-Step Adoption Flow",
     steps: [
-      { id: "1", title: "Install", detail: "pnpm add @hulianui/diagrams", icon: "terminal" },
+      { id: "1", title: "Install", detail: "pnpm add @hulianui/ui @hulianui/tokens", icon: "terminal" },
       { id: "2", title: "Compose", detail: "Typed props or importDiagram()", icon: "code", focal: true },
       { id: "3", title: "Ship", detail: "Auto dark mode + SVG export", icon: "check" },
     ],

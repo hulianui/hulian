@@ -1907,7 +1907,8 @@
         "types": [
           "MdBlock",
           "MarkdownHeading",
-          "MarkdownProps"
+          "MarkdownProps",
+          "MarkdownCodeBlockContext"
         ],
         "group": "text",
         "tags": [],
@@ -7860,7 +7861,7 @@
           "PieChartProps",
           "RadialChartProps"
         ],
-        "group": "stat",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -8294,7 +8295,7 @@
           "ContributionGraphProps",
           "ContributionGraphLayout"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -8728,6 +8729,76 @@
           "path": "components/hulianui/design-canvas/index.ts",
           "type": "registry:ui",
           "target": "components/hulianui/design-canvas/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "diagram",
+      "type": "registry:ui",
+      "title": "Diagram",
+      "description": "54 种编辑风声明式 SVG 图示引擎",
+      "categories": [
+        "data-display"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/markdown.json"
+      ],
+      "meta": {
+        "import": "import { Diagram, DIAGRAM_CATALOG, SEMANTIC_PATTERN_CATALOG, ArchitectureDiagram, FlowchartDiagram, SequenceDiagram, GanttDiagram, SankeyDiagram, QuadrantDiagram, WardleyMapDiagram, ExplodedAxonometricDiagram, createMarkdownDiagramRenderer, MarkdownDiagramBlock, importDiagram, parseMermaid, parseDrawio, parseExcalidraw, parsePlantUml, exportDiagramToSvgString, exportDiagramToPngBlob, verifyDiagramSvg } from \"@hulianui/ui\"",
+        "exports": [
+          "Diagram",
+          "DIAGRAM_CATALOG",
+          "SEMANTIC_PATTERN_CATALOG",
+          "ArchitectureDiagram",
+          "FlowchartDiagram",
+          "SequenceDiagram",
+          "GanttDiagram",
+          "SankeyDiagram",
+          "QuadrantDiagram",
+          "WardleyMapDiagram",
+          "ExplodedAxonometricDiagram",
+          "createMarkdownDiagramRenderer",
+          "MarkdownDiagramBlock",
+          "importDiagram",
+          "parseMermaid",
+          "parseDrawio",
+          "parseExcalidraw",
+          "parsePlantUml",
+          "exportDiagramToSvgString",
+          "exportDiagramToPngBlob",
+          "verifyDiagramSvg"
+        ],
+        "types": [],
+        "group": "viz",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/diagram/diagram.md",
+        "docLocal": "packages/ui/src/diagram/diagram.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/diagram/diagram.demo-specs.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/diagram/diagram.demo-specs.ts"
+        },
+        {
+          "path": "components/hulianui/diagram/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/diagram/index.ts"
+        },
+        {
+          "path": "components/hulianui/diagram/markdown-bridge.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/diagram/markdown-bridge.tsx"
+        },
+        {
+          "path": "components/hulianui/diagram/types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/diagram/types.ts"
         }
       ]
     },
@@ -9236,7 +9307,7 @@
           "FlowSize",
           "FlowViewport"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -9401,7 +9472,7 @@
           "FunnelStage",
           "FunnelTone"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -9456,7 +9527,7 @@
           "GanttTask",
           "GanttUnit"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -9565,7 +9636,7 @@
           "HeatmapProps",
           "HeatmapCellInfo"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -10045,7 +10116,7 @@
           "LegendItem",
           "LegendMarker"
         ],
-        "group": "stat",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -10879,7 +10950,7 @@
           "ProcessFigureProps",
           "ProcessStep"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -11656,7 +11727,7 @@
           "SankeyNode",
           "SankeyProps"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -11974,7 +12045,7 @@
           "SequenceNote",
           "SequenceParticipant"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -12289,7 +12360,7 @@
           "SparklineProps",
           "SparklineVariant"
         ],
-        "group": "info",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -12896,7 +12967,7 @@
           "TreemapDatum",
           "TreemapItemClickInfo"
         ],
-        "group": "collection",
+        "group": "viz",
         "tags": [],
         "animated": false,
         "webgl": false,
@@ -13165,7 +13236,7 @@
           "WorldMapPoint",
           "WorldMapNode"
         ],
-        "group": "stat",
+        "group": "viz",
         "tags": [
           "animated"
         ],

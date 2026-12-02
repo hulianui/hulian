@@ -159,6 +159,7 @@ function MarkdownImpl({
   headingIds = false,
   inheritTypography = false,
   codeBlock,
+  renderCodeBlock,
   className,
 }: MarkdownProps) {
   const labels = useComponentLocale().markdown ?? { dataTable: "数据表格" };
@@ -189,7 +190,12 @@ function MarkdownImpl({
   for (const b of blocks) {
     if (b.type === "code") {
       flush();
-      out.push(<CodeBlock key={`c${key++}`} {...codeBlock} code={b.code} lang={b.lang} />);
+      const custom = renderCodeBlock?.({ code: b.code, lang: b.lang });
+      if (custom !== undefined && custom !== null) {
+        out.push(<Fragment key={`c${key++}`}>{custom}</Fragment>);
+      } else {
+        out.push(<CodeBlock key={`c${key++}`} {...codeBlock} code={b.code} lang={b.lang} />);
+      }
     } else {
       run.push(b);
     }

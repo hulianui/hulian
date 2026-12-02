@@ -29,6 +29,7 @@ export const componentCategoryMetaEn: Record<string, LocalizedComponentCategoryM
     label: "Data Display",
     groups: {
       collection: { label: "Collections" },
+      viz: { label: "Charts and Diagrams" },
       info: { label: "Information" },
       stat: { label: "Metrics" },
       placeholder: { label: "Placeholders" },
@@ -814,7 +815,13 @@ export const componentMetaEn: Record<string, LocalizedComponentMeta> = {
     shortName: "Paper",
     description:
       "Lets the figures of a paper change step by step with the text, and switch to a print form for submission.",
-    keywords: ["paper", "figure", "data-display", "collection"],
+    keywords: ["paper", "figure", "data-display", "viz"],
+  },
+  diagram: {
+    shortName: "Diagram",
+    description:
+      "Renders 54 editorial declarative SVG diagram types with orthogonal routing, 4 importers (Mermaid/draw.io/Excalidraw/PlantUML), and Paper/Markdown integrations.",
+    keywords: ["diagram", "architecture", "flowchart", "mermaid", "svg", "data-display", "viz"],
   },
   "sequence-diagram": {
     shortName: "SequenceDiagram",

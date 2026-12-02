@@ -379,8 +379,12 @@ export function GraphZoneKernel({
       contentHeight={layout.height}
       motionStepCount={stepCount}
     >
-      {({ tokens, idPrefix, activeStep }) => {
+      {({ tokens, idPrefix, activeStep, highlightNodes, highlightEdges, dimOthers }) => {
         const placedLabels: Rect[] = [];
+        const nodeFocusSet = highlightNodes && highlightNodes.length > 0 ? new Set(highlightNodes) : null;
+        const edgeFocusSet = highlightEdges && highlightEdges.length > 0 ? new Set(highlightEdges) : null;
+        const hasFocus = Boolean(nodeFocusSet || edgeFocusSet);
+
         return (
           <>
             {/* Layer 1: Zones */}
@@ -402,7 +406,17 @@ export function GraphZoneKernel({
             {/* Layer 2: Connectors (drawn before nodes) */}
             {layout.edges.map(({ edge, points, labelSide }, idx) => {
               const edgeStep = edge.step ?? idx;
-              const dimmed = activeStep !== null && edgeStep > activeStep;
+              const edgeKey = `${edge.from}->${edge.to}`;
+              const explicitEdgeHit = Boolean(
+                edgeFocusSet && ((edge.id && edgeFocusSet.has(edge.id)) || edgeFocusSet.has(edgeKey)),
+              );
+              const inferredEdgeHit = Boolean(
+                !edgeFocusSet && nodeFocusSet && nodeFocusSet.has(edge.from) && nodeFocusSet.has(edge.to),
+              );
+              const highlighted = explicitEdgeHit || inferredEdgeHit;
+              const stepDimmed = activeStep !== null && edgeStep > activeStep;
+              const focusDimmed = hasFocus && dimOthers && !highlighted;
+              const dimmed = stepDimmed || focusDimmed;
               return (
                 <DiagramConnectorEdge
                   key={edge.id ?? `${edge.from}-${edge.to}-${idx}`}
@@ -417,6 +431,7 @@ export function GraphZoneKernel({
                   labelSide={labelSide}
                   tokens={tokens}
                   dimmed={dimmed}
+                  highlighted={highlighted}
                 />
               );
             })}
@@ -426,7 +441,10 @@ export function GraphZoneKernel({
               const rect = layout.boxes.get(node.id);
               if (!rect) return null;
               const nodeStep = node.step ?? idx;
-              const dimmed = activeStep !== null && nodeStep > activeStep;
+              const highlighted = Boolean(nodeFocusSet?.has(node.id));
+              const stepDimmed = activeStep !== null && nodeStep > activeStep;
+              const focusDimmed = Boolean(nodeFocusSet) && dimOthers && !highlighted;
+              const dimmed = stepDimmed || focusDimmed;
               return (
                 <DiagramNodeBox
                   key={node.id}
@@ -444,6 +462,7 @@ export function GraphZoneKernel({
                   shape={node.shape}
                   tokens={tokens}
                   dimmed={dimmed}
+                  highlighted={highlighted}
                   onClick={onNodeClick ? () => onNodeClick(node) : undefined}
                 />
               );

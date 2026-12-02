@@ -2,7 +2,7 @@
 slug: sankey
 name: Sankey
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Sankey, assignLayers, computeSankeyLayout]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Sankey
 
-> 用带宽度的流向图展示各阶段之间的分配与去向 · data-display/collection
+> 用带宽度的流向图展示各阶段之间的分配与去向 · data-display/viz
 
 ## 何时用
 

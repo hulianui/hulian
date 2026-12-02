@@ -2,7 +2,7 @@
 slug: sequence-diagram
 name: SequenceDiagram
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [SequenceDiagram, layoutSequence, validateSequence, analyzeSequence]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # SequenceDiagram
 
-> 按时间顺序画出参与者之间的调用、异步消息、返回和注释 · data-display/collection
+> 按时间顺序画出参与者之间的调用、异步消息、返回和注释 · data-display/viz
 
 ## 何时用
 

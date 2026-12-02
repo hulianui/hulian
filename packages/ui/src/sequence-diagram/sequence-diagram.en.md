@@ -2,7 +2,7 @@
 slug: sequence-diagram
 name: SequenceDiagram
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [SequenceDiagram, layoutSequence, validateSequence, analyzeSequence]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # SequenceDiagram
 
-> Draws calls, asynchronous messages, replies, and notes between participants in time order. · data-display/collection
+> Draws calls, asynchronous messages, replies, and notes between participants in time order. · data-display/viz
 
 ## When to use
 

@@ -1,7 +1,7 @@
 {
   "name": "@hulianui/ui",
   "version": "0.88.0",
-  "description": "瑚琏 Hulian —— 基于 OKLCH 主题与 Tailwind v4 的 React 组件库：414 个组件、暗色零闪烁、运行时换肤、源码分发。",
+  "description": "瑚琏 Hulian —— 基于 OKLCH 主题与 Tailwind v4 的 React 组件库：415 个组件、暗色零闪烁、运行时换肤、源码分发。",
   "license": "MIT",
   "author": "hulianui",
   "homepage": "https://hulianui.haloritual.com",
@@ -60,6 +60,30 @@
       "types": "./vite.d.ts",
       "default": "./vite.js"
     },
+    "./diagram/core": {
+      "types": "./dist/diagram/core/index.d.ts",
+      "default": "./src/diagram/core/index.ts"
+    },
+    "./diagram/icons": {
+      "types": "./dist/diagram/core/icons.d.ts",
+      "default": "./src/diagram/core/icons.tsx"
+    },
+    "./diagram/export": {
+      "types": "./dist/diagram/core/export.d.ts",
+      "default": "./src/diagram/core/export.ts"
+    },
+    "./diagram/verify": {
+      "types": "./dist/diagram/verify/verify-geometry.d.ts",
+      "default": "./src/diagram/verify/verify-geometry.ts"
+    },
+    "./diagram/importers": {
+      "types": "./dist/diagram/importers/index.d.ts",
+      "default": "./src/diagram/importers/index.ts"
+    },
+    "./diagram/catalog": {
+      "types": "./dist/diagram/diagrams/catalog.d.ts",
+      "default": "./src/diagram/diagrams/catalog.ts"
+    },
     "./*": {
       "types": "./dist/*/index.d.ts",
       "default": "./src/*/index.ts"
@@ -78,6 +102,7 @@
     "vite.d.ts",
     "!src/**/*.test.ts",
     "!src/**/*.test.tsx",
+    "!src/**/__tests__",
     "!src/**/*.bake.mjs",
     "!src/**/*.bake.py"
   ],

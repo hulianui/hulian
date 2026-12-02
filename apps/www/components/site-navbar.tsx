@@ -55,7 +55,6 @@ export function SiteNavbar() {
   const tiers = [
     { href: "/start", label: content.nav.start, match: "/start" },
     { href: "/components", label: content.nav.components, match: "/components" },
-    { href: "/diagrams", label: content.nav.diagrams, match: "/diagrams" },
     { href: "/blocks", label: content.nav.blocks, match: "/blocks" },
     { href: "/pages", label: content.nav.pages, match: "/pages" },
     { href: "/demos", label: content.nav.demos, match: "/demos" },

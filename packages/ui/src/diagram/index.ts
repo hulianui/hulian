@@ -11,3 +11,4 @@ export * from "./diagrams/flow-time-diagrams";
 export * from "./diagrams/axonometric-diagrams";
 export * from "./diagrams/diagram";
 export * from "./importers";
+export * from "./markdown-bridge";

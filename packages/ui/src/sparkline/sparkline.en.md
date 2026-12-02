@@ -2,7 +2,7 @@
 slug: sparkline
 name: Sparkline
 category: data-display
-group: info
+group: viz
 tags: []
 exports: [Sparkline, normalize, linePath, areaPath, barRects]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Sparkline
 
-> Shows a compact trend line for a small numeric series without full chart chrome. · data-display/info
+> Shows a compact trend line for a small numeric series without full chart chrome. · data-display/viz
 
 ## When to use
 

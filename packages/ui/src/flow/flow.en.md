@@ -2,7 +2,7 @@
 slug: flow
 name: Flow
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Flow, bezierPath, clampZoom, fitViewport, handleOffsetRatio, handlePoint, nodesBounds, screenToCanvas, zoomAtPoint]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Flow
 
-> Edits controlled node-and-edge canvases with node dragging, edge connection, panning, zooming, and fit view. · data-display/collection
+> Edits controlled node-and-edge canvases with node dragging, edge connection, panning, zooming, and fit view. · data-display/viz
 
 ## When to use
 

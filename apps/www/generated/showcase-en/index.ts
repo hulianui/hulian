@@ -102,6 +102,7 @@ export * from "./decrypted-text.showcase";
 export * from "./deploy-status.showcase";
 export * from "./descriptions.showcase";
 export * from "./design-canvas.showcase";
+export * from "./diagram.showcase";
 export * from "./dialog.showcase";
 export * from "./diff-stat.showcase";
 export * from "./dither.showcase";

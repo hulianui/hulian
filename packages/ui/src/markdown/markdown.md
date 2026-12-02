@@ -29,6 +29,7 @@ import { Markdown, parseBlocks, extractHeadings, slugifyHeading } from "@hulianu
 | inheritTypography | `boolean` | `false` | 字号和行距跟父级走，内部不再钉 `text-base` / `leading-7`。阅读器把档位写在外层时打开。文档页保持关闭 |
 | headingIds | `boolean \| string` | `false` | 给渲染出的标题挂锚点 id（slug 规则见「标题锚点与目录」），使长文可做目录与 `#片段` 深链。默认关闭：id 是全局命名空间，默认生成会让存量调用点凭空多出一批可能与页面已有 id 撞车的锚点。传字符串则同时开启并把它当 id 前缀（`headingIds="doc-"` → `doc-props`），用于把这批 id 关进自己的命名空间 |
 | codeBlock | `Pick<CodeBlockProps, "lineNumbers" \| "defaultWrap" \| "maxLines" \| "copyable" \| "highlight">` | - | 透传给每个围栏代码块（内部是 CodeBlock）的展示选项，如 `{ maxLines: 20 }` 让 AI 回复里的长代码默认折叠、`{ defaultWrap: true }` 让日志默认换行。Markdown 是 memo 组件，对象要提到组件外常量或用 `useMemo` 固定，否则父级每次渲染都会整篇重解析 |
+| renderCodeBlock | `(block: MarkdownCodeBlockContext) => ReactNode \| null \| undefined` | - | 自定义围栏代码块渲染钩子；返回 `null` / `undefined` 时自动回落到默认 CodeBlock。配合 [Diagram](../diagram/diagram.md)（`@hulianui/ui/diagram`）的 `createMarkdownDiagramRenderer()` 可直接将 `mermaid` / `plantuml` / `drawio` / `excalidraw` / `diagram` 代码块重绘为编辑风图示 |
 | className | `string` | — | 透传容器类名 |
 
 ## Slots

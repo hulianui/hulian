@@ -1,7 +1,7 @@
-// @hulianui/diagrams 54 种视觉类型 + 9 种语义模式元数据（与 packages/diagrams/src/diagrams/catalog.ts 同源，
+// @hulianui/ui/diagram 54 种视觉类型 + 9 种语义模式元数据（与 packages/ui/src/diagram/diagrams/catalog.ts 同源，
 // 由 packages/mcp/test/diagrams.test.mjs 做同步一致性校验，防止漂移）。
 
-export const DIAGRAMS_PKG = "@hulianui/diagrams";
+export const DIAGRAMS_PKG = "@hulianui/ui/diagram";
 
 export const DIAGRAM_FAMILIES = [
   "graph-zone",

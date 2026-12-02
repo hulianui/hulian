@@ -2,7 +2,7 @@
 slug: paper
 name: Paper
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Paper, PaperFigure, ProcessFigure, FigureStep, FigRef, EqRef, FigureRaster, PaperPresenter, usePaperMode, usePaperExport, usePaperTerm, usePaperNavigate, PaperHeader, Cite, Bibliography, PaperSection, SecRef, PaperOutline]
 status: enriched
@@ -10,11 +10,11 @@ status: enriched
 
 # Paper
 
-> 让论文里的图跟着正文一步步变化，并能切到投稿用的打印形态 · data-display/collection
+> 让论文里的图跟着正文一步步变化，并能切到投稿用的打印形态 · data-display/viz
 
 ## 何时用
 
-把论文、讲义、答辩材料里的图做成「会动的插图」：正文写到「如图 1(b) 所示」时点一下，图切到那一步；投稿或打印时，每张图定格在打印态，流程图展开成 (a)(b)(c) 分图。适合流程图、架构图逐步讲解（`ProcessFigure`），以及参数会变的公式曲线、权重分布（`PaperFigure`）。只是一张静态配图，用普通 `<figure>` 就够；要自由拖拽编排节点用 [Flow](../flow/flow.md)；要讲服务之间的调用顺序用 [SequenceDiagram](../sequence-diagram/sequence-diagram.md)。
+把论文、讲义、答辩材料里的图做成「会动的插图」：正文写到「如图 1(b) 所示」时点一下，图切到那一步；投稿或打印时，每张图定格在打印态，流程图展开成 (a)(b)(c) 分图。适合流程图、架构图逐步讲解（`ProcessFigure`），以及参数会变的公式曲线、权重分布（`PaperFigure`）。**不想手写裸 SVG 时，可以直接在 `PaperFigure` 内放 [Diagram](../diagram/diagram.md)（`@hulianui/ui/diagram`）**：通过 `highlightNodes` / `activeStep` 响应正文引用，打印态自动切换为纸面浅色。只是一张静态配图，用普通 `<figure>` 或 [Diagram](../diagram/diagram.md) 就够；要自由拖拽编排节点用 [Flow](../flow/flow.md)；要讲服务之间的调用顺序用 [SequenceDiagram](../sequence-diagram/sequence-diagram.md)。
 
 ## 导入
 ```ts

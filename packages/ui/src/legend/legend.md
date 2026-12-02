@@ -2,7 +2,7 @@
 slug: legend
 name: Legend
 category: data-display
-group: stat
+group: viz
 tags: []
 exports: [Legend]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Legend
 
-> 独立图例 · 彩标记 + 系列名 + 可选数值 · dot/square/line 三标记 × row 横排自动换行/column 竖排(value 右对齐) × sm/md · 缺省色按序取 chart-1..6(与 Chart 同一套 token)·color 可覆盖 · onItemClick 后条目成按钮(aria-pressed 表开关)·显隐受控由调用方持有 · 给自绘图形(Sparkline/Heatmap/贡献墙/地图/卡片右上角)配图例(零依赖·RSC) · data-display/stat
+> 独立图例 · 彩标记 + 系列名 + 可选数值 · dot/square/line 三标记 × row 横排自动换行/column 竖排(value 右对齐) × sm/md · 缺省色按序取 chart-1..6(与 Chart 同一套 token)·color 可覆盖 · onItemClick 后条目成按钮(aria-pressed 表开关)·显隐受控由调用方持有 · 给自绘图形(Sparkline/Heatmap/贡献墙/地图/卡片右上角)配图例(零依赖·RSC) · data-display/viz
 
 ## 何时用
 

@@ -2,7 +2,7 @@
 slug: flow
 name: Flow
 category: data-display
-group: collection
+group: viz
 tags: []
 exports: [Flow, bezierPath, clampZoom, fitViewport, handleOffsetRatio, handlePoint, nodesBounds, screenToCanvas, zoomAtPoint]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Flow
 
-> 编排节点和连线，可拖节点、连桩、平移和缩放 · data-display/collection
+> 编排节点和连线，可拖节点、连桩、平移和缩放 · data-display/viz
 
 ## 何时用
 

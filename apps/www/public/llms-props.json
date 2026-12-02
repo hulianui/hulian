@@ -1652,6 +1652,27 @@
     "resizeRect": "design-canvas",
     "snapAngle": "design-canvas",
     "snapTo": "design-canvas",
+    "Diagram": "diagram",
+    "DIAGRAM_CATALOG": "diagram",
+    "SEMANTIC_PATTERN_CATALOG": "diagram",
+    "ArchitectureDiagram": "diagram",
+    "FlowchartDiagram": "diagram",
+    "SequenceDiagram": "sequence-diagram",
+    "GanttDiagram": "diagram",
+    "SankeyDiagram": "diagram",
+    "QuadrantDiagram": "diagram",
+    "WardleyMapDiagram": "diagram",
+    "ExplodedAxonometricDiagram": "diagram",
+    "createMarkdownDiagramRenderer": "diagram",
+    "MarkdownDiagramBlock": "diagram",
+    "importDiagram": "diagram",
+    "parseMermaid": "diagram",
+    "parseDrawio": "diagram",
+    "parseExcalidraw": "diagram",
+    "parsePlantUml": "diagram",
+    "exportDiagramToSvgString": "diagram",
+    "exportDiagramToPngBlob": "diagram",
+    "verifyDiagramSvg": "diagram",
     "DiffStat": "diff-stat",
     "splitBlocks": "diff-stat",
     "DocumentSheet": "document-sheet",
@@ -1791,7 +1812,6 @@
     "toPercent": "score-scale",
     "ScrollStack": "scroll-stack",
     "ScrollStackItem": "scroll-stack",
-    "SequenceDiagram": "sequence-diagram",
     "analyzeSequence": "sequence-diagram",
     "layoutSequence": "sequence-diagram",
     "validateSequence": "sequence-diagram",
@@ -5361,7 +5381,8 @@
       "types": [
         "MdBlock",
         "MarkdownHeading",
-        "MarkdownProps"
+        "MarkdownProps",
+        "MarkdownCodeBlockContext"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/markdown/markdown.md",
       "props": [
@@ -5401,6 +5422,14 @@
           "type": "Pick<CodeBlockProps, \"lineNumbers\" | \"defaultWrap\" | \"maxLines\" | \"copyable\" | \"highlight\">",
           "default": null,
           "description": "透传给每个围栏代码块（内部是 CodeBlock）的展示选项，如 `{ maxLines: 20 }` 让 AI 回复里的长代码默认折叠、`{ defaultWrap: true }` 让日志默认换行。Markdown 是 memo 组件，对象要提到组件外常量或用 `useMemo` 固定，否则父级每次渲染都会整篇重解析"
+        },
+        {
+          "name": "renderCodeBlock",
+          "required": false,
+          "kind": "function",
+          "type": "(block: MarkdownCodeBlockContext) => ReactNode | null | undefined",
+          "default": null,
+          "description": "自定义围栏代码块渲染钩子；返回 `null` / `undefined` 时自动回落到默认 CodeBlock。配合 [Diagram](../diagram/diagram.md)（`@hulianui/ui/diagram`）的 `createMarkdownDiagramRenderer()` 可直接将 `mermaid` / `plantuml` / `drawio` / `excalidraw` / `diagram` 代码块重绘为编辑风图示"
         },
         {
           "name": "className",
@@ -18910,7 +18939,7 @@
       "slug": "chart",
       "name": "Chart",
       "category": "data-display",
-      "group": "stat",
+      "group": "viz",
       "status": "enriched",
       "import": "import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, RadialChart, categoryAxisWidth, chartColor } from \"@hulianui/ui\"",
       "exports": [
@@ -20237,7 +20266,7 @@
       "slug": "contribution-graph",
       "name": "ContributionGraph",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { ContributionGraph, buildContributionCalendar } from \"@hulianui/ui\"",
       "exports": [
@@ -21601,6 +21630,42 @@
       ]
     },
     {
+      "slug": "diagram",
+      "name": "Diagram",
+      "category": "data-display",
+      "group": "viz",
+      "status": "enriched",
+      "import": "import { Diagram, DIAGRAM_CATALOG, SEMANTIC_PATTERN_CATALOG, ArchitectureDiagram, FlowchartDiagram, SequenceDiagram, GanttDiagram, SankeyDiagram, QuadrantDiagram, WardleyMapDiagram, ExplodedAxonometricDiagram, createMarkdownDiagramRenderer, MarkdownDiagramBlock, importDiagram, parseMermaid, parseDrawio, parseExcalidraw, parsePlantUml, exportDiagramToSvgString, exportDiagramToPngBlob, verifyDiagramSvg } from \"@hulianui/ui\"",
+      "exports": [
+        "Diagram",
+        "DIAGRAM_CATALOG",
+        "SEMANTIC_PATTERN_CATALOG",
+        "ArchitectureDiagram",
+        "FlowchartDiagram",
+        "SequenceDiagram",
+        "GanttDiagram",
+        "SankeyDiagram",
+        "QuadrantDiagram",
+        "WardleyMapDiagram",
+        "ExplodedAxonometricDiagram",
+        "createMarkdownDiagramRenderer",
+        "MarkdownDiagramBlock",
+        "importDiagram",
+        "parseMermaid",
+        "parseDrawio",
+        "parseExcalidraw",
+        "parsePlantUml",
+        "exportDiagramToSvgString",
+        "exportDiagramToPngBlob",
+        "verifyDiagramSvg"
+      ],
+      "types": [],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/diagram/diagram.md",
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    {
       "slug": "diff-stat",
       "name": "DiffStat",
       "category": "data-display",
@@ -22606,7 +22671,7 @@
       "slug": "flow",
       "name": "Flow",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Flow, bezierPath, clampZoom, fitViewport, handleOffsetRatio, handlePoint, nodesBounds, screenToCanvas, zoomAtPoint } from \"@hulianui/ui\"",
       "exports": [
@@ -22977,7 +23042,7 @@
       "slug": "funnel",
       "name": "Funnel",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Funnel, computeFunnel, trapezoidClipPath } from \"@hulianui/ui\"",
       "exports": [
@@ -23121,7 +23186,7 @@
       "slug": "gantt",
       "name": "Gantt",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Gantt } from \"@hulianui/ui\"",
       "exports": [
@@ -23320,7 +23385,7 @@
       "slug": "heatmap",
       "name": "Heatmap",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Heatmap, buildMatrix, bucketize } from \"@hulianui/ui\"",
       "exports": [
@@ -24322,7 +24387,7 @@
       "slug": "legend",
       "name": "Legend",
       "category": "data-display",
-      "group": "stat",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Legend } from \"@hulianui/ui\"",
       "exports": [
@@ -26156,7 +26221,7 @@
       "slug": "paper",
       "name": "Paper",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Paper, usePaperMode, PaperFigure, ProcessFigure, FigureStep, FigRef, EqRef, FigureRaster, PaperPresenter, usePaperExport, usePaperTerm, usePaperNavigate, PaperHeader, Cite, Bibliography, PaperSection, SecRef, PaperOutline } from \"@hulianui/ui\"",
       "exports": [
@@ -27725,7 +27790,7 @@
       "slug": "sankey",
       "name": "Sankey",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Sankey, assignLayers, computeSankeyLayout } from \"@hulianui/ui\"",
       "exports": [
@@ -28451,7 +28516,7 @@
       "slug": "sequence-diagram",
       "name": "SequenceDiagram",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { SequenceDiagram, analyzeSequence, layoutSequence, validateSequence } from \"@hulianui/ui\"",
       "exports": [
@@ -29183,7 +29248,7 @@
       "slug": "sparkline",
       "name": "Sparkline",
       "category": "data-display",
-      "group": "info",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Sparkline, normalize, linePath, areaPath, barRects } from \"@hulianui/ui\"",
       "exports": [
@@ -31336,7 +31401,7 @@
       "slug": "treemap",
       "name": "Treemap",
       "category": "data-display",
-      "group": "collection",
+      "group": "viz",
       "status": "enriched",
       "import": "import { Treemap, treemapLabelFit } from \"@hulianui/ui\"",
       "exports": [
@@ -31847,7 +31912,7 @@
       "slug": "world-map",
       "name": "WorldMap",
       "category": "data-display",
-      "group": "stat",
+      "group": "viz",
       "status": "enriched",
       "import": "import { WorldMap } from \"@hulianui/ui\"",
       "exports": [

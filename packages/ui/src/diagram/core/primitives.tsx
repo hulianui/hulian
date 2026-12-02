@@ -1,4 +1,7 @@
+"use client";
 import React, { useId, useState } from "react";
+import { usePaperContext } from "../../paper/paper-context";
+import type { PaperMode } from "../../paper/paper.types";
 import type {
   ConnectorTone,
   DiagramCalloutItem,
@@ -43,13 +46,17 @@ export interface DiagramFrameProps extends DiagramCommonProps {
   defaultEyebrow?: string;
   /** 当开启 step 动效时的总步数。 */
   motionStepCount?: number;
-  /** 内部 SVG 绘图子元素（接收解析后的 tokens、marker 前缀和当前动效步数）。 */
+  /** 内部 SVG 绘图子元素（接收解析后的 tokens、marker 前缀、当前步进、高亮焦点与论文形态）。 */
   children: (ctx: {
     tokens: DiagramThemeTokens;
     idPrefix: string;
     viewBoxWidth: number;
     contentHeight: number;
     activeStep: number | null;
+    highlightNodes?: readonly string[];
+    highlightEdges?: readonly string[];
+    dimOthers: boolean;
+    paperMode: PaperMode | null;
   }) => React.ReactNode;
 }
 
@@ -57,6 +64,7 @@ export interface DiagramFrameProps extends DiagramCommonProps {
  * 统一编辑风图示画框：
  * - 强制无障碍 SVG 契约（role="img", aria-labelledby, 首子节点 <title>, 紧随 <desc>, 唯一带前缀 ID）
  * - 自动绑定 @hulianui/tokens 明暗皮肤，支持 terminal 外壳 / dots 纸纹 / sketchy 手绘滤镜
+ * - 置于 <Paper> 内时自动感知 print 形态，切到干净纸面并隐藏交互步进条
  * - 局部 overflow-x: auto + min-width 保持可读字阶，打印自动缩全页
  * - 底部水平图例条 + 斜体批注 + 非等宽摘要卡（1.1fr 1fr 0.9fr）
  */
@@ -68,6 +76,13 @@ export function DiagramFrame({
   skin = "editorial",
   variant = "clean",
   motion = "none",
+  activeStep: controlledStep,
+  defaultActiveStep = null,
+  onActiveStepChange,
+  highlightNodes,
+  highlightEdges,
+  dimOthers = true,
+  adaptPaperPrint = true,
   sizePreset = "fit",
   legend,
   callouts,
@@ -88,9 +103,22 @@ export function DiagramFrame({
   const safePrefix = `${sanitizeSlug(slug ?? title)}-${reactUid}`;
   const titleId = `${safePrefix}-title`;
   const descId = `${safePrefix}-desc`;
-  const tokens = resolveTokens(skin);
 
-  const [activeStep, setActiveStep] = useState<number | null>(null);
+  const paper = usePaperContext();
+  const paperMode = paper?.mode ?? null;
+  const isPaperPrint = paperMode === "print" && adaptPaperPrint;
+  const effectiveSkin = isPaperPrint && skin === "editorial" ? "light" : skin;
+  const effectiveMotion = isPaperPrint ? "none" : motion;
+  const tokens = resolveTokens(effectiveSkin);
+
+  const [uncontrolledStep, setUncontrolledStep] = useState<number | null>(defaultActiveStep);
+  const activeStep = controlledStep !== undefined ? controlledStep : uncontrolledStep;
+  const updateStep = (next: number | null) => {
+    if (controlledStep === undefined) {
+      setUncontrolledStep(next);
+    }
+    onActiveStepChange?.(next);
+  };
 
   const presetSpec = sizePreset !== "fit" ? SIZE_PRESETS[sizePreset] : null;
   const legendExtra = legend && legend.length > 0 ? 56 : 0;
@@ -102,17 +130,18 @@ export function DiagramFrame({
     description?.trim() || `${title} diagram showing structured components and relationships.`;
   const shortTitle = truncateLabel(title, 60);
 
-  const hasMotionControls = motion === "step" && motionStepCount > 1;
-  const isTerminal = skin === "terminal";
+  const hasMotionControls = effectiveMotion === "step" && motionStepCount > 1;
+  const isTerminal = effectiveSkin === "terminal";
   const filterUrl = variant === "sketchy" ? `url(#${safePrefix}-sketchy)` : undefined;
 
   return (
     <figure
       className={className}
       data-hulian-diagram="true"
-      data-diagram-skin={skin}
+      data-diagram-skin={effectiveSkin}
       data-diagram-variant={variant}
-      data-diagram-motion={motion}
+      data-diagram-motion={effectiveMotion}
+      data-diagram-print={isPaperPrint ? "true" : undefined}
       style={{
         margin: 0,
         padding: isTerminal ? 0 : "1.25rem",
@@ -205,9 +234,7 @@ export function DiagramFrame({
                   <button
                     type="button"
                     onClick={() =>
-                      setActiveStep((prev) =>
-                        prev === null ? 0 : prev <= 0 ? null : prev - 1,
-                      )
+                      updateStep(activeStep === null ? 0 : activeStep <= 0 ? null : activeStep - 1)
                     }
                     style={{
                       padding: "2px 8px",
@@ -226,12 +253,12 @@ export function DiagramFrame({
                   <button
                     type="button"
                     onClick={() =>
-                      setActiveStep((prev) =>
-                        prev === null
+                      updateStep(
+                        activeStep === null
                           ? 0
-                          : prev >= motionStepCount - 1
+                          : activeStep >= motionStepCount - 1
                             ? null
-                            : prev + 1,
+                            : activeStep + 1,
                       )
                     }
                     style={{
@@ -358,6 +385,10 @@ export function DiagramFrame({
                 viewBoxWidth: vbWidth,
                 contentHeight: innerHeight,
                 activeStep,
+                highlightNodes,
+                highlightEdges,
+                dimOthers,
+                paperMode,
               })}
             </g>
 
@@ -460,6 +491,7 @@ export interface DiagramNodeBoxProps {
   shape?: "rect" | "oval" | "diamond";
   tokens: DiagramThemeTokens;
   dimmed?: boolean;
+  highlighted?: boolean;
   onClick?: () => void;
 }
 
@@ -486,6 +518,7 @@ export function DiagramNodeBox({
   shape = "rect",
   tokens,
   dimmed = false,
+  highlighted = false,
   onClick,
 }: DiagramNodeBoxProps): React.JSX.Element {
   const gx = snap4(x);
@@ -520,7 +553,8 @@ export function DiagramNodeBox({
   return (
     <g
       data-diagram-node="true"
-      opacity={dimmed ? 0.35 : 1}
+      data-diagram-highlighted={highlighted ? "true" : undefined}
+      opacity={dimmed ? 0.3 : 1}
       onClick={onClick}
       style={onClick ? { cursor: "pointer" } : undefined}
     >
@@ -531,8 +565,8 @@ export function DiagramNodeBox({
           <polygon
             points={diamondPts}
             fill={style.fill}
-            stroke={style.stroke}
-            strokeWidth={style.strokeWidth}
+            stroke={highlighted ? tokens.accent : style.stroke}
+            strokeWidth={highlighted ? Math.max(1.8, style.strokeWidth) : style.strokeWidth}
             strokeDasharray={style.strokeDasharray}
           />
         </>
@@ -546,8 +580,8 @@ export function DiagramNodeBox({
             height={gh}
             rx={rx}
             fill={style.fill}
-            stroke={style.stroke}
-            strokeWidth={style.strokeWidth}
+            stroke={highlighted ? tokens.accent : style.stroke}
+            strokeWidth={highlighted ? Math.max(1.8, style.strokeWidth) : style.strokeWidth}
             strokeDasharray={style.strokeDasharray}
           />
         </>
@@ -747,6 +781,7 @@ export interface DiagramConnectorEdgeProps {
   labelSide?: "above" | "below";
   tokens: DiagramThemeTokens;
   dimmed?: boolean;
+  highlighted?: boolean;
   blocked?: boolean;
 }
 
@@ -767,18 +802,20 @@ export function DiagramConnectorEdge({
   labelSide = "above",
   tokens,
   dimmed = false,
+  highlighted = false,
   blocked = false,
 }: DiagramConnectorEdgeProps): React.JSX.Element {
-  const stroke = resolveConnectorColor(tone, tokens);
+  const effectiveTone: ConnectorTone = highlighted && tone === "default" ? "accent" : tone;
+  const stroke = resolveConnectorColor(effectiveTone, tokens);
   const d = pointsToRoundedOrthogonalPath(points, radius);
   const markerName =
-    tone === "accent"
+    effectiveTone === "accent"
       ? `${idPrefix}-arrow-accent`
-      : tone === "link"
+      : effectiveTone === "link"
         ? `${idPrefix}-arrow-link`
-        : tone === "danger"
+        : effectiveTone === "danger"
           ? `${idPrefix}-arrow-danger`
-          : tone === "success"
+          : effectiveTone === "success"
             ? `${idPrefix}-arrow-success`
             : `${idPrefix}-arrow`;
 
@@ -833,12 +870,16 @@ export function DiagramConnectorEdge({
   const endPt = points[points.length - 1];
 
   return (
-    <g data-diagram-connector="true" opacity={dimmed ? 0.25 : 1}>
+    <g
+      data-diagram-connector="true"
+      data-diagram-highlighted={highlighted ? "true" : undefined}
+      opacity={dimmed ? 0.22 : 1}
+    >
       <path
         d={d}
         fill="none"
         stroke={stroke}
-        strokeWidth={tone === "accent" ? 1.6 : 1.2}
+        strokeWidth={highlighted || effectiveTone === "accent" ? 1.8 : 1.2}
         strokeDasharray={dashed || blocked ? "5,4" : undefined}
         markerEnd={blocked ? undefined : `url(#${markerName})`}
       />

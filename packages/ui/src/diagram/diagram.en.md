@@ -1,0 +1,87 @@
+---
+slug: diagram
+name: Diagram
+category: data-display
+group: viz
+tags: []
+exports: [Diagram, DIAGRAM_CATALOG, SEMANTIC_PATTERN_CATALOG, ArchitectureDiagram, FlowchartDiagram, SequenceDiagram, GanttDiagram, SankeyDiagram, QuadrantDiagram, WardleyMapDiagram, ExplodedAxonometricDiagram, createMarkdownDiagramRenderer, MarkdownDiagramBlock, importDiagram, parseMermaid, parseDrawio, parseExcalidraw, parsePlantUml, exportDiagramToSvgString, exportDiagramToPngBlob, verifyDiagramSvg]
+status: enriched
+---
+
+# Diagram
+
+> 54 editorial declarative SVG diagram types · data-display/viz
+
+## When to use
+
+Built for technical documentation, architecture decision records (ADRs), blogs, papers, slides, and structured AI generation. Pass a typed JSON spec (or Mermaid / draw.io / Excalidraw / PlantUML source) to render publication-grade editorial SVG with 4px-grid rounded orthogonal routing, OKLCH zero-flash theme adaptation, geometry verification, and offline-safe SVG/PNG export.
+
+**How it fits into the Hulian visualization ecosystem:**
+
+- **Interactive dashboards & business apps** (hover tooltips, drill-down, drag-and-drop editing): use [Chart](../chart/chart.md), [Sankey](../sankey/sankey.md), [Funnel](../funnel/funnel.md), [Treemap](../treemap/treemap.md), [Gantt](../gantt/gantt.md), [Heatmap](../heatmap/heatmap.md), [SequenceDiagram](../sequence-diagram/sequence-diagram.md), or [Flow](../flow/flow.md).
+- **Editorial concept & architecture diagrams for docs, papers, slides, and AI output**: use `Diagram` (`@hulianui/ui/diagram`).
+- **Dynamic narrative & presentation stages**: place `<Diagram>` inside [Paper](../paper/paper.md) (`PaperFigure` + `FigRef`) to highlight nodes from prose and adapt cleanly to print; pair with [SlideDeck](../slide-deck/slide-deck.md) / [StageDraw](../stage-draw/stage-draw.md) for stepped walkthroughs with live ink annotations; or wire `createMarkdownDiagramRenderer()` into [Markdown](../markdown/markdown.md) to redraw fenced `mermaid` blocks automatically.
+
+## Import
+
+Like [Formula](../math/math.md), `Diagram` lives on its own subpath so consumers who do not render diagrams pay zero bundle cost—and no extra npm package installation is required beyond `@hulianui/ui`:
+
+```ts
+import {
+  Diagram,
+  ArchitectureDiagram,
+  DIAGRAM_CATALOG,
+  SEMANTIC_PATTERN_CATALOG,
+  createMarkdownDiagramRenderer,
+  importDiagram,
+  exportDiagramToSvgString,
+  verifyDiagramSvg,
+} from "@hulianui/ui/diagram";
+```
+
+Fine-grained subpaths are also available: `@hulianui/ui/diagram/importers`, `@hulianui/ui/diagram/export`, `@hulianui/ui/diagram/verify`, and `@hulianui/ui/diagram/catalog`.
+
+## 54 visual types across 6 layout families
+
+| Layout family | Count | Visual types |
+|---|---|---|
+| Graph & Zone (`graph-zone`) | 17 | `architecture`, `architecture-delta`, `it-current-state`, `deployment`, `high-level`, `data-flow`, `dp-integration`, `medallion`, `flowchart`, `state-machine`, `swimlane`, `process`, `procedure-chart`, `event-modeling`, `dependency-graph`, `schedule-network`, `sbgn` |
+| Hierarchy & Schema (`hierarchy`) | 8 | `tree`, `org-chart`, `nested`, `layer-stack`, `er`, `database-schema`, `uml-class`, `git-graph` |
+| Matrix & Blueprint (`matrix`) | 7 | `quadrant`, `wardley-map`, `user-journey`, `service-blueprint`, `story-map`, `dp-security-matrix`, `requirement-traceability` |
+| Analytical & Geometric (`analytical`) | 14 | `bar`, `line`, `radar`, `waterfall`, `scatter`, `polar`, `unit-grid`, `venn`, `loop`, `fishbone`, `packet-structure`, `heatmap`, `treemap`, `pyramid` |
+| Flow & Time (`flow-time`) | 6 | `sequence`, `gantt`, `sankey`, `kanban`, `timeline`, `steps` |
+| Axonometric (`axonometric`) | 2 | `exploded-axonometric`, `axonometric-plan` |
+
+## Common props (`DiagramCommonProps`)
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| title * | `string` | - | Diagram title shown in header and written into SVG `<title>` |
+| eyebrow | `string` | Derived from type | Monospace eyebrow label above the title |
+| description | `string` | Auto-generated | Written into SVG `<desc>` for screen readers and verification |
+| skin | `"editorial" \| "light" \| "dark" \| "terminal"` | `"editorial"` | Defaults to `@hulianui/tokens` OKLCH semantic tokens with zero-flash dark mode |
+| variant | `"clean" \| "dots" \| "sketchy"` | `"clean"` | Paper surface treatment: clean paper, dot grid, or subtle hand-drawn filter |
+| motion | `"none" \| "reveal" \| "step" \| "loop"` | `"none"` | Optional step walkthrough controls, respecting `prefers-reduced-motion` |
+| activeStep | `number \| null` | - | Controlled 0-based step index (`null` shows all), for syncing with [Paper](../paper/paper.md) or [SlideDeck](../slide-deck/slide-deck.md) |
+| defaultActiveStep | `number \| null` | `null` | Uncontrolled initial step index |
+| onActiveStepChange | `(step: number \| null) => void` | - | Callback when the active step changes |
+| highlightNodes | `readonly string[]` | - | Node IDs to emphasize (ideal for `<FigRef>` narrative focus) |
+| highlightEdges | `readonly string[]` | - | Edge IDs or `"from->to"` keys to emphasize |
+| dimOthers | `boolean` | `true` | Dim non-highlighted elements when focus arrays are provided |
+| adaptPaperPrint | `boolean` | `true` | Automatically switches `editorial` to `light` paper and hides step controls when inside `<Paper mode="print">` |
+| sizePreset | `DiagramSizePreset` | `"fit"` | Canvas aspect presets (`doc-inline`, `doc-wide`, `slide-16x9`, `print-a4-landscape`, etc.) |
+| showHeader | `boolean` | `true` | Set to `false` when nested inside a captioned container like `PaperFigure` |
+| legend / callouts / summaryCards | arrays | - | Bottom horizontal legend, editorial italic callouts, and asymmetric summary cards |
+
+## Ecosystem integrations
+
+### 1. With Paper
+Place `<Diagram>` inside `<PaperFigure>` and drive `highlightNodes` or `activeStep` from prose `<FigRef>` clicks. When `<Paper>` switches to `print` mode, `Diagram` reads `PaperContext` automatically, adapts to light paper, and hides interactive step buttons.
+
+### 2. With Markdown
+Pass `createMarkdownDiagramRenderer(options?)` to `<Markdown renderCodeBlock={...} />`:
+- Automatically renders `mermaid`, `plantuml` / `puml`, `drawio`, `excalidraw`, and `diagram` (JSON `DiagramSpec`) fenced blocks in Hulian editorial style.
+- Gracefully falls back to the default [CodeBlock](../code-block/code-block.md) for all other languages or invalid input.
+
+### 3. Shared offline SVG / PNG export
+`exportDiagramToSvgString(svg)` shares the OKLCH-to-sRGB color resolver from [Paper](../paper/paper.md), turning `var(--color-*)` and `oklch()` / `oklab()` values into standalone `#rrggbb` + opacity attributes so exported SVGs open reliably offline in Word, Inkscape, and LaTeX.

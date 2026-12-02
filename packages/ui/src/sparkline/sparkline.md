@@ -2,7 +2,7 @@
 slug: sparkline
 name: Sparkline
 category: data-display
-group: info
+group: viz
 tags: []
 exports: [Sparkline, normalize, linePath, areaPath, barRects]
 status: enriched
@@ -10,7 +10,7 @@ status: enriched
 
 # Sparkline
 
-> 在一行里画出极简趋势，不带坐标轴和网格 · data-display/info
+> 在一行里画出极简趋势，不带坐标轴和网格 · data-display/viz
 
 ## 何时用
 
