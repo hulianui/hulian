@@ -56,6 +56,7 @@ export default defineConfig({
       "@base-ui/react/menu",
       "@base-ui/react/select",
       "@base-ui/react/combobox",
+      "@base-ui/react/tabs",
       "recharts",
       "class-variance-authority",
       // math-field 的 browser 用例第一次 import("mathlive") 时若还没预构建，Vite 会中途重优化 + reload，
