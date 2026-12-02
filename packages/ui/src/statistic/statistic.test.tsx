@@ -69,6 +69,16 @@ describe("Statistic 组件", () => {
     expect(row.style.color).toBe("rgb(1, 2, 3)");
   });
 
+  it("animate 态 NumberTicker 继承数值行颜色而非写死 text-foreground", () => {
+    const { container } = render(
+      <Statistic value={2680} animate valueStyle={{ color: "white" }} />,
+    );
+    const ticker = container.querySelector('[style*="color"] span span') as HTMLElement;
+    expect(ticker).not.toBeNull();
+    expect(ticker.className).toContain("text-inherit");
+    expect(ticker.className).not.toContain("text-foreground");
+  });
+
   it("Countdown 递减并到期触发 onFinish（一次）", () => {
     vi.useFakeTimers();
     vi.setSystemTime(0);

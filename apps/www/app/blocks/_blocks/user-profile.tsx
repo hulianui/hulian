@@ -90,11 +90,11 @@ function formatPrice(n: number) {
 // ---- 子组件 ----
 function OrdersTab() {
   return (
-    <List className="space-y-3" split={false}>
+    <List grid={{ cols: 1, gap: 3 }}>
       {ORDERS.map((order) => (
         <ListItem
           key={order.id}
-          className="cursor-pointer rounded-xl border border-border bg-surface p-4 hover:bg-surface-hover transition-colors"
+          className="cursor-pointer rounded-xl p-4 hover:bg-surface-hover transition-colors"
           onClick={() => toast({ title: `查看订单 ${order.id}（演示）`, tone: "info" })}
         >
           <div className="flex items-center gap-3">
@@ -216,7 +216,7 @@ export function UserProfileBlock() {
             size="lg"
             className="ring-2 ring-white/40"
           />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-bold">瀚选用户</span>
               <Tag
@@ -230,7 +230,7 @@ export function UserProfileBlock() {
 
             {/* 等级进度条 */}
             <div className="mt-3">
-              <div className="mb-1.5 flex justify-between text-xs text-white/70">
+              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-white/70">
                 <span>{level.name}</span>
                 {next ? (
                   <span>再获得 {(next.min - MOCK_POINTS).toLocaleString()} 积分即可升级至 {next.name}</span>
@@ -244,25 +244,33 @@ export function UserProfileBlock() {
         </div>
 
         {/* 核心数据 Statistic */}
-        <div className="mt-5 grid grid-cols-4 divide-x divide-white/20 text-center">
+        <div className="mt-5 grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:divide-x sm:divide-white/20">
           <Statistic
+            align="center"
+            className="px-2"
             value={MOCK_POINTS}
             title={<span className="text-xs text-white/60">积分</span>}
             valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
             animate
           />
           <Statistic
+            align="center"
+            className="px-2"
             value={MOCK_COUPONS}
             suffix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.7rem" }}>张优惠券</span>}
             title={<span className="text-xs text-white/60">优惠券</span>}
             valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
           />
           <Statistic
+            align="center"
+            className="px-2"
             value={MOCK_FAVORITES}
             title={<span className="text-xs text-white/60">收藏</span>}
             valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
           />
           <Statistic
+            align="center"
+            className="px-2"
             value={MOCK_BALANCE}
             prefix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>¥</span>}
             precision={2}
@@ -275,16 +283,16 @@ export function UserProfileBlock() {
       {/* Tabs */}
       <Tabs defaultValue="orders">
         <TabsList className="mb-5">
-          <TabsTab value="orders">
-            <ShoppingBag className="mr-1.5 size-4" aria-hidden />
+          <TabsTab value="orders" className="inline-flex items-center gap-1.5">
+            <ShoppingBag className="size-4 shrink-0" aria-hidden />
             我的订单
           </TabsTab>
-          <TabsTab value="address">
-            <MapPin className="mr-1.5 size-4" aria-hidden />
+          <TabsTab value="address" className="inline-flex items-center gap-1.5">
+            <MapPin className="size-4 shrink-0" aria-hidden />
             收货地址
           </TabsTab>
-          <TabsTab value="settings">
-            <Settings className="mr-1.5 size-4" aria-hidden />
+          <TabsTab value="settings" className="inline-flex items-center gap-1.5">
+            <Settings className="size-4 shrink-0" aria-hidden />
             账户设置
           </TabsTab>
         </TabsList>

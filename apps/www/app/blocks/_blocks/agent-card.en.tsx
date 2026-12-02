@@ -97,7 +97,7 @@ function AgentCard({ agent }: {
             </Text>
           </div>
         </div>
-        <StatusDot status={HEALTH_STATUS[agent.health]} label={HEALTH_LABEL[agent.health]} size="sm"/>
+        <StatusDot status={HEALTH_STATUS[agent.health]} label={HEALTH_LABEL[agent.health]} size="sm" className="shrink-0 whitespace-nowrap"/>
       </div>
 
       <CardBody className="flex flex-1 flex-col gap-3 pt-3">
@@ -135,20 +135,20 @@ function AgentCard({ agent }: {
       </CardBody>
 
 
-      <div className="flex items-center justify-between border-t border-border px-4 py-2.5">
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
-          <Switch checked={enabled} onCheckedChange={handleToggle} aria-label={`Toggle ${agent.name}`}/>
+      <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
+        <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs text-foreground">
+          <Switch checked={enabled} onCheckedChange={handleToggle} aria-label={`Toggle ${agent.name}`} className="shrink-0"/>
           {enabled ? "Enabled" : "Deactivated"}
         </label>
-        <Text as="span" size="xs" tone="muted">
+        <Text as="span" size="xs" tone="muted" className="shrink-0 whitespace-nowrap tabular-nums">
           Concurrency {Math.round((agent.loadPct / 100) * 32)}/32
         </Text>
       </div>
     </Card>);
 }
 export function AgentCardBlock() {
-    return (<div className="mx-auto w-full max-w-4xl">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    return (<div className="@container mx-auto w-full max-w-4xl">
+      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @3xl:grid-cols-3">
         {AGENTS.map((agent) => (<AgentCard key={agent.id} agent={agent}/>))}
       </div>
     </div>);

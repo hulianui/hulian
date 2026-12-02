@@ -155,6 +155,14 @@ describe("Tag", () => {
     expect(container.firstElementChild!.classList.contains("my-tag")).toBe(true);
   });
 
+  it("默认带 w-fit 避免在 flex-col 容器里被拉满整行，且可被 w-full 覆盖", () => {
+    const { container, rerender } = render(<Tag>部署指南</Tag>);
+    expect(container.firstElementChild!.className).toContain("w-fit");
+    rerender(<Tag className="w-full">部署指南</Tag>);
+    expect(container.firstElementChild!.className).toContain("w-full");
+    expect(container.firstElementChild!.className).not.toContain("w-fit");
+  });
+
   // #148：TagProps 曾是封闭接口，title / data-* / aria-* / id 一个都传不了，
   // 而状态标签恰恰最需要 title 做 hover 全文（表格里显示「Word」、title 是完整 MIME）。
   it("透传 span 原生属性（title / data-* / aria-* / id）", () => {

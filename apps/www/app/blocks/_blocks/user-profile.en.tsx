@@ -58,8 +58,8 @@ function formatPrice(n: number) {
     return `\u00A5${n.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}`;
 }
 function OrdersTab() {
-    return (<List className="space-y-3" split={false}>
-      {ORDERS.map((order) => (<ListItem key={order.id} className="cursor-pointer rounded-xl border border-border bg-surface p-4 hover:bg-surface-hover transition-colors" onClick={() => toast({ title: `View order ${order.id} (demo)`, tone: "info" })}>
+    return (<List grid={{ cols: 1, gap: 3 }}>
+      {ORDERS.map((order) => (<ListItem key={order.id} className="cursor-pointer rounded-xl p-4 hover:bg-surface-hover transition-colors" onClick={() => toast({ title: `View order ${order.id} (demo)`, tone: "info" })}>
           <div className="flex items-center gap-3">
 
             <div className={`size-14 shrink-0 rounded-lg bg-gradient-to-br ${order.gradient}`} aria-hidden/>
@@ -133,7 +133,7 @@ export function UserProfileBlock() {
 
         <div className="flex items-start gap-4">
           <Avatar fallback="U" size="lg" className="ring-2 ring-white/40"/>
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-lg font-bold">HanSelect Member</span>
               <Tag size="sm" className="border-white/30 bg-white/20 text-white">
@@ -144,7 +144,7 @@ export function UserProfileBlock() {
 
 
             <div className="mt-3">
-              <div className="mb-1.5 flex justify-between text-xs text-white/70">
+              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-white/70">
                 <span>{level.name}</span>
                 {next ? (<span>Earn another {(next.min - MOCK_POINTS).toLocaleString()} points to reach {next.name}</span>) : (<span>Reached the highest level</span>)}
               </div>
@@ -154,27 +154,27 @@ export function UserProfileBlock() {
         </div>
 
 
-        <div className="mt-5 grid grid-cols-4 divide-x divide-white/20 text-center">
-          <Statistic value={MOCK_POINTS} title={<span className="text-xs text-white/60">Points</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }} animate/>
-          <Statistic value={MOCK_COUPONS} suffix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.7rem" }}>coupons</span>} title={<span className="text-xs text-white/60">Coupons</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
-          <Statistic value={MOCK_FAVORITES} title={<span className="text-xs text-white/60">Favorites</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
-          <Statistic value={MOCK_BALANCE} prefix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>¥</span>} precision={2} title={<span className="text-xs text-white/60">Balance</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
+        <div className="mt-5 grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:divide-x sm:divide-white/20">
+          <Statistic align="center" className="px-2" value={MOCK_POINTS} title={<span className="text-xs text-white/60">Points</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }} animate/>
+          <Statistic align="center" className="px-2" value={MOCK_COUPONS} suffix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.7rem" }}>coupons</span>} title={<span className="text-xs text-white/60">Coupons</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
+          <Statistic align="center" className="px-2" value={MOCK_FAVORITES} title={<span className="text-xs text-white/60">Favorites</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
+          <Statistic align="center" className="px-2" value={MOCK_BALANCE} prefix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>¥</span>} precision={2} title={<span className="text-xs text-white/60">Balance</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
         </div>
       </div>
 
 
       <Tabs defaultValue="orders">
         <TabsList className="mb-5">
-          <TabsTab value="orders">
-            <ShoppingBag className="mr-1.5 size-4" aria-hidden/>
+          <TabsTab value="orders" className="inline-flex items-center gap-1.5">
+            <ShoppingBag className="size-4 shrink-0" aria-hidden/>
             My orders
           </TabsTab>
-          <TabsTab value="address">
-            <MapPin className="mr-1.5 size-4" aria-hidden/>
+          <TabsTab value="address" className="inline-flex items-center gap-1.5">
+            <MapPin className="size-4 shrink-0" aria-hidden/>
             Shipping address
           </TabsTab>
-          <TabsTab value="settings">
-            <Settings className="mr-1.5 size-4" aria-hidden/>
+          <TabsTab value="settings" className="inline-flex items-center gap-1.5">
+            <Settings className="size-4 shrink-0" aria-hidden/>
             Account settings
           </TabsTab>
         </TabsList>
