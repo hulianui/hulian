@@ -25,7 +25,7 @@ import type { TagProps, TagTone } from "./tag.types";
 // （紫色，在页面里与主 CTA 抢注意力，而它根本不是操作）。三个 variant 全部同构补齐，
 // 不做「只有 soft 有 info」的半档 —— 半档等于把选型负担推回消费方。
 export const tagVariants = cva(
-  "inline-flex items-center gap-1 whitespace-nowrap rounded-[calc(var(--radius)-0.25rem)] font-medium",
+  "inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-[calc(var(--radius)-0.25rem)] font-medium",
   {
     variants: {
       variant: { soft: "", solid: "", outline: "border" },

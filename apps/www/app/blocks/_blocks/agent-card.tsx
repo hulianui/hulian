@@ -132,6 +132,7 @@ function AgentCard({ agent }: { agent: AgentData }) {
           status={HEALTH_STATUS[agent.health]}
           label={HEALTH_LABEL[agent.health]}
           size="sm"
+          className="shrink-0 whitespace-nowrap"
         />
       </div>
 
@@ -185,16 +186,17 @@ function AgentCard({ agent }: { agent: AgentData }) {
       </CardBody>
 
       {/* 启用开关 */}
-      <div className="flex items-center justify-between border-t border-border px-4 py-2.5">
-        <label className="flex cursor-pointer items-center gap-2 text-xs text-foreground">
+      <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
+        <label className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs text-foreground">
           <Switch
             checked={enabled}
             onCheckedChange={handleToggle}
             aria-label={`启停 ${agent.name}`}
+            className="shrink-0"
           />
           {enabled ? "已启用" : "已停用"}
         </label>
-        <Text as="span" size="xs" tone="muted">
+        <Text as="span" size="xs" tone="muted" className="shrink-0 whitespace-nowrap tabular-nums">
           并发 {Math.round((agent.loadPct / 100) * 32)}/32
         </Text>
       </div>
@@ -203,10 +205,12 @@ function AgentCard({ agent }: { agent: AgentData }) {
 }
 
 // ── 区块主体 ─────────────────────────────────────────────────
+// 用容器查询（@container）按自身宽度决定列数，而非视口断点：
+// 单独展示时宽容器自动 2/3 列，嵌进 AI 对话页等窄侧栏时自动单列堆叠，不挤压卡片。
 export function AgentCardBlock() {
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="@container mx-auto w-full max-w-4xl">
+      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2 @3xl:grid-cols-3">
         {AGENTS.map((agent) => (
           <AgentCard key={agent.id} agent={agent} />
         ))}

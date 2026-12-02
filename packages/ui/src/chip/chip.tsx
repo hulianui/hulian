@@ -9,7 +9,7 @@ import type { ChipProps } from "./chip.types";
 // Chip = 可移除标签/令牌（比 Badge 大、可带 dot/头像/前后缀与关闭按钮）。CVA 配方同 Badge tone/variant，
 // 但 size 更大、含 onClose 交互（故 "use client"）。只消费语义 token。
 export const chipVariants = cva(
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium",
+  "inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full font-medium",
   {
     variants: {
       variant: { solid: "", soft: "", outline: "border" },

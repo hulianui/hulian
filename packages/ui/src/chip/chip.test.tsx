@@ -66,6 +66,14 @@ describe("Chip", () => {
     expect(container.firstElementChild!.classList.contains("my-chip")).toBe(true);
   });
 
+  it("默认带 w-fit 避免在 flex-col 容器里被拉满整行，且可被 w-full 覆盖", () => {
+    const { container, rerender } = render(<Chip>标签</Chip>);
+    expect(container.firstElementChild!.className).toContain("w-fit");
+    rerender(<Chip className="w-full">标签</Chip>);
+    expect(container.firstElementChild!.className).toContain("w-full");
+    expect(container.firstElementChild!.className).not.toContain("w-fit");
+  });
+
   it("渲染 startContent / endContent", () => {
     const { getByText } = render(
       <Chip startContent={<i>start</i>} endContent={<i>end</i>}>

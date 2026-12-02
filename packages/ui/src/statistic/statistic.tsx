@@ -72,7 +72,11 @@ function StatisticImpl({
         {prefix && <span className={affix}>{prefix}</span>}
         <span>
           {animated ? (
-            <NumberTicker value={value as number} decimalPlaces={precision ?? 0} />
+            <NumberTicker
+              value={value as number}
+              decimalPlaces={precision ?? 0}
+              className="text-inherit"
+            />
           ) : (
             formatStatistic(value, precision, groupSeparator)
           )}
