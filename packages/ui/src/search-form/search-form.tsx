@@ -216,7 +216,7 @@ function renderControl(
       <DateRangePicker
         value={start && end ? [start, end] : null}
         onValueChange={(range) => onChange(range ?? ["", ""])}
-        className="w-full [&>button]:w-full [&>button]:min-w-0"
+        className="w-full [&>[role=combobox]]:w-full [&>[role=combobox]]:min-w-0"
       />
     );
   }
@@ -229,7 +229,7 @@ function renderControl(
         withSeconds={field.withSeconds}
         value={start && end ? [start, end] : null}
         onValueChange={(range) => onChange(range ?? ["", ""])}
-        className="w-full [&>button]:w-full [&>button]:min-w-0"
+        className="w-full [&>[role=combobox]]:w-full [&>[role=combobox]]:min-w-0"
       />
     );
   }
