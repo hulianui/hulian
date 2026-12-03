@@ -143,6 +143,12 @@ describe("SearchForm 控件类型", () => {
     const range = submitted.range as [string, string];
     expect(range[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(range[1]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    // 清除按钮不应被外层容器的 w-full 选择器误撑满整行导致 × 飘到左边界
+    const wrapper = trigger.parentElement as HTMLElement;
+    expect(wrapper.className).not.toContain("[&>button]:w-full");
+    expect(wrapper.className).toContain("[&>[role=combobox]]:w-full");
+    const clearBtn = screen.getByLabelText("清除");
+    expect(clearBtn.getAttribute("role")).toBeNull();
     fireEvent.click(screen.getByText("重置"));
     expect(onReset).toHaveBeenCalledWith({ range: ["", ""] });
   });

@@ -717,7 +717,7 @@ export function DateRangePicker({
                   {...rest}
                   role="combobox"
                   disabled={disabled}
-                  className={cn(triggerVariants({ size }), showClear && "pr-8")}
+                  className={cn(triggerVariants({ size }), "flex-1", showClear && "pr-8")}
                 >
                   <Calendar className={triggerIconVariants({ size })} aria-hidden />
                   <span className={cn(!startText && "text-muted-foreground")}>
