@@ -1,5 +1,14 @@
 # @hulianui/tokens
 
+## 0.20.1
+
+### Patch Changes
+
+- 492c658: fix(tokens): deepen light primary `--brand-700` and hover `--brand-800` for WCAG AA contrast on tinted surfaces
+
+  - Adjust `--brand-700` to `oklch(0.49 0.164 256)` (`#065dba`) and `--brand-800` to `oklch(0.43 0.142 256)` (`#064d9b`), keeping light `[data-accent-scope]` formulas aligned.
+  - Ensures `text-primary` on light `bg-primary/10` and `bg-primary/12` over morning-mist `--gray-50` and `--gray-100` surfaces achieves `4.54–4.97:1` contrast (passing the 4.5:1 WCAG AA threshold).
+
 ## 0.20.0
 
 ### Minor Changes
