@@ -1,5 +1,31 @@
 [
   {
+    "pkg": "@hulianui/tokens",
+    "version": "0.20.0",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "7938df1",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(tokens,ui): Morning Mist & Berry Blue palette, dark-default theme, flicker-free AccentScope transitions, and UI enhancements\n\n- **@hulianui/tokens**: replace the primary blue and neutral gray scales with Morning Mist Blue + Berry Blue (brand hue `256`, all steps within sRGB gamut), and make dark mode the global default while preserving bidirectional theme islands.\n- **Theme / AccentScope**: default `ThemeProvider` and `AnimatedThemeToggler` to `\"dark\"`, and update `AccentScope` brand hue to `256`.\n- **Brand / Segmented**: paint `Brand` masked glyphs and `Segmented` selected brand labels inside `AccentScope` via non-inherited `background-color` / `bg-clip-text` without nested color transitions, fixing white flash frames in Chromium during hue transitions.\n- **New layouts & sections**: add `SettingsLayout` (`SettingsPanel`, `SettingSection`, `SettingRow`), `FormSection`, and `AuthLayout`.\n- **Component enhancements**: add `size` (`sm | md | lg | xl`) to `DialogContent` and `ModalForm`; support inline tree expanders, `treeLine`, and `treeColumnId` in `Table`; add `focusable` to `TabsPanel`; refine `Command`, `RouteTabs`, `RowActions`, and `SearchForm` styling."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
+    "version": "0.92.0",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "7938df1",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(tokens,ui): Morning Mist & Berry Blue palette, dark-default theme, flicker-free AccentScope transitions, and UI enhancements\n\n- **@hulianui/tokens**: replace the primary blue and neutral gray scales with Morning Mist Blue + Berry Blue (brand hue `256`, all steps within sRGB gamut), and make dark mode the global default while preserving bidirectional theme islands.\n- **Theme / AccentScope**: default `ThemeProvider` and `AnimatedThemeToggler` to `\"dark\"`, and update `AccentScope` brand hue to `256`.\n- **Brand / Segmented**: paint `Brand` masked glyphs and `Segmented` selected brand labels inside `AccentScope` via non-inherited `background-color` / `bg-clip-text` without nested color transitions, fixing white flash frames in Chromium during hue transitions.\n- **New layouts & sections**: add `SettingsLayout` (`SettingsPanel`, `SettingSection`, `SettingRow`), `FormSection`, and `AuthLayout`.\n- **Component enhancements**: add `size` (`sm | md | lg | xl`) to `DialogContent` and `ModalForm`; support inline tree expanders, `treeLine`, and `treeColumnId` in `Table`; add `focusable` to `TabsPanel`; refine `Command`, `RouteTabs`, `RowActions`, and `SearchForm` styling."
+      }
+    ]
+  },
+  {
     "pkg": "@hulianui/ui",
     "version": "0.91.3",
     "date": "2026-12-03",
