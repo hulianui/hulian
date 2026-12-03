@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.91.3",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "4a03307",
+        "bump": "patch",
+        "breaking": false,
+        "body": "fix(search-form,date-range-picker): prevent `DateRangePicker` clear button from stretching full width in `SearchForm`\n\n- **SearchForm**: narrow `[&>button]:w-full [&>button]:min-w-0` on `date-range` and `datetime-range` wrappers to `[&>[role=combobox]]:w-full [&>[role=combobox]]:min-w-0` so the absolutely positioned clear button is not stretched to 100% width and shifted onto the left border.\n- **DateRangePicker**: add `flex-1` to the combobox trigger so `className=\"w-full\"` fills the wrapper naturally without affecting the clear button."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.91.2",
     "date": "2026-12-03",
     "entries": [
