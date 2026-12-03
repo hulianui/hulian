@@ -1,5 +1,13 @@
 # @hulianui/ui
 
+## 0.91.2
+
+### Patch Changes
+
+- 7d75cc6: feat(search-form): 将 `SearchForm` 的 `date-range` 字段统一切换为 `DateRangePicker` 组件
+
+  - **SearchForm**：`type: "date-range"` 不再渲染两个原生 `<input type="date">`，改为复用瑚琏 `DateRangePicker`（与 `datetime-range` 保持一致），支持双月历面板、快捷预设与一键清空，值形状仍保持 `["YYYY-MM-DD", "YYYY-MM-DD"]`（未选为 `["", ""]`）。
+
 ## 0.91.1
 
 ### Patch Changes
