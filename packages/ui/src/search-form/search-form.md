@@ -61,7 +61,8 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "remote-select"` + `fetcher`（签名同 RemoteSelect）+ `resolveValue?` + `multiple?`
 - `type: "cascader"` + `options: TreeNode[]`（即 Cascader 的 `nodes`）+ `changeOnSelect?` / `showSearch?`（值是路径数组）
 - `type: "region"` + `level?: 2 | 3` + `changeOnSelect?` / `showSearch?`（省市区数据内置，不用喂 options；值是 code 路径数组）
-- `type: "date"` / `type: "date-range"`
+- `type: "date"`（原生 `date`）
+- `type: "date-range"`（统一接入 `DateRangePicker`，值为 `["YYYY-MM-DD", "YYYY-MM-DD"]`）
 - `type: "datetime"`（原生 `datetime-local`）
 - `type: "datetime-range"` + `withSeconds?: boolean`（统一接入 `DateRangePicker showTime`，值为 `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`）
 
@@ -99,8 +100,8 @@ const fields: SearchField[] = [
 - **operator（`LIKE` / `BETWEEN` / `=` 之类）不属于本组件**。那是后端查询契约，
   由你在 `onSearch` 里把 values 翻译成自家请求形状。把 operator 塞进字段配置会让一个通用组件
   编码某一家后端的协议，换个后端就得改库。
-- `datetime` / `datetime-range` 用的是原生 `datetime-local`，**值是不带时区的本地时间串**
-  （`"2026-07-29T14:30"`）。别对它调 `new Date(...).toISOString()` —— 东八区会直接少 8 小时，
+- `datetime` 用的是原生 `datetime-local`，**值是不带时区的本地时间串**
+  （`"2026-07-29T14:30"`）；`datetime-range` 走 `DateRangePicker showTime`（`"YYYY-MM-DD HH:mm[:ss]"`）。别对它们调 `new Date(...).toISOString()` —— 东八区会直接少 8 小时，
   且不报错只写坏数据。要 ISO 请在 `onSearch` 里显式按本地时刻拼。
 - `cascader` / `region` 的值是**路径数组**（根 → 叶），未选时是 `[]` 而不是 `""`。后端只认末级 id 时在 `onSearch` 里取 `path.at(-1)`；要中间层级也能提交请开 `changeOnSelect`。
 - `region` 的内置区划表约 137KB，因此那一档是**按需加载**的：只有配了 `type: "region"` 的页面才会拉那个 chunk。它到达前控件位置是一块等高占位，不会让整片查询区跳一下。

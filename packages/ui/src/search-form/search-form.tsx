@@ -65,7 +65,7 @@ function rangePair(value: unknown): [string, string] {
   return [String(arr[0] ?? ""), String(arr[1] ?? "")];
 }
 
-/** 区间输入的两个格子 + 中间的 ~ 分隔。三种区间类型共用这一套骨架。 */
+/** 数值区间输入的两个格子 + 中间的 ~ 分隔。 */
 function RangeInputs({
   type,
   value,
@@ -211,7 +211,14 @@ function renderControl(
   }
 
   if (field.type === "date-range") {
-    return <RangeInputs type="date" value={value} onChange={onChange} />;
+    const [start, end] = rangePair(value);
+    return (
+      <DateRangePicker
+        value={start && end ? [start, end] : null}
+        onValueChange={(range) => onChange(range ?? ["", ""])}
+        className="w-full [&>button]:w-full [&>button]:min-w-0"
+      />
+    );
   }
 
   if (field.type === "datetime-range") {

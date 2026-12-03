@@ -61,7 +61,8 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "remote-select"` + `fetcher` (signature is the same as RemoteSelect) + `resolveValue?` + `multiple?`
 - `type: "cascader"` + `options: TreeNode[]` (the `nodes` of Cascader) + `changeOnSelect?` / `showSearch?` (the value is a path array)
 - `type: "region"` + `level?: 2 | 3` + `changeOnSelect?` / `showSearch?` (Chinese administrative divisions are built in, so no options are needed; the value is an array of division codes)
-- `type: "date"` / `type: "date-range"`
+- `type: "date"` (native `date`)
+- `type: "date-range"` (uses `DateRangePicker`, producing `["YYYY-MM-DD", "YYYY-MM-DD"]`)
 - `type: "datetime"` (native `datetime-local`)
 - `type: "datetime-range"` + `withSeconds?: boolean` (uses `DateRangePicker showTime`, producing `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`)
 
@@ -96,7 +97,7 @@ const fields: SearchField[] = [
 - Expand/Collapse appears only when total field span exceeds one row. With fewer fields it is suppressed automatically.
 - `onReset` receives values after every field returns to its `defaultValue` or type-specific empty shape, not `{}`. Re-query with that callback value to retain default filters.
 - **Query operators such as `LIKE`, `BETWEEN`, and `=` do not belong in SearchForm.** They are part of the backend contract. Translate values into the API request shape inside `onSearch`; encoding one backend's protocol in field configuration would couple the library to that service.
-- `datetime` and `datetime-range` use native `datetime-local`, so values are local-time strings without a timezone, such as `"2026-07-29T14:30"`. Do not call `new Date(...).toISOString()` blindly; in UTC+8 it shifts the value by eight hours without reporting an error. Convert explicitly in `onSearch` if the API requires ISO timestamps.
+- `datetime` uses native `datetime-local` (e.g. `"2026-07-29T14:30"`) and `datetime-range` uses `DateRangePicker showTime` (`"YYYY-MM-DD HH:mm[:ss]"`), so both produce local-time strings without a timezone. Do not call `new Date(...).toISOString()` blindly; in UTC+8 it shifts the value by eight hours without reporting an error. Convert explicitly in `onSearch` if the API requires ISO timestamps.
 - `cascader` and `region` produce a **path array** (root to leaf), and an unselected field is `[]`, not `""`. When the backend only accepts the leaf id, take `path.at(-1)` inside `onSearch`; enable `changeOnSelect` when an intermediate level should be submittable.
 - The built-in administrative-division table behind `region` is about 137 KB, so that field type is **loaded on demand**: only a page that actually declares `type: "region"` fetches that chunk. Until it arrives the control's slot is an equally tall placeholder, so the query area never jumps.
 - `region` reports **division codes** (`["11","1101","110101"]`) only. When the backend wants the name path, use the `render` escape hatch with [RegionCascader](../region-cascader/region-cascader.md), whose `onChange` provides the names as its second argument.

@@ -8953,7 +8953,7 @@
       "id": "component/search-form/pitfall/5",
       "scope": "search-form",
       "title": "SearchForm",
-      "rule": "`datetime` / `datetime-range` 用的是原生 `datetime-local`，**值是不带时区的本地时间串** （`\"2026-07-29T14:30\"`）。别对它调 `new Date(...).toISOString()` —— 东八区会直接少 8 小时， 且不报错只写坏数据。要 ISO 请在 `onSearch` 里显式按本地时刻拼。",
+      "rule": "`datetime` 用的是原生 `datetime-local`，**值是不带时区的本地时间串** （`\"2026-07-29T14:30\"`）；`datetime-range` 走 `DateRangePicker showTime`（`\"YYYY-MM-DD HH:mm[:ss]\"`）。别对它们调 `new Date(...).toISOString()` —— 东八区会直接少 8 小时， 且不报错只写坏数据。要 ISO 请在 `onSearch` 里显式按本地时刻拼。",
       "source": "packages/ui/src/search-form/search-form.md"
     },
     {
