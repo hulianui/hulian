@@ -125,6 +125,28 @@ describe("SearchForm 控件类型", () => {
     expect(submit(onSearch).price).toEqual(["10", "99"]);
   });
 
+  it("date-range 统一接入 DateRangePicker，选完后提交 YYYY-MM-DD 二元组并支持重置清空", () => {
+    const onSearch = vi.fn();
+    const onReset = vi.fn();
+    const fields: SearchField[] = [
+      { name: "range", label: "创建时间", type: "date-range" },
+    ];
+    const { container } = render(
+      <SearchForm fields={fields} columns={1} collapsible={false} onSearch={onSearch} onReset={onReset} />,
+    );
+    expect(container.querySelectorAll('input[type="date"]')).toHaveLength(0);
+    const trigger = screen.getByRole("combobox");
+    expect(trigger).toBeTruthy();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByText("今天"));
+    const submitted = submit(onSearch);
+    const range = submitted.range as [string, string];
+    expect(range[0]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(range[1]).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    fireEvent.click(screen.getByText("重置"));
+    expect(onReset).toHaveBeenCalledWith({ range: ["", ""] });
+  });
+
   it("datetime 走原生 datetime-local，datetime-range 统一接入 DateRangePicker showTime（#414）", () => {
     const onSearch = vi.fn();
     const fields: SearchField[] = [
