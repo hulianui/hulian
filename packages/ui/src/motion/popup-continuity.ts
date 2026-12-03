@@ -27,11 +27,16 @@ function rectInScrollContainer(item: HTMLElement, container: HTMLElement): PillR
   const iRect = item.getBoundingClientRect();
   const cRect = container.getBoundingClientRect();
   if (iRect.width <= 0 || iRect.height <= 0 || cRect.width <= 0 || cRect.height <= 0) return null;
+  // 面板展开期间存在 scale 变换，折回容器未缩放坐标系避免首帧高亮块偏小/偏移
+  const rawScaleX = container.offsetWidth > 0 ? cRect.width / container.offsetWidth : 1;
+  const rawScaleY = container.offsetHeight > 0 ? cRect.height / container.offsetHeight : 1;
+  const scaleX = rawScaleX > 0 ? rawScaleX : 1;
+  const scaleY = rawScaleY > 0 ? rawScaleY : 1;
   return {
-    left: iRect.left - cRect.left + container.scrollLeft - container.clientLeft,
-    top: iRect.top - cRect.top + container.scrollTop - container.clientTop,
-    width: iRect.width,
-    height: iRect.height,
+    left: (iRect.left - cRect.left) / scaleX + container.scrollLeft - container.clientLeft,
+    top: (iRect.top - cRect.top) / scaleY + container.scrollTop - container.clientTop,
+    width: iRect.width / scaleX,
+    height: iRect.height / scaleY,
   };
 }
 
@@ -111,7 +116,15 @@ export function usePopupContinuity({
     }
 
     const syncHighlight = () => {
-      const active = popup.querySelector<HTMLElement>(`${itemSelector}[data-highlighted]`);
+      // itemSelector 可能是逗号分隔的多选择器（如 Menu 的 menuitem / menuitemcheckbox / menuitemradio），
+      // 不能直接拼 `${itemSelector}[data-highlighted]`（只会把属性选择器挂到最后一段，导致前几段无条件命中首项）。
+      let active: HTMLElement | null = null;
+      for (const candidate of popup.querySelectorAll<HTMLElement>("[data-highlighted]")) {
+        if (candidate.matches(itemSelector)) {
+          active = candidate;
+          break;
+        }
+      }
       if (!active) {
         setHighlightRect(null);
         prevHighlightRef.current = null;

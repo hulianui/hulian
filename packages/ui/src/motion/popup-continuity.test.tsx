@@ -7,9 +7,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function TestPopup({ count = 3 }: { count?: number }) {
+function TestPopup({
+  count = 3,
+  itemSelector = '[role="menuitem"]',
+}: {
+  count?: number;
+  itemSelector?: string;
+}) {
   const { popupRef, highlightElRef, highlightRect, hasSlidingHighlight } = usePopupContinuity({
-    itemSelector: '[role="menuitem"]',
+    itemSelector,
     slidingHighlight: true,
   });
   return (
@@ -97,6 +103,46 @@ describe("usePopupContinuity（模式 f）", () => {
         await Promise.resolve();
       });
       expect(animateSpy.mock.calls.length).toBe(beforeMove + 1);
+    } finally {
+      Element.prototype.animate = origAnimate;
+      Element.prototype.getBoundingClientRect = origRect;
+    }
+  });
+
+  it("逗号分隔的多选择器仅命中实际带 data-highlighted 的条目，不会锁死在首项", async () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    const origRect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      const idx = this.getAttribute("data-idx");
+      if (idx != null) {
+        const i = Number(idx);
+        return { left: 4, top: 4 + i * 32, width: 160, height: 32, right: 164, bottom: 36 + i * 32, x: 4, y: 4 + i * 32, toJSON() {} };
+      }
+      return { left: 0, top: 0, width: 168, height: 120, right: 168, bottom: 120, x: 0, y: 0, toJSON() {} };
+    };
+    try {
+      const multiSelector = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]';
+      const { container } = render(<TestPopup count={3} itemSelector={multiSelector} />);
+      // 初始无高亮项时，不应错误锁在第一个 menuitem
+      expect(container.querySelector('[data-slot="test-highlight"]')).toBeNull();
+
+      const items = container.querySelectorAll('[role="menuitem"]');
+      await act(async () => {
+        items[2].setAttribute("data-highlighted", "");
+        await Promise.resolve();
+      });
+      const highlight = container.querySelector<HTMLElement>('[data-slot="test-highlight"]');
+      expect(highlight).toBeTruthy();
+      expect(highlight?.style.top).toBe("68px");
+
+      // 移出后高亮块应消失
+      await act(async () => {
+        items[2].removeAttribute("data-highlighted");
+        await Promise.resolve();
+      });
+      expect(container.querySelector('[data-slot="test-highlight"]')).toBeNull();
     } finally {
       Element.prototype.animate = origAnimate;
       Element.prototype.getBoundingClientRect = origRect;
