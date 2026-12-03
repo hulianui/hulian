@@ -1,5 +1,13 @@
 # @hulianui/ui
 
+## 0.91.1
+
+### Patch Changes
+
+- 996b0c6: fix(menu): 修复 `usePopupContinuity` 组合选择器导致菜单悬浮高亮锁死在首项的问题
+
+  - **Menu / Motion**：修复 `usePopupContinuity` 拼接 `${itemSelector}[data-highlighted]` 时，逗号分隔选择器（`[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]`）仅将 `[data-highlighted]` 附加到最后一段，从而无条件命中首个 `[role="menuitem"]`、导致 `Menu` / `RowActions` 溢出菜单悬浮高亮锁死在第一项的缺陷；改为筛选 `[data-highlighted]` 元素并用 `matches(itemSelector)` 校验，同时在面板展开缩放期间折回未缩放坐标系。
+
 ## 0.91.0
 
 ### Minor Changes

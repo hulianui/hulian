@@ -1,5 +1,13 @@
 # @hulianui/ui
 
+## 0.91.1
+
+### Patch Changes
+
+- 996b0c6: fix(menu): prevent sliding hover highlight from locking onto the first item in `Menu`
+
+  - **Menu / Motion**: fix `usePopupContinuity` building `${itemSelector}[data-highlighted]` against comma-separated selectors (`[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]`), which only attached `[data-highlighted]` to the last selector and unconditionally matched the first menu item in `Menu` and `RowActions` overflow menus. Query `[data-highlighted]` elements and check `matches(itemSelector)` instead, and normalize coordinates against the popup's opening scale transform.
+
 ## 0.91.0
 
 ### Minor Changes
