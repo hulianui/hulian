@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.91.2",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "7d75cc6",
+        "bump": "patch",
+        "breaking": false,
+        "body": "feat(search-form): render `date-range` fields with `DateRangePicker` in `SearchForm`\n\n- **SearchForm**: switch `type: \"date-range\"` from two native `<input type=\"date\">` inputs to Hulian's `DateRangePicker` (consistent with `datetime-range`), providing the dual-calendar panel, quick presets, and clear action while preserving the `[\"YYYY-MM-DD\", \"YYYY-MM-DD\"]` tuple value shape (`[\"\", \"\"]` when cleared)."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.91.1",
     "date": "2026-12-03",
     "entries": [
