@@ -100,4 +100,14 @@ describe("SiteNavbar", () => {
     expect(countLink.getAttribute("href")).toBe("/components");
     expect(countLink.textContent).toContain(`${manifest.length} components`);
   });
+
+  it("renders a solid surface navbar without frosted blur", () => {
+    const { container } = render(<SiteNavbar />);
+    const nav = container.querySelector("nav")!;
+
+    expect(nav.className).toContain("bg-surface");
+    expect(nav.className).toContain("backdrop-blur-none");
+    expect(nav.className).not.toContain("backdrop-blur-md");
+    expect(nav.className).not.toContain("bg-bg/75");
+  });
 });

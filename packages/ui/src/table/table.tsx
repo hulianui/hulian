@@ -83,21 +83,54 @@ const TableLazyContext = createContext<{
   onToggleExpand: (row) => row.toggleExpanded(),
 });
 
+const TABLE_DENSITY_PY = { default: "py-2", middle: "py-1.5", compact: "py-1" } as const;
+
+interface TreeLineMeta {
+  isLast: boolean;
+  hasVisibleChildren: boolean;
+  ancestorHasNext: boolean[];
+}
+
+/** 一次倒序扫描推导每行树形连接线拓扑（O(N × depth)，兼容排序/筛选/懒加载/局部展开）。 */
+function computeTreeLineMeta<TData>(rows: readonly Row<TData>[]): TreeLineMeta[] {
+  const result: TreeLineMeta[] = new Array(rows.length);
+  const hasNextAtDepth: boolean[] = [];
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const d = rows[i]!.depth;
+    const nextRow = rows[i + 1];
+    const hasVisibleChildren = nextRow != null && nextRow.depth > d;
+    const isLast = !hasNextAtDepth[d];
+    const ancestorHasNext: boolean[] = [];
+    for (let k = 1; k < d; k++) {
+      ancestorHasNext.push(Boolean(hasNextAtDepth[k]));
+    }
+    result[i] = { isLast, hasVisibleChildren, ancestorHasNext };
+    hasNextAtDepth[d] = true;
+    for (let k = d + 1; k < hasNextAtDepth.length; k++) {
+      hasNextAtDepth[k] = false;
+    }
+  }
+  return result;
+}
+
 function ExpanderCell({
   row,
   indent,
   expandLabel,
   collapseLabel,
+  className,
 }: {
   row: Row<any>;
   indent: number;
   expandLabel: string;
   collapseLabel: string;
+  className?: string;
 }) {
   const { loadingRowIds, onToggleExpand } = useContext(TableLazyContext);
+  const offsetStyle = indent > 0 && row.depth > 0 ? { marginLeft: row.depth * indent } : undefined;
   if (!row.getCanExpand()) {
     // 树形叶子：占位保持缩进对齐（明细模式 depth 恒 0 → 无缩进）
-    return <span style={{ marginLeft: row.depth * indent }} className="inline-block size-5" />;
+    return <span style={offsetStyle} className={cn("inline-block size-5 shrink-0", className)} />;
   }
   const rowLoading = Boolean(loadingRowIds[row.id]);
   return (
@@ -110,8 +143,8 @@ function ExpanderCell({
       aria-busy={rowLoading || undefined}
       disabled={rowLoading}
       onClick={() => onToggleExpand(row)}
-      style={{ marginLeft: row.depth * indent }}
-      className="text-muted-foreground hover:text-foreground"
+      style={offsetStyle}
+      className={cn("shrink-0 text-muted-foreground hover:text-foreground", className)}
     >
       {rowLoading ? (
         <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -121,6 +154,82 @@ function ExpanderCell({
         />
       )}
     </Button>
+  );
+}
+
+function TreeLineCell({
+  row,
+  meta,
+  slotWidth,
+  contentPy,
+  expandLabel,
+  collapseLabel,
+  children,
+}: {
+  row: Row<any>;
+  meta: TreeLineMeta;
+  slotWidth: number;
+  contentPy: string;
+  expandLabel: string;
+  collapseLabel: string;
+  children: React.ReactNode;
+}) {
+  const slotStyle = { width: slotWidth };
+  return (
+    <div data-slot="table-tree-cell" data-tree-line="" className="flex min-w-0 items-stretch">
+      {meta.ancestorHasNext.map((hasNext, idx) => (
+        <span
+          key={idx}
+          aria-hidden
+          style={slotStyle}
+          className="relative shrink-0 self-stretch"
+        >
+          {hasNext && (
+            <span className="pointer-events-none absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border" />
+          )}
+        </span>
+      ))}
+      {row.depth > 0 && (
+        <span aria-hidden style={slotStyle} className="relative shrink-0 self-stretch">
+          <span
+            className={cn(
+              "pointer-events-none absolute left-1/2 w-px -translate-x-1/2 bg-border",
+              meta.isLast ? "top-0 h-1/2" : "inset-y-0",
+            )}
+          />
+          <span className="pointer-events-none absolute top-1/2 right-0 left-1/2 h-px -translate-y-1/2 bg-border" />
+        </span>
+      )}
+      <span
+        style={slotStyle}
+        className="relative flex shrink-0 items-center justify-center self-stretch"
+      >
+        {meta.hasVisibleChildren && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute top-[calc(50%+10px)] bottom-0 left-1/2 w-px -translate-x-1/2 bg-border"
+          />
+        )}
+        {row.getCanExpand() ? (
+          <ExpanderCell
+            row={row}
+            indent={0}
+            expandLabel={expandLabel}
+            collapseLabel={collapseLabel}
+            className="relative z-[1]"
+          />
+        ) : row.depth > 0 ? (
+          <>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute top-1/2 left-0 h-px w-1/2 -translate-y-1/2 bg-border"
+            />
+            <span aria-hidden className="relative z-[1] size-1.5 rounded-full bg-border" />
+          </>
+        ) : null}
+      </span>
+      <div className={cn("flex min-w-0 flex-1 items-center pl-1.5", contentPy)}>{children}</div>
+    </div>
   );
 }
 
@@ -577,6 +686,8 @@ export function Table<TData>({
   getRowHasChildren,
   onLoadChildren,
   indent = 16,
+  treeLine = false,
+  treeColumnId,
   // 展开受控（树形 + 明细共用）
   expanded: expandedProp,
   onExpandedChange,
@@ -631,6 +742,10 @@ export function Table<TData>({
   const treeMode = Boolean(getSubRows || getRowHasChildren || onLoadChildren);
   const panelMode = Boolean(renderExpandedRow);
   const hasExpander = treeMode || panelMode;
+  // 纯树形模式下将展开器与缩进内联到树列（默认首个业务列），避免独立 __expander__ 列导致数据列纹丝不动、叶子行完全看不出层级；
+  // 若同时开启明细展开面板（renderExpandedRow），保留独立展开器列供面板切换使用。
+  const inlineTree = treeMode && !panelMode;
+  const hasExpanderCol = panelMode;
   const dragEnabled = Boolean(rowDraggable);
   // 表头吸顶两档（#238）：true 沿用旧口径 = "self"。
   const stickyMode = stickyHeader === true ? "self" : stickyHeader || null;
@@ -664,6 +779,7 @@ export function Table<TData>({
   getRowHasChildrenRef.current = getRowHasChildren;
   const loadingRowIdsRef = useRef(loadingRowIds);
   loadingRowIdsRef.current = loadingRowIds;
+  const tableRef = useRef<ReturnType<typeof useReactTable<TData>> | null>(null);
 
   const handleToggleExpand = useCallback((row: Row<any>) => {
     if (loadingRowIdsRef.current[row.id]) return;
@@ -676,6 +792,17 @@ export function Table<TData>({
       row.subRows.length === 0 &&
       (hasChildrenPred ? Boolean(hasChildrenPred(row.original)) : true);
     if (!needsLoad) {
+      const t = tableRef.current;
+      // TanStack 在 expanded === true（全展开简写）下调 row.toggleExpanded() 会把状态写成
+      // { [row.id]: false }，导致其余所有已展开节点一并折叠。这里先物化出其余可展开行再仅收起当前行。
+      if (!willExpand && t && t.getState().expanded === true) {
+        const next: Record<string, boolean> = {};
+        for (const r of t.getExpandedRowModel().rows) {
+          if (r.getCanExpand() && r.id !== row.id) next[r.id] = true;
+        }
+        t.setExpanded(next);
+        return;
+      }
       row.toggleExpanded();
       return;
     }
@@ -760,7 +887,7 @@ export function Table<TData>({
         ),
       });
     }
-    if (hasExpander) {
+    if (hasExpanderCol) {
       lead.push({
         id: EXPANDER_COL,
         size: 44,
@@ -777,7 +904,7 @@ export function Table<TData>({
       });
     }
     return [...lead, ...columns];
-  }, [columns, dragHandleCol, selectionEnabled, hasExpander, indent, loc]);
+  }, [columns, dragHandleCol, selectionEnabled, hasExpanderCol, indent, loc]);
 
   // 显式宽度声明表（含前插列）：宽度渲染的唯一口径，不读被 defaultColumn 污染过的 columnDef
   const declaredWidths = useMemo(() => collectDeclaredWidths(finalColumns), [finalColumns]);
@@ -791,7 +918,7 @@ export function Table<TData>({
     if (hasLeft) {
       if (dragHandleCol) left.push(DRAG_COL);
       if (selectionEnabled) left.push(SELECT_COL);
-      if (hasExpander) left.push(EXPANDER_COL);
+      if (hasExpanderCol) left.push(EXPANDER_COL);
     }
     for (const c of columns) {
       const s = c.meta?.sticky;
@@ -799,7 +926,7 @@ export function Table<TData>({
       else if (s === "right") right.push(colId(c));
     }
     return { left, right };
-  }, [columns, dragHandleCol, selectionEnabled, hasExpander]);
+  }, [columns, dragHandleCol, selectionEnabled, hasExpanderCol]);
 
   const table = useReactTable<TData>({
     data,
@@ -837,13 +964,27 @@ export function Table<TData>({
     ...(hasExpander ? { getExpandedRowModel: getExpandedRowModel() } : {}),
     getRowId,
   });
+  tableRef.current = table;
 
   const colCount = table.getAllLeafColumns().length;
   const rows = table.getRowModel().rows;
+  const visibleLeafCols = table.getVisibleLeafColumns();
+  const resolvedTreeColId = inlineTree
+    ? (treeColumnId &&
+        visibleLeafCols.some((c) => c.id === treeColumnId && !BUILT_IN_COL.test(c.id))
+        ? treeColumnId
+        : visibleLeafCols.find((c) => !BUILT_IN_COL.test(c.id))?.id ?? null)
+    : null;
+  const treeLineMeta = useMemo(
+    () => (inlineTree && treeLine ? computeTreeLineMeta(rows) : null),
+    [inlineTree, treeLine, rows],
+  );
+  const treeSlotWidth = Math.max(indent, 20);
 
   // 密度：仅作用于单元格内边距（表头/表体共用），default 维持原 px-3 py-2。
   // 与组合原语（#241）共用同一份档位表，两套皮肤不分家。
   const cellPad = TABLE_DENSITY_PAD[density];
+  const cellPy = TABLE_DENSITY_PY[density];
 
   // 虚拟滚动（可选）：hook 恒调用（无虚拟时 getScrollElement 返回 null → 闲置）。
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -1161,6 +1302,13 @@ export function Table<TData>({
           if (spanPlan?.hidden.has(key)) return null;
           const span = spanPlan?.spans.get(key);
           const ws = meta?.whitespace ?? cellWhitespace;
+          const isTreeCell = resolvedTreeColId != null && cell.column.id === resolvedTreeColId;
+          const rowTreeMeta = isTreeCell && treeLineMeta ? treeLineMeta[index] : null;
+          const innerContent = meta?.ellipsis ? (
+            <EllipsisCell value={cell.getValue()}>{content}</EllipsisCell>
+          ) : (
+            content
+          );
           return (
             <td
               key={cell.id}
@@ -1173,6 +1321,7 @@ export function Table<TData>({
               }}
               className={cn(
                 cellPad,
+                rowTreeMeta && "py-0",
                 // 垂直对齐与换行按列可控（#194）：一旦某列允许换行，同一行的短单元格再垂直居中
                 // 就会与长单元格的首行对不齐，整行读起来是散的 —— 所以这两件事总是成对出现。
                 VALIGN_CLASS[(meta?.verticalAlign ?? cellVerticalAlign ?? "middle") as keyof typeof VALIGN_CLASS],
@@ -1199,10 +1348,33 @@ export function Table<TData>({
                 }),
               )}
             >
-              {meta?.ellipsis ? (
-                <EllipsisCell value={cell.getValue()}>{content}</EllipsisCell>
+              {rowTreeMeta ? (
+                <TreeLineCell
+                  row={row}
+                  meta={rowTreeMeta}
+                  slotWidth={treeSlotWidth}
+                  contentPy={cellPy}
+                  expandLabel={loc.expand ?? "展开"}
+                  collapseLabel={loc.collapse ?? "收起"}
+                >
+                  {innerContent}
+                </TreeLineCell>
+              ) : isTreeCell ? (
+                <div
+                  data-slot="table-tree-cell"
+                  style={row.depth > 0 ? { paddingLeft: row.depth * indent } : undefined}
+                  className="flex min-w-0 items-center gap-1.5"
+                >
+                  <ExpanderCell
+                    row={row}
+                    indent={0}
+                    expandLabel={loc.expand ?? "展开"}
+                    collapseLabel={loc.collapse ?? "收起"}
+                  />
+                  <div className="min-w-0 flex-1">{innerContent}</div>
+                </div>
               ) : (
-                content
+                innerContent
               )}
             </td>
           );

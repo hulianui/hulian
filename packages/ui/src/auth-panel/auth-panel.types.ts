@@ -49,3 +49,19 @@ export interface AuthPanelProps extends Omit<HTMLAttributes<HTMLDivElement>, "ti
   contentAlign?: "start" | "center";
   className?: string;
 }
+
+export type AuthLayoutSplitBreakpoint = "md" | "lg" | "xl";
+
+export interface AuthLayoutProps extends HTMLAttributes<HTMLDivElement> {
+  /** 左侧品牌宣传面板（通常传 `<AuthPanel />`）；省略则退回单栏居中认证页。 */
+  panel?: ReactNode;
+  /** 右上角悬浮工具条（如主题切换、语言切换按钮）。 */
+  toolbar?: ReactNode;
+  /** 切换为左右分屏布局的断点。@default "xl" */
+  splitBreakpoint?: AuthLayoutSplitBreakpoint;
+  /** 左侧面板容器附加类名。 */
+  panelClassName?: string;
+  /** 右侧 `<main>` 主内容区附加类名。 */
+  mainClassName?: string;
+  children?: ReactNode;
+}

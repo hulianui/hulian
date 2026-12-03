@@ -27,7 +27,7 @@ import { AccentScope } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| hue | `number` | — | 子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 258（品牌原色） |
+| hue | `number` | — | 子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 256（品牌原色） |
 | transition | `number` | `0` | 换色相时的过渡时长（毫秒），`0` 为瞬时换色。过渡的是 `--hl-accent-hue` 一个变量，子树派生色同步渐变 |
 | theme | `"light" \| "dark"` | — | 把主题写在作用域同一个元素上，只在「暗页 > 亮色岛 > 作用域」这类嵌套里需要 |
 
@@ -41,7 +41,7 @@ import { AccentScope } from "@hulianui/ui"
 </AccentScope>
 
 // 色相由状态驱动，整块同步渐变
-const [hue, setHue] = useState(258);
+const [hue, setHue] = useState(256);
 <AccentScope hue={hue} transition={900}>…</AccentScope>
 
 // 自己算衍生色时读同一个变量

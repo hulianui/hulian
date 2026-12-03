@@ -115,21 +115,152 @@
      全屏 Spin = 它 + 20。嵌进有自己一套 z-index 的系统（Element UI 的弹层从 2000 起）时，
      把这一个值抬上去即可，层间次序不变。 */
   --hl-z-overlay: 50;
+
+  /* ===== 信号色（#295）：不随主题变的实心标记 =====
+     角标 / 未读点这类**极小的实心块**，颜色本身就是语义（"红 = 有未读"）。它们与
+     按钮、警示条那种大面积语义面不同，不能套 `-foreground` 那套随主题翻转的口径：
+
+     暗色下 `--color-danger` 会抬亮到 400 档（#fc5855），于是 `-foreground` 必须变近黑
+     才够对比 —— 结果就是「红底黑字」的角标，与所有人对通知红的肌肉记忆相反
+     （Ant Design / MUI 的角标在明暗两个主题下都是红底白字）。
+
+     所以这一族**故意只在 :root 定义、不随主题块重定义**：一个固定色同时满足
+       · 白字 ≥ 4.5（AA 正文）
+       · 色块 vs 亮色页底 ≥ 3、vs 暗色页底 ≥ 3（AA 非文本 1.4.11 —— 小块必须找得到）
+     实测（sRGB 光栅化后算）：
+       danger-600  #d40924  白字 5.43 · vs暗底 3.54 · vs亮底 4.91
+       brand-600   #106ed7  白字 4.94 · vs暗底 3.90 · vs亮底 4.45
+       success-700 #00753e  白字 5.81 · vs暗底 3.27 · vs亮底 5.32
+       warning-700 #915200  白字 6.16 · vs暗底 3.12 · vs亮底 5.58
+     档位不齐（danger/brand 取 600、success/warning 取 700）是按对比度选出来的，不是笔误：
+     同一档下绿与琥珀天然更亮，600 档配白字只有 3.97 / 3.76，够不到 AA。
+     反过来 700 档的红在暗底上只剩 2.99，色块自己会沉进背景 —— 两头都卡住之后只剩这一组解。
+
+     只给「实心小标记」用。大面积语义面继续用 --color-danger 那一族（它们该随主题走）。 */
+  --color-signal-danger: var(--danger-600);
+  --color-signal-danger-foreground: var(--white);
+  --color-signal-brand: var(--brand-600);
+  --color-signal-brand-foreground: var(--white);
+  --color-signal-success: var(--success-700);
+  --color-signal-success-foreground: var(--white);
+  --color-signal-warning: var(--warning-700);
+  --color-signal-warning-foreground: var(--white);
+
+  /* 整页骨架的顶栏高度。Layout.Header / AdminLayout 的顶栏与侧栏品牌区都读它。
+     此前这个 4rem 硬编码在三个组件里，消费方想让「侧栏顶部 logo 区与 Header 齐平」
+     （几乎必做的一件事）只能去源码里翻那个数，翻错一次就是一条永远对不齐的分隔线（#120）。
+     用法：h-[var(--hl-layout-header-h)]。 */
+  --hl-layout-header-h: 4rem;
+
+  /* Annotation 手写标签字体栈（明暗共用，不随主题切）。
+     拉丁在前、中文在后 —— 浏览器逐字符回落，于是拉丁走 Shantell/Comic Sans，
+     中文继续往后找手写体。全部是**系统自带或用户自装**的字体，库不打包
+     （中文手写体动辄数 MB，塞进设计系统不合理）。
+     一个都没命中时回落到 cursive → 通常就是正文字体：此时倾斜角与配色仍在，
+     只是少了手写笔触。要保证中文也是手写体，自行 @font-face 后覆盖本变量即可。
+
+     ⚠️ 这个栈刻意很短，不是漏写。macOS 把「手札体 Hannotate SC / 行楷 Xingkai SC /
+     报隶 / 魏碑」这类字体登记为**可下载字体**：字体名在系统里注册着，但字形默认不在本地。
+     浏览器的逐字符回落会在这种名字上**停住**（认为已命中），却拿不到字形而画成默认黑体
+     —— 于是它把排在后面、真正装了的字体（翩翩体）永远挡在门外。所以只列经实测确认
+     默认可用的：macOS 走翩翩体，Windows 走楷体。往这个栈里"多加几个备选"通常会让效果
+     变差而不是变好。 */
+  --hl-annotation-font:
+    "Shantell Sans", "Comic Sans MS", "Hanzipen SC", "翩翩体-简", KaiTi, "楷体", STKaiti, cursive;
 }
 
-/* 亮色既是根默认值，也必须是一个**可选择的**主题：只挂 :root 的话，
-   「亮页里嵌暗块」能做（暗块自己匹配到 [data-theme="dark"]），
-   「暗页里嵌亮块」做不到（没有规则可匹配，子树继续继承祖先的暗色值）——
+/* 暗色既是根默认值，也必须是一个**可选择的**主题：只挂 :root 的话，
+   「暗页里嵌亮块」能做（亮块自己匹配到 [data-theme="light"]），
+   「亮页里嵌暗块」做不到（没有规则可匹配，子树继续继承祖先的亮色值）——
    局部主题覆盖只有单向（hulianui/hulian#101）。
-   两条选择器特异性相同，而 [data-theme="dark"] 在源码里靠后，所以根节点标 dark 时仍然是暗色赢；
-   嵌套的亮色岛因为自己匹配上了规则，能覆盖继承来的暗色值。 */
+   两条选择器特异性相同，而 [data-theme="light"] 在源码里靠后，所以根节点标 light 时仍然是亮色赢；
+   嵌套的暗色岛因为自己匹配上了规则，能覆盖继承来的亮色值。 */
 :root,
-[data-theme="light"] {
+[data-theme="dark"] {
   /* 当前生效的主题。它靠继承传播，所以任意元素读到的永远是**最近**那个主题块的值 ——
      preset.css 的 dark variant 就是查询它来判定「我属于哪个主题」的，见那里的注释。 */
+  --hl-theme: dark;
+  /* 把当前主题告知浏览器：否则 OS 为亮色而页面为暗色时，UA 会用系统亮色画
+     overscroll 回弹区/原生滚动条/表单控件 → 下拉回弹露出白底。随 data-theme 同步。 */
+  color-scheme: dark;
+  --color-bg: var(--gray-950);
+  --color-surface: var(--gray-900);
+  --color-surface-hover: var(--gray-800);
+  /* 暗色下「沉一档」= 更暗，于是与亮色**取反方向**：gray-950 比药丸的 gray-900 更深，
+     浮起件仍是更亮的那个。落到页面底(gray-950)上时轨道与页底同色、凹槽本身看不见，
+     但药丸高出一档依然是明确的选中信号 —— 这正是 macOS 深色分段控件的观感。 */
+  --color-track: var(--gray-950);
+  --color-subtle: var(--color-muted);
+  --color-foreground: var(--gray-50);
+  --color-muted: var(--gray-800);
+  --color-muted-foreground: var(--gray-400);
+  --color-border: var(--gray-800);
+  /* 暗色：发丝边回落到可见细线(=现状 border)，因深底投影偏弱、需 border 分隔。 */
+  --color-hairline: var(--color-border);
+  --color-ring: var(--brand-400);
+  --color-primary: var(--brand-400);
+  /* 暗色下 -foreground 变成近黑：它仍然只配实心底。浅底的文字色两态都是语义色本身，
+     所以「浅底配 text-x」这条口径不随主题变（#268）。 */
+  --color-primary-foreground: var(--gray-950);
+  --color-primary-hover: var(--brand-500);
+  /* 浅档在暗色下**方向翻转**：不是抬亮度，而是把语义色掺进表面色 —— 底仍然比 surface 深沉，
+     只是染上了该语义的色相。直接用 --brand-50 之类的浅档会在深底上炸出一块高亮，是错的。
+     掺的是 400 档（暗色下的强调档），比例 16%/34% 对应「底/边框」两级可辨识度。
+     在 oklab 里混而不是 srgb：srgb 插值经过灰轴会掉彩度，混出来发脏。 */
+  --color-primary-subtle: color-mix(in oklab, var(--brand-400) 16%, var(--color-surface));
+  --color-primary-border: color-mix(in oklab, var(--brand-400) 34%, var(--color-surface));
+  --color-danger: var(--danger-400);
+  --color-danger-foreground: var(--gray-950);
+  --color-danger-hover: var(--danger-500);
+  --color-danger-subtle: color-mix(in oklab, var(--danger-400) 16%, var(--color-surface));
+  --color-danger-border: color-mix(in oklab, var(--danger-400) 34%, var(--color-surface));
+  --color-success: var(--success-500);
+  --color-success-foreground: var(--gray-950);
+  --color-success-hover: var(--success-600);
+  --color-success-subtle: color-mix(in oklab, var(--success-500) 16%, var(--color-surface));
+  --color-success-border: color-mix(in oklab, var(--success-500) 34%, var(--color-surface));
+  --color-warning: var(--warning-500);
+  --color-warning-foreground: var(--gray-950);
+  --color-warning-hover: var(--warning-600);
+  --color-warning-subtle: color-mix(in oklab, var(--warning-500) 16%, var(--color-surface));
+  --color-warning-border: color-mix(in oklab, var(--warning-500) 34%, var(--color-surface));
+  /* 信息 · 暗色：取 400 档做强调，与 primary/danger 同构（它们的亮度梯子相同）。
+     hover 是 500 —— 与亮色同向，朝更沉的方向走一步。 */
+  --color-info: var(--info-400);
+  --color-info-foreground: var(--gray-950);
+  --color-info-hover: var(--info-500);
+  --color-info-subtle: color-mix(in oklab, var(--info-400) 16%, var(--color-surface));
+  --color-info-border: color-mix(in oklab, var(--info-400) 34%, var(--color-surface));
+  /* 暗态图表色提亮以保对比 */
+  --color-chart-1: oklch(0.71 0.152 253);
+  --color-chart-2: oklch(0.76 0.16 155);
+  --color-chart-3: oklch(0.8 0.15 70);
+  --color-chart-4: oklch(0.72 0.18 300);
+  --color-chart-5: oklch(0.72 0.19 25);
+  --color-chart-6: oklch(0.74 0.12 200);
+  /* 暗态代码着色提亮以在深底上保对比 */
+  --code-keyword: var(--brand-400);
+  --code-string: var(--success-500);
+  --code-comment: var(--gray-400);
+  --code-number: var(--warning-500);
+  --code-tag: var(--danger-400);
+  --code-attr: oklch(0.74 0.16 300);
+
+  /* 阴影 · 折中·结构升级（当前启用 · 暗色）：抬黑度(深底需更重投影) +
+     第 3 层换成白色 inset 轮缘光(暗底靠顶边受光勾出元素，纯黑投影在深底几乎不可见)。 */
+  --hl-shadow-xs: 0 1px 2px -0.5px rgb(0 0 0 / 0.36), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  --hl-shadow-sm: 0 0 4px 0 rgb(0 0 0 / 0.06), 0 2px 6px -1px rgb(0 0 0 / 0.28), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  --hl-shadow-md: 0 0 8px 0 rgb(0 0 0 / 0.07), 0 6px 14px -2px rgb(0 0 0 / 0.32), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  --hl-shadow-lg: 0 0 14px 0 rgb(0 0 0 / 0.08), 0 16px 30px -6px rgb(0 0 0 / 0.38), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  --hl-shadow-xl: 0 0 22px 0 rgb(0 0 0 / 0.09), 0 26px 48px -10px rgb(0 0 0 / 0.44), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  --hl-shadow-2xl: 0 0 32px 0 rgb(0 0 0 / 0.1), 0 40px 72px -14px rgb(0 0 0 / 0.5), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
+  /* 冻结列分隔影 · 暗色：深底需更重才看得见（原纯黑 .25 在暗色几乎不可见）。 */
+  --hl-shadow-pin-left: 2px 0 8px -2px rgb(0 0 0 / 0.55);
+  --hl-shadow-pin-right: -2px 0 8px -2px rgb(0 0 0 / 0.55);
+}
+
+[data-theme="light"] {
   --hl-theme: light;
-  /* 把当前主题告知浏览器：否则 OS 为暗色而页面切亮色时，UA 会用系统暗色画
-     overscroll 回弹区/原生滚动条/表单控件 → 下拉回弹露出黑底。随 data-theme 同步。 */
   color-scheme: light;
   --color-bg: var(--gray-50);
   --color-surface: var(--white);
@@ -137,9 +268,8 @@
   /* 凹槽轨道底：承载「浮起件」的容器底 —— 分段控件（Tabs solid / Segmented）的轨道。
      它的定义不是某个灰阶，而是一条**关系**：恒比 --color-surface 沉一档，且亮暗两态里
      「浮起件更靠近观察者」这个方向必须一致（亮色=更亮，暗色=更亮）。
-     所以不能拿 --color-surface-hover 顶替（#152）：亮色下它与 white 只差 3.3% 亮度、
-     对比 1.06:1，选中药丸只剩一条 shadow-sm 可辨；暗色下更糟 —— gray-800 比药丸的
-     gray-900 还**亮**，等于把凹槽画在了浮起件上面，elevation 方向是反的。
+     所以不能拿 --color-surface-hover 顶替（#152）：亮色下它与 white 差别较浅，
+     暗色下更糟 —— gray-800 比药丸的 gray-900 还**亮**，等于把凹槽画在了浮起件上面。
      取值让「卡片(surface) → 轨道(track) → 药丸(surface)」在两态都成立：药丸与卡片同色，
      靠中间那圈更沉的轨道把它勾出来，正是实体分段控件的样子。 */
   --color-track: var(--gray-200);
@@ -194,9 +324,6 @@
   /* 语义色的 hover 档：**两个主题都朝更深走一步**（亮色 700 → 800，暗色 400 → 500）。
      判据是 hover 档上的 `-foreground` 文字对比不得低于静息档的门槛（AA 4.5）——悬停恰是
      用户正要点下去、盯得最紧的一刻，文字不能在这一刻变得更难读。
-     0.15.0 之前亮色取的是「更亮的一档」（700 → 500 / 600），白字对比从 5.8–7.0 掉到
-     3.5–4.05，五个语义色的 hover 全部够不到 AA（实测：primary 3.70 / danger 4.05 /
-     success 3.97 / warning 3.76 / info 3.51）。现在是 8.0–9.4。
      缺这一档时 solid 语义按钮的 hover 只能写回自身，等于**没有悬停反馈**（#122）。 */
   --color-danger: var(--danger-700);
   --color-danger-foreground: var(--white);
@@ -224,7 +351,7 @@
   --color-info-subtle: var(--info-50);
   --color-info-border: var(--info-200);
   /* 图表分类色板（数据序列用，SVG 经 var() 直接消费 → 明暗自适应） */
-  --color-chart-1: oklch(0.62 0.19 255);
+  --color-chart-1: oklch(0.6 0.19 256);
   --color-chart-2: oklch(0.7 0.16 155);
   --color-chart-3: oklch(0.75 0.15 70);
   --color-chart-4: oklch(0.62 0.19 300);
@@ -237,41 +364,6 @@
   --code-number: var(--warning-700);
   --code-tag: var(--danger-700);
   --code-attr: oklch(0.55 0.2 300);
-  /* ===== 信号色（#295）：不随主题变的实心标记 =====
-     角标 / 未读点这类**极小的实心块**，颜色本身就是语义（"红 = 有未读"）。它们与
-     按钮、警示条那种大面积语义面不同，不能套 `-foreground` 那套随主题翻转的口径：
-
-     暗色下 `--color-danger` 会抬亮到 400 档（#fc5855），于是 `-foreground` 必须变近黑
-     才够对比 —— 结果就是「红底黑字」的角标，与所有人对通知红的肌肉记忆相反
-     （Ant Design / MUI 的角标在明暗两个主题下都是红底白字）。
-
-     所以这一族**故意只在 :root 定义、不在暗色块里重定义**：一个固定色同时满足
-       · 白字 ≥ 4.5（AA 正文）
-       · 色块 vs 亮色页底 ≥ 3、vs 暗色页底 ≥ 3（AA 非文本 1.4.11 —— 小块必须找得到）
-     实测（sRGB 光栅化后算，2026-08-18）：
-       danger-600  #d40924  白字 5.43 · vs暗底 3.66 · vs亮底 5.21
-       brand-600   #0067df  白字 5.24 · vs暗底 3.79 · vs亮底 5.02
-       success-700 #00753e  白字 5.81 · vs暗底 3.42 · vs亮底 5.57
-       warning-700 #915200  白字 6.16 · vs暗底 3.23 · vs亮底 5.90
-     档位不齐（danger/brand 取 600、success/warning 取 700）是按对比度选出来的，不是笔误：
-     同一档下绿与琥珀天然更亮，600 档配白字只有 3.97 / 3.76，够不到 AA。
-     反过来 700 档的红在暗底上只剩 2.99，色块自己会沉进背景 —— 两头都卡住之后只剩这一组解。
-
-     只给「实心小标记」用。大面积语义面继续用 --color-danger 那一族（它们该随主题走）。 */
-  --color-signal-danger: var(--danger-600);
-  --color-signal-danger-foreground: var(--white);
-  --color-signal-brand: var(--brand-600);
-  --color-signal-brand-foreground: var(--white);
-  --color-signal-success: var(--success-700);
-  --color-signal-success-foreground: var(--white);
-  --color-signal-warning: var(--warning-700);
-  --color-signal-warning-foreground: var(--white);
-
-  /* 整页骨架的顶栏高度。Layout.Header / AdminLayout 的顶栏与侧栏品牌区都读它。
-     此前这个 4rem 硬编码在三个组件里，消费方想让「侧栏顶部 logo 区与 Header 齐平」
-     （几乎必做的一件事）只能去源码里翻那个数，翻错一次就是一条永远对不齐的分隔线（#120）。
-     用法：h-[var(--hl-layout-header-h)]。 */
-  --hl-layout-header-h: 4rem;
 
   /* ===== 阴影体系 · 折中·结构升级（当前启用 · 亮色）=====
      三层：① 环境光晕(0 0 · 无偏移纯模糊·极淡) ② 柔主投影(blur 收紧·负 spread 防外溢)
@@ -291,101 +383,6 @@
      工具类 shadow-pin-left / shadow-pin-right（经 preset.css @theme inline 映射）。 */
   --hl-shadow-pin-left: 2px 0 6px -2px rgb(0 0 0 / 0.15);
   --hl-shadow-pin-right: -2px 0 6px -2px rgb(0 0 0 / 0.15);
-
-  /* Annotation 手写标签字体栈（明暗共用，不随主题切）。
-     拉丁在前、中文在后 —— 浏览器逐字符回落，于是拉丁走 Shantell/Comic Sans，
-     中文继续往后找手写体。全部是**系统自带或用户自装**的字体，库不打包
-     （中文手写体动辄数 MB，塞进设计系统不合理）。
-     一个都没命中时回落到 cursive → 通常就是正文字体：此时倾斜角与配色仍在，
-     只是少了手写笔触。要保证中文也是手写体，自行 @font-face 后覆盖本变量即可。
-
-     ⚠️ 这个栈刻意很短，不是漏写。macOS 把「手札体 Hannotate SC / 行楷 Xingkai SC /
-     报隶 / 魏碑」这类字体登记为**可下载字体**：字体名在系统里注册着，但字形默认不在本地。
-     浏览器的逐字符回落会在这种名字上**停住**（认为已命中），却拿不到字形而画成默认黑体
-     —— 于是它把排在后面、真正装了的字体（翩翩体）永远挡在门外。所以只列经实测确认
-     默认可用的：macOS 走翩翩体，Windows 走楷体。往这个栈里"多加几个备选"通常会让效果
-     变差而不是变好。 */
-  --hl-annotation-font:
-    "Shantell Sans", "Comic Sans MS", "Hanzipen SC", "翩翩体-简", KaiTi, "楷体", STKaiti, cursive;
-}
-
-[data-theme="dark"] {
-  --hl-theme: dark;
-  color-scheme: dark;
-  --color-bg: var(--gray-950);
-  --color-surface: var(--gray-900);
-  --color-surface-hover: var(--gray-800);
-  /* 暗色下「沉一档」= 更暗，于是与亮色**取反方向**：gray-950 比药丸的 gray-900 深 6.9%，
-     浮起件仍是更亮的那个。落到页面底(gray-950)上时轨道与页底同色、凹槽本身看不见，
-     但药丸高出 6.9% 依然是明确的选中信号 —— 这正是 macOS 深色分段控件的观感。 */
-  --color-track: var(--gray-950);
-  --color-subtle: var(--color-muted);
-  --color-foreground: var(--gray-50);
-  --color-muted: var(--gray-800);
-  --color-muted-foreground: var(--gray-400);
-  --color-border: var(--gray-800);
-  /* 暗色：发丝边回落到可见细线(=现状 border)，因深底投影偏弱、需 border 分隔。 */
-  --color-hairline: var(--color-border);
-  --color-ring: var(--brand-400);
-  --color-primary: var(--brand-400);
-  /* 暗色下 -foreground 变成近黑：它仍然只配实心底。浅底的文字色两态都是语义色本身，
-     所以「浅底配 text-x」这条口径不随主题变（#268）。 */
-  --color-primary-foreground: var(--gray-950);
-  --color-primary-hover: var(--brand-500);
-  /* 浅档在暗色下**方向翻转**：不是抬亮度，而是把语义色掺进表面色 —— 底仍然比 surface 深沉，
-     只是染上了该语义的色相。直接用 --brand-50 之类的浅档会在深底上炸出一块高亮，是错的。
-     掺的是 400 档（暗色下的强调档），比例 16%/34% 对应「底/边框」两级可辨识度。
-     在 oklab 里混而不是 srgb：srgb 插值经过灰轴会掉彩度，混出来发脏。 */
-  --color-primary-subtle: color-mix(in oklab, var(--brand-400) 16%, var(--color-surface));
-  --color-primary-border: color-mix(in oklab, var(--brand-400) 34%, var(--color-surface));
-  --color-danger: var(--danger-400);
-  --color-danger-foreground: var(--gray-950);
-  --color-danger-hover: var(--danger-500);
-  --color-danger-subtle: color-mix(in oklab, var(--danger-400) 16%, var(--color-surface));
-  --color-danger-border: color-mix(in oklab, var(--danger-400) 34%, var(--color-surface));
-  --color-success: var(--success-500);
-  --color-success-foreground: var(--gray-950);
-  --color-success-hover: var(--success-600);
-  --color-success-subtle: color-mix(in oklab, var(--success-500) 16%, var(--color-surface));
-  --color-success-border: color-mix(in oklab, var(--success-500) 34%, var(--color-surface));
-  --color-warning: var(--warning-500);
-  --color-warning-foreground: var(--gray-950);
-  --color-warning-hover: var(--warning-600);
-  --color-warning-subtle: color-mix(in oklab, var(--warning-500) 16%, var(--color-surface));
-  --color-warning-border: color-mix(in oklab, var(--warning-500) 34%, var(--color-surface));
-  /* 信息 · 暗色：取 400 档做强调，与 primary/danger 同构（它们的亮度梯子相同）。
-     hover 是 500 —— 与亮色同向，朝更沉的方向走一步。 */
-  --color-info: var(--info-400);
-  --color-info-foreground: var(--gray-950);
-  --color-info-hover: var(--info-500);
-  --color-info-subtle: color-mix(in oklab, var(--info-400) 16%, var(--color-surface));
-  --color-info-border: color-mix(in oklab, var(--info-400) 34%, var(--color-surface));
-  /* 暗态图表色提亮以保对比 */
-  --color-chart-1: oklch(0.7 0.17 255);
-  --color-chart-2: oklch(0.76 0.16 155);
-  --color-chart-3: oklch(0.8 0.15 70);
-  --color-chart-4: oklch(0.72 0.18 300);
-  --color-chart-5: oklch(0.72 0.19 25);
-  --color-chart-6: oklch(0.74 0.12 200);
-  /* 暗态代码着色提亮以在深底上保对比 */
-  --code-keyword: var(--brand-400);
-  --code-string: var(--success-500);
-  --code-comment: var(--gray-400);
-  --code-number: var(--warning-500);
-  --code-tag: var(--danger-400);
-  --code-attr: oklch(0.74 0.16 300);
-
-  /* 阴影 · 折中·结构升级（当前启用 · 暗色）：抬黑度(深底需更重投影) +
-     第 3 层换成白色 inset 轮缘光(暗底靠顶边受光勾出元素，纯黑投影在深底几乎不可见)。 */
-  --hl-shadow-xs: 0 1px 2px -0.5px rgb(0 0 0 / 0.36), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  --hl-shadow-sm: 0 0 4px 0 rgb(0 0 0 / 0.06), 0 2px 6px -1px rgb(0 0 0 / 0.28), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  --hl-shadow-md: 0 0 8px 0 rgb(0 0 0 / 0.07), 0 6px 14px -2px rgb(0 0 0 / 0.32), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  --hl-shadow-lg: 0 0 14px 0 rgb(0 0 0 / 0.08), 0 16px 30px -6px rgb(0 0 0 / 0.38), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  --hl-shadow-xl: 0 0 22px 0 rgb(0 0 0 / 0.09), 0 26px 48px -10px rgb(0 0 0 / 0.44), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  --hl-shadow-2xl: 0 0 32px 0 rgb(0 0 0 / 0.1), 0 40px 72px -14px rgb(0 0 0 / 0.5), inset 0 0 1px 0 rgb(255 255 255 / 0.12);
-  /* 冻结列分隔影 · 暗色：深底需更重才看得见（原纯黑 .25 在暗色几乎不可见）。 */
-  --hl-shadow-pin-left: 2px 0 8px -2px rgb(0 0 0 / 0.55);
-  --hl-shadow-pin-right: -2px 0 8px -2px rgb(0 0 0 / 0.55);
 }
 
 /* 反色表面作用域 — 放在彩色/深色面板（如 bg-primary 的 CTA 横幅、深色页脚）上时，
@@ -414,65 +411,64 @@
 
 /* ===== 局部换主色 · accent 作用域 =====
    [data-accent-scope] 子树里只换**色相**：明度 / 彩度沿用品牌梯子各档的原值
-   （亮：brand-700 / 800 / 50 / 200 / ring 400；暗：brand-400 / 500），所以任何色相下
+   （亮：brand-700 / 800 / 50 / 200 / ring 500；暗：brand-400 / 500），所以任何色相下
    对比度与层级关系都和品牌原色一致，不会出现「换了个黄色主题按钮字看不清」。
-   色相由 --hl-accent-hue 给（OKLCH 的 h，品牌原色 258），通常由 <AccentScope hue> 写在宿主上。
+   色相由 --hl-accent-hue 给（OKLCH 的 h，亮果蓝原色 256），通常由 <AccentScope hue> 写在宿主上。
 
-   图表色板整组跟着转：按「当前色相 − 258」旋转，chart-1 永远等于主色，其余各色与它的
+   图表色板整组跟着转：按「当前色相 − 256」旋转，chart-1 永远等于主色，其余各色与它的
    色相间隔不变，多系列图表照样分得开。
 
    注册成 <number> 才能过渡（AccentScope 的 transition 就是过渡这个变量）。 */
 @property --hl-accent-hue {
   syntax: "<number>";
   inherits: true;
-  initial-value: 258;
+  initial-value: 256;
 }
 
-/* 亮色：作用域本身、以及作用域里嵌套的亮色岛（岛自己会按 [data-theme="light"] 重声明
+/* 暗色（默认）：作用域本身、以及作用域里嵌套的暗色岛（岛自己会按 [data-theme="dark"] 重声明
    一套品牌 token，不在它身上再声明一次就会把覆盖挡掉）。 */
 [data-accent-scope],
-[data-accent-scope] [data-theme="light"] {
-  --color-primary: oklch(0.47 0.18 var(--hl-accent-hue));
-  --color-primary-hover: oklch(0.4 0.142 var(--hl-accent-hue));
-  --color-ring: oklch(0.72 0.16 var(--hl-accent-hue));
-  --color-primary-subtle: oklch(0.97 0.02 var(--hl-accent-hue));
-  --color-primary-border: oklch(0.895 0.075 var(--hl-accent-hue));
-  --color-signal-brand: oklch(0.54 0.2 var(--hl-accent-hue));
+[data-accent-scope] [data-theme="dark"] {
+  --color-primary: oklch(0.708 0.152 var(--hl-accent-hue));
+  --color-primary-hover: oklch(0.65 0.18 var(--hl-accent-hue));
+  --color-ring: oklch(0.708 0.152 var(--hl-accent-hue));
+  --color-primary-subtle: color-mix(in oklab, oklch(0.708 0.152 var(--hl-accent-hue)) 16%, var(--color-surface));
+  --color-primary-border: color-mix(in oklab, oklch(0.708 0.152 var(--hl-accent-hue)) 34%, var(--color-surface));
+  --color-signal-brand: oklch(0.55 0.18 var(--hl-accent-hue));
   --code-keyword: var(--color-primary);
-  --color-chart-1: oklch(0.62 0.19 calc(255 + var(--hl-accent-hue) - 258));
-  --color-chart-2: oklch(0.7 0.16 calc(155 + var(--hl-accent-hue) - 258));
-  --color-chart-3: oklch(0.75 0.15 calc(70 + var(--hl-accent-hue) - 258));
-  --color-chart-4: oklch(0.62 0.19 calc(300 + var(--hl-accent-hue) - 258));
-  --color-chart-5: oklch(0.64 0.2 calc(25 + var(--hl-accent-hue) - 258));
-  --color-chart-6: oklch(0.68 0.12 calc(200 + var(--hl-accent-hue) - 258));
+  --color-chart-1: oklch(0.71 0.152 calc(253 + var(--hl-accent-hue) - 256));
+  --color-chart-2: oklch(0.76 0.16 calc(155 + var(--hl-accent-hue) - 256));
+  --color-chart-3: oklch(0.8 0.15 calc(70 + var(--hl-accent-hue) - 256));
+  --color-chart-4: oklch(0.72 0.18 calc(300 + var(--hl-accent-hue) - 256));
+  --color-chart-5: oklch(0.72 0.19 calc(25 + var(--hl-accent-hue) - 256));
+  --color-chart-6: oklch(0.74 0.12 calc(200 + var(--hl-accent-hue) - 256));
 }
 
-/* 暗色三种来路：整站暗色（祖先是 dark）、作用域里强制暗色的段落（子树是 dark）、
-   以及 data-theme 与 data-accent-scope 写在同一个元素上。特异性都高于上面的亮色块。
-   已知限制：「暗页 > 亮色岛 > 作用域」这种嵌套里，两个祖先选择器特异性相同、按源码顺序
-   暗色胜 —— 此时把 data-theme="light" 写到作用域同一个元素上即可（见 AccentScope 文档）。 */
-[data-theme="dark"] [data-accent-scope],
-[data-accent-scope] [data-theme="dark"],
-[data-theme="dark"][data-accent-scope] {
-  --color-primary: oklch(0.72 0.16 var(--hl-accent-hue));
-  --color-primary-hover: oklch(0.62 0.19 var(--hl-accent-hue));
-  --color-ring: oklch(0.72 0.16 var(--hl-accent-hue));
-  --color-primary-subtle: color-mix(in oklab, oklch(0.72 0.16 var(--hl-accent-hue)) 16%, var(--color-surface));
-  --color-primary-border: color-mix(in oklab, oklch(0.72 0.16 var(--hl-accent-hue)) 34%, var(--color-surface));
-  --color-chart-1: oklch(0.7 0.17 calc(255 + var(--hl-accent-hue) - 258));
-  --color-chart-2: oklch(0.76 0.16 calc(155 + var(--hl-accent-hue) - 258));
-  --color-chart-3: oklch(0.8 0.15 calc(70 + var(--hl-accent-hue) - 258));
-  --color-chart-4: oklch(0.72 0.18 calc(300 + var(--hl-accent-hue) - 258));
-  --color-chart-5: oklch(0.72 0.19 calc(25 + var(--hl-accent-hue) - 258));
-  --color-chart-6: oklch(0.74 0.12 calc(200 + var(--hl-accent-hue) - 258));
-}
-/* 同一元素上显式亮色：压过「暗页 > 亮色岛 > 作用域」里祖先暗色那条。 */
+/* 亮色三种来路：整站亮色（祖先是 light）、作用域里强制亮色的段落（子树是 light）、
+   以及 data-theme 与 data-accent-scope 写在同一个元素上。特异性都高于上面的默认暗色块。 */
+[data-theme="light"] [data-accent-scope],
+[data-accent-scope] [data-theme="light"],
 [data-theme="light"][data-accent-scope] {
-  --color-primary: oklch(0.47 0.18 var(--hl-accent-hue));
-  --color-primary-hover: oklch(0.4 0.142 var(--hl-accent-hue));
-  --color-ring: oklch(0.72 0.16 var(--hl-accent-hue));
-  --color-primary-subtle: oklch(0.97 0.02 var(--hl-accent-hue));
-  --color-primary-border: oklch(0.895 0.075 var(--hl-accent-hue));
+  --color-primary: oklch(0.52 0.172 var(--hl-accent-hue));
+  --color-primary-hover: oklch(0.45 0.148 var(--hl-accent-hue));
+  --color-ring: oklch(0.65 0.18 var(--hl-accent-hue));
+  --color-primary-subtle: oklch(0.958 0.02 var(--hl-accent-hue));
+  --color-primary-border: oklch(0.868 0.064 var(--hl-accent-hue));
+  --code-keyword: var(--color-primary);
+  --color-chart-1: oklch(0.6 0.19 var(--hl-accent-hue));
+  --color-chart-2: oklch(0.7 0.16 calc(155 + var(--hl-accent-hue) - 256));
+  --color-chart-3: oklch(0.75 0.15 calc(70 + var(--hl-accent-hue) - 256));
+  --color-chart-4: oklch(0.62 0.19 calc(300 + var(--hl-accent-hue) - 256));
+  --color-chart-5: oklch(0.64 0.2 calc(25 + var(--hl-accent-hue) - 256));
+  --color-chart-6: oklch(0.68 0.12 calc(200 + var(--hl-accent-hue) - 256));
+}
+/* 同一元素上显式暗色：压过「亮页 > 暗色岛 > 作用域」里祖先亮色那条。 */
+[data-theme="dark"][data-accent-scope] {
+  --color-primary: oklch(0.708 0.152 var(--hl-accent-hue));
+  --color-primary-hover: oklch(0.65 0.18 var(--hl-accent-hue));
+  --color-ring: oklch(0.708 0.152 var(--hl-accent-hue));
+  --color-primary-subtle: color-mix(in oklab, oklch(0.708 0.152 var(--hl-accent-hue)) 16%, var(--color-surface));
+  --color-primary-border: color-mix(in oklab, oklch(0.708 0.152 var(--hl-accent-hue)) 34%, var(--color-surface));
 }
 
 /* ============================================================================

@@ -41,6 +41,7 @@ import { Dialog, DialogTrigger, DialogClose, DialogContent } from "@hulianui/ui"
 | `DialogContent.scrollable` | `boolean` | `true` | 正文区是否自带纵向滚动。`false` 时正文变成列向 flex 容器，把确定高度传给 children（双栏各自滚动即写 `flex-1 min-h-0`，不必拍 `h-[58vh]`） |
 | `DialogContent.bodyClassName` | `string` | - | 追加到正文区容器 |
 | `DialogContent.draggable` | `boolean` | `false` | 允许按住标题行拖动对话框。把手是标题行（`title` 与 `extra` 所在那一行），行里的按钮照常点击不起拖；自画 header 时给自家元素加 `data-drag-handle`。整块不出视口，每次打开回到初始位置；**挪开之后遮罩跟着让开**（浓度降到 10% 且不再模糊），否则看不见底下的内容。见下方「可拖动」 |
+| `DialogContent.size` | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | 弹窗宽度档位：`sm`（28rem / 448px）、`md`（34rem / 544px）、`lg`（42rem / 672px，双列表单与详情首选）、`xl`（52rem / 832px，复杂配置或数据预览） |
 | `DialogContent.className` | `string` | - | 内容容器类名 |
 
 ## Events

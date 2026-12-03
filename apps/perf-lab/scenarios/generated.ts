@@ -1123,6 +1123,12 @@ export const scenarioLoaders = {
         "@hulianui/ui-internal/service-message/service-message.showcase"
       )
     ).serviceMessageShowcase,
+  "settings-layout": async () =>
+    (
+      await import(
+        "@hulianui/ui-internal/settings-layout/settings-layout.showcase"
+      )
+    ).settingsLayoutShowcase,
   "shape-blur": async () =>
     (await import("@hulianui/ui-internal/shape-blur/shape-blur.showcase"))
       .shapeBlurShowcase,
@@ -1659,7 +1665,7 @@ export const scenarioMetadata = {
   "auth-panel": {
     id: "auth-panel",
     scenarioId: "auth-panel/basic",
-    component: "AuthPanel",
+    component: "AuthLayout",
     entry: "@hulianui/ui/auth-panel",
     category: "standard",
     categories: ["forms", "framework"],
@@ -4977,6 +4983,17 @@ export const scenarioMetadata = {
     animated: false,
     webgl: false,
     source: "packages/ui/src/service-message/index.ts",
+  },
+  "settings-layout": {
+    id: "settings-layout",
+    scenarioId: "settings-layout/basic",
+    component: "SettingsLayout",
+    entry: "@hulianui/ui/settings-layout",
+    category: "standard",
+    categories: ["container", "layout"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/settings-layout/index.ts",
   },
   "shape-blur": {
     id: "shape-blur",

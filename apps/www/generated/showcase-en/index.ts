@@ -324,6 +324,7 @@ export * from "./select.showcase";
 export * from "./separator.showcase";
 export * from "./sequence-diagram.showcase";
 export * from "./service-message.showcase";
+export * from "./settings-layout.showcase";
 export * from "./shape-blur.showcase";
 export * from "./shape-grid.showcase";
 export * from "./shield-badge.showcase";

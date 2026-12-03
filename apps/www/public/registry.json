@@ -706,6 +706,65 @@
       ]
     },
     {
+      "name": "settings-layout",
+      "type": "registry:ui",
+      "title": "SettingsLayout",
+      "description": "分栏设置骨架：左侧竖排分类导航 + 右侧卡片化设置内容区",
+      "categories": [
+        "layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/heading.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/list.json",
+        "https://hulianui.haloritual.com/zh/r/tabs.json",
+        "https://hulianui.haloritual.com/zh/r/text.json"
+      ],
+      "meta": {
+        "import": "import { SettingsLayout, SettingsPanel, SettingSection, SettingRow } from \"@hulianui/ui\"",
+        "exports": [
+          "SettingsLayout",
+          "SettingsPanel",
+          "SettingSection",
+          "SettingRow"
+        ],
+        "types": [
+          "SettingsNavItem",
+          "SettingsLayoutProps",
+          "SettingsPanelProps",
+          "SettingsPanelMaxWidth",
+          "SettingSectionProps",
+          "SettingRowProps"
+        ],
+        "group": "container",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/settings-layout/settings-layout.md",
+        "docLocal": "packages/ui/src/settings-layout/settings-layout.md",
+        "status": "enriched",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/settings-layout/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/settings-layout/index.ts"
+        },
+        {
+          "path": "components/hulianui/settings-layout/settings-layout.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/settings-layout/settings-layout.tsx"
+        },
+        {
+          "path": "components/hulianui/settings-layout/settings-layout.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/settings-layout/settings-layout.types.ts"
+        }
+      ]
+    },
+    {
       "name": "spacer",
       "type": "registry:ui",
       "title": "Spacer",
@@ -2883,11 +2942,14 @@
         "https://hulianui.haloritual.com/zh/r/lib.json"
       ],
       "meta": {
-        "import": "import { AuthPanel } from \"@hulianui/ui\"",
+        "import": "import { AuthLayout, AuthPanel } from \"@hulianui/ui\"",
         "exports": [
+          "AuthLayout",
           "AuthPanel"
         ],
         "types": [
+          "AuthLayoutProps",
+          "AuthLayoutSplitBreakpoint",
           "AuthPanelProps",
           "AuthPanelGradient"
         ],
@@ -4126,15 +4188,18 @@
         "@base-ui/react"
       ],
       "registryDependencies": [
-        "https://hulianui.haloritual.com/zh/r/lib.json"
+        "https://hulianui.haloritual.com/zh/r/divider.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/text.json"
       ],
       "meta": {
-        "import": "import { Form, useForm, validateValue, FormList } from \"@hulianui/ui\"",
+        "import": "import { Form, useForm, validateValue, FormList, FormSection } from \"@hulianui/ui\"",
         "exports": [
           "Form",
           "useForm",
           "validateValue",
-          "FormList"
+          "FormList",
+          "FormSection"
         ],
         "types": [
           "FormProps",
@@ -4146,7 +4211,8 @@
           "FormRule",
           "FormListProps",
           "FormListField",
-          "FormListOperations"
+          "FormListOperations",
+          "FormSectionProps"
         ],
         "group": "framework",
         "tags": [],
@@ -4162,6 +4228,11 @@
           "path": "components/hulianui/form/form-list.tsx",
           "type": "registry:ui",
           "target": "components/hulianui/form/form-list.tsx"
+        },
+        {
+          "path": "components/hulianui/form/form-section.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/form/form-section.tsx"
         },
         {
           "path": "components/hulianui/form/form.tsx",
@@ -15625,7 +15696,8 @@
           "DialogContent"
         ],
         "types": [
-          "DialogContentProps"
+          "DialogContentProps",
+          "DialogSize"
         ],
         "group": "overlay",
         "tags": [],

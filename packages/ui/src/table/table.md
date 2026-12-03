@@ -50,9 +50,11 @@ import {
 | enableRowSelection | `boolean \| ((row: Row<TData>) => boolean)` | 关 | 开行选择，自动前插复选框列（含全选）；函数可限定可选行 |
 | rowSelection | `RowSelectionState` | - | 受控选择态 |
 | getRowCanExpand | `(row: Row<TData>) => boolean` | - | 限定可展开行 |
-| getSubRows | `(row: TData) => TData[] \| undefined` | - | 提供则启用树形（按 row.depth 缩进） |
+| getSubRows | `(row: TData) => TData[] \| undefined` | - | 提供则启用树形；纯树形下展开器与按 `row.depth` 的层级缩进内联进树列（默认首个数据列），不再额外前插展开器列 |
 | getRowHasChildren | `(row: TData) => boolean` | - | 树形懒加载：返回 `true` 时即便当前无子行也显示展开箭头，无需伪造占位子行 |
-| indent | `number` | `16` | 树形/明细每级缩进像素 |
+| indent | `number` | `16` | 树形每级缩进像素（开启 `treeLine` 时每级轨道宽至少 20px） |
+| treeLine | `boolean` | `false` | 树形连接线：开启后在树列内绘制连续的纵向/分支连接线与叶子圆点（仅纯树形模式生效） |
+| treeColumnId | `string` | 首个可见数据列 | 指定承载树形缩进、连接线与展开器的列 id（`ColumnDef.id` 或 `accessorKey`）；未传或该列隐藏时自动回退首个可见业务列 |
 | expanded | `ExpandedState` | - | 受控展开态（树形 + 明细共用） |
 | columnFilters | `ColumnFiltersState` | - | 受控列筛选态 |
 | filterPlacement | `"header" \| "row"` | `"header"` | 筛选控件放哪。`header` 控件长在表头格里（与列名、排序按钮同格）；`row` 挪到表头行**之下**独立的一整行 `<tr>`，表头恢复单行高度，多级表头下与叶子列一一对齐。一列都不可筛选时该行不渲染 |

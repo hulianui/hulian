@@ -8,7 +8,14 @@ import { warnOnce } from "../lib/warn-once";
 import { motionEaseCss, overlayTransitions, prefersReducedMotion } from "../motion";
 import { isCoarsePointer } from "../motion/pill-flip";
 import { clamp, DRAG_HANDLE_ATTR, DRAGGED_ATTR, usePopupDrag } from "./dialog-drag";
-import type { DialogContentProps } from "./dialog.types";
+import type { DialogContentProps, DialogSize } from "./dialog.types";
+
+const DIALOG_SIZE_CLASS: Record<DialogSize, string> = {
+  sm: "w-[min(90vw,28rem)]",
+  md: "w-[min(92vw,34rem)]",
+  lg: "w-[min(92vw,42rem)]",
+  xl: "w-[min(94vw,52rem)]",
+};
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -36,6 +43,7 @@ export function DialogContent({
   scrollable = true,
   bodyClassName,
   draggable = false,
+  size = "sm",
   className,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -133,7 +141,8 @@ export function DialogContent({
           // --hl-overlay-pad 与 p-6 必须同值：正文滚动区靠它做负边距补偿（见下方注释）。
           // 消费方若用 className 覆盖内边距（如 p-0 做铺满型抽屉），必须一并覆盖这个变量，
           // 否则正文会向 Popup 外溢出 —— 例：className="p-0 [--hl-overlay-pad:0px]"。
-          "fixed left-1/2 top-1/2 z-[var(--hl-z-overlay,50)] flex max-h-[85dvh] w-[min(90vw,28rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[var(--radius)] border border-hairline bg-surface p-6 [--hl-overlay-pad:1.5rem] text-foreground shadow-xl outline-none",
+          "fixed left-1/2 top-1/2 z-[var(--hl-z-overlay,50)] flex max-h-[85dvh] -translate-x-1/2 -translate-y-1/2 flex-col rounded-[var(--radius)] border border-hairline bg-surface p-6 [--hl-overlay-pad:1.5rem] text-foreground shadow-xl outline-none",
+          DIALOG_SIZE_CLASS[size],
           "data-[starting-style]:scale-[0.96] data-[starting-style]:opacity-0 data-[ending-style]:scale-[0.96] data-[ending-style]:opacity-0",
           className,
         )}

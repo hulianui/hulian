@@ -77,6 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     // 挂 <body> 的话 preflight 给 html 的默认字体读不到（#319）。
     <html
       lang={DOCS_LOCALE}
+      data-theme="dark"
       className={`${geistSans.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >

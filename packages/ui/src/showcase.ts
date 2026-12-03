@@ -199,6 +199,7 @@ export { pricingTableShowcase } from "./pricing-table/pricing-table.showcase";
 export { jsonViewerShowcase } from "./json-viewer/json-viewer.showcase";
 export { editableTableShowcase } from "./editable-table/editable-table.showcase";
 export { adminLayoutShowcase } from "./admin-layout/admin-layout.showcase";
+export { settingsLayoutShowcase } from "./settings-layout/settings-layout.showcase";
 export { tabletShowcase } from "./tablet/tablet.showcase";
 export { tabsShowcase } from "./tabs/tabs.showcase";
 export { tagShowcase } from "./tag/tag.showcase";

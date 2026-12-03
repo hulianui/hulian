@@ -41,6 +41,7 @@ import { Dialog, DialogTrigger, DialogClose, DialogContent } from "@hulianui/ui"
 | `DialogContent.scrollable` | `boolean` | `true` | Whether the body scrolls itself. When `false`, the body becomes a column flex container that passes a definite height to its children, so a two-pane layout only needs `flex-1 min-h-0` instead of a hand-tuned `h-[58vh]`. |
 | `DialogContent.bodyClassName` | `string` | - | Appended to the body container. |
 | `DialogContent.draggable` | `boolean` | `false` | Lets the user move the dialog by holding the title row. The handle is the title row (where `title` and `extra` live); buttons in that row still click instead of dragging. Mark your own element with `data-drag-handle` when you draw the header yourself. The popup stays inside the viewport and returns to its initial position on every open, and **the backdrop steps aside once the dialog has been moved** (dimming drops to 10%, blur goes away) — otherwise nothing underneath becomes readable. See "Draggable" below. |
+| `DialogContent.size` | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | Dialog width preset: `sm` (28rem / 448px), `md` (34rem / 544px), `lg` (42rem / 672px, suited for two-column forms and details), or `xl` (52rem / 832px, for complex configuration or previews). |
 | `DialogContent.className` | `string` | - | Content-container class name. |
 
 ## Events

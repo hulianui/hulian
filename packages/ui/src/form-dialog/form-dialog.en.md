@@ -35,6 +35,7 @@ Public (`ModalForm` = `FormDialogBaseProps`; `DrawerForm` plus `side` on this ba
 | cancelText | `string` | `locale.modalForm.cancel` | Cancel button copy |
 | className | `string` | - | Container class name (control width, etc.) |
 | side | `DrawerSide` | `"right"` | `DrawerForm` only: drawer welt direction |
+| size | `DialogSize` | `"md"` | `ModalForm` only: dialog width preset (passed through to [DialogContent.size](../dialog/dialog.md)); defaults to `"md"` (34rem), and `"lg"` is recommended for two-column forms |
 | draggable | `boolean` | `false` | `ModalForm` only: lets the user move the dialog by holding the title (passed through to [DialogContent.draggable](../dialog/dialog.md)) |
 | dismissible | `boolean` | `false` | Whether pressing the backdrop closes the dialog. **The opposite of the `Dialog` and `Drawer` primitives**, because this component knows it holds a form and losing a half-filled one to a stray click costs far more than the convenience is worth (#343). Pass `true` to restore the primitive behaviour |
 | confirmOnClose | `boolean` | `true` | Ask for confirmation before closing an edited form. The test is `form.isDirty()` **or** `hasExternalChanges()`, so it **does nothing when neither is passed**; an untouched form closes straight away, and so does the close that follows a successful submit. An **edit form filled in asynchronously** must pin its baseline with `setFieldsValue(v, { markPristine: true })`, or it asks to discard even when nothing was touched ([see Form](../form/form.md)) |

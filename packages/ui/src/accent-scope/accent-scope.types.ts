@@ -3,7 +3,7 @@ import type { ComponentPropsWithoutRef } from "react";
 export interface AccentScopeProps extends ComponentPropsWithoutRef<"div"> {
   /**
    * 子树主色的 OKLCH 色相（0–360）。明度 / 彩度沿用品牌梯子，只换色相。
-   * 省略时取 tokens 里注册的初值 258（品牌原色）。
+   * 省略时取 tokens 里注册的初值 256（品牌原色）。
    */
   hue?: number;
   /**

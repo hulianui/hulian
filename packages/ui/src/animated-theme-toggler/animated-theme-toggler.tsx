@@ -20,7 +20,7 @@ type DocVT = Document & { startViewTransition?: (cb: () => void) => { ready: Pro
  */
 function useStandaloneTheme(enabled: boolean) {
   // 首渲必须确定性（SSR 与 hydration 一致），真实值由下方 effect 立即校正。
-  const [theme, setTheme] = useState<Theme>("light");
+  const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     if (!enabled) return;
@@ -31,9 +31,11 @@ function useStandaloneTheme(enabled: boolean) {
         ? attr
         : stored === "dark" || stored === "light"
         ? stored
-        : window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
+        : stored === "system"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light"
+        : "dark";
     setTheme(initial);
     if (isDev) {
       console.warn(

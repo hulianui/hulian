@@ -1,6 +1,7 @@
 import type { DialogRootChangeEventDetails } from "@base-ui/react/dialog";
 import type { ReactElement, ReactNode } from "react";
 import type { FormInstance, FormValues } from "../form/use-form";
+import type { DialogSize } from "../dialog/dialog.types";
 import type { DrawerSide } from "../drawer/drawer.types";
 
 /**
@@ -76,6 +77,8 @@ export interface FormDialogBaseProps {
 }
 
 export interface ModalFormProps extends FormDialogBaseProps {
+  /** 弹窗宽度档位（透传 DialogContent.size）。默认 `"md"`（34rem），双列表单推荐 `"lg"`。 */
+  size?: DialogSize;
   /** 允许按住标题拖动对话框（透传 [DialogContent.draggable](../dialog/dialog.md)）。默认 `false`。 */
   draggable?: boolean;
 }

@@ -25,7 +25,7 @@ import { ThemeProvider } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| defaultSetting | `"light" \| "dark" \| "system"` | `"system"` | Initial theme preference; if localStorage(`hulian-theme`) has a value during mount, it will be overwritten by it |
+| defaultSetting | `"light" \| "dark" \| "system"` | `"dark"` | Initial theme preference; if localStorage(`hulian-theme`) has a value during mount, it will be overwritten by it |
 | forcedTheme | `"light" \| "dark"` | - | Force the resolved theme, for example per route. `setTheme` and `toggle` still save preferences but do not change the displayed theme while this prop is set. |
 
 ## Slots
@@ -43,7 +43,7 @@ Context values returned by `useTheme()`: `theme` (resolved `"light" | "dark"` va
 import { ThemeProvider } from "@hulianui/ui";
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider defaultSetting="system">{children}</ThemeProvider>;
+  return <ThemeProvider defaultSetting="dark">{children}</ThemeProvider>;
 }
 ```
 
@@ -62,7 +62,7 @@ export function ThemeToggle() {
 
 - `useTheme()` must be called within the `ThemeProvider` subtree, otherwise `"useTheme must be used within ThemeProvider"` will be thrown.
 - ThemeProvider is a client component. Mount it at a client boundary rather than directly inside a server-only Next.js App Router subtree.
-- During SSR and the first render, `system` resolves to `light` to avoid hydration mismatches in theme-dependent UI such as toggle icons. The mount effect then applies the actual system theme, so do not use the first-frame `theme` value for critical rendering branches.
+- During SSR and the first render, `system` resolves to `dark` to avoid hydration mismatches in theme-dependent UI such as toggle icons. The mount effect then applies the actual system theme, so do not use the first-frame `theme` value for critical rendering branches.
 - While `forcedTheme` is set, `setTheme` and `toggle` update the saved preference without changing `data-theme`. Theme controls therefore appear visually unchanged until the forced value is removed.
 - `forcedTheme` locks the resolved visual theme but still allows `setTheme` and `toggle` to update the saved preference for later use.
 

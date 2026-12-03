@@ -9,7 +9,7 @@ export function DocsProviders({ children }: { children: ReactNode }) {
   return (
     <IntlayerClientProvider locale={DOCS_LOCALE}>
       <ConfigProvider locale={DOCS_LOCALE === "en" ? enUS : zhCN}>
-        <ThemeProvider defaultSetting="system">{children}</ThemeProvider>
+        <ThemeProvider defaultSetting="dark">{children}</ThemeProvider>
       </ConfigProvider>
     </IntlayerClientProvider>
   );

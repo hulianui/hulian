@@ -18,6 +18,16 @@ beforeEach(() => {
 });
 
 describe("ThemeProvider", () => {
+  it("defaults to dark theme when defaultSetting is omitted", () => {
+    render(
+      <ThemeProvider>
+        <Probe />
+      </ThemeProvider>,
+    );
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(screen.getByText("t").getAttribute("data-theme-value")).toBe("dark");
+  });
+
   it("sets data-theme on html and toggles + persists", async () => {
     render(
       <ThemeProvider defaultSetting="light">

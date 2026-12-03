@@ -1,13 +1,13 @@
 # 瑚琏 Hulian (`@hulianui/ui`)
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 415 个组件 · v0.91.3
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 416 个组件 · v0.91.3
 
 AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（自包含）或各组件源码旁 `<slug>.md`。
 安装 `npm i @hulianui/ui`，默认从根 barrel 导入：`import { X } from "@hulianui/ui"`；只用少数几个组件时可改子路径 `@hulianui/ui/<slug>`（见 docs/consuming.md §3）。
 铁律：业务里 100% 用库组件，禁止 style=/局部 CSS 覆盖；缺组件回库加。
 要做受约束生成（只许输出白名单组件与合法 props）请直接读 [llms-props.json](./llms-props.json)，不要去解析下面这些 markdown 表格：那份 JSON 逐 prop 给出 kind / 枚举取值 / 默认值，并带一张 `exportIndex`（导出名 → 组件）。
 
-## 布局 layout（16）
+## 布局 layout（17）
 - [AccentScope](https://github.com/hulianui/hulian/blob/master/packages/ui/src/accent-scope/accent-scope.md): 给一块区域换主色的色相，子树里的组件自动跟着变
 - [AdminLayout](https://github.com/hulianui/hulian/blob/master/packages/ui/src/admin-layout/admin-layout.md): 中后台骨架 · 侧栏(品牌+NavMenu可折叠) + 顶栏(折叠/面包屑/扩展区) + 多页签导航(开/切/关·关闭其他/全部·受控接路由或菜单点击自动维护) + 内容区(复用 NavMenu/ScrollArea/…
 - [AspectRatio](https://github.com/hulianui/hulian/blob/master/packages/ui/src/aspect-ratio/aspect-ratio.md): 把图片、视频或任意内容锁在固定的宽高比里
@@ -21,6 +21,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [Resizable](https://github.com/hulianui/hulian/blob/master/packages/ui/src/resizable/resizable.md): 把区域切成可拖动的分栏，能限制大小也能用键盘微调
 - [ScrollArea](https://github.com/hulianui/hulian/blob/master/packages/ui/src/scroll-area/scroll-area.md): 给溢出内容换上更细的自定义滚动条，可竖可横
 - [Separator](https://github.com/hulianui/hulian/blob/master/packages/ui/src/separator/separator.md): 画一条横向或竖向的分隔线，带正确的无障碍语义
+- [SettingsLayout](https://github.com/hulianui/hulian/blob/master/packages/ui/src/settings-layout/settings-layout.md): 分栏设置骨架：左侧竖排分类导航 + 右侧卡片化设置内容区
 - [Spacer](https://github.com/hulianui/hulian/blob/master/packages/ui/src/spacer/spacer.md): 在布局中插入一段纯粹的空白间距
 - [Stack](https://github.com/hulianui/hulian/blob/master/packages/ui/src/stack/stack.md): 按一个方向排列子元素，统一控制间距、对齐和换行
 - [Viewport](https://github.com/hulianui/hulian/blob/master/packages/ui/src/viewport/viewport.md): 按网页、平板、手机三档宽度预览，内部布局随容器宽度重排

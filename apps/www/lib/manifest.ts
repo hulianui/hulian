@@ -161,6 +161,7 @@ export const manifest: ComponentMeta[] = [
   // ── 布局 layout ──────────────────────────────────────────────
   { slug: "layout", name: "Layout", shortName: "整页布局", description: "把页面拆成页头、侧栏、内容和页脚四块，侧栏可折叠", category: "layout", group: "container", status: "new" },
   { slug: "admin-layout", name: "AdminLayout", shortName: "中后台骨架", description: "搭出中后台外壳：侧栏导航、顶栏、多页签工作区和可滚动内容区", category: "layout", group: "container", status: "new" },
+  { slug: "settings-layout", name: "SettingsLayout", shortName: "分栏设置骨架", description: "左侧竖排分类导航配右侧卡片化设置分组，窄屏自动折叠到顶部", category: "layout", group: "container", status: "new" },
   { slug: "route-tabs", name: "RouteTabs", shortName: "路由页签条", description: "把打开过的页面排成一条页签，支持固定、调序和批量关闭", category: "navigation", group: "inpage", status: "new" },
   { slug: "scroll-area", name: "ScrollArea", shortName: "滚动区", description: "给溢出内容换上更细的自定义滚动条，可竖可横", category: "layout", group: "container", status: "new" },
   { slug: "viewport", name: "Viewport", shortName: "响应式容器", description: "按网页、平板、手机三档宽度预览，内部布局随容器宽度重排", category: "layout", group: "container", status: "new" },

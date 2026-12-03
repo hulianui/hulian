@@ -50,9 +50,11 @@ import {
 | enableRowSelection | `boolean \| ((row: Row<TData>) => boolean)` | Off | Adds a checkbox column and optional per-row eligibility. |
 | rowSelection | `RowSelectionState` | - | Controlled selection state. |
 | getRowCanExpand | `(row: Row<TData>) => boolean` | - | Limits expandable rows. |
-| getSubRows | `(row: TData) => TData[] \| undefined` | - | Enables a tree with indentation by depth. |
+| getSubRows | `(row: TData) => TData[] \| undefined` | - | Enables tree mode; in pure tree mode the expander and `row.depth` indentation render inline inside the tree column (first visible data column by default) without prepending a separate expander column. |
 | getRowHasChildren | `(row: TData) => boolean` | - | Lazy tree mode: shows an expander arrow even before child rows are loaded, removing the need for placeholder children. |
-| indent | `number` | `16` | Tree and detail indentation per level in pixels. |
+| indent | `number` | `16` | Tree indentation per level in pixels (minimum 20px rail width when `treeLine` is enabled). |
+| treeLine | `boolean` | `false` | Draws continuous vertical/branch connector lines and leaf terminal dots inside the tree column (pure tree mode only). |
+| treeColumnId | `string` | First visible data column | Column id (`ColumnDef.id` or `accessorKey`) that hosts inline tree indentation, lines, and expander; falls back to the first visible data column when omitted or hidden. |
 | expanded | `ExpandedState` | - | Controlled state shared by tree and detail expansion. |
 | columnFilters | `ColumnFiltersState` | - | Controlled column filters. |
 | filterPlacement | `"header" \| "row"` | `"header"` | Where filter controls live. `header` keeps them inside the header cell, next to the column name and the sort button; `row` moves them to a dedicated `<tr>` below the header row, so the header keeps its single-row height and the controls line up with the leaf columns even under grouped headers. The row is not rendered when no column is filterable. |

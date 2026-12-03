@@ -374,7 +374,7 @@ export interface TableProps<TData> {
   footer?: ReactNode | ((ctx: TableFooterContext<TData>) => ReactNode);
 
   // —— 树形（不传=关）——
-  /** 提供则启用树形：从行取子行；展开器内联进展开器列、按 row.depth 缩进。 */
+  /** 提供则启用树形：从行取子行；纯树形模式下展开器与按 `row.depth` 的层级缩进内联进树列（默认首个数据列），不再额外前插独立展开器列。 */
   getSubRows?: (row: TData) => TData[] | undefined;
   /**
    * 树形懒加载：声明该行是否有尚未加载的子节点（#417）。
@@ -387,8 +387,19 @@ export interface TableProps<TData> {
    * Promise resolve 后自动展开该行展示新子树；reject 时保持收起以便重试。
    */
   onLoadChildren?: (row: TData) => void | Promise<unknown>;
-  /** 树形/明细的每级缩进像素，默认 16。 */
+  /** 树形每级缩进像素，默认 16。开启 `treeLine` 时每级轨道宽至少为 20px 以完整容纳展开按钮。 */
   indent?: number;
+  /**
+   * 树形连接线：开启后在树列内绘制连续的纵向/分支连接线与叶子节点圆点，
+   * 直观呈现父子层级关系。仅纯树形模式（未同时开 `renderExpandedRow`）生效。
+   * @default false
+   */
+  treeLine?: boolean;
+  /**
+   * 指定承载树形缩进、连接线与展开器的列 id（`ColumnDef.id` 或 `accessorKey`）。
+   * 不传或该列被隐藏时，自动落到第一个可见的业务数据列。仅纯树形模式生效。
+   */
+  treeColumnId?: string;
 
   // —— 展开受控态（树形 + 明细共用 TanStack expanded model）——
   expanded?: ExpandedState;

@@ -25,7 +25,7 @@
    基线：style container query（Chrome 111 / Safari 18 / Firefox 128）。本库已依赖 :has() 与
    @container，属同代能力。 */
 @custom-variant dark {
-  &:where([data-theme="dark"]) {
+  &:where(:root:not([data-theme="light"]), [data-theme="dark"]) {
     @slot;
   }
   @container style(--hl-theme: dark) {

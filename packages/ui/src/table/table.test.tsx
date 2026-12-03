@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { act, render, fireEvent } from "@testing-library/react";
 import { ConfigProvider } from "../config/config-provider";
 import { enUS } from "../config/locale";
@@ -13,7 +13,7 @@ import {
   TableRoot,
   TableRow,
 } from "./table-primitives";
-import type { ColumnDef } from "./table.types";
+import type { ColumnDef, ExpandedState } from "./table.types";
 import { classicScrollbar, SUPPORTS_NO_WEBKIT_SCROLLBAR } from "../lib/scrollbar";
 
 interface Row {
@@ -223,6 +223,8 @@ describe("树形（getSubRows·嵌套真行 + 展开器缩进）", () => {
     );
     // 顶层 2 行
     expect(container.querySelectorAll("tbody tr").length).toBe(2);
+    // 纯树形模式不额外前插 __expander__ 列，保持原业务列数
+    expect(container.querySelectorAll("thead th").length).toBe(2);
     // 只有有子行的父A 才有展开器（父B 是叶子）
     const toggles = getAllByRole("button", { name: "展开" });
     expect(toggles.length).toBe(1);
@@ -230,6 +232,113 @@ describe("树形（getSubRows·嵌套真行 + 展开器缩进）", () => {
     fireEvent.click(toggles[0]);
     // 展开后 2 + 2 子 = 4 行
     expect(container.querySelectorAll("tbody tr").length).toBe(4);
+    // 树列内容随 row.depth 真正缩进（首列内联）
+    const treeCells = container.querySelectorAll('[data-slot="table-tree-cell"]');
+    expect(treeCells.length).toBe(4);
+    expect((treeCells[0] as HTMLElement).style.paddingLeft).toBe("");
+    expect((treeCells[1] as HTMLElement).style.paddingLeft).toBe("16px");
+  });
+
+  it("treeColumnId 可指定树列；无效 id 回退至首个可见数据列", () => {
+    const { container, rerender } = render(
+      <Table
+        columns={treeColumns}
+        data={treeData}
+        getSubRows={(r) => r.children}
+        expanded={true}
+        treeColumnId="age"
+      />,
+    );
+    const firstRowTds = container.querySelectorAll("tbody tr")[0]!.querySelectorAll("td");
+    expect(firstRowTds[0]!.querySelector('[data-slot="table-tree-cell"]')).toBeNull();
+    expect(firstRowTds[1]!.querySelector('[data-slot="table-tree-cell"]')).not.toBeNull();
+
+    rerender(
+      <Table
+        columns={treeColumns}
+        data={treeData}
+        getSubRows={(r) => r.children}
+        expanded={true}
+        treeColumnId="nonexistent"
+      />,
+    );
+    const fallbackTds = container.querySelectorAll("tbody tr")[0]!.querySelectorAll("td");
+    expect(fallbackTds[0]!.querySelector('[data-slot="table-tree-cell"]')).not.toBeNull();
+  });
+
+  it("treeLine 开启后在树列绘制连接线且单元格去纵向内距防断线", () => {
+    const deepData: TreeRow[] = [
+      {
+        name: "权限管理",
+        age: 1,
+        children: [
+          {
+            name: "用户管理",
+            age: 2,
+            children: [
+              { name: "新增用户", age: 3 },
+              { name: "删除用户", age: 4 },
+            ],
+          },
+          { name: "角色管理", age: 5 },
+        ],
+      },
+      { name: "系统管理", age: 6 },
+    ];
+    const { container } = render(
+      <Table
+        columns={treeColumns}
+        data={deepData}
+        getSubRows={(r) => r.children}
+        expanded={true}
+        indent={24}
+        treeLine
+      />,
+    );
+    const rows = container.querySelectorAll("tbody tr");
+    expect(rows.length).toBe(6);
+    const treeCells = container.querySelectorAll('[data-slot="table-tree-cell"][data-tree-line]');
+    expect(treeCells.length).toBe(6);
+    // 树列 td 去掉垂直 padding，保证连接线上下贯通
+    expect(rows[0]!.querySelector("td")!.className).toContain("py-0");
+    // 深度 2 叶子行（新增用户）含 1 条祖先延续轨 + 1 条当前分支轨 + 1 个叶子终端槽
+    const deepLeafRailSpans = treeCells[2]!.querySelectorAll(":scope > span");
+    expect(deepLeafRailSpans.length).toBe(3);
+    expect((deepLeafRailSpans[0] as HTMLElement).style.width).toBe("24px");
+  });
+
+  it("expanded=true（全展开）下单点收起某节点只收起该节点，不误折其余分支", () => {
+    const multiBranch: TreeRow[] = [
+      {
+        name: "分支A",
+        age: 1,
+        children: [
+          { name: "子A1", age: 2, children: [{ name: "孙A1", age: 3 }] },
+          { name: "子A2", age: 4 },
+        ],
+      },
+      { name: "分支B", age: 5, children: [{ name: "子B1", age: 6 }] },
+    ];
+    function ControlledTree() {
+      const [exp, setExp] = useState<ExpandedState>(true);
+      return (
+        <Table
+          columns={treeColumns}
+          data={multiBranch}
+          getSubRows={(r) => r.children}
+          expanded={exp}
+          onExpandedChange={setExp}
+        />
+      );
+    }
+    const { container, getAllByRole } = render(<ControlledTree />);
+    expect(container.querySelectorAll("tbody tr").length).toBe(6);
+    // 第 2 个收起按钮对应「子A1」，收起后只少「孙A1」1 行，「分支B / 子B1」保持展开
+    const collapseBtns = getAllByRole("button", { name: "收起" });
+    fireEvent.click(collapseBtns[1]!);
+    expect(container.querySelectorAll("tbody tr").length).toBe(5);
+    expect(container.textContent).toContain("子B1");
+    expect(container.textContent).not.toContain("孙A1");
   });
 });
 

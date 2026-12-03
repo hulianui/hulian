@@ -109,6 +109,8 @@ export function RouteTabs({
   }, [activeKey, disableAutoScroll]);
 
   // 是否溢出决定左右滚动按钮出不出，同时静默重测共享胶囊几何（ResizeObserver 不触发 FLIP 动画）。
+  // 需同时监听每个页签元素本身：语言切换或文案变更时外层 scrollRef 宽度没变，但单个页签宽度变了，
+  // 只观察 scrollRef 会让胶囊留在旧坐标并覆盖相邻页签。
   useIsoLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -120,8 +122,9 @@ export function RouteTabs({
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(sync);
     ro.observe(el);
+    tabRefs.current.forEach((tabEl) => ro.observe(tabEl));
     return () => ro.disconnect();
-  }, [orderedKeys, measureIndicator]);
+  }, [orderedKeys, items, measureIndicator]);
 
   useIsoLayoutEffect(() => {
     if (!indicator || indicator.width <= 0 || indicator.height <= 0) {

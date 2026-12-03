@@ -27,7 +27,7 @@ import { AccentScope } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| hue | `number` | — | OKLCH hue (0–360) for the subtree's accent; only the hue changes. When omitted, the initial value registered by tokens, 258 (the brand color), applies |
+| hue | `number` | — | OKLCH hue (0–360) for the subtree's accent; only the hue changes. When omitted, the initial value registered by tokens, 256 (the brand color), applies |
 | transition | `number` | `0` | Transition duration in milliseconds when the hue changes; `0` switches instantly. It transitions the single `--hl-accent-hue` variable, so every derived color in the subtree changes together |
 | theme | `"light" \| "dark"` | — | Writes the theme onto the same element as the scope. Only needed for nesting such as "dark page > light island > scope" |
 
@@ -41,7 +41,7 @@ import { AccentScope } from "@hulianui/ui"
 </AccentScope>
 
 // Hue driven by state; the whole region changes together
-const [hue, setHue] = useState(258);
+const [hue, setHue] = useState(256);
 <AccentScope hue={hue} transition={900}>…</AccentScope>
 
 // Read the same variable when computing your own derived colors

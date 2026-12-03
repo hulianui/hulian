@@ -42,6 +42,11 @@
       "mesh",
       "none"
     ],
+    "AuthLayoutSplitBreakpoint": [
+      "md",
+      "lg",
+      "xl"
+    ],
     "AwardBadgeVariant": [
       "outline",
       "solid",
@@ -283,6 +288,12 @@
     "DesignCanvasDistribution": [
       "horizontal",
       "vertical"
+    ],
+    "DialogSize": [
+      "sm",
+      "md",
+      "lg",
+      "xl"
     ],
     "DiffStatStatus": [
       "added",
@@ -891,6 +902,12 @@
       "async",
       "reply"
     ],
+    "SettingsPanelMaxWidth": [
+      "sm",
+      "md",
+      "lg",
+      "full"
+    ],
     "ShapeBlurVariation": [
       "round-rect",
       "circle-fill",
@@ -1266,6 +1283,10 @@
     "splitEqually": "resizable",
     "ScrollArea": "scroll-area",
     "Separator": "separator",
+    "SettingsLayout": "settings-layout",
+    "SettingsPanel": "settings-layout",
+    "SettingSection": "settings-layout",
+    "SettingRow": "settings-layout",
     "Spacer": "spacer",
     "Stack": "stack",
     "StackItem": "stack",
@@ -1326,6 +1347,7 @@
     "TypingAnimation": "typing-animation",
     "VariableProximity": "variable-proximity",
     "WordRotate": "word-rotate",
+    "AuthLayout": "auth-panel",
     "AuthPanel": "auth-panel",
     "Button": "button",
     "buttonVariants": "button",
@@ -1394,6 +1416,7 @@
     "useForm": "form",
     "validateValue": "form",
     "FormList": "form",
+    "FormSection": "form",
     "IconPicker": "icon-picker",
     "ImageCropper": "image-cropper",
     "cropImageToBlob": "image-cropper",
@@ -2338,7 +2361,7 @@
           "kind": "number",
           "type": "number",
           "default": null,
-          "description": "子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 258（品牌原色）"
+          "description": "子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 256（品牌原色）"
         },
         {
           "name": "transition",
@@ -3750,6 +3773,259 @@
       ],
       "events": [],
       "slots": []
+    },
+    {
+      "slug": "settings-layout",
+      "name": "SettingsLayout",
+      "category": "layout",
+      "group": "container",
+      "status": "enriched",
+      "import": "import { SettingsLayout, SettingsPanel, SettingSection, SettingRow } from \"@hulianui/ui\"",
+      "exports": [
+        "SettingsLayout",
+        "SettingsPanel",
+        "SettingSection",
+        "SettingRow"
+      ],
+      "types": [
+        "SettingsNavItem",
+        "SettingsLayoutProps",
+        "SettingsPanelProps",
+        "SettingsPanelMaxWidth",
+        "SettingSectionProps",
+        "SettingRowProps"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/settings-layout/settings-layout.md",
+      "props": [
+        {
+          "name": "items",
+          "owner": "SettingsLayout",
+          "required": true,
+          "kind": "array",
+          "type": "SettingsNavItem[]",
+          "default": null,
+          "description": "左侧分类导航项列表（含 `value` / `label` / `icon` / `badge` / `disabled`）"
+        },
+        {
+          "name": "value",
+          "owner": "SettingsLayout",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "受控当前选中分类"
+        },
+        {
+          "name": "defaultValue",
+          "owner": "SettingsLayout",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "首个可用项",
+          "description": "非受控初始选中分类"
+        },
+        {
+          "name": "value",
+          "owner": "SettingsNavItem",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "唯一标识，对应 `SettingsPanel.value`"
+        },
+        {
+          "name": "label",
+          "owner": "SettingsNavItem",
+          "required": true,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "导航标签文案"
+        },
+        {
+          "name": "icon",
+          "owner": "SettingsNavItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "前置图标（由组件统一约束为 16px）"
+        },
+        {
+          "name": "badge",
+          "owner": "SettingsNavItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "尾部状态标记（如未保存圆点或计数标签）"
+        },
+        {
+          "name": "disabled",
+          "owner": "SettingsNavItem",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否禁用该导航项"
+        },
+        {
+          "name": "value",
+          "owner": "SettingsPanel",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "与 `SettingsNavItem.value` 对应的唯一值"
+        },
+        {
+          "name": "maxWidth",
+          "owner": "SettingsPanel",
+          "required": false,
+          "kind": "enum",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"full\"",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "full"
+          ],
+          "valueType": "string",
+          "default": "\"lg\"",
+          "description": "内容最大宽度档位"
+        },
+        {
+          "name": "size",
+          "owner": "SettingSection",
+          "required": false,
+          "kind": "enum",
+          "type": "ListSize",
+          "resolvedType": "\"sm\" | \"md\" | \"lg\"",
+          "values": [
+            "sm",
+            "md",
+            "lg"
+          ],
+          "valueType": "string",
+          "default": "\"lg\"",
+          "description": "行密度（透传 `List.size`）"
+        },
+        {
+          "name": "control",
+          "owner": "SettingRow",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "右侧单个表单控件（如 `Switch` / `Select` / `Input`）"
+        },
+        {
+          "name": "actions",
+          "owner": "SettingRow",
+          "required": false,
+          "kind": "array",
+          "type": "ReactNode[]",
+          "default": null,
+          "description": "右侧多个动作节点（与 `control` 二选一，优先使用 `actions`）"
+        }
+      ],
+      "events": [
+        {
+          "name": "onValueChange",
+          "owner": "SettingsLayout",
+          "required": false,
+          "kind": "function",
+          "type": "(value: string) => void",
+          "default": null,
+          "description": "分类切换回调"
+        }
+      ],
+      "slots": [
+        {
+          "name": "navHeader",
+          "owner": "SettingsLayout",
+          "type": "ReactNode",
+          "description": "左侧导航顶部扩展区（如搜索框）"
+        },
+        {
+          "name": "navFooter",
+          "owner": "SettingsLayout",
+          "type": "ReactNode",
+          "description": "左侧导航底部固定区（如全局动作按钮）"
+        },
+        {
+          "name": "children",
+          "owner": "SettingsLayout",
+          "type": "ReactNode",
+          "description": "右侧面板集合（放多个 `SettingsPanel`）"
+        },
+        {
+          "name": "title",
+          "owner": "SettingsPanel",
+          "type": "ReactNode",
+          "description": "面板顶部主标题"
+        },
+        {
+          "name": "description",
+          "owner": "SettingsPanel",
+          "type": "ReactNode",
+          "description": "面板顶部说明文案"
+        },
+        {
+          "name": "extra",
+          "owner": "SettingsPanel",
+          "type": "ReactNode",
+          "description": "标题行右侧操作区（如保存按钮）"
+        },
+        {
+          "name": "children",
+          "owner": "SettingsPanel",
+          "type": "ReactNode",
+          "description": "面板正文内容"
+        },
+        {
+          "name": "title",
+          "owner": "SettingSection",
+          "type": "ReactNode",
+          "description": "分组卡片上方的小标题"
+        },
+        {
+          "name": "description",
+          "owner": "SettingSection",
+          "type": "ReactNode",
+          "description": "分组标题下方可选补充说明"
+        },
+        {
+          "name": "extra",
+          "owner": "SettingSection",
+          "type": "ReactNode",
+          "description": "分组标题右侧附加内容"
+        },
+        {
+          "name": "children",
+          "owner": "SettingSection",
+          "type": "ReactNode",
+          "description": "分组内的 `SettingRow` 列表"
+        },
+        {
+          "name": "title",
+          "owner": "SettingRow",
+          "type": "ReactNode",
+          "description": "设置项标题（使用 `children` 自定义左侧内容时可省略）"
+        },
+        {
+          "name": "description",
+          "owner": "SettingRow",
+          "type": "ReactNode",
+          "description": "设置项说明文案"
+        },
+        {
+          "name": "children",
+          "owner": "SettingRow",
+          "type": "ReactNode",
+          "description": "自定义左侧内容，提供时替代默认 `title`/`description`"
+        }
+      ]
     },
     {
       "slug": "spacer",
@@ -7102,11 +7378,14 @@
       "category": "forms",
       "group": "framework",
       "status": "enriched",
-      "import": "import { AuthPanel } from \"@hulianui/ui\"",
+      "import": "import { AuthLayout, AuthPanel } from \"@hulianui/ui\"",
       "exports": [
+        "AuthLayout",
         "AuthPanel"
       ],
       "types": [
+        "AuthLayoutProps",
+        "AuthLayoutSplitBreakpoint",
         "AuthPanelProps",
         "AuthPanelGradient"
       ],
@@ -7211,6 +7490,75 @@
           "type": "string",
           "default": null,
           "description": "根节点类名"
+        },
+        {
+          "name": "panel",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "左侧品牌宣传面板（通常传 `<AuthPanel />`）；省略则退回单栏居中认证页"
+        },
+        {
+          "name": "toolbar",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "右上角悬浮工具条（如主题切换、语言切换按钮）"
+        },
+        {
+          "name": "splitBreakpoint",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "enum",
+          "type": "\"md\" | \"lg\" | \"xl\"",
+          "values": [
+            "md",
+            "lg",
+            "xl"
+          ],
+          "valueType": "string",
+          "default": "\"xl\"",
+          "description": "切换为左右分屏布局的断点"
+        },
+        {
+          "name": "panelClassName",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "左侧面板容器附加类名"
+        },
+        {
+          "name": "mainClassName",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "右侧 `<main>` 主内容区附加类名"
+        },
+        {
+          "name": "children",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "右侧主表单区内容（通常放 `<LoginForm />`）"
+        },
+        {
+          "name": "className",
+          "owner": "AuthLayout Props",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层容器附加类名"
         },
         {
           "name": "`radial`（默认）",
@@ -10306,12 +10654,13 @@
       "category": "forms",
       "group": "framework",
       "status": "enriched",
-      "import": "import { Form, useForm, validateValue, FormList } from \"@hulianui/ui\"",
+      "import": "import { Form, useForm, validateValue, FormList, FormSection } from \"@hulianui/ui\"",
       "exports": [
         "Form",
         "useForm",
         "validateValue",
-        "FormList"
+        "FormList",
+        "FormSection"
       ],
       "types": [
         "FormProps",
@@ -10323,7 +10672,8 @@
         "FormRule",
         "FormListProps",
         "FormListField",
-        "FormListOperations"
+        "FormListOperations",
+        "FormSectionProps"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/form/form.md",
       "props": [
@@ -12593,6 +12943,22 @@
           "valueType": "string",
           "default": "\"right\"",
           "description": "仅 `DrawerForm`：抽屉贴边方向"
+        },
+        {
+          "name": "size",
+          "required": false,
+          "kind": "enum",
+          "type": "DialogSize",
+          "resolvedType": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "valueType": "string",
+          "default": "\"md\"",
+          "description": "仅 `ModalForm`：弹窗宽度档位（透传 [DialogContent.size](../dialog/dialog.md)），默认 `\"md\"`（34rem），双列表单推荐 `\"lg\"`"
         },
         {
           "name": "draggable",
@@ -30806,7 +31172,7 @@
           "kind": "function",
           "type": "(row: TData) => TData[] | undefined",
           "default": null,
-          "description": "提供则启用树形（按 row.depth 缩进）"
+          "description": "提供则启用树形；纯树形下展开器与按 `row.depth` 的层级缩进内联进树列（默认首个数据列），不再额外前插展开器列"
         },
         {
           "name": "getRowHasChildren",
@@ -30822,7 +31188,23 @@
           "kind": "number",
           "type": "number",
           "default": "16",
-          "description": "树形/明细每级缩进像素"
+          "description": "树形每级缩进像素（开启 `treeLine` 时每级轨道宽至少 20px）"
+        },
+        {
+          "name": "treeLine",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "树形连接线：开启后在树列内绘制连续的纵向/分支连接线与叶子圆点（仅纯树形模式生效）"
+        },
+        {
+          "name": "treeColumnId",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "首个可见数据列",
+          "description": "指定承载树形缩进、连接线与展开器的列 id（`ColumnDef.id` 或 `accessorKey`）；未传或该列隐藏时自动回退首个可见业务列"
         },
         {
           "name": "expanded",
@@ -37542,7 +37924,8 @@
         "DialogContent"
       ],
       "types": [
-        "DialogContentProps"
+        "DialogContentProps",
+        "DialogSize"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/dialog/dialog.md",
       "props": [
@@ -37671,6 +38054,22 @@
           "type": "boolean",
           "default": "false",
           "description": "允许按住标题行拖动对话框。把手是标题行（`title` 与 `extra` 所在那一行），行里的按钮照常点击不起拖；自画 header 时给自家元素加 `data-drag-handle`。整块不出视口，每次打开回到初始位置；**挪开之后遮罩跟着让开**（浓度降到 10% 且不再模糊），否则看不见底下的内容。见下方「可拖动」"
+        },
+        {
+          "name": "size",
+          "owner": "DialogContent",
+          "required": false,
+          "kind": "enum",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "values": [
+            "sm",
+            "md",
+            "lg",
+            "xl"
+          ],
+          "valueType": "string",
+          "default": "\"sm\"",
+          "description": "弹窗宽度档位：`sm`（28rem / 448px）、`md`（34rem / 544px）、`lg`（42rem / 672px，双列表单与详情首选）、`xl`（52rem / 832px，复杂配置或数据预览）"
         },
         {
           "name": "className",
@@ -52059,7 +52458,7 @@
             "system"
           ],
           "valueType": "string",
-          "default": "\"system\"",
+          "default": "\"dark\"",
           "description": "初始主题偏好；mount 时若 localStorage(`hulian-theme`) 有存值则被其覆盖"
         },
         {

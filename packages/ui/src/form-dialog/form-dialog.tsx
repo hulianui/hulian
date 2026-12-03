@@ -200,6 +200,7 @@ export function ModalForm({
   onFinish,
   submitText,
   cancelText,
+  size = "md",
   className,
   draggable,
   dismissible = false,
@@ -230,6 +231,7 @@ export function ModalForm({
       {trigger && <DialogTrigger render={trigger as ReactElement<Record<string, unknown>>} />}
       <DialogContent
         title={title}
+        size={size}
         className={className}
         draggable={draggable}
         footer={

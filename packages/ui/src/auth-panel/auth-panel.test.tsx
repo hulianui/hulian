@@ -1,6 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
-import { AuthPanel } from "./auth-panel";
+import { AuthLayout, AuthPanel } from "./auth-panel";
 
 const root = (ui: React.ReactElement) => render(ui).container.firstElementChild as HTMLElement;
 
@@ -123,5 +123,35 @@ describe("AuthPanel", () => {
       expect(el.children).toHaveLength(1);
       expect((el.children[0] as HTMLElement).className).toContain("row-start-2");
     });
+  });
+});
+
+describe("AuthLayout", () => {
+  it("渲染分屏结构：左面板 + 右侧 main 表单区 + 右上角工具条", () => {
+    const { container, getByRole, getByText } = render(
+      <AuthLayout
+        panel={<AuthPanel title="品牌区" />}
+        toolbar={<button type="button">切换主题</button>}
+      >
+        <div>登录表单</div>
+      </AuthLayout>,
+    );
+    const layout = container.querySelector('[data-slot="auth-layout"]') as HTMLElement;
+    expect(layout.className).toContain("xl:grid-cols-[min(46%,38rem)_1fr]");
+    expect(container.querySelector('[data-slot="auth-layout-panel"]')).toBeTruthy();
+    expect(container.querySelector('[data-slot="auth-layout-toolbar"]')).toBeTruthy();
+    expect(getByRole("main").textContent).toContain("登录表单");
+    expect(getByText("品牌区")).toBeTruthy();
+  });
+
+  it("不传 panel 时退回居中单栏（不挂分屏列模板）", () => {
+    const { container } = render(
+      <AuthLayout>
+        <div>单栏登录</div>
+      </AuthLayout>,
+    );
+    const layout = container.querySelector('[data-slot="auth-layout"]') as HTMLElement;
+    expect(layout.className).not.toContain("grid-cols-");
+    expect(container.querySelector('[data-slot="auth-layout-panel"]')).toBeNull();
   });
 });

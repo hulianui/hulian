@@ -31,7 +31,7 @@ const REPO = "https://github.com/hulianui/hulian";
 // 组件数直接从 manifest 现算，增删组件自动同步，与首页统计 / 搜索框 / 组件目录保持同源。
 const COMPONENT_COUNT = manifest.length;
 // 流光渐变停靠色：围绕 --hl-accent-hue 左右偏 40°，在首页随 AccentScope 实时换色，
-// 其余页面走默认品牌色相 258；亮色压低明度保可读，暗色抬高明度保通透。
+// 其余页面走默认品牌色相 256；亮色压低明度保可读，暗色抬高明度保通透。
 const countGradientStop = (offset: number) =>
   `light-dark(oklch(0.46 0.19 calc(var(--hl-accent-hue) + ${offset})), oklch(0.78 0.15 calc(var(--hl-accent-hue) + ${offset})))`;
 const COUNT_GRADIENT_COLORS = [countGradientStop(0), countGradientStop(40), countGradientStop(-40)];
@@ -66,7 +66,7 @@ export function SiteNavbar() {
     <>
       {/* 布局：左「品牌 + 导航」、右「搜索 + 工具」—— 导航紧贴品牌，宽屏上不再隔着半个屏幕。
           右侧工具统一 32px 高、无边框的轻按钮，只有搜索框是实底，视觉重心落在「品牌」和「搜索」两处。 */}
-      <Navbar sticky size="sm" variant="page" className="xl:gap-3">
+      <Navbar sticky size="sm" variant="surface" className="bg-surface backdrop-blur-none xl:gap-3">
         <NavbarMenuToggle
           isOpen={open}
           onToggle={() => setOpen((v) => !v)}
@@ -166,7 +166,7 @@ export function SiteNavbar() {
         </div>
       </Navbar>
 
-      <NavbarMenu isOpen={open} breakpoint="xl">
+      <NavbarMenu isOpen={open} breakpoint="xl" className="bg-surface">
         {tiers.map((t) => (
           <NavbarItem
             key={t.href}

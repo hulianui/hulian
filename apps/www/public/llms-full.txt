@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`) — 全量组件使用文档
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.91.3 · 415 个组件文档（自包含，供 AI 一次性消费）
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.91.3 · 416 个组件文档（自包含，供 AI 一次性消费）
 
 安装 `npm i @hulianui/ui @hulianui/tokens`（tokens 提供主题 CSS，必装）；默认从根 barrel 导入 `import { X } from "@hulianui/ui"`，每个组件也有同名子路径入口 `@hulianui/ui/<slug>`，只用少数几个组件时用它可少拉几百个文件。
 
@@ -29,7 +29,7 @@ import { AccentScope } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| hue | `number` | — | 子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 258（品牌原色） |
+| hue | `number` | — | 子树主色的 OKLCH 色相（0–360），只换色相。省略时取 tokens 注册的初值 256（品牌原色） |
 | transition | `number` | `0` | 换色相时的过渡时长（毫秒），`0` 为瞬时换色。过渡的是 `--hl-accent-hue` 一个变量，子树派生色同步渐变 |
 | theme | `"light" \| "dark"` | — | 把主题写在作用域同一个元素上，只在「暗页 > 亮色岛 > 作用域」这类嵌套里需要 |
 
@@ -43,7 +43,7 @@ import { AccentScope } from "@hulianui/ui"
 </AccentScope>
 
 // 色相由状态驱动，整块同步渐变
-const [hue, setHue] = useState(258);
+const [hue, setHue] = useState(256);
 <AccentScope hue={hue} transition={900}>…</AccentScope>
 
 // 自己算衍生色时读同一个变量
@@ -997,6 +997,118 @@ import { Separator } from "@hulianui/ui"
 
 ## 相关
 [Stack](https://hulianui.haloritual.com/zh/components/stack) · [Grid](https://hulianui.haloritual.com/zh/components/grid) · [Spacer](https://hulianui.haloritual.com/zh/components/spacer) · [Divider](https://hulianui.haloritual.com/zh/components/divider) · [Layout](https://hulianui.haloritual.com/zh/components/layout) · [AdminLayout](https://hulianui.haloritual.com/zh/components/admin-layout)
+
+<!-- ════════════════════════════════════════════════════════ -->
+# SettingsLayout
+
+**导出**：`SettingsLayout` · `SettingsPanel` · `SettingSection` · `SettingRow`
+
+> 分栏设置骨架：左侧竖排分类导航 + 右侧卡片化设置内容区 · layout/container
+
+## 何时用
+
+系统配置、工作区设置、个人偏好等分组较多的中后台设置页面使用，提供左侧竖排分类导航（窄屏自动折叠到顶部）与右侧卡片化分组列表；普通整页壳体用 [Layout](https://hulianui.haloritual.com/zh/components/layout)，单行标签页切换用 [Tabs](https://hulianui.haloritual.com/zh/components/tabs)。
+
+## 导入
+```ts
+import { SettingsLayout, SettingsPanel, SettingSection, SettingRow } from "@hulianui/ui"
+```
+
+## Props
+
+### SettingsLayout
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `items` * | `SettingsNavItem[]` | - | 左侧分类导航项列表（含 `value` / `label` / `icon` / `badge` / `disabled`） |
+| `value` | `string` | - | 受控当前选中分类 |
+| `defaultValue` | `string` | 首个可用项 | 非受控初始选中分类 |
+
+### SettingsNavItem
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `value` * | `string` | - | 唯一标识，对应 `SettingsPanel.value` |
+| `label` * | `ReactNode` | - | 导航标签文案 |
+| `icon` | `ReactNode` | - | 前置图标（由组件统一约束为 16px） |
+| `badge` | `ReactNode` | - | 尾部状态标记（如未保存圆点或计数标签） |
+| `disabled` | `boolean` | `false` | 是否禁用该导航项 |
+
+### SettingsPanel
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `value` * | `string` | - | 与 `SettingsNavItem.value` 对应的唯一值 |
+| `maxWidth` | `"sm" \| "md" \| "lg" \| "full"` | `"lg"` | 内容最大宽度档位 |
+
+### SettingSection
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `size` | `"sm" \| "md" \| "lg"` | `"lg"` | 行密度（透传 `List.size`） |
+
+### SettingRow
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `control` | `ReactNode` | - | 右侧单个表单控件（如 `Switch` / `Select` / `Input`） |
+| `actions` | `ReactNode[]` | - | 右侧多个动作节点（与 `control` 二选一，优先使用 `actions`） |
+
+## Events
+
+| 事件 | 类型 | 说明 |
+|------|------|------|
+| `SettingsLayout.onValueChange` | `(value: string) => void` | 分类切换回调 |
+
+## Slots
+
+| 插槽 | 类型 | 说明 |
+|------|------|------|
+| `SettingsLayout.navHeader` | `ReactNode` | 左侧导航顶部扩展区（如搜索框） |
+| `SettingsLayout.navFooter` | `ReactNode` | 左侧导航底部固定区（如全局动作按钮） |
+| `SettingsLayout.children` | `ReactNode` | 右侧面板集合（放多个 `SettingsPanel`） |
+| `SettingsPanel.title` | `ReactNode` | 面板顶部主标题 |
+| `SettingsPanel.description` | `ReactNode` | 面板顶部说明文案 |
+| `SettingsPanel.extra` | `ReactNode` | 标题行右侧操作区（如保存按钮） |
+| `SettingsPanel.children` | `ReactNode` | 面板正文内容 |
+| `SettingSection.title` | `ReactNode` | 分组卡片上方的小标题 |
+| `SettingSection.description` | `ReactNode` | 分组标题下方可选补充说明 |
+| `SettingSection.extra` | `ReactNode` | 分组标题右侧附加内容 |
+| `SettingSection.children` | `ReactNode` | 分组内的 `SettingRow` 列表 |
+| `SettingRow.title` | `ReactNode` | 设置项标题（使用 `children` 自定义左侧内容时可省略） |
+| `SettingRow.description` | `ReactNode` | 设置项说明文案 |
+| `SettingRow.children` | `ReactNode` | 自定义左侧内容，提供时替代默认 `title`/`description` |
+
+## 示例
+```tsx
+<SettingsLayout
+  items={[
+    { value: "general", label: "通用" },
+    { value: "security", label: "安全" },
+  ]}
+>
+  <SettingsPanel value="general" title="通用设置" description="管理工作区基础偏好">
+    <SettingSection title="通知">
+      <SettingRow
+        title="邮件提醒"
+        description="重要变更通过邮件同步"
+        control={<Switch defaultChecked />}
+      />
+    </SettingSection>
+  </SettingsPanel>
+</SettingsLayout>
+```
+
+## 禁忌 / 坑
+
+- `SettingsLayout` 内部基于垂直 `Tabs`，受控模式下请同时传入 `value` 与 `onValueChange`；不要与 `defaultValue` 混用。
+- `SettingRow` 同时传入 `actions` 和 `control` 时优先渲染 `actions`。
+
+## 相关
+
+- [Layout](https://hulianui.haloritual.com/zh/components/layout)
+- [Tabs](https://hulianui.haloritual.com/zh/components/tabs)
+- [List](https://hulianui.haloritual.com/zh/components/list)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # Spacer
@@ -3488,7 +3600,7 @@ import { WordRotate } from "@hulianui/ui"
 <!-- ════════════════════════════════════════════════════════ -->
 # AuthPanel
 
-**导出**：`AuthPanel`
+**导出**：`AuthLayout` · `AuthPanel`
 
 > 搭出分屏登录页的品牌一侧，含渐变底、标语和卖点 · forms/framework
 
@@ -3507,7 +3619,7 @@ import { WordRotate } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { AuthPanel } from "@hulianui/ui"
+import { AuthLayout, AuthPanel } from "@hulianui/ui"
 ```
 
 ## Props
@@ -3525,6 +3637,18 @@ import { AuthPanel } from "@hulianui/ui"
 | gradient | `"radial" \| "linear" \| "mesh" \| "none"` | `"radial"` | 背景配方，见下 |
 | contentAlign | `"start" \| "center"` | `"start"` | 中部内容（title / description / children）的垂直位置：`start` 紧跟品牌位贴顶；`center` 相对整块面板居中，与右侧 `place-items-center` 的表单齐平。两档下 brand 都贴顶、highlights / footer 都贴底 |
 | className | `string` | - | 根节点类名 |
+
+### AuthLayout Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| panel | `ReactNode` | - | 左侧品牌宣传面板（通常传 `<AuthPanel />`）；省略则退回单栏居中认证页 |
+| toolbar | `ReactNode` | - | 右上角悬浮工具条（如主题切换、语言切换按钮） |
+| splitBreakpoint | `"md" \| "lg" \| "xl"` | `"xl"` | 切换为左右分屏布局的断点 |
+| panelClassName | `string` | - | 左侧面板容器附加类名 |
+| mainClassName | `string` | - | 右侧 `<main>` 主内容区附加类名 |
+| children | `ReactNode` | - | 右侧主表单区内容（通常放 `<LoginForm />`） |
+| className | `string` | - | 外层容器附加类名 |
 
 ### 背景配方
 
@@ -5737,7 +5861,7 @@ const email = form.register("email", { rules: [{ required: true, message: "请�
 <!-- ════════════════════════════════════════════════════════ -->
 # Form
 
-**导出**：`Form` · `useForm` · `validateValue` · `FormList`
+**导出**：`Form` · `useForm` · `validateValue` · `FormList` · `FormSection`
 
 > 组织具名字段，统一收集提交和字段级错误 · forms/framework
 
@@ -7229,6 +7353,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 | cancelText | `string` | `locale.modalForm.cancel` | 取消按钮文案 |
 | className | `string` | - | 容器类名（控宽度等） |
 | side | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | 仅 `DrawerForm`：抽屉贴边方向 |
+| size | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | 仅 `ModalForm`：弹窗宽度档位（透传 [DialogContent.size](https://hulianui.haloritual.com/zh/components/dialog)），默认 `"md"`（34rem），双列表单推荐 `"lg"` |
 | draggable | `boolean` | `false` | 仅 `ModalForm`：允许按住标题拖动对话框（透传 [DialogContent.draggable](https://hulianui.haloritual.com/zh/components/dialog)） |
 | dismissible | `boolean` | `false` | 点遮罩是否关闭。**与 `Dialog` / `Drawer` 原语相反**：编排件知道自己装着一张表单，填到一半被随手点没的代价太大（#343）。传 `true` 恢复原语行为 |
 | confirmOnClose | `boolean` | `true` | 表单改动过时，关闭前先确认一次。判据是 `form.isDirty()` 与 `hasExternalChanges()` **取或**，**两个都没传就不生效**；干净表单直接关；提交成功后的关闭也不问。**异步回填的编辑表单**要用 `setFieldsValue(v, { markPristine: true })` 把回填那一刻钉成基线，否则什么都没改也会弹确认（[见 Form](https://hulianui.haloritual.com/zh/components/form)） |
@@ -18203,9 +18328,11 @@ import {
 | enableRowSelection | `boolean \| ((row: Row<TData>) => boolean)` | 关 | 开行选择，自动前插复选框列（含全选）；函数可限定可选行 |
 | rowSelection | `RowSelectionState` | - | 受控选择态 |
 | getRowCanExpand | `(row: Row<TData>) => boolean` | - | 限定可展开行 |
-| getSubRows | `(row: TData) => TData[] \| undefined` | - | 提供则启用树形（按 row.depth 缩进） |
+| getSubRows | `(row: TData) => TData[] \| undefined` | - | 提供则启用树形；纯树形下展开器与按 `row.depth` 的层级缩进内联进树列（默认首个数据列），不再额外前插展开器列 |
 | getRowHasChildren | `(row: TData) => boolean` | - | 树形懒加载：返回 `true` 时即便当前无子行也显示展开箭头，无需伪造占位子行 |
-| indent | `number` | `16` | 树形/明细每级缩进像素 |
+| indent | `number` | `16` | 树形每级缩进像素（开启 `treeLine` 时每级轨道宽至少 20px） |
+| treeLine | `boolean` | `false` | 树形连接线：开启后在树列内绘制连续的纵向/分支连接线与叶子圆点（仅纯树形模式生效） |
+| treeColumnId | `string` | 首个可见数据列 | 指定承载树形缩进、连接线与展开器的列 id（`ColumnDef.id` 或 `accessorKey`）；未传或该列隐藏时自动回退首个可见业务列 |
 | expanded | `ExpandedState` | - | 受控展开态（树形 + 明细共用） |
 | columnFilters | `ColumnFiltersState` | - | 受控列筛选态 |
 | filterPlacement | `"header" \| "row"` | `"header"` | 筛选控件放哪。`header` 控件长在表头格里（与列名、排序按钮同格）；`row` 挪到表头行**之下**独立的一整行 `<tr>`，表头恢复单行高度，多级表头下与叶子列一一对齐。一列都不可筛选时该行不渲染 |
@@ -22609,6 +22736,7 @@ import { Dialog, DialogTrigger, DialogClose, DialogContent } from "@hulianui/ui"
 | `DialogContent.scrollable` | `boolean` | `true` | 正文区是否自带纵向滚动。`false` 时正文变成列向 flex 容器，把确定高度传给 children（双栏各自滚动即写 `flex-1 min-h-0`，不必拍 `h-[58vh]`） |
 | `DialogContent.bodyClassName` | `string` | - | 追加到正文区容器 |
 | `DialogContent.draggable` | `boolean` | `false` | 允许按住标题行拖动对话框。把手是标题行（`title` 与 `extra` 所在那一行），行里的按钮照常点击不起拖；自画 header 时给自家元素加 `data-drag-handle`。整块不出视口，每次打开回到初始位置；**挪开之后遮罩跟着让开**（浓度降到 10% 且不再模糊），否则看不见底下的内容。见下方「可拖动」 |
+| `DialogContent.size` | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | 弹窗宽度档位：`sm`（28rem / 448px）、`md`（34rem / 544px）、`lg`（42rem / 672px，双列表单与详情首选）、`xl`（52rem / 832px，复杂配置或数据预览） |
 | `DialogContent.className` | `string` | - | 内容容器类名 |
 
 ## Events
@@ -31815,7 +31943,7 @@ import { ThemeProvider } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| defaultSetting | `"light" \| "dark" \| "system"` | `"system"` | 初始主题偏好；mount 时若 localStorage(`hulian-theme`) 有存值则被其覆盖 |
+| defaultSetting | `"light" \| "dark" \| "system"` | `"dark"` | 初始主题偏好；mount 时若 localStorage(`hulian-theme`) 有存值则被其覆盖 |
 | forcedTheme | `"light" \| "dark"` | - | 强制主题（如按路由定主题）：覆盖用户偏好与系统监听；期间 `setTheme`/`toggle` 仍写入偏好但不改变视觉 |
 
 ## Slots
@@ -31833,7 +31961,7 @@ import { ThemeProvider } from "@hulianui/ui"
 import { ThemeProvider } from "@hulianui/ui";
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider defaultSetting="system">{children}</ThemeProvider>;
+  return <ThemeProvider defaultSetting="dark">{children}</ThemeProvider>;
 }
 ```
 
@@ -31852,7 +31980,7 @@ export function ThemeToggle() {
 
 - `useTheme()` 必须在 `ThemeProvider` 子树内调用，否则抛 `"useTheme must be used within ThemeProvider"`。
 - 该组件是 `"use client"` 客户端组件，须挂在客户端边界内（Next.js App Router 下别直接放进纯 server 组件树）。
-- 首渲 `theme` 取确定值（`system` 解析为 `light`），不在 SSR/首帧调 `systemTheme()`，以免主题相关渲染（如 toggler 图标）触发 hydration mismatch（React #418）；真实主题由 mount effect 立即校正。因此别依赖首帧的 `theme` 值做关键渲染分支。
+- 首渲 `theme` 取确定值（`system` 解析为 `dark`），不在 SSR/首帧调 `systemTheme()`，以免主题相关渲染（如 toggler 图标）触发 hydration mismatch（React #418）；真实主题由 mount effect 立即校正。因此别依赖首帧的 `theme` 值做关键渲染分支。
 - 传了 `forcedTheme` 后视觉被锁定：`setTheme`/`toggle` 只写偏好不改 `data-theme`，切主题 UI 在强制期看起来"无效"是预期行为。
 - 候选坑 skill（MUI/emotion/rehype/theme-factory 系）均针对其它技术栈的主题方案，与本组件的 `data-theme` + CSS 变量机制无关，不适用。
 

@@ -87,4 +87,14 @@ export interface TabsListProps
 }
 
 export type TabsTabProps = Omit<BaseTabsTabProps, "className"> & { className?: string };
-export type TabsPanelProps = Omit<BaseTabsPanelProps, "className"> & { className?: string };
+export type TabsPanelProps = Omit<BaseTabsPanelProps, "className"> & {
+  /**
+   * 面板容器自身是否进入 Tab 焦点序。
+   * - 默认 `false`（`tabIndex={-1}`）：面板内含输入框/按钮等交互控件时，Tab 直接落到首个控件，
+   *   点到禁用控件或空白区也不会给整块面板套出一圈大蓝框。
+   * - 设为 `true`（`tabIndex={0}`）：纯文本只读面板无内部可聚焦控件时，允许键盘聚焦面板本身并显示焦点环。
+   * @default false
+   */
+  focusable?: boolean;
+  className?: string;
+};

@@ -25,7 +25,7 @@ import { ThemeProvider } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| defaultSetting | `"light" \| "dark" \| "system"` | `"system"` | 初始主题偏好；mount 时若 localStorage(`hulian-theme`) 有存值则被其覆盖 |
+| defaultSetting | `"light" \| "dark" \| "system"` | `"dark"` | 初始主题偏好；mount 时若 localStorage(`hulian-theme`) 有存值则被其覆盖 |
 | forcedTheme | `"light" \| "dark"` | - | 强制主题（如按路由定主题）：覆盖用户偏好与系统监听；期间 `setTheme`/`toggle` 仍写入偏好但不改变视觉 |
 
 ## Slots
@@ -43,7 +43,7 @@ import { ThemeProvider } from "@hulianui/ui"
 import { ThemeProvider } from "@hulianui/ui";
 
 export function App({ children }: { children: React.ReactNode }) {
-  return <ThemeProvider defaultSetting="system">{children}</ThemeProvider>;
+  return <ThemeProvider defaultSetting="dark">{children}</ThemeProvider>;
 }
 ```
 
@@ -62,7 +62,7 @@ export function ThemeToggle() {
 
 - `useTheme()` 必须在 `ThemeProvider` 子树内调用，否则抛 `"useTheme must be used within ThemeProvider"`。
 - 该组件是 `"use client"` 客户端组件，须挂在客户端边界内（Next.js App Router 下别直接放进纯 server 组件树）。
-- 首渲 `theme` 取确定值（`system` 解析为 `light`），不在 SSR/首帧调 `systemTheme()`，以免主题相关渲染（如 toggler 图标）触发 hydration mismatch（React #418）；真实主题由 mount effect 立即校正。因此别依赖首帧的 `theme` 值做关键渲染分支。
+- 首渲 `theme` 取确定值（`system` 解析为 `dark`），不在 SSR/首帧调 `systemTheme()`，以免主题相关渲染（如 toggler 图标）触发 hydration mismatch（React #418）；真实主题由 mount effect 立即校正。因此别依赖首帧的 `theme` 值做关键渲染分支。
 - 传了 `forcedTheme` 后视觉被锁定：`setTheme`/`toggle` 只写偏好不改 `data-theme`，切主题 UI 在强制期看起来"无效"是预期行为。
 - 候选坑 skill（MUI/emotion/rehype/theme-factory 系）均针对其它技术栈的主题方案，与本组件的 `data-theme` + CSS 变量机制无关，不适用。
 

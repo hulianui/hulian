@@ -4,7 +4,7 @@ name: AuthPanel
 category: forms
 group: framework
 tags: []
-exports: [AuthPanel]
+exports: [AuthPanel, AuthLayout]
 status: enriched
 ---
 
@@ -25,7 +25,7 @@ Without a component-level recipe, consumers are forced back to a bare `<div>` wi
 
 ## Import
 ```ts
-import { AuthPanel } from "@hulianui/ui"
+import { AuthLayout, AuthPanel } from "@hulianui/ui"
 ```
 
 ## Props
@@ -43,6 +43,18 @@ import { AuthPanel } from "@hulianui/ui"
 | gradient | `"radial" \| "linear" \| "mesh" \| "none"` | `"radial"` | Background recipe described below. |
 | contentAlign | `"start" \| "center"` | `"start"` | Vertical placement of the middle content (title, description, children). `start` keeps it right below the brand slot; `center` centers it relative to the whole panel so it lines up with a `place-items-center` form on the other side. In both modes the brand stays at the top and highlights / footer stay at the bottom. |
 | className | `string` | - | Class name for the root element. |
+
+### AuthLayout Props
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| panel | `ReactNode` | - | Left promotional panel (typically `<AuthPanel />`); omit for a centered single-column layout. |
+| toolbar | `ReactNode` | - | Floating top-right toolbar slot (e.g. theme or locale switcher). |
+| splitBreakpoint | `"md" \| "lg" \| "xl"` | `"xl"` | Breakpoint where the layout switches to split two-column mode. |
+| panelClassName | `string` | - | Additional class name for the left panel wrapper. |
+| mainClassName | `string` | - | Additional class name for the right `<main>` content area. |
+| children | `ReactNode` | - | Main form area content (typically `<LoginForm />`). |
+| className | `string` | - | Additional class name for the outer container. |
 
 ### Background recipes
 

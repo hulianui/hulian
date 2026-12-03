@@ -115,6 +115,7 @@ export function Command({
   const inputRef = useRef<HTMLInputElement>(null);
   const [popupNode, setPopupNode] = useState<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
   const openedByKeyboardRef = useRef(false);
@@ -299,13 +300,22 @@ export function Command({
       return;
     }
     const itemEl = itemRefs.current[active];
+    const listEl = listRef.current;
     if (!itemEl || itemEl.offsetWidth <= 0 || itemEl.offsetHeight <= 0) {
       setHighlightRect(null);
       return;
     }
+    let left = itemEl.offsetLeft;
+    let top = itemEl.offsetTop;
+    let parent = itemEl.offsetParent as HTMLElement | null;
+    while (parent && listEl && parent !== listEl && listEl.contains(parent)) {
+      left += parent.offsetLeft + parent.clientLeft;
+      top += parent.offsetTop + parent.clientTop;
+      parent = parent.offsetParent as HTMLElement | null;
+    }
     setHighlightRect({
-      left: itemEl.offsetLeft,
-      top: itemEl.offsetTop,
+      left,
+      top,
       width: itemEl.offsetWidth,
       height: itemEl.offsetHeight,
     });
@@ -457,6 +467,7 @@ export function Command({
           {/* 过滤列表与页脚：展开位移过半后淡入 */}
           <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">
             <div
+              ref={listRef}
               id={listId}
               role="listbox"
               aria-label={ariaLabel}

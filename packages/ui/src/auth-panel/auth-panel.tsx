@@ -1,7 +1,12 @@
 import { Heading } from "../heading/heading";
 import { cn } from "../lib/cn";
 import { resolveTone } from "../lib/tone";
-import type { AuthPanelGradient, AuthPanelProps } from "./auth-panel.types";
+import type {
+  AuthLayoutProps,
+  AuthLayoutSplitBreakpoint,
+  AuthPanelGradient,
+  AuthPanelProps,
+} from "./auth-panel.types";
 
 // AuthPanel = 分屏认证页左侧那块宣传面板（渐变底 + 品牌 + 标语 + 卖点）。
 // 登录 / 注册 / 找回密码三个页面共用一个版式，右半边配 <LoginForm surface={false} />。
@@ -142,6 +147,77 @@ export function AuthPanel({
           {footer != null && <div className="text-xs text-muted-foreground">{footer}</div>}
         </div>
       )}
+    </div>
+  );
+}
+
+const SPLIT_GRID_CLASS: Record<AuthLayoutSplitBreakpoint, string> = {
+  md: "md:grid-cols-[min(46%,38rem)_1fr]",
+  lg: "lg:grid-cols-[min(46%,38rem)_1fr]",
+  xl: "xl:grid-cols-[min(46%,38rem)_1fr]",
+};
+
+const SPLIT_PANEL_CLASS: Record<AuthLayoutSplitBreakpoint, string> = {
+  md: "hidden md:block",
+  lg: "hidden lg:block",
+  xl: "hidden xl:block",
+};
+
+/**
+ * 分屏认证页壳层：左侧固定比例品牌区（配 `<AuthPanel />`）+ 右侧垂直居中表单 `<main>` + 右上角悬浮工具条。
+ * 窄屏自动隐藏左侧面板，退回全屏居中单栏；不传 `panel` 时直接做单栏认证页。
+ */
+export function AuthLayout({
+  panel,
+  toolbar,
+  splitBreakpoint = "xl",
+  panelClassName,
+  mainClassName,
+  className,
+  children,
+  ...rest
+}: AuthLayoutProps) {
+  return (
+    <div
+      data-slot="auth-layout"
+      className={cn(
+        "relative grid min-h-dvh bg-bg text-foreground",
+        panel != null && SPLIT_GRID_CLASS[splitBreakpoint],
+        className,
+      )}
+      {...rest}
+    >
+      {toolbar != null && (
+        <div
+          data-slot="auth-layout-toolbar"
+          className="absolute top-4 right-4 z-20 flex items-center gap-2"
+        >
+          {toolbar}
+        </div>
+      )}
+
+      {panel != null && (
+        <div
+          data-slot="auth-layout-panel"
+          className={cn(
+            "relative min-h-0 overflow-hidden border-r border-hairline",
+            SPLIT_PANEL_CLASS[splitBreakpoint],
+            panelClassName,
+          )}
+        >
+          {panel}
+        </div>
+      )}
+
+      <main
+        data-slot="auth-layout-main"
+        className={cn(
+          "relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden p-6",
+          mainClassName,
+        )}
+      >
+        {children}
+      </main>
     </div>
   );
 }

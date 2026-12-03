@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+export type DialogSize = "sm" | "md" | "lg" | "xl";
+
 export interface DialogContentProps {
   /**
    * 标题（a11y label 的常规来源）。
@@ -98,6 +100,15 @@ export interface DialogContentProps {
    * 要保持原样用 `backdropClassName` 覆盖 `data-[dragged]:` 变体。
    */
   draggable?: boolean;
+  /**
+   * 弹窗宽度档位。默认 `"sm"`（28rem = 448px，保持存量确认框与轻量弹窗零改动）。
+   * - `sm`: 28rem (448px)
+   * - `md`: 34rem (544px)
+   * - `lg`: 42rem (672px，双列后台表单与详情首选)
+   * - `xl`: 52rem (832px，复杂配置 / 权限树 / 数据预览)
+   * @default "sm"
+   */
+  size?: DialogSize;
   className?: string;
   /**
    * 对话框的无障碍名，直接落到 popup 上（#272）。

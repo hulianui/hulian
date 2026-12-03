@@ -366,7 +366,7 @@ export function SearchForm({
             <Field
               label={field.label}
               _labelSlot="search-form-label"
-              labelClassName={labelClassName}
+              labelClassName={cn("font-normal", labelClassName)}
             >
               {renderControl(field, current[field.name], setValue, labels.selectPlaceholder)}
             </Field>
@@ -380,7 +380,13 @@ export function SearchForm({
           <Button type="submit" data-slot="search-form-submit" loading={loading}>
             {submitText ?? labels.submit}
           </Button>
-          <Button type="button" data-slot="search-form-reset" variant="ghost" onClick={handleReset}>
+          <Button
+            type="button"
+            data-slot="search-form-reset"
+            variant="ghost"
+            className="font-normal"
+            onClick={handleReset}
+          >
             {resetText ?? labels.reset}
           </Button>
           {collapsibleActive && (
@@ -392,7 +398,7 @@ export function SearchForm({
                 setCollapsed(next);
                 onCollapsedChange?.(next);
               }}
-              className="inline-flex h-10 shrink-0 items-center gap-1 text-sm text-primary hover:underline"
+              className="inline-flex h-10 shrink-0 items-center gap-1 text-sm font-normal text-primary hover:underline"
             >
               {collapsed ? labels.expand : labels.collapse}
               <ChevronDown className={cn("transition-transform", !collapsed && "rotate-180")} />

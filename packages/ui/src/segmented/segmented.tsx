@@ -286,7 +286,20 @@ export function Segmented({
               ? "font-semibold text-foreground"
               : "font-normal text-muted-foreground hover:text-foreground"
             : isSelected
-              ? cn("font-medium", selectedTextByTone[tone])
+              ? cn(
+                  "font-medium",
+                  selectedTextByTone[tone],
+                  // 在 AccentScope 内主色已由 --hl-accent-hue 统一驱动过渡：
+                  // 1) 不再叠加 150ms color/background-color 过渡；
+                  // 2) Chromium 对继承属性 color: var(--color-primary) 在 hue 过渡首帧会偶发回退到祖先
+                  //    text-foreground（暗色下即闪白）；纯文字选中段改走非继承的 background-color +
+                  //    bg-clip-text（与 Brand maskSrc 直写 backgroundColor 同源），避免变色闪白。
+                  tone === "brand" &&
+                    "[[data-accent-scope]_&]:transition-[scale,border-color,box-shadow,filter,opacity]",
+                  tone === "brand" &&
+                    typeof item.label === "string" &&
+                    "[[data-accent-scope]_&]:bg-primary [[data-accent-scope]_&]:bg-clip-text [[data-accent-scope]_&]:text-transparent",
+                )
               : "font-normal hover:text-foreground",
           "disabled:pointer-events-none disabled:opacity-[var(--hl-opacity-disabled,0.5)]",
         );

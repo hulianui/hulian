@@ -678,7 +678,12 @@ export function TabsTab({ className, children, value, ...props }: TabsTabProps) 
   );
 }
 
-export function TabsPanel({ className, ...props }: TabsPanelProps) {
+export function TabsPanel({
+  focusable = false,
+  tabIndex,
+  className,
+  ...props
+}: TabsPanelProps) {
   const motion = useContext(TabsMotionContext);
   const panelRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<Animation | null>(null);
@@ -724,13 +729,17 @@ export function TabsPanel({ className, ...props }: TabsPanelProps) {
     [],
   );
 
+  const resolvedTabIndex = tabIndex ?? (focusable ? 0 : -1);
+
   return (
     <BaseTabs.Panel
       {...props}
+      tabIndex={resolvedTabIndex}
       ref={panelRef}
       className={cn(
-        "mt-3 rounded-[var(--radius)] text-sm text-foreground [&[inert]]:hidden!",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
+        "mt-3 rounded-[var(--radius)] text-sm text-foreground outline-none [&[inert]]:hidden!",
+        focusable &&
+          "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg",
         className,
       )}
     />

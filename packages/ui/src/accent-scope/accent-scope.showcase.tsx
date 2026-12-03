@@ -9,7 +9,7 @@ import { Tag } from "../tag";
 import { AccentScope } from "./accent-scope";
 
 const HUES = [
-  { value: "258", label: "瑚琏蓝" },
+  { value: "256", label: "亮果蓝" },
   { value: "165", label: "青玉" },
   { value: "300", label: "紫檀" },
   { value: "25", label: "珊瑚" },
@@ -66,7 +66,7 @@ export const accentScopeShowcase: ShowcaseSpec = {
   ],
   controls: [{ prop: "hue", type: "number", defaultValue: 300, label: "色相" }],
   states: [
-    { name: "品牌原色（258）", render: () => <AccentScope hue={258}><Sample /></AccentScope> },
+    { name: "品牌原色（256）", render: () => <AccentScope hue={256}><Sample /></AccentScope> },
     { name: "青玉（165）", render: () => <AccentScope hue={165}><Sample /></AccentScope> },
     { name: "珊瑚（25）", render: () => <AccentScope hue={25}><Sample /></AccentScope> },
   ],

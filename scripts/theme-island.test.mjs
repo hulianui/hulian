@@ -19,21 +19,25 @@ const semantic = readFileSync(join(ROOT, "packages", "tokens", "src", "semantic.
 // dark variant 自 #166 起住在主张层（preset.css 只是聚合入口）。
 const preset = readFileSync(join(ROOT, "packages", "tokens", "src", "preset-opinionated.css"), "utf8");
 
-test("亮色是一个可选择的主题，而不只是根默认值", () => {
+test("暗色既是根默认值也是可选择的主题，亮色块靠后覆盖", () => {
   assert.match(
     semantic,
-    /^:root,\n\[data-theme="light"\] \{/m,
-    '亮色块必须同时挂 :root 与 [data-theme="light"]，否则暗页里嵌不了亮色岛',
+    /^:root,\n\[data-theme="dark"\] \{/m,
+    '暗色块必须同时挂 :root 与 [data-theme="dark"]，否则亮页里嵌不了暗色岛',
+  );
+  assert.ok(
+    semantic.indexOf('[data-theme="light"] {') > semantic.indexOf(':root,\n[data-theme="dark"] {'),
+    '[data-theme="light"] 必须排在 :root 暗色块之后，根节点标 light 才能覆盖默认暗色',
   );
 });
 
 test("两个主题块都声明 --hl-theme，dark variant 才有判据可查", () => {
-  const lightBlock = semantic.slice(
-    semantic.indexOf(':root,\n[data-theme="light"] {'),
-    semantic.indexOf('[data-theme="dark"] {'),
+  const darkBlock = semantic.slice(
+    semantic.indexOf(':root,\n[data-theme="dark"] {'),
+    semantic.indexOf('[data-theme="light"] {'),
   );
-  assert.match(lightBlock, /--hl-theme:\s*light;/);
-  assert.match(semantic.slice(semantic.indexOf('[data-theme="dark"] {')), /--hl-theme:\s*dark;/);
+  assert.match(darkBlock, /--hl-theme:\s*dark;/);
+  assert.match(semantic.slice(semantic.indexOf('[data-theme="light"] {')), /--hl-theme:\s*light;/);
 });
 
 test("dark variant 按最近主题祖先判定，不用祖先选择器", () => {
@@ -43,7 +47,11 @@ test("dark variant 按最近主题祖先判定，不用祖先选择器", () => {
   assert.notEqual(start, -1, "@custom-variant dark 必须留在主张层 preset-opinionated.css 里");
   const variant = preset.slice(start, preset.indexOf("@theme", start));
   assert.match(variant, /@container style\(--hl-theme: dark\)/, "必须查 --hl-theme（最近祖先胜出）");
-  assert.match(variant, /&:where\(\[data-theme="dark"\]\)/, "岛根自身要单独兜（@container 查的是父容器）");
+  assert.match(
+    variant,
+    /&:where\(:root:not\(\[data-theme="light"\]\), \[data-theme="dark"\]\)/,
+    "默认暗色根节点与暗色岛根自身要单独兜（@container 查的是父容器）",
+  );
   assert.doesNotMatch(
     variant,
     /\[data-theme="dark"\]\s+\*/,

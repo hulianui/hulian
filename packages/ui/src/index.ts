@@ -245,6 +245,7 @@ export * from "./text";
 export * from "./prose";
 export * from "./layout";
 export * from "./admin-layout";
+export * from "./settings-layout";
 export * from "./route-tabs";
 export * from "./popconfirm";
 export * from "./menubar";

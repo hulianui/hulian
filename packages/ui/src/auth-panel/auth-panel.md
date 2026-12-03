@@ -4,7 +4,7 @@ name: AuthPanel
 category: forms
 group: framework
 tags: []
-exports: [AuthPanel]
+exports: [AuthPanel, AuthLayout]
 status: enriched
 ---
 
@@ -27,7 +27,7 @@ status: enriched
 
 ## 导入
 ```ts
-import { AuthPanel } from "@hulianui/ui"
+import { AuthLayout, AuthPanel } from "@hulianui/ui"
 ```
 
 ## Props
@@ -45,6 +45,18 @@ import { AuthPanel } from "@hulianui/ui"
 | gradient | `"radial" \| "linear" \| "mesh" \| "none"` | `"radial"` | 背景配方，见下 |
 | contentAlign | `"start" \| "center"` | `"start"` | 中部内容（title / description / children）的垂直位置：`start` 紧跟品牌位贴顶；`center` 相对整块面板居中，与右侧 `place-items-center` 的表单齐平。两档下 brand 都贴顶、highlights / footer 都贴底 |
 | className | `string` | - | 根节点类名 |
+
+### AuthLayout Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| panel | `ReactNode` | - | 左侧品牌宣传面板（通常传 `<AuthPanel />`）；省略则退回单栏居中认证页 |
+| toolbar | `ReactNode` | - | 右上角悬浮工具条（如主题切换、语言切换按钮） |
+| splitBreakpoint | `"md" \| "lg" \| "xl"` | `"xl"` | 切换为左右分屏布局的断点 |
+| panelClassName | `string` | - | 左侧面板容器附加类名 |
+| mainClassName | `string` | - | 右侧 `<main>` 主内容区附加类名 |
+| children | `ReactNode` | - | 右侧主表单区内容（通常放 `<LoginForm />`） |
+| className | `string` | - | 外层容器附加类名 |
 
 ### 背景配方
 

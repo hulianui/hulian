@@ -8,7 +8,7 @@ import { Switch } from "../../../../packages/ui/src/switch";
 import { Tag } from "../../../../packages/ui/src/tag";
 import { AccentScope } from "../../../../packages/ui/src/accent-scope/accent-scope";
 const HUES = [
-    { value: "258", label: "Hulian blue" },
+    { value: "256", label: "Berry blue" },
     { value: "165", label: "Jade" },
     { value: "300", label: "Violet" },
     { value: "25", label: "Coral" },
@@ -56,7 +56,7 @@ export const accentScopeShowcase: ShowcaseSpec = {
     ],
     controls: [{ prop: "hue", type: "number", defaultValue: 300, label: "Hue" }],
     states: [
-        { name: "Brand color (258)", render: () => <AccentScope hue={258}><Sample /></AccentScope> },
+        { name: "Brand color (256)", render: () => <AccentScope hue={256}><Sample /></AccentScope> },
         { name: "Jade (165)", render: () => <AccentScope hue={165}><Sample /></AccentScope> },
         { name: "Coral (25)", render: () => <AccentScope hue={25}><Sample /></AccentScope> },
     ],

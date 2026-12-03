@@ -43,13 +43,16 @@ function BrandImpl({
   const accent = resolveTone(color) ?? "var(--color-primary)";
   const bare = variant === "bare";
 
-  // maskSrc：单色 logo 图片当遮罩，形状取自图片、颜色取 currentColor —— 徽章里是前景色，
-  // bare 里是品牌色，于是 logo 跟着主题色 / AccentScope 走，<img> 做不到（颜色写死在文件里）。
+  // maskSrc：单色 logo 图片当遮罩，形状取自图片、颜色直接消费目标语义色（bare 走品牌色、
+  // badge 走前景色）—— 不经过父级 color → currentColor 二次传导，避免 AccentScope 过渡
+  // --hl-accent-hue 时 Chromium 合成层对 bg-current + mask-image 产生瞬时闪白。
+  // 保留 bg-current 类作兜底，内联 backgroundColor 优先级更高。
   const glyph =
     maskSrc != null ? (
       <span
         className="size-full bg-current"
         style={{
+          backgroundColor: bare ? accent : "var(--color-primary-foreground)",
           maskImage: `url(${maskSrc})`,
           WebkitMaskImage: `url(${maskSrc})`,
           maskSize: "contain",

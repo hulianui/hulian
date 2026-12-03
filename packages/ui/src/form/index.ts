@@ -13,3 +13,5 @@ export { validateValue } from "./rules";
 export type { FormRule } from "./rules";
 export { FormList } from "./form-list";
 export type { FormListProps, FormListField, FormListOperations } from "./form-list";
+export { FormSection } from "./form-section";
+export type { FormSectionProps } from "./form-section";

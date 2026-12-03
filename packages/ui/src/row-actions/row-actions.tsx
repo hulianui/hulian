@@ -185,6 +185,7 @@ export function RowActions({
         aria-disabled={action.disabled || held || undefined}
         // 按压反馈不在这里挂：它已经在 Button 底座里（BUTTON_BASE_CLASS）。
         className={cn(
+          variant === "text" && "font-normal",
           variant === "icon" && hasBadge && "relative",
           action.disabled && "pointer-events-auto opacity-50",
           itemClassName,

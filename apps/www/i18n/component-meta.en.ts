@@ -2333,4 +2333,10 @@ export const componentMetaEn: Record<string, LocalizedComponentMeta> = {
       "GitHub issue draft builder that renders a template to Markdown and builds a prefill link.",
     keywords: ["issue", "reporter", "github", "template", "markdown", "forms", "advanced"],
   },
+  "settings-layout": {
+    shortName: "SettingsLayout",
+    description:
+      "Split settings skeleton with vertical category navigation and grouped setting cards.",
+    keywords: ["settings", "layout", "preferences", "panel", "section", "row", "container"],
+  },
 };
