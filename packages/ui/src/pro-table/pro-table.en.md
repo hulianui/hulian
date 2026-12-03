@@ -43,14 +43,14 @@ Inherits `Omit<TableProps<TData>, "data">`, including columns, sorting, selectio
 | defaultSorting | `SortingState` | `[]` | Initial managed sorting, read only on first mount and sent with the first request. |
 | pageSizeOptions | `number[]` | - | Renders a page-size selector when supplied. |
 | pagination | `ProTablePagination` | - | Display-mode footer pagination: `{page,pageSize,total,onPageChange,showFirstLast?,onPageSizeChange?}`. |
-| search | `Omit<SearchFormProps,"onSearch"> & { onSearch? }` | - | Integrated SearchForm; `onSearch` is optional in managed mode. |
+| search | `Omit<SearchFormProps,"onSearch"> & { onSearch? }` | - | Integrated SearchForm; `onSearch` is optional in managed mode; defaults to `variant="embedded"` (flat subtle panel without double shadow) and accepts `variant: "card"` to opt back into an elevated card. |
 | filterChips | `boolean \| ProTableFilterChipsConfig` | `false` | Built-in active filter summary bar (`FilterChipGroup`): renders removable chips from `search.fields` labels and options whenever filters are active, supporting single-item removal and clear-all reset. Accepts a config object with `when` (`"always" \| "collapsed"`), `size`, `formatValue`, `clearAllLabel`, and `className`. |
 | toolbar | `boolean \| ProTableToolbarFeatures` | `true` | True enables all tools, false hides the toolbar, or configure reload, density, column settings, and fullscreen individually. |
 | loading | `boolean` | - | Display-mode loading state (managed mode drives its own via `request` and ignores this). It spins the refresh icon and splits into two cases: with rows on screen it lays a translucent overlay over them (the previous batch stays readable), and **with no rows at all** the inner `Table` renders skeleton rows and no overlay — an overlay with "No data" showing through says "loading" and "nothing here" at the same time. |
 | loadingRows | `number` | Page size | Skeleton row count for the first load, forwarded to `Table`. Defaults to the current `pagination.pageSize`, falling back to the managed page size when no pagination is rendered; pass a value to override it. |
 | actionRef | `Ref<ProTableActions>` | - | Exposes `reload()`, `clearSelection()`, `getFilters()`, `setFilters()`, `removeFilter(name)`, and `resetFilters()`. |
 | columnVisibility | `Record<string, boolean>` | - | Controlled column visibility, mapping column id to visibility, where **a missing key means visible**. It follows the `rowSelection` and `sorting` contract: supplying it takes control and requires `onColumnVisibilityChange`, omitting it keeps internal state. Column ids come from `ColumnDef.id`, falling back to `accessorKey`. Columns carrying `meta.lockVisible` stay visible, so writing `false` for them has no effect. |
-| rootClassName | `string` | - | Outer container class, distinct from the Table `className`. |
+| rootClassName | `string` | - | Outer container class, distinct from the Table `className`. Root element exposes `data-slot="pro-table"` and reads `--hl-pro-table-pad` / `--hl-pro-table-gap` (both default to `1rem`) for global theme spacing overrides. |
 
 ## Events
 

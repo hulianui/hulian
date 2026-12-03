@@ -35,7 +35,8 @@
     "./preset-core.css": "./src/preset-core.css",
     "./preset-opinionated.css": "./src/preset-opinionated.css",
     "./primitives.css": "./src/primitives.css",
-    "./semantic.css": "./src/semantic.css"
+    "./semantic.css": "./src/semantic.css",
+    "./shadows-soft.css": "./src/shadows-soft.css"
   },
   "files": [
     "src"

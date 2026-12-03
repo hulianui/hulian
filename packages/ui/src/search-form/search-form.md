@@ -26,6 +26,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | fields* | `SearchField[]` | - | 字段配置数组 |
+| variant | `"card" \| "embedded"` | `"card"` | 外观变体：`card` 为带发丝边与阴影的独立浮卡；`embedded` 为无阴影同心圆角浅底内嵌面板（`ProTable` 内嵌默认，消除双重阴影，根节点带 `data-variant`） |
 | values | `Record<string, unknown>` | - | 受控值；缺省走内部 state |
 | columns | `number` | `3` | 桌面列数 |
 | gap | `number` | `4` | 行列间距（× 0.25rem） |

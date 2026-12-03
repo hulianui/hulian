@@ -290,6 +290,7 @@ export function SearchForm({
   submitText,
   resetText,
   loading = false,
+  variant = "card",
   labelClassName,
   actionsClassName,
   className,
@@ -332,11 +333,14 @@ export function SearchForm({
   return (
     <form
       data-slot="search-form"
+      data-variant={variant}
       onSubmit={handleSubmit}
-      // 与它下方的 ProTable 容器同档（border-hairline + shadow-sm）。此前查询区是纯 1px 平面、
-      // 表格容器带阴影，同一个列表页上下两块落在不同平面上，中间那道缝一眼就能看出来。
+      // card 档与独立 ProTable 容器同档（border-hairline + shadow-sm）；embedded 档收敛为无阴影、
+      // 同心内圆角浅底面板，供 ProTable / Card 内嵌时消除「浮卡套浮卡」双重阴影（#484）。
       className={cn(
-        "rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm",
+        variant === "embedded"
+          ? "rounded-[calc(var(--radius)-0.25rem)] border border-border/65 bg-subtle p-4 shadow-none"
+          : "rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm",
         className,
       )}
     >

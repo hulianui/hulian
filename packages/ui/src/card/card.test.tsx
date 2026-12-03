@@ -101,12 +101,14 @@ describe("Card size (#325)", () => {
       </Card>,
     );
 
-  it("默认 md 保持三个分区现有 padding", () => {
+  it("默认 md 保持三个分区现有 padding 并允许 :root 经 --hl-card-* 覆写（#484）", () => {
     const { container } = renderCard();
     const root = container.firstElementChild as HTMLElement;
-    expect(root.className).toContain("[--card-header-px:1.25rem]");
-    expect(root.className).toContain("[--card-body-py:1rem]");
-    expect(root.className).toContain("[--card-footer-px:1.25rem]");
+    expect(root.className).toContain("[--card-header-px:var(--hl-card-px,1.25rem)]");
+    expect(root.className).toContain("[--card-body-py:var(--hl-card-py,1rem)]");
+    expect(root.className).toContain("[--card-footer-px:var(--hl-card-px,1.25rem)]");
+    expect(root.className).toContain("[--card-header-pt:var(--hl-card-header-py,0.75rem)]");
+    expect(root.className).toContain("[--card-footer-pb:var(--hl-card-footer-py,0.75rem)]");
   });
 
   it("sm 同时收紧 header/body/footer", () => {
@@ -237,11 +239,29 @@ describe("CardHeader 的标题词汇（#226）", () => {
     const root = container.firstElementChild as HTMLElement;
     expect(header.className).toContain("border-b");
     expect(header.classList.contains("my-header")).toBe(true);
-    expect(root.className).toContain("[--card-header-px:1.25rem]");
+    expect(root.className).toContain("[--card-header-px:var(--hl-card-px,1.25rem)]");
   });
 });
 
 describe("Card · primary / interactive / render", () => {
+  it("根节点暴露 data-slot=\"card\" 与 data-variant（含 render 模式，#484）", () => {
+    const { container, rerender } = render(<Card>x</Card>);
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("data-slot")).toBe("card");
+    expect(root.getAttribute("data-variant")).toBe("outline");
+
+    rerender(<Card variant="featured">x</Card>);
+    expect((container.firstElementChild as HTMLElement).getAttribute("data-variant")).toBe("featured");
+
+    const { getByRole } = render(
+      <Card variant="elevated" render={<a href="#card" />}>
+        <CardBody>链接卡</CardBody>
+      </Card>,
+    );
+    const link = getByRole("link");
+    expect(link.getAttribute("data-slot")).toBe("card");
+    expect(link.getAttribute("data-variant")).toBe("elevated");
+  });
   it("primary：主色底 + 主色前景，并挂反色表面", () => {
     const { container } = render(<Card variant="primary">x</Card>);
     const root = container.firstElementChild as HTMLElement;

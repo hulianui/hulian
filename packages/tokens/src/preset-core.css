@@ -764,17 +764,20 @@
    清单与组件源码的一致性由 `pnpm check:container-padding` 机械保证，别手工对。
    ─────────────────────────────────────────────────────────────────────────── */
 
-/* Card 根节点：按 size / divided 落密度变量。 */
-@source inline("[--card-body-px:1.25rem] [--card-body-px:1rem] [--card-body-py:1rem] [--card-body-py:0.75rem]");
-@source inline("[--card-header-px:1.25rem] [--card-header-px:1rem] [--card-header-pt:0.75rem] [--card-header-pt:0.625rem]");
-@source inline("[--card-header-pb:0.75rem] [--card-header-pb:0.625rem] [--card-header-pb:0.5rem]");
-@source inline("[--card-footer-px:1.25rem] [--card-footer-px:1rem] [--card-footer-pt:0.75rem] [--card-footer-pt:0.625rem]");
-@source inline("[--card-footer-pt:0.5rem] [--card-footer-pb:0.75rem] [--card-footer-pb:0.625rem]");
+/* Card 根节点：按 size / divided 落密度变量（md 默认档回落读全局 --hl-card-* 令牌，#484）。 */
+@source inline("[--card-body-px:var(--hl-card-px,1.25rem)] [--card-body-px:1rem] [--card-body-py:var(--hl-card-py,1rem)] [--card-body-py:0.75rem]");
+@source inline("[--card-header-px:var(--hl-card-px,1.25rem)] [--card-header-px:1rem] [--card-header-pt:var(--hl-card-header-py,0.75rem)] [--card-header-pt:0.625rem]");
+@source inline("[--card-header-pb:var(--hl-card-header-py,0.75rem)] [--card-header-pb:0.625rem] [--card-header-pb:0.5rem]");
+@source inline("[--card-footer-px:var(--hl-card-px,1.25rem)] [--card-footer-px:1rem] [--card-footer-pt:var(--hl-card-footer-py,0.75rem)] [--card-footer-pt:0.625rem]");
+@source inline("[--card-footer-pt:0.5rem] [--card-footer-pb:var(--hl-card-footer-py,0.75rem)] [--card-footer-pb:0.625rem]");
 
 /* Card 三个分区：消费上面的变量，fallback 是 md 档的值。 */
 @source inline("px-[var(--card-body-px,1.25rem)] py-[var(--card-body-py,1rem)]");
 @source inline("px-[var(--card-header-px,1.25rem)] pt-[var(--card-header-pt,0.75rem)] pb-[var(--card-header-pb,0.75rem)]");
 @source inline("px-[var(--card-footer-px,1.25rem)] pt-[var(--card-footer-pt,0.75rem)] pb-[var(--card-footer-pb,0.75rem)]");
+
+/* ProTable 根节点：外层容器留白与纵向间距（回落读全局 --hl-pro-table-* 令牌，#484）。 */
+@source inline("p-[var(--hl-pro-table-pad,1rem)] gap-[var(--hl-pro-table-gap,1rem)]");
 
 /* Dialog / Drawer：正文滚动区靠负边距补偿抵消 Popup 的内边距，两条必须成对存在，
    只丢一条正文就会溢出到 Popup 外。 */

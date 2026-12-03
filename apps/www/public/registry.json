@@ -6277,6 +6277,7 @@
         ],
         "types": [
           "SearchFormProps",
+          "SearchFormVariant",
           "SearchField",
           "SearchFieldRenderCtx",
           "LayoutPlan"

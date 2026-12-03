@@ -876,6 +876,10 @@
       "danger",
       "neutral"
     ],
+    "SearchFormVariant": [
+      "card",
+      "embedded"
+    ],
     "MaskStrategy": [
       "full",
       "prefix-suffix"
@@ -15392,6 +15396,7 @@
       ],
       "types": [
         "SearchFormProps",
+        "SearchFormVariant",
         "SearchField",
         "SearchFieldRenderCtx",
         "LayoutPlan"
@@ -15405,6 +15410,19 @@
           "type": "SearchField[]",
           "default": null,
           "description": "字段配置数组"
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "kind": "enum",
+          "type": "\"card\" | \"embedded\"",
+          "values": [
+            "card",
+            "embedded"
+          ],
+          "valueType": "string",
+          "default": "\"card\"",
+          "description": "外观变体：`card` 为带发丝边与阴影的独立浮卡；`embedded` 为无阴影同心圆角浅底内嵌面板（`ProTable` 内嵌默认，消除双重阴影，根节点带 `data-variant`）"
         },
         {
           "name": "values",
@@ -19108,7 +19126,7 @@
           ],
           "valueType": "string",
           "default": "\"md\"",
-          "description": "整卡密度：`sm` 同时收紧 Header / Body / Footer 的内边距"
+          "description": "整卡密度：`md` 默认回落读取全局 `--hl-card-px` / `--hl-card-py` / `--hl-card-header-py` / `--hl-card-footer-py`（可在 `:root` 统一调整整站留白）；`sm` 同时收紧 Header / Body / Footer 的内边距"
         },
         {
           "name": "divided",
@@ -27617,7 +27635,7 @@
           "kind": "other",
           "type": "Omit<SearchFormProps,\"onSearch\"> & { onSearch? }",
           "default": null,
-          "description": "集成查询区（复用 SearchForm）；托管模式下 onSearch 可省"
+          "description": "集成查询区（复用 SearchForm）；托管模式下 onSearch 可省；默认以 `variant=\"embedded\"` 渲染无阴影浅底内嵌面板，可显式传 `variant: \"card\"` 恢复浮卡"
         },
         {
           "name": "filterChips",
@@ -27673,7 +27691,7 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "外层容器类名（区别透传 Table 的 className）"
+          "description": "外层容器类名（区别透传 Table 的 className）；外层根节点带 `data-slot=\"pro-table\"`，内边距与块间距消费 `--hl-pro-table-pad`（默认 `1rem`）与 `--hl-pro-table-gap`（默认 `1rem`），可在 `:root` 统一覆盖"
         }
       ],
       "events": [

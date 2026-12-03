@@ -41,13 +41,14 @@ const PRESET = join(ROOT, "packages", "tokens", "src", "preset-core.css");
 // 的 pt-[20vh] 这类特效件也拖进来 —— 它们塌了看得出来是特效没生效，不制造误诊。
 const CONTAINERS = [
   ["packages/ui/src/card/card.tsx", "Card 根落密度变量，三个分区消费变量"],
+  ["packages/ui/src/pro-table/pro-table.tsx", "ProTable 外层容器留白与纵向间距"],
   ["packages/ui/src/dialog/dialog.tsx", "Popup 内边距 + 正文滚动区的负边距补偿"],
   ["packages/ui/src/drawer/drawer.tsx", "同 Dialog，共用 --hl-overlay-pad"],
   ["packages/ui/src/document-sheet/document-sheet.tsx", "A4 纸张内边距"],
 ];
 
-/** 间距类的属性前缀。m 系一起收：Dialog 的负边距补偿与 px 必须成对存在，只兜一半更糟。 */
-const SPACING = String.raw`(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr)`;
+/** 间距类的属性前缀。m 系一起收：Dialog 的负边距补偿与 px 必须成对存在，只兜一半更糟；gap 兜 ProTable 根间距。 */
+const SPACING = String.raw`(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap)`;
 /** `px-[…]` / `mx-[…]`：任意值间距类。 */
 const RE_SPACING = new RegExp(String.raw`\b${SPACING}-\[[^\]\s]*\]`, "g");
 /** `[--card-body-px:1.25rem]`：行内落自定义属性。只收间距语义的名字，别把颜色变量也拖进来。 */

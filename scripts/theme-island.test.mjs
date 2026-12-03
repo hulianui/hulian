@@ -75,3 +75,17 @@ test("preset.css 仍是聚合入口（现存消费方的 @import 行为不变）
   assert.match(aggregate, /@import "\.\/preset-core\.css";/);
   assert.match(aggregate, /@import "\.\/preset-opinionated\.css";/);
 });
+
+test("shadows-soft.css 正式导出并遵循暗色默认 + 亮色后覆写的主题岛顺序（#484）", () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, "packages", "tokens", "package.json"), "utf8"));
+  assert.equal(pkg.exports["./shadows-soft.css"], "./src/shadows-soft.css");
+  const soft = readFileSync(join(ROOT, "packages", "tokens", "src", "shadows-soft.css"), "utf8");
+  const darkIdx = soft.indexOf(':root,\n[data-theme="dark"] {');
+  const lightIdx = soft.indexOf('[data-theme="light"] {');
+  assert.notEqual(darkIdx, -1, 'shadows-soft.css 必须同时声明 :root 与 [data-theme="dark"]');
+  assert.ok(lightIdx > darkIdx, 'shadows-soft.css 的 [data-theme="light"] 必须排在暗色块之后');
+  for (const level of ["xs", "sm", "md", "lg", "xl", "2xl"]) {
+    assert.match(soft.slice(darkIdx, lightIdx), new RegExp(`--hl-shadow-${level}:`));
+    assert.match(soft.slice(lightIdx), new RegExp(`--hl-shadow-${level}:`));
+  }
+});

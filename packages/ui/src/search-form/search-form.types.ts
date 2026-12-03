@@ -172,9 +172,18 @@ export type SearchField =
       render: (ctx: SearchFieldRenderCtx) => ReactNode;
     });
 
+/** 查询区外观：card=独立浮卡（默认）；embedded=无阴影浅底内嵌面板（ProTable 内嵌默认，消除双重阴影，#484）。 */
+export type SearchFormVariant = "card" | "embedded";
+
 export interface SearchFormProps {
   /** 字段配置数组。 */
   fields: SearchField[];
+  /**
+   * 外观变体：`"card"` 为带发丝边与投影的独立卡片（默认）；
+   * `"embedded"` 为无阴影、同心圆角的浅底内嵌面板，适合嵌在 `ProTable` 或 `Card` 内部（#484）。
+   * @default "card"
+   */
+  variant?: SearchFormVariant;
   /** 受控值；缺省走内部 state（受控/非受控对称）。 */
   values?: Record<string, unknown>;
   /** 任一字段编辑时触发（受控回填）。 */

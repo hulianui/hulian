@@ -482,10 +482,13 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
 
   return (
     <div
+      data-slot="pro-table"
       className={cn(
-        "flex flex-col gap-4",
+        "flex flex-col gap-[var(--hl-pro-table-gap,1rem)]",
         // 列表页旗舰：整体即一张浮起卡片（表面 + 发丝边 + 阴影），与 Card 同层级。
-        !fullscreen && "rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm",
+        // 内边距与纵向间距走 --hl-pro-table-pad / --hl-pro-table-gap，允许主题层在 :root 统一抬升留白（#484）。
+        !fullscreen &&
+          "rounded-[var(--radius)] border border-hairline bg-surface p-[var(--hl-pro-table-pad,1rem)] shadow-sm",
         fullscreen && "fixed inset-0 z-[var(--hl-z-overlay,50)] overflow-auto bg-bg p-6",
         rootClassName,
       )}
@@ -493,6 +496,9 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
       {search && (
         <SearchForm
           {...search}
+          // 内嵌在 ProTable 浮卡里时默认收敛为无阴影同心浅底面板，消除「浮卡套浮卡」双重阴影（#484）；
+          // 消费方如需独立浮卡感可显式传 search={{ variant: "card", ... }}。
+          variant={search.variant ?? "embedded"}
           values={searchControlled ? search.values : draftValues}
           onChange={(next) => {
             if (!searchControlled) {

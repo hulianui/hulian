@@ -26,6 +26,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 | Name | Type | Default | Description |
 |------|------|------|------|
 | fields* | `SearchField[]` | - | Definitions for the filter fields. |
+| variant | `"card" \| "embedded"` | `"card"` | Surface variant: `"card"` renders a standalone elevated card; `"embedded"` renders a flat, shadowless `bg-subtle` panel with concentric inner radius (default inside `ProTable` to avoid nested shadows; exposed via `data-variant`). |
 | values | `Record<string, unknown>` | - | Controlled values; omit for internal state. |
 | columns | `number` | `3` | Number of columns at desktop widths. |
 | gap | `number` | `4` | Row and column gap (× 0.25rem). |

@@ -27,9 +27,11 @@ export const cardVariants = cva("rounded-[var(--radius)] text-foreground transit
       false: "",
     },
     size: {
+      // md 默认档回落读取全局 --hl-card-px / --hl-card-py，让消费方可在 :root 统一抬升全站卡片留白，
+      // 不再被根节点字面量覆盖（#484）；sm 紧凑档保持独立固定尺度。
       md:
-        "[--card-header-px:1.25rem] [--card-body-px:1.25rem] " +
-        "[--card-body-py:1rem] [--card-footer-px:1.25rem]",
+        "[--card-header-px:var(--hl-card-px,1.25rem)] [--card-body-px:var(--hl-card-px,1.25rem)] " +
+        "[--card-body-py:var(--hl-card-py,1rem)] [--card-footer-px:var(--hl-card-px,1.25rem)]",
       sm:
         "[--card-header-px:1rem] [--card-body-px:1rem] " +
         "[--card-body-py:0.75rem] [--card-footer-px:1rem]",
@@ -46,15 +48,15 @@ export const cardVariants = cva("rounded-[var(--radius)] text-foreground transit
       size: "md",
       divided: true,
       class:
-        "[--card-header-pt:0.75rem] [--card-header-pb:0.75rem] " +
-        "[--card-footer-pt:0.75rem] [--card-footer-pb:0.75rem]",
+        "[--card-header-pt:var(--hl-card-header-py,0.75rem)] [--card-header-pb:var(--hl-card-header-py,0.75rem)] " +
+        "[--card-footer-pt:var(--hl-card-footer-py,0.75rem)] [--card-footer-pb:var(--hl-card-footer-py,0.75rem)]",
     },
     {
       size: "md",
       divided: false,
       class:
-        "[--card-header-pt:0.75rem] [--card-header-pb:0.5rem] " +
-        "[--card-footer-pt:0.5rem] [--card-footer-pb:0.75rem]",
+        "[--card-header-pt:var(--hl-card-header-py,0.75rem)] [--card-header-pb:0.5rem] " +
+        "[--card-footer-pt:0.5rem] [--card-footer-pb:var(--hl-card-footer-py,0.75rem)]",
     },
     {
       size: "sm",
@@ -83,19 +85,25 @@ export function Card({
   render,
   ...props
 }: CardProps) {
+  const resolvedVariant = variant ?? "outline";
   const cls = cn(cardVariants({ variant, size, divided, interactive }), className);
   // 主色卡是反色表面：tokens 的 [data-surface="inverse"] 把中性语义 token 重映射到前景色。
-  const surface = variant === "primary" ? { "data-surface": "inverse" } : null;
+  const surface = resolvedVariant === "primary" ? { "data-surface": "inverse" } : null;
+  const rootAttrs = {
+    "data-slot": "card",
+    "data-variant": resolvedVariant,
+    ...surface,
+  };
   // render：整卡渲染成链接 / 路由件（作品集、站点卡这类整卡可点）。与 Button / Link 的 render 约定一致。
   if (render) {
     const own = render.props as { className?: string };
     return cloneElement(render, {
+      ...rootAttrs,
       ...props,
-      ...surface,
       className: cn("block", cls, own.className),
     } as Record<string, unknown>);
   }
-  return <div className={cls} {...surface} {...props} />;
+  return <div {...rootAttrs} className={cls} {...props} />;
 }
 
 // 标题的结构身份（hulianui/hulian#226）：三个槽一个都不传时逐字维持原样（裸插槽 + font-medium），

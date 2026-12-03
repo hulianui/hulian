@@ -30,7 +30,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 | variant | `"outline" \| "elevated" \| "featured" \| "primary" \| "plain"` | `"outline"` | 外观：描边 / 投影抬升 / 强调 / 主色卡 / 不画皮。`primary` 是主色渐变底，自动挂 `data-surface="inverse"`，卡里的 Text / Tag / Chip / Avatar 自动反色；用主色填充的件（Progress）改用 `tone="inverse"` |
 | interactive | `boolean` | `false` | 整卡可点：悬停上浮 + 阴影加深，键盘焦点给环。通常配 `render` |
 | render | `ReactElement` | - | 把整卡渲染成自定义元素（`<a href>` / 框架路由件），皮肤与 props 合并进去、子内容照常；卡里不要再放别的链接或按钮 |
-| size | `"sm" \| "md"` | `"md"` | 整卡密度：`sm` 同时收紧 Header / Body / Footer 的内边距 |
+| size | `"sm" \| "md"` | `"md"` | 整卡密度：`md` 默认回落读取全局 `--hl-card-px` / `--hl-card-py` / `--hl-card-header-py` / `--hl-card-footer-py`（可在 `:root` 统一调整整站留白）；`sm` 同时收紧 Header / Body / Footer 的内边距 |
 | divided | `boolean` | `true` | 是否用分隔线把 `CardHeader` / `CardFooter` 与正文切开。设 `false` 时两条线一起去掉，并把它们原本撑着的那段内边距收一档 |
 
 `CardBody` / `CardFooter` 为插槽容器，接收原生 div 属性 + `children`。`CardBody` 不再指定字号；正文排版由内容自己拥有，直接放文本或显式使用 `Text size` 都可以。
@@ -101,11 +101,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- **`Card` 根节点自己不带任何内边距，内容必须放进 `CardBody`。** 根上只有圆角、文字色与
-  密度变量（`[--card-body-px:1.25rem]` 这类），真正吃这些变量的是 `CardHeader` / `CardBody`
-  / `CardFooter` 三个分区。所以 `<Card><div>内容</div></Card>` 是**零内边距**，紧贴边框 ——
-  这是设计如此，不是 bug。顺带一提本库叫 **`CardBody`，不叫 `CardContent`**（shadcn/ui 是
-  后者，写惯了容易顺手打错，报错后别退回裸 `div`）。
+- **`Card` 根节点自己不带任何内边距，内容必须放进 `CardBody`。** 根上暴露 `data-slot="card"` 与 `data-variant`，并落圆角、文字色与密度变量（`md` 档回落读取 `--hl-card-px` / `--hl-card-py` 等全局令牌），真正吃这些变量的是 `CardHeader` / `CardBody` / `CardFooter` 三个分区。所以 `<Card><div>内容</div></Card>` 是**零内边距**，紧贴边框 —— 这是设计如此，不是 bug。顺带一提本库叫 **`CardBody`，不叫 `CardContent`**（shadcn/ui 是后者，写惯了容易顺手打错，报错后别退回裸 `div`）。
 - **整卡内边距都塌了、连 `CardBody` 也没救回来时，先怀疑消费方漏配 `@source`**（#336）。
   上面那些密度变量与 `px-[var(--card-body-px,1.25rem)]` 是全库唯一一族 arbitrary value 间距，
   只有瑚琏源码里才有这种字面量；而 `px-4` / `gap-2` / `rounded-xl` 这些常规类消费方自己代码

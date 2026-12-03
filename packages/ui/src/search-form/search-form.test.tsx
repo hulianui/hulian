@@ -304,4 +304,19 @@ describe("SearchForm 控件类型", () => {
     expect(container.querySelector('[data-slot="search-form-submit"]')).toBeTruthy();
     expect(container.querySelector('[data-slot="search-form-reset"]')).toBeTruthy();
   });
+
+  it("variant=\"embedded\" 渲染无阴影同心圆角浅底面板，默认 card 维持浮卡（#484）", () => {
+    const { container, rerender } = render(<SearchForm fields={baseFields} onSearch={() => {}} />);
+    const form = container.querySelector('[data-slot="search-form"]') as HTMLElement;
+    expect(form.getAttribute("data-variant")).toBe("card");
+    expect(form.className).toContain("bg-surface");
+    expect(form.className).toContain("shadow-sm");
+
+    rerender(<SearchForm fields={baseFields} variant="embedded" onSearch={() => {}} />);
+    expect(form.getAttribute("data-variant")).toBe("embedded");
+    expect(form.className).toContain("bg-subtle");
+    expect(form.className).toContain("shadow-none");
+    expect(form.className).toContain("rounded-[calc(var(--radius)-0.25rem)]");
+    expect(form.className).not.toContain("shadow-sm");
+  });
 });

@@ -30,7 +30,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 | variant | `"outline" \| "elevated" \| "featured" \| "primary" \| "plain"` | `"outline"` | Border, raised shadow, emphasized, primary, or no chrome at all. `primary` has a primary-color gradient and sets `data-surface="inverse"`, so Text, Tag, Chip, and Avatar inside switch to inverse colors automatically; components filled with the primary color (Progress) use `tone="inverse"`. |
 | interactive | `boolean` | `false` | Makes the whole card clickable: it lifts and deepens its shadow on hover and shows a focus ring. Usually paired with `render`. |
 | render | `ReactElement` | - | Renders the whole card as a custom element (`<a href>` or a framework router link). Styling and props merge into it and children render as usual. Don't put other links or buttons inside. |
-| size | `"sm" \| "md"` | `"md"` | Whole-card density. `sm` tightens the Header, Body, and Footer padding together. |
+| size | `"sm" \| "md"` | `"md"` | Whole-card density. `md` falls back to global `--hl-card-px`, `--hl-card-py`, `--hl-card-header-py`, and `--hl-card-footer-py` tokens (overridable on `:root`), and the root exposes `data-slot="card"` and `data-variant`. `sm` tightens the Header, Body, and Footer padding together. |
 | divided | `boolean` | `true` | Whether a rule separates `CardHeader` / `CardFooter` from the body. Setting `false` removes both rules and tightens the padding they used to hold open. |
 
 `CardBody` and `CardFooter` accept native div properties and `children`. `CardBody` no longer assigns a font size: its content owns typography, whether you use plain text or an explicit `Text size`.

@@ -1444,3 +1444,43 @@ describe("ProTable 内置 FilterChipGroup 筛选回显栏与命令式筛选能�
     expect(within(chipGroup).queryByText("隐藏字段")).toBeNull();
   });
 });
+
+describe("ProTable · 主题定制令牌与内嵌查询区（#484）", () => {
+  const cols: ColumnDef<Row, any>[] = [
+    { accessorKey: "id", header: "工号" },
+    { accessorKey: "name", header: "姓名" },
+  ];
+
+  it("根节点暴露 data-slot=\"pro-table\" 并消费 --hl-pro-table-pad / --hl-pro-table-gap", () => {
+    const { container } = render(<ProTable<Row> columns={cols} data={data} />);
+    const root = container.querySelector('[data-slot="pro-table"]') as HTMLElement;
+    expect(root).toBeTruthy();
+    expect(root.className).toContain("p-[var(--hl-pro-table-pad,1rem)]");
+    expect(root.className).toContain("gap-[var(--hl-pro-table-gap,1rem)]");
+  });
+
+  it("内嵌 SearchForm 默认使用 variant=\"embedded\" 去重影，且允许显式覆盖为 card", () => {
+    const { container, rerender } = render(
+      <ProTable<Row>
+        columns={cols}
+        data={data}
+        search={{ fields: [{ name: "name", label: "姓名" }] }}
+      />,
+    );
+    const embeddedForm = container.querySelector('[data-slot="search-form"]') as HTMLElement;
+    expect(embeddedForm.getAttribute("data-variant")).toBe("embedded");
+    expect(embeddedForm.className).toContain("shadow-none");
+    expect(embeddedForm.className).toContain("bg-subtle");
+
+    rerender(
+      <ProTable<Row>
+        columns={cols}
+        data={data}
+        search={{ variant: "card", fields: [{ name: "name", label: "姓名" }] }}
+      />,
+    );
+    const cardForm = container.querySelector('[data-slot="search-form"]') as HTMLElement;
+    expect(cardForm.getAttribute("data-variant")).toBe("card");
+    expect(cardForm.className).toContain("shadow-sm");
+  });
+});

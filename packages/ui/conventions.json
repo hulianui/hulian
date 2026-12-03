@@ -1435,7 +1435,7 @@
       "id": "component/card/pitfall/1",
       "scope": "card",
       "title": "Card",
-      "rule": "**`Card` 根节点自己不带任何内边距，内容必须放进 `CardBody`。** 根上只有圆角、文字色与 密度变量（`[--card-body-px:1.25rem]` 这类），真正吃这些变量的是 `CardHeader` / `CardBody` / `CardFooter` 三个分区。所以 `<Card><div>内容</div></Card>` 是**零内边距**，紧贴边框 —— 这是设计如此，不是 bug。顺带一提本库叫 **`CardBody`，不叫 `CardContent`**（shadcn/ui 是 后者，写惯了容易顺手打错，报错后别退回裸 `div`）。",
+      "rule": "**`Card` 根节点自己不带任何内边距，内容必须放进 `CardBody`。** 根上暴露 `data-slot=\"card\"` 与 `data-variant`，并落圆角、文字色与密度变量（`md` 档回落读取 `--hl-card-px` / `--hl-card-py` 等全局令牌），真正吃这些变量的是 `CardHeader` / `CardBody` / `CardFooter` 三个分区。所以 `<Card><div>内容</div></Card>` 是**零内边距**，紧贴边框 —— 这是设计如此，不是 bug。顺带一提本库叫 **`CardBody`，不叫 `CardContent`**（shadcn/ui 是后者，写惯了容易顺手打错，报错后别退回裸 `div`）。",
       "source": "packages/ui/src/card/card.md"
     },
     {
