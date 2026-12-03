@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.91.3",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "4a03307",
+        "bump": "patch",
+        "breaking": false,
+        "body": "fix(search-form,date-range-picker): 修复 `SearchForm` 中 `DateRangePicker` 清除按钮被撑满整行错位到左边界的问题\n\n- **SearchForm**：将 `date-range` 与 `datetime-range` 容器上的 `[&>button]:w-full [&>button]:min-w-0` 收窄为 `[&>[role=combobox]]:w-full [&>[role=combobox]]:min-w-0`，避免同时命中右侧绝对定位的清除按钮（导致 `×` 图标撑宽偏移到左边框并遮挡整个触发器）。\n- **DateRangePicker**：为触发器补充 `flex-1`，外层传 `w-full` 时触发器自然铺满且不影响绝对定位的清除按钮。"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.91.2",
     "date": "2026-12-03",
     "entries": [
