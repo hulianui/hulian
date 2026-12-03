@@ -1,5 +1,16 @@
 # @hulianui/ui
 
+## 0.93.0
+
+### Minor Changes
+
+- 0d20225: feat(pro-table,search-form,card,tokens): add stable data-slot hooks, global spacing tokens, embedded SearchForm variant, and soft shadow preset (#484)
+
+  - **ProTable**: expose `data-slot="pro-table"` on the root element, tokenize outer padding and vertical spacing via `--hl-pro-table-pad` and `--hl-pro-table-gap` (defaulting to `1rem`), and default embedded `SearchForm` instances to `variant="embedded"` to eliminate nested card shadows.
+  - **SearchForm**: add `variant` (`"card" | "embedded"`, default `"card"`) with `data-variant` on the root form; `"embedded"` renders a flat, shadowless `bg-subtle` panel with a concentric inner radius.
+  - **Card**: expose `data-slot="card"` and `data-variant` on the root element (including `render` mode), and have default `size="md"` spacing fall back to global `:root` tokens (`--hl-card-px`, `--hl-card-py`, `--hl-card-header-py`, `--hl-card-footer-py`).
+  - **@hulianui/tokens**: export `@hulianui/tokens/shadows-soft.css` for low-contrast airy elevation in both dark-default and light themes (preserving bidirectional theme islands), and update the `preset-core.css` container-padding safelist for `Card` and `ProTable`.
+
 ## 0.92.0
 
 ### Minor Changes

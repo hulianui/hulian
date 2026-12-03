@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/tokens",
+    "version": "0.21.0",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "0d20225",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(pro-table,search-form,card,tokens): add stable data-slot hooks, global spacing tokens, embedded SearchForm variant, and soft shadow preset (#484)\n\n- **ProTable**: expose `data-slot=\"pro-table\"` on the root element, tokenize outer padding and vertical spacing via `--hl-pro-table-pad` and `--hl-pro-table-gap` (defaulting to `1rem`), and default embedded `SearchForm` instances to `variant=\"embedded\"` to eliminate nested card shadows.\n- **SearchForm**: add `variant` (`\"card\" | \"embedded\"`, default `\"card\"`) with `data-variant` on the root form; `\"embedded\"` renders a flat, shadowless `bg-subtle` panel with a concentric inner radius.\n- **Card**: expose `data-slot=\"card\"` and `data-variant` on the root element (including `render` mode), and have default `size=\"md\"` spacing fall back to global `:root` tokens (`--hl-card-px`, `--hl-card-py`, `--hl-card-header-py`, `--hl-card-footer-py`).\n- **@hulianui/tokens**: export `@hulianui/tokens/shadows-soft.css` for low-contrast airy elevation in both dark-default and light themes (preserving bidirectional theme islands), and update the `preset-core.css` container-padding safelist for `Card` and `ProTable`."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/tokens",
     "version": "0.20.1",
     "date": "2026-12-03",
     "entries": [
@@ -22,6 +35,19 @@
         "bump": "minor",
         "breaking": false,
         "body": "feat(tokens,ui): Morning Mist & Berry Blue palette, dark-default theme, flicker-free AccentScope transitions, and UI enhancements\n\n- **@hulianui/tokens**: replace the primary blue and neutral gray scales with Morning Mist Blue + Berry Blue (brand hue `256`, all steps within sRGB gamut), and make dark mode the global default while preserving bidirectional theme islands.\n- **Theme / AccentScope**: default `ThemeProvider` and `AnimatedThemeToggler` to `\"dark\"`, and update `AccentScope` brand hue to `256`.\n- **Brand / Segmented**: paint `Brand` masked glyphs and `Segmented` selected brand labels inside `AccentScope` via non-inherited `background-color` / `bg-clip-text` without nested color transitions, fixing white flash frames in Chromium during hue transitions.\n- **New layouts & sections**: add `SettingsLayout` (`SettingsPanel`, `SettingSection`, `SettingRow`), `FormSection`, and `AuthLayout`.\n- **Component enhancements**: add `size` (`sm | md | lg | xl`) to `DialogContent` and `ModalForm`; support inline tree expanders, `treeLine`, and `treeColumnId` in `Table`; add `focusable` to `TabsPanel`; refine `Command`, `RouteTabs`, `RowActions`, and `SearchForm` styling."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
+    "version": "0.93.0",
+    "date": "2026-12-03",
+    "entries": [
+      {
+        "sha": "0d20225",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(pro-table,search-form,card,tokens): add stable data-slot hooks, global spacing tokens, embedded SearchForm variant, and soft shadow preset (#484)\n\n- **ProTable**: expose `data-slot=\"pro-table\"` on the root element, tokenize outer padding and vertical spacing via `--hl-pro-table-pad` and `--hl-pro-table-gap` (defaulting to `1rem`), and default embedded `SearchForm` instances to `variant=\"embedded\"` to eliminate nested card shadows.\n- **SearchForm**: add `variant` (`\"card\" | \"embedded\"`, default `\"card\"`) with `data-variant` on the root form; `\"embedded\"` renders a flat, shadowless `bg-subtle` panel with a concentric inner radius.\n- **Card**: expose `data-slot=\"card\"` and `data-variant` on the root element (including `render` mode), and have default `size=\"md\"` spacing fall back to global `:root` tokens (`--hl-card-px`, `--hl-card-py`, `--hl-card-header-py`, `--hl-card-footer-py`).\n- **@hulianui/tokens**: export `@hulianui/tokens/shadows-soft.css` for low-contrast airy elevation in both dark-default and light themes (preserving bidirectional theme islands), and update the `preset-core.css` container-padding safelist for `Card` and `ProTable`."
       }
     ]
   },
