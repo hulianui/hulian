@@ -79,6 +79,26 @@ describe("usePopupContinuity（模式 f）", () => {
     }
   });
 
+  it("11–24 项列表对尾部项同样应用封顶延迟，不会出现底部项先于顶部项显现", () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    Element.prototype.animate = animateSpy;
+    try {
+      render(<TestPopup count={14} />);
+      // 1 次面板展开 + 全部 14 项条目动画（尾部项不能跳过动画而直接 opacity:1）
+      expect(animateSpy).toHaveBeenCalledTimes(15);
+      const itemCalls = animateSpy.mock.calls.slice(1) as unknown as Array<
+        [Keyframe[], KeyframeAnimationOptions]
+      >;
+      const delays = itemCalls.map(([, opts]) => Number(opts.delay));
+      expect(delays[13]).toBeGreaterThanOrEqual(delays[0]);
+      expect(delays[13]).toBeGreaterThanOrEqual(delays[9]);
+      expect(delays[11]).toBe(delays[13]);
+    } finally {
+      Element.prototype.animate = origAnimate;
+    }
+  });
+
   it("data-highlighted 切换时驱动滑动高亮块", async () => {
     const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
     const origAnimate = Element.prototype.animate;
@@ -151,6 +171,79 @@ describe("usePopupContinuity（模式 f）", () => {
     } finally {
       Element.prototype.animate = origAnimate;
       Element.prototype.getBoundingClientRect = origRect;
+    }
+  });
+
+  it("面板尺寸晚于首次测量落位时同步更新高亮块宽度且不触发横向 FLIP 动画", async () => {
+    const animateSpy = vi.fn(() => ({ cancel: vi.fn(), playState: "finished" }) as unknown as Animation);
+    const origAnimate = Element.prototype.animate;
+    const origRect = Element.prototype.getBoundingClientRect;
+    const origRO = globalThis.ResizeObserver;
+    let currentWidth = 120;
+    const resizeCallbacks: ResizeObserverCallback[] = [];
+
+    class MockResizeObserver implements ResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        resizeCallbacks.push(cb);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+
+    Element.prototype.animate = animateSpy;
+    Element.prototype.getBoundingClientRect = function () {
+      const idx = this.getAttribute("data-idx");
+      if (idx != null) {
+        const i = Number(idx);
+        return {
+          left: 4,
+          top: 4 + i * 32,
+          width: currentWidth,
+          height: 32,
+          right: 4 + currentWidth,
+          bottom: 36 + i * 32,
+          x: 4,
+          y: 4 + i * 32,
+          toJSON() {},
+        };
+      }
+      return {
+        left: 0,
+        top: 0,
+        width: currentWidth + 8,
+        height: 120,
+        right: currentWidth + 8,
+        bottom: 120,
+        x: 0,
+        y: 0,
+        toJSON() {},
+      };
+    };
+    globalThis.ResizeObserver = MockResizeObserver;
+
+    try {
+      const { container } = render(<TestPopup count={3} />);
+      const items = container.querySelectorAll('[role="menuitem"]');
+      await act(async () => {
+        items[1].setAttribute("data-highlighted", "");
+        await Promise.resolve();
+      });
+      const highlight = container.querySelector<HTMLElement>('[data-slot="test-highlight"]');
+      expect(highlight?.style.width).toBe("120px");
+
+      const callsBeforeResize = animateSpy.mock.calls.length;
+      currentWidth = 230;
+      await act(async () => {
+        for (const cb of resizeCallbacks) cb([], {} as ResizeObserver);
+        await Promise.resolve();
+      });
+      expect(highlight?.style.width).toBe("230px");
+      expect(animateSpy.mock.calls.length).toBe(callsBeforeResize);
+    } finally {
+      Element.prototype.animate = origAnimate;
+      Element.prototype.getBoundingClientRect = origRect;
+      globalThis.ResizeObserver = origRO;
     }
   });
 

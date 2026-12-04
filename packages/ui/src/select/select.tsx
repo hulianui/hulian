@@ -65,8 +65,8 @@ const CheckIcon = () => (
   </svg>
 );
 
-const ClearIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+const ClearIcon = ({ size = 14 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" aria-hidden="true">
     <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 );
@@ -626,6 +626,10 @@ export function SelectTrigger({
   // 未开 clearable 的 text 分支保持旧版逐字节结构；chips 需要外层承载可交互同级节点。
   if (!clearable && !(multiple && display === "chips")) return trigger;
 
+  const showChipRemove = Boolean(
+    multiple && display === "chips" && removable && !disabled && !readOnly && !loadingNode,
+  );
+
   return (
     <span data-hulian-select-trigger-wrapper="" className="group relative block w-full">
       {trigger}
@@ -639,15 +643,16 @@ export function SelectTrigger({
             <span
               key={chip.value}
               data-slot="select-chip"
-              className={cn("pointer-events-none", chipVisualClass)}
+              className={cn("pointer-events-none", chipVisualClass, showChipRemove && "pr-1")}
             >
               <span className={chipLabelClass}>{chip.label}</span>
+              {showChipRemove && <span aria-hidden="true" className="size-4 shrink-0" />}
             </span>
           ))}
           {extra > 0 && <span className="shrink-0 text-xs text-muted-foreground">+{extra}</span>}
         </span>
       )}
-      {multiple && display === "chips" && removable && !disabled && !readOnly && !loadingNode && (
+      {showChipRemove && (
         <span
           data-hulian-select-chip-controls=""
           className={cn("pointer-events-none", chipLayerClass)}
@@ -655,9 +660,9 @@ export function SelectTrigger({
           {visibleChips.map((chip) => (
             <span
               key={chip.value}
-              className="pointer-events-none inline-flex shrink-0 items-center"
+              className={cn("pointer-events-none", chipVisualClass, "bg-transparent pr-1")}
             >
-              <span className={cn("invisible px-1.5 py-0.5 text-xs", chipLabelClass)}>
+              <span aria-hidden="true" className={cn("invisible", chipLabelClass)}>
                 {chip.label}
               </span>
               <button
@@ -665,7 +670,7 @@ export function SelectTrigger({
                 data-hulian-select-chip-remove=""
                 data-hulian-select-chip-remove-value={chip.value}
                 aria-label={removeLabel(chip.accessibleLabel)}
-                className="pointer-events-auto -ml-5 inline-flex size-4 items-center justify-center rounded hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pointer-events-auto inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onPointerDown={(event) => event.stopPropagation()}
                 onKeyDown={(event) => {
                   if (event.key === " " || event.key === "Enter") event.stopPropagation();
@@ -704,7 +709,7 @@ export function SelectTrigger({
                   setTimeout(focusSurvivor, 0);
                 }}
               >
-                <ClearIcon />
+                <ClearIcon size={12} />
               </button>
             </span>
           ))}
@@ -917,11 +922,13 @@ export function SelectItem({ value, disabled, children, className }: SelectItemP
         // 或指针划过别的行，选中项就再没有任何可见标记 —— 长列表里等于让人逐行找 ✓。
         // 色值对齐库内既有的列表选中态（Tree / Listbox / Cascader 都是 bg-primary/12 + text-primary）。
         "data-[selected]:bg-primary/12 data-[selected]:font-medium data-[selected]:text-primary",
-        "data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground [[data-sliding-highlight]_&]:data-[highlighted]:bg-transparent",
+        "data-[highlighted]:bg-surface-hover data-[highlighted]:text-foreground [[data-sliding-highlight]_&]:data-[highlighted]:not-data-[selected]:bg-transparent",
         // 叠加态必须显式写：`[data-selected]` 与 `[data-highlighted]` 特异性相同，同时命中时
         // 谁赢取决于 Tailwind 的生成顺序而不是这里的书写顺序。写成两个属性的链式选择器
         // （特异性 0,3,0）才稳定压过上面两条（各 0,2,0）—— 键盘停在当前值上时，
         // 它既要比普通 highlight 更重，又不能丢掉「这是已选项」的主色。
+        // 上一条透出滑动高亮块时加 `not-data-[selected]`，避免它在 CSS 生成序靠后把本条的
+        // `bg-primary/20` 覆盖回透明。
         "data-[selected]:data-[highlighted]:bg-primary/20 data-[selected]:data-[highlighted]:text-primary",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-[var(--hl-opacity-disabled,0.5)]",
         className,

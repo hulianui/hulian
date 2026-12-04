@@ -609,4 +609,123 @@ describe("Select multiselect workflows (#328)", () => {
     expect(placeholder.closest("button[role='combobox']")).toBe(trigger);
     expect(placeholder.closest(".sr-only")).toBeNull();
   });
+
+  it("首次与再次打开时选中项高亮背景与滑动高亮块宽度一致并铺满整行", async () => {
+    const fonts = [
+      { value: "sans", label: "无衬线 Sans" },
+      { value: "serif", label: "衬线 Serif" },
+      { value: "mono", label: "等宽 Mono" },
+      { value: "cursive", label: "手写 Cursive" },
+    ];
+    render(
+      <div className="p-8">
+        <div className="w-60">
+          <Select items={fonts} defaultValue="serif">
+            <SelectTrigger />
+            <SelectContent>
+              {fonts.map((f) => (
+                <SelectItem key={f.value} value={f.value}>
+                  {f.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>,
+    );
+
+    const trigger = screen.getByRole("combobox");
+    const measureOpen = async () => {
+      await userEvent.click(trigger);
+      await delay(350);
+      const selected = document.querySelector<HTMLElement>('[role="option"][data-selected]')!;
+      const highlight = document.querySelector<HTMLElement>('[data-slot="select-highlight"]')!;
+      const selectedRect = selected.getBoundingClientRect();
+      const highlightRect = highlight.getBoundingClientRect();
+      const selectedBg = getComputedStyle(selected).backgroundColor;
+      return {
+        selectedWidth: selectedRect.width,
+        selectedTop: selectedRect.top,
+        highlightWidth: highlightRect.width,
+        highlightTop: highlightRect.top,
+        selectedBg,
+      };
+    };
+
+    const { first, second, moved } = await withLiveUpdates(async () => {
+      const firstMeasure = await measureOpen();
+      await userEvent.keyboard("{Escape}");
+      await delay(250);
+      const secondMeasure = await measureOpen();
+      await userEvent.keyboard("{ArrowDown}");
+      await delay(200);
+      const highlighted = document.querySelector<HTMLElement>('[role="option"][data-highlighted]')!;
+      const highlight = document.querySelector<HTMLElement>('[data-slot="select-highlight"]')!;
+      return {
+        first: firstMeasure,
+        second: secondMeasure,
+        moved: {
+          optionWidth: highlighted.getBoundingClientRect().width,
+          optionBg: getComputedStyle(highlighted).backgroundColor,
+          highlightWidth: highlight.getBoundingClientRect().width,
+        },
+      };
+    });
+
+    expect(first.selectedWidth).toBeGreaterThan(200);
+    expect(Math.abs(first.highlightWidth - first.selectedWidth)).toBeLessThan(1.5);
+    expect(Math.abs(first.highlightTop - first.selectedTop)).toBeLessThan(1.5);
+    expect(first.selectedBg).not.toBe("rgba(0, 0, 0, 0)");
+
+    expect(second.selectedWidth).toBeGreaterThan(200);
+    expect(Math.abs(second.highlightWidth - second.selectedWidth)).toBeLessThan(1.5);
+    expect(Math.abs(second.highlightTop - second.selectedTop)).toBeLessThan(1.5);
+    expect(Math.abs(second.highlightWidth - first.highlightWidth)).toBeLessThan(1.5);
+    expect(second.selectedBg).not.toBe("rgba(0, 0, 0, 0)");
+
+    // 切到未选中项时，条目自身透出滑动高亮块且宽度铺满整行
+    expect(moved.optionBg).toBe("rgba(0, 0, 0, 0)");
+    expect(Math.abs(moved.highlightWidth - moved.optionWidth)).toBeLessThan(1.5);
+  });
+
+  it("chips removable 模式下每个删除按钮落在对应标签右侧且不与文字重叠", () => {
+    const fonts = [
+      { value: "sans", label: "无衬线 Sans" },
+      { value: "serif", label: "衬线 Serif" },
+      { value: "mono", label: "等宽 Mono" },
+      { value: "cursive", label: "手写 Cursive" },
+    ];
+    render(
+      <div className="w-72 p-4">
+        <Select items={fonts} multiple defaultValue={["sans", "serif", "mono"]}>
+          <SelectTrigger display="chips" removable maxDisplay={2} />
+          <SelectContent>
+            {fonts.map((f) => (
+              <SelectItem key={f.value} value={f.value}>
+                {f.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>,
+    );
+
+    const chips = Array.from(document.querySelectorAll<HTMLElement>('[data-slot="select-chip"]'));
+    const removeButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-hulian-select-chip-remove]"),
+    );
+    expect(chips).toHaveLength(2);
+    expect(removeButtons).toHaveLength(2);
+
+    for (let i = 0; i < chips.length; i++) {
+      const chipRect = chips[i]!.getBoundingClientRect();
+      const labelRect = chips[i]!.querySelector<HTMLElement>("span")!.getBoundingClientRect();
+      const btnRect = removeButtons[i]!.getBoundingClientRect();
+      // 删除按钮必须在文字右侧，绝不与标签文案重叠
+      expect(btnRect.left).toBeGreaterThanOrEqual(labelRect.right - 0.5);
+      // 删除按钮必须完全落在对应视觉 chip 胶囊内部
+      expect(btnRect.left).toBeGreaterThanOrEqual(chipRect.left);
+      expect(btnRect.right).toBeLessThanOrEqual(chipRect.right + 0.5);
+    }
+  });
 });

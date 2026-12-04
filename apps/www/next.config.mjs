@@ -10,6 +10,7 @@ import { syncUiVersion } from "../../scripts/sync-ui-version.mjs";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 syncUiVersion({ rootDir: join(__dirname, "../..") });
 
+const isDev = process.env.NODE_ENV === "development";
 const docsLocale = process.env.DOCS_LOCALE === "en" ? "en" : "zh-CN";
 // 哪个语言挂根路径由 scripts/docs-locale-layout.mjs 决定，勿在此写死前缀。
 const basePath = basePathForLocale(docsLocale);
@@ -21,8 +22,17 @@ const showcaseSource =
 const nextConfig = {
   // 静态导出（A4 prod 打包）：next build → out/ 全静态 HTML，供 Tauri 壳 frontendDist 直接打包。
   // 站点全 Static + SSG（[slug] 走 generateStaticParams），无 SSR/route handler/server action → 可安全 export。
-  // dev（next dev / 桌面 devUrl 5514）不受影响照常热更。
-  output: "export",
+  // dev 下不启用 export，并把根路径 `/` 临时 307 到 `basePath`（默认 `/zh`），避免打开 http://localhost:5512 落进 404；
+  // 刻意用 `permanent: false`（307），防止切 `DOCS_LOCALE=en` 时浏览器永久缓存重定向。
+  ...(isDev
+    ? basePath
+      ? {
+          async redirects() {
+            return [{ source: "/", destination: basePath, basePath: false, permanent: false }];
+          },
+        }
+      : {}
+    : { output: "export" }),
   basePath,
   // basePath 要**暴露给客户端**：MSW 注册 service worker 时给的是绝对路径，而 public/ 下的
   // 资产在 basePath 之下（dev 的中文站挂 /zh）。不给客户端这个值，它只能去请求 /mockServiceWorker.js
