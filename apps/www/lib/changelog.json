@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.93.5",
+    "date": "2026-12-04",
+    "entries": [
+      {
+        "sha": "9128679",
+        "bump": "patch",
+        "breaking": false,
+        "body": "fix(diagram): 修复 SequenceDiagram 箭头穿入激活条、长文案底框盖白激活条及 StepsDiagram 中文折行溢出（#487）\n\n- **SequenceDiagram**：按当前行 `y` 判断源/目标参与者是否处于激活区间，对激活端沿方向水平缩进至激活条外缘（含呼吸缝），自调用消息同样从激活条外侧出发并返回，消除箭头刺入激活条内部的问题。\n- **SequenceDiagram**：按相邻列与跨列跨度均摊的 `estimateTextWidth` 动态计算列宽（上限 320px），并对超长文案支持最多 2 行按视觉宽度自动折行与动态行距，同时在偶数跨度中点落于中间激活条时自动避让，避免标签白色底框覆盖左右激活条。\n- **StepsDiagram**：将 `wrapDetail` 从按 JS `.length` 字符数切分改为基于 `estimateTextWidth` 的视觉宽度折行，修复中英文混排说明贴近或溢出卡片右边界的问题。"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.93.4",
     "date": "2026-12-04",
     "entries": [

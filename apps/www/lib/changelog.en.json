@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.93.5",
+    "date": "2026-12-04",
+    "entries": [
+      {
+        "sha": "9128679",
+        "bump": "patch",
+        "breaking": false,
+        "body": "fix(diagram): prevent SequenceDiagram arrows and long labels from overlapping activation bars and wrap StepsDiagram details by visual width (#487)\n\n- **SequenceDiagram**: check whether source and target actors are active at each message row `y` and inset endpoints to the outer edge of activation bars (plus breathing gap), including self-calls, preventing arrowheads and tails from piercing activation bars.\n- **SequenceDiagram**: dynamically compute column width from `estimateTextWidth` across adjacent and multi-span messages (capped at 320px), wrap extra-long labels up to 2 lines with adaptive row spacing, and offset even-span labels away from active intermediate bars so label backgrounds never mask activation bars.\n- **StepsDiagram**: replace `.length`-based detail wrapping with `estimateTextWidth`-based visual-width wrapping so CJK and mixed-script step descriptions no longer clip against the right card border."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.93.4",
     "date": "2026-12-04",
     "entries": [
