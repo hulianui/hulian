@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Blocks, Component, LayoutTemplate, PanelsTopLeft } from "lucide-react";
@@ -145,6 +145,67 @@ function Sampler() {
   );
 }
 
+const DEMO_DESIGN_W = 1600;
+const DEMO_FALLBACK_H = 1080;
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+// 模版是完整应用、有自己的路由与布局，用 iframe 嵌真页面再按容器真实尺寸等比铺满；不接管指针，
+// 整块是个预览图，点「查看全部」才进去。
+// 不再写死 scale-[0.42]/sm:scale-[0.45]：固定系数在 1440px 底部留 75px 白边、平板右侧留空、
+// 窄屏裁掉一半；且直接挂 Tailwind `w-[1600px]` 在外部存在未分层 `iframe { width: 100% }` 时
+// 会被压回容器宽再叠加 scale 缩成半屏。这里改为 ResizeObserver 测容器宽高，固定 1600px 虚拟宽
+// （保证内部 `lg:` 桌面三栏布局稳定命中）、高随容器比例反算，缩放加在外层包裹盒并以属性 + 内联
+// 宽高固定 iframe 尺寸。
+function TemplatePreview() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ scale: number; height: number } | null>(null);
+
+  useIsoLayoutEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    const measure = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (!w || !h) return;
+      const scale = w / DEMO_DESIGN_W;
+      setBox({ scale, height: Math.ceil(h / scale) });
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(host);
+    return () => ro.disconnect();
+  }, []);
+
+  const scale = box?.scale ?? 0.45;
+  const frameH = box?.height ?? DEMO_FALLBACK_H;
+
+  return (
+    <div ref={hostRef} className="relative h-full w-full overflow-hidden">
+      <div
+        className="pointer-events-none absolute left-0 top-0 origin-top-left"
+        style={{
+          width: DEMO_DESIGN_W,
+          height: frameH,
+          transform: `scale(${scale})`,
+        }}
+      >
+        <iframe
+          src={withDocsBasePath("/demos/dashboard")}
+          title={copy.demoLabel}
+          width={DEMO_DESIGN_W}
+          height={frameH}
+          loading="lazy"
+          tabIndex={-1}
+          aria-hidden
+          className="block border-0"
+          style={{ width: DEMO_DESIGN_W, height: frameH }}
+        />
+      </div>
+    </div>
+  );
+}
+
 function Preview({ index }: { index: number }): ReactNode {
   if (index === 0) return <Sampler />;
   if (index === 1)
@@ -163,20 +224,7 @@ function Preview({ index }: { index: number }): ReactNode {
         </PreviewThumbnail>
       </div>
     );
-  // 模版是完整应用、有自己的路由与布局，用 iframe 嵌真页面再等比缩小；不接管指针，
-  // 整块是个预览图，点「查看全部」才进去。
-  return (
-    <div className="relative h-full overflow-hidden">
-      <iframe
-        src={withDocsBasePath("/demos/dashboard")}
-        title={copy.demoLabel}
-        loading="lazy"
-        tabIndex={-1}
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-0 h-[900px] w-[1600px] origin-top-left scale-[0.42] border-0 sm:scale-[0.45]"
-      />
-    </div>
-  );
+  return <TemplatePreview />;
 }
 
 export function HomeProductLines({ counts }: { counts: [number, number, number, number] }) {

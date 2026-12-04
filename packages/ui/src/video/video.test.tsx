@@ -26,6 +26,11 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { ConfigProvider } from "../config/config-provider";
 import { enUS } from "../config/locale";
 import { formatTime, normalizeSrc, chapterMarkers, DEFAULT_PLAYBACK_RATES } from "./video.types";
+import {
+  buildVidstackBaseCss,
+  VIDSTACK_BASE_CSS,
+  VIDSTACK_BASE_STYLE_ATTR,
+} from "./vidstack-base-style";
 import { Video } from "./video";
 
 describe("video pure logic", () => {
@@ -115,5 +120,20 @@ describe("<Video> 渲染冒烟", () => {
   it("HLS .m3u8 src 也能挂载", () => {
     render(<Video src="/demo/hls/stream.m3u8" />);
     expect(screen.getByLabelText(/^(静音|取消静音)$/)).toBeTruthy();
+  });
+
+  it("注入的 Vidstack 基础样式在浏览器侧包进 @layer base 且不污染全局 iframe/video", () => {
+    render(
+      <>
+        <Video src="/demo/a.mp4" />
+        <Video src="/demo/b.mp4" />
+      </>,
+    );
+    const styles = document.head.querySelectorAll(`style[${VIDSTACK_BASE_STYLE_ATTR}]`);
+    expect(styles).toHaveLength(1);
+    expect(buildVidstackBaseCss(true).startsWith("@layer base")).toBe(true);
+    // 上游 base.css 的裸选择器 `:where(video:not([width]):not([height]), iframe:not([width]):not([height]))`
+    // 在 Tailwind v4 中会覆写全站所有 iframe/video 的 w-* / aspect-* 工具类，绝不允许回流。
+    expect(VIDSTACK_BASE_CSS).not.toMatch(/:where\(\s*video:not\(|iframe:not\(\[width\]\)/);
   });
 });
