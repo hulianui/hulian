@@ -87,7 +87,9 @@ export function usePopupContinuity({
             item.animate(
               [
                 { opacity: 0, transform: "translate3d(0, 4px, 0)" },
-                { opacity: 1, transform: "translate3d(0, 0, 0)" },
+                // 结束帧不硬写 opacity: 1，由 WAAPI 隐式取元素底层计算值（如 data-[disabled] 的 0.5），
+                // 避免禁用项在交错淡入期间被临时拉亮到 1、动画结束才骤然置灰。
+                { transform: "translate3d(0, 0, 0)" },
               ],
               {
                 duration: 160,

@@ -56,6 +56,11 @@ describe("usePopupContinuity（模式 f）", () => {
       const delays = itemCalls.map(([, opts]) => Number(opts.delay));
       expect(delays[1] - delays[0]).toBe(POPUP_ITEM_STAGGER_MS);
       expect(delays[2] - delays[1]).toBe(POPUP_ITEM_STAGGER_MS);
+      // 结束帧不得硬写 opacity: 1，必须保留给 WAAPI 隐式取底层计算值（否则禁用项会先拉亮到 1 再骤然置灰）
+      for (const [keyframes] of itemCalls) {
+        expect(keyframes[0]).toMatchObject({ opacity: 0 });
+        expect(keyframes[1]).not.toHaveProperty("opacity");
+      }
     } finally {
       Element.prototype.animate = origAnimate;
     }
