@@ -1,5 +1,14 @@
 # @hulianui/ui
 
+## 0.93.2
+
+### Patch Changes
+
+- 0c49039: fix(video): scope Vidstack base styles to prevent overriding global `<iframe>` and `<video>` Tailwind utilities
+
+  - Upstream `@vidstack/react/player/styles/base.css` ships an unlayered, unscoped `:where(video:not([width]):not([height]), iframe:not([width]):not([height]))` rule that overrides `@layer utilities` `w-*` / `aspect-*` classes in Tailwind v4 across the entire app once `Video` is loaded.
+  - Replaced with scoped rules limited to `[data-media-player]`, `[data-media-provider]`, and `.vds-*`, wrapped in `@layer base` on browsers supporting CSS Cascade Layers.
+
 ## 0.93.1
 
 ### Patch Changes

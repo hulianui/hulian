@@ -1,5 +1,14 @@
 # @hulianui/ui
 
+## 0.93.2
+
+### Patch Changes
+
+- 0c49039: fix(video): 隔离 Vidstack 基础样式，不再污染全站 `<iframe>` 与 `<video>` 的 Tailwind 尺寸类
+
+  - 上游 `@vidstack/react/player/styles/base.css` 含有未分层、未限定作用域的 `:where(video:not([width]):not([height]), iframe:not([width]):not([height])) { width: 100%; aspect-ratio: 16/9 }`，在 Tailwind v4 下会压过所有 `@layer utilities` 的 `w-*` / `aspect-*` 工具类。
+  - 改为仅保留限定在 `[data-media-player]` / `[data-media-provider]` / `.vds-*` 作用域内的规则，并在支持 Cascade Layers 的浏览器中包入 `@layer base` 按需注入。
+
 ## 0.93.1
 
 ### Patch Changes
