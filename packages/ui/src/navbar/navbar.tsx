@@ -320,7 +320,8 @@ export function NavbarMenu({
         item.animate(
           [
             { opacity: 0, transform: "translate3d(0, -4px, 0)" },
-            { opacity: 1, transform: "translate3d(0, 0, 0)" },
+            // 结束帧不硬写 opacity: 1，由 WAAPI 隐式取元素底层计算值（避免禁用态条目动画期间闪亮再置灰）。
+            { transform: "translate3d(0, 0, 0)" },
           ],
           {
             duration: 180,
