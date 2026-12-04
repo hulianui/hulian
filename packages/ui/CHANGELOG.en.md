@@ -1,5 +1,14 @@
 # @hulianui/ui
 
+## 0.93.1
+
+### Patch Changes
+
+- 621d336: fix(ui): prevent double-scaling and coordinate drift inside CSS-transformed ancestors
+
+  - **FitScreen / SlideDeck / ASCIIText / PixelCard**: prefer untransformed `clientWidth` / `clientHeight` over `getBoundingClientRect()` (with fallback for jsdom), preventing double downscaling inside zoomed canvases and gallery thumbnails.
+  - **GooeyNav / TrueFocus / AnimatedBeam**: normalize relative bounding boxes by the ancestor transform scale factor so indicator pills, focus brackets, and beams stay aligned inside scaled containers.
+
 ## 0.93.0
 
 ### Minor Changes
