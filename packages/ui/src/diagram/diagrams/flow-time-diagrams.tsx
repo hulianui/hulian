@@ -5,6 +5,134 @@ import { DiagramFrame } from "../core/primitives";
 import { containsWideScript, estimateTextWidth, seriesColor } from "../core/tokens";
 import type { DiagramCommonProps } from "../types";
 
+const SEQUENCE_MIN_COL_W = 180;
+const SEQUENCE_MAX_COL_W = 320;
+const SEQUENCE_ACT_HALF_W = 4;
+const SEQUENCE_ACT_GAP = 2;
+const SEQUENCE_ACT_INSET = SEQUENCE_ACT_HALF_W + SEQUENCE_ACT_GAP;
+const SEQUENCE_SELF_LOOP_EXT = 36;
+const SEQUENCE_LABEL_PAD_X = 14;
+const SEQUENCE_LABEL_SAFE_MARGIN = 16;
+
+const SOFT_BREAK_AFTER = /[/\-_·+、，。；：,.)\]】》）]/;
+
+function splitChunkToFit(
+  chunk: string,
+  maxWidth: number,
+  fontSize: number,
+  kind: "sans" | "mono" | "serif",
+): string[] {
+  const parts: string[] = [];
+  const chars = Array.from(chunk);
+  let start = 0;
+
+  while (start < chars.length) {
+    let end = start;
+    let lastSoftBreak = -1;
+    let current = "";
+
+    while (end < chars.length) {
+      const next = current + chars[end]!;
+      if (end > start && estimateTextWidth(next, fontSize, kind) > maxWidth) {
+        break;
+      }
+      current = next;
+      end += 1;
+      if (SOFT_BREAK_AFTER.test(chars[end - 1]!)) {
+        lastSoftBreak = end;
+      }
+    }
+
+    if (
+      end < chars.length &&
+      lastSoftBreak > start &&
+      lastSoftBreak >= start + Math.ceil((end - start) * 0.4)
+    ) {
+      end = lastSoftBreak;
+    }
+
+    parts.push(chars.slice(start, end).join(""));
+    start = end;
+  }
+
+  return parts;
+}
+
+function truncateLineToWidth(
+  line: string,
+  maxWidth: number,
+  fontSize: number,
+  kind: "sans" | "mono" | "serif",
+): string {
+  const ellipsis = "…";
+  const chars = Array.from(line.trimEnd());
+  while (
+    chars.length > 1 &&
+    estimateTextWidth(chars.join("") + ellipsis, fontSize, kind) > maxWidth
+  ) {
+    chars.pop();
+  }
+  return `${chars.join("")}${ellipsis}`;
+}
+
+function wrapTextByWidth(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  kind: "sans" | "mono" | "serif" = "sans",
+  maxLines = 2,
+): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [""];
+  if (maxWidth <= 0 || estimateTextWidth(trimmed, fontSize, kind) <= maxWidth) {
+    return [trimmed];
+  }
+
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const rawLines: string[] = [];
+  let curr = "";
+
+  for (const word of words) {
+    const candidate = curr ? `${curr} ${word}` : word;
+    if (estimateTextWidth(candidate, fontSize, kind) <= maxWidth) {
+      curr = candidate;
+      continue;
+    }
+
+    if (curr) {
+      rawLines.push(curr);
+      curr = "";
+    }
+
+    if (estimateTextWidth(word, fontSize, kind) <= maxWidth) {
+      curr = word;
+    } else {
+      const broken = splitChunkToFit(word, maxWidth, fontSize, kind);
+      for (let i = 0; i < broken.length - 1; i += 1) {
+        rawLines.push(broken[i]!);
+      }
+      curr = broken[broken.length - 1] ?? "";
+    }
+  }
+  if (curr) rawLines.push(curr);
+
+  if (rawLines.length <= maxLines) {
+    return rawLines;
+  }
+
+  const kept = rawLines.slice(0, maxLines);
+  const tailPrefix = kept[maxLines - 1]!;
+  const overflow = rawLines.slice(maxLines).join(" ");
+  const joiner = containsWideScript(tailPrefix.slice(-1)) ? "" : " ";
+  kept[maxLines - 1] = truncateLineToWidth(
+    `${tailPrefix}${joiner}${overflow}`,
+    maxWidth,
+    fontSize,
+    kind,
+  );
+  return kept;
+}
+
 // ─── 47. Sequence Diagram ─────────────────────────────────────────────────────
 export interface SequenceActor {
   id: string;
@@ -33,34 +161,185 @@ export function SequenceDiagram({
   autoNumber = false,
   ...frameProps
 }: SequenceDiagramProps): React.JSX.Element {
-  const colW = 180;
+  const actorIndex = new Map(actors.map((a, idx) => [a.id, idx]));
+
+  // 根据消息标签视觉宽度动态计算列宽，避免长文案白色底框覆盖左右激活条
+  let maxRequiredColW = SEQUENCE_MIN_COL_W;
+  for (let idx = 0; idx < messages.length; idx += 1) {
+    const m = messages[idx]!;
+    const fromIdx = actorIndex.get(m.from);
+    const toIdx = actorIndex.get(m.to);
+    if (fromIdx === undefined || toIdx === undefined) continue;
+
+    const text = autoNumber ? `${idx + 1}. ${m.label}` : m.label;
+    const isWide = containsWideScript(text);
+    const fontSize = isWide ? 11 : 9;
+    const kind = isWide ? "sans" : "mono";
+    const rawPillW = ceil4(
+      Math.max(36, estimateTextWidth(text, fontSize, kind) + SEQUENCE_LABEL_PAD_X),
+    );
+
+    if (fromIdx === toIdx) {
+      if (fromIdx < actors.length - 1) {
+        const needed = SEQUENCE_SELF_LOOP_EXT + 6 + rawPillW + SEQUENCE_LABEL_SAFE_MARGIN;
+        maxRequiredColW = Math.max(maxRequiredColW, needed);
+      }
+    } else {
+      const span = Math.abs(toIdx - fromIdx);
+      const neededPerSpan = (rawPillW + 40) / span;
+      maxRequiredColW = Math.max(maxRequiredColW, neededPerSpan);
+    }
+  }
+
+  const colW = ceil4(Math.min(SEQUENCE_MAX_COL_W, Math.max(SEQUENCE_MIN_COL_W, maxRequiredColW)));
   const padX = 36;
   const headerY = 24;
   const headerH = 48;
-  const rowH = 44;
-  const totalW = ceil4(Math.max(480, padX * 2 + actors.length * colW));
+  const baseRowH = 44;
   const topLineY = headerY + headerH;
-  const botLineY = topLineY + Math.max(2, messages.length) * rowH + 36;
-  const totalH = ceil4(botLineY + 28);
 
   const actorX = new Map(actors.map((a, idx) => [a.id, snap4(padX + idx * colW + colW / 2)]));
 
-  // 自动推导每个参与者的生命线激活区间（首次接收消息到最后发出消息）
+  interface LaidOutSequenceMessage {
+    idx: number;
+    message: SequenceMessage;
+    fromIdx: number;
+    toIdx: number;
+    x1: number;
+    x2: number;
+    isSelf: boolean;
+    y: number;
+    isWide: boolean;
+    fontSize: number;
+    lineH: number;
+    lines: string[];
+    lblW: number;
+    lblH: number;
+  }
+
+  const laidOutMessages: LaidOutSequenceMessage[] = [];
+  let maxSelfRightEdge = 0;
+
+  for (let idx = 0; idx < messages.length; idx += 1) {
+    const m = messages[idx]!;
+    const fromIdx = actorIndex.get(m.from);
+    const toIdx = actorIndex.get(m.to);
+    const x1 = actorX.get(m.from);
+    const x2 = actorX.get(m.to);
+    if (fromIdx === undefined || toIdx === undefined || x1 === undefined || x2 === undefined) {
+      continue;
+    }
+
+    const isSelf = x1 === x2;
+    const text = autoNumber ? `${idx + 1}. ${m.label}` : m.label;
+    const isWide = containsWideScript(text);
+    const fontSize = isWide ? 11 : 9;
+    const kind = isWide ? "sans" : "mono";
+    const lineH = isWide ? 14 : 12;
+
+    const maxPillW = isSelf
+      ? fromIdx < actors.length - 1
+        ? Math.max(48, colW - (SEQUENCE_SELF_LOOP_EXT + 6) - SEQUENCE_LABEL_SAFE_MARGIN)
+        : Math.max(48, SEQUENCE_MAX_COL_W - (SEQUENCE_SELF_LOOP_EXT + 6) - SEQUENCE_LABEL_SAFE_MARGIN)
+      : Math.max(48, Math.abs(x2 - x1) - SEQUENCE_LABEL_SAFE_MARGIN * 2);
+
+    const maxTextW = Math.max(24, maxPillW - SEQUENCE_LABEL_PAD_X);
+    const lines = wrapTextByWidth(text, maxTextW, fontSize, kind, 2);
+    const maxLineW = Math.max(...lines.map((line) => estimateTextWidth(line, fontSize, kind)));
+    const lblW = ceil4(Math.max(36, Math.min(maxPillW, maxLineW + SEQUENCE_LABEL_PAD_X)));
+    const basePillH = isSelf ? 16 : 15;
+    const lblH = basePillH + (lines.length - 1) * lineH;
+
+    let y: number;
+    if (laidOutMessages.length === 0) {
+      const topOffset = isSelf ? 0 : 7 + lblH;
+      y = snap4(Math.max(topLineY + 32, topLineY + 10 + topOffset));
+    } else {
+      const prev = laidOutMessages[laidOutMessages.length - 1]!;
+      const prevBottom = prev.isSelf ? prev.y + Math.max(20, 2 + prev.lblH) : prev.y;
+      const currTopOffset = isSelf ? 0 : 7 + lblH;
+      y = snap4(Math.max(prev.y + baseRowH, prevBottom + currTopOffset + 12));
+    }
+
+    if (isSelf) {
+      maxSelfRightEdge = Math.max(maxSelfRightEdge, x1 + SEQUENCE_SELF_LOOP_EXT + 6 + lblW + 16);
+    }
+
+    laidOutMessages.push({
+      idx,
+      message: m,
+      fromIdx,
+      toIdx,
+      x1,
+      x2,
+      isSelf,
+      y,
+      isWide,
+      fontSize,
+      lineH,
+      lines,
+      lblW,
+      lblH,
+    });
+  }
+
+  const totalW = ceil4(Math.max(480, padX * 2 + actors.length * colW, maxSelfRightEdge));
+  const lastMsg = laidOutMessages[laidOutMessages.length - 1];
+  const lastBottom = lastMsg
+    ? lastMsg.isSelf
+      ? lastMsg.y + Math.max(20, 2 + lastMsg.lblH)
+      : lastMsg.y
+    : topLineY + baseRowH * 2;
+  const botLineY = snap4(
+    Math.max(topLineY + Math.max(2, messages.length) * baseRowH + 36, lastBottom + 36),
+  );
+  const totalH = ceil4(botLineY + 28);
+
+  // 自动推导每个参与者的生命线激活区间（首次接收消息到最后参与消息）
   const activations = actors
     .map((a) => {
-      const receivedIdx = messages.findIndex((m) => m.to === a.id);
-      if (receivedIdx < 0) return null;
-      let lastIdx = receivedIdx;
-      messages.forEach((m, idx) => {
-        if (idx >= receivedIdx && (m.from === a.id || m.to === a.id)) {
-          lastIdx = idx;
+      const receivedPos = laidOutMessages.findIndex((item) => item.message.to === a.id);
+      if (receivedPos < 0) return null;
+      let lastPos = receivedPos;
+      laidOutMessages.forEach((item, pos) => {
+        if (pos >= receivedPos && (item.message.from === a.id || item.message.to === a.id)) {
+          lastPos = pos;
         }
       });
-      const y1 = snap4(topLineY + 28 + receivedIdx * rowH);
-      const y2 = snap4(topLineY + 40 + lastIdx * rowH);
+      const firstItem = laidOutMessages[receivedPos]!;
+      const lastItem = laidOutMessages[lastPos]!;
+      const y1 = snap4(firstItem.y - 4);
+      const y2 = snap4(lastItem.y + (lastItem.isSelf ? 24 : 8));
       return { id: a.id, cx: actorX.get(a.id)!, y: y1, h: Math.max(24, y2 - y1) };
     })
     .filter((v): v is { id: string; cx: number; y: number; h: number } => Boolean(v));
+
+  const activationByActor = new Map(activations.map((act) => [act.id, act]));
+  const isActorActiveAt = (actorId: string, py: number): boolean => {
+    const act = activationByActor.get(actorId);
+    return Boolean(act && py >= act.y && py <= act.y + act.h);
+  };
+
+  const actorBoxW = ceil4(
+    Math.min(
+      colW - 24,
+      Math.max(
+        136,
+        ...actors.map((a) =>
+          Math.max(
+            estimateTextWidth(a.label, 12, "sans") + 24,
+            a.sublabel
+              ? estimateTextWidth(
+                  a.sublabel,
+                  containsWideScript(a.sublabel) ? 10 : 9,
+                  containsWideScript(a.sublabel) ? "sans" : "mono",
+                ) + 20
+              : 0,
+          ),
+        ),
+      ),
+    ),
+  );
 
   return (
     <DiagramFrame
@@ -92,9 +371,9 @@ export function SequenceDiagram({
           {activations.map((act) => (
             <rect
               key={`act-${act.id}`}
-              x={act.cx - 4}
+              x={act.cx - SEQUENCE_ACT_HALF_W}
               y={act.y}
-              width={8}
+              width={SEQUENCE_ACT_HALF_W * 2}
               height={act.h}
               rx={1}
               fill={tokens.paper2}
@@ -104,64 +383,109 @@ export function SequenceDiagram({
           ))}
 
           {/* Messages */}
-          {messages.map((m, idx) => {
-            const x1 = actorX.get(m.from);
-            const x2 = actorX.get(m.to);
-            if (x1 === undefined || x2 === undefined) return null;
-            const y = snap4(topLineY + 32 + idx * rowH);
+          {laidOutMessages.map((item) => {
+            const { idx, message: m, fromIdx, toIdx, x1, x2, isSelf, y, isWide, fontSize, lineH, lines, lblW, lblH } = item;
             const color = m.focal ? tokens.accent : m.kind === "async" ? tokens.link : tokens.muted;
             const marker = m.focal
               ? `${idPrefix}-arrow-accent`
               : m.kind === "async"
                 ? `${idPrefix}-arrow-link`
                 : `${idPrefix}-arrow`;
-            const text = autoNumber ? `${idx + 1}. ${m.label}` : m.label;
-            const isWide = containsWideScript(text);
-            const fontSize = isWide ? 11 : 9;
-            const lblW = ceil4(
-              Math.max(36, estimateTextWidth(text, fontSize, isWide ? "sans" : "mono") + 14),
-            );
+            const fontFamily = isWide ? tokens.fontSans : tokens.fontMono;
 
-            if (x1 === x2) {
+            if (isSelf) {
+              const selfReturnY = y + 20;
+              const fromActive = isActorActiveAt(m.from, y);
+              const toActive = isActorActiveAt(m.to, selfReturnY);
+              const startX = fromActive ? x1 + SEQUENCE_ACT_INSET : x1;
+              const endX = toActive ? x1 + SEQUENCE_ACT_INSET : x1 + 2;
+              const loopX = x1 + SEQUENCE_SELF_LOOP_EXT;
               return (
                 <g key={idx}>
                   <path
-                    d={`M ${x1} ${y} L ${x1 + 36} ${y} L ${x1 + 36} ${y + 20} L ${x1 + 4} ${y + 20}`}
+                    d={`M ${startX} ${y} L ${loopX} ${y} L ${loopX} ${selfReturnY} L ${endX} ${selfReturnY}`}
                     fill="none"
                     stroke={color}
                     strokeWidth={1.3}
                     markerEnd={`url(#${marker})`}
                   />
-                  <rect x={x1 + 42} y={y + 2} width={lblW} height={16} rx={2} fill={tokens.paper} />
-                  <text x={x1 + 48} y={y + 13} fill={color} fontSize={fontSize} fontFamily={isWide ? tokens.fontSans : tokens.fontMono}>
-                    {text}
-                  </text>
+                  <rect
+                    x={loopX + 6}
+                    y={y + 2}
+                    width={lblW}
+                    height={lblH}
+                    rx={2}
+                    fill={tokens.paper}
+                  />
+                  {lines.map((line, lIdx) => (
+                    <text
+                      key={lIdx}
+                      x={loopX + 12}
+                      y={y + 13 + lIdx * lineH}
+                      fill={color}
+                      fontSize={fontSize}
+                      fontFamily={fontFamily}
+                    >
+                      {line}
+                    </text>
+                  ))}
                 </g>
               );
             }
 
-            const midX = (x1 + x2) / 2;
+            const dir = x2 > x1 ? 1 : -1;
+            const fromActive = isActorActiveAt(m.from, y);
+            const toActive = isActorActiveAt(m.to, y);
+            const startX = fromActive ? x1 + dir * SEQUENCE_ACT_INSET : x1;
+            const endX = toActive ? x2 - dir * SEQUENCE_ACT_INSET : x2;
+
+            // 若偶数跨度消息的中点正好落在中间激活条上，且标签能放进单列安全间隙，则移至相邻间隙避免盖白
+            let labelCenterX = (x1 + x2) / 2;
+            const span = Math.abs(toIdx - fromIdx);
+            if (span >= 2 && span % 2 === 0 && lblW <= colW - SEQUENCE_LABEL_SAFE_MARGIN * 2) {
+              const midActorIdx = (fromIdx + toIdx) / 2;
+              const midActor = actors[midActorIdx];
+              if (midActor && isActorActiveAt(midActor.id, y)) {
+                const leftNeighborX = actorX.get(actors[midActorIdx - 1]!.id);
+                const midActorX = actorX.get(midActor.id);
+                if (leftNeighborX !== undefined && midActorX !== undefined) {
+                  labelCenterX = (leftNeighborX + midActorX) / 2;
+                }
+              }
+            }
+
+            const rectY = y - 7 - lblH;
             return (
               <g key={idx}>
                 <path
-                  d={`M ${x1} ${y} L ${x2} ${y}`}
+                  d={`M ${startX} ${y} L ${endX} ${y}`}
                   fill="none"
                   stroke={color}
                   strokeWidth={m.focal ? 1.6 : 1.2}
                   strokeDasharray={m.kind === "reply" ? "5,4" : undefined}
                   markerEnd={`url(#${marker})`}
                 />
-                <rect x={snap4(midX - lblW / 2)} y={y - 22} width={lblW} height={15} rx={2} fill={tokens.paper} />
-                <text
-                  x={midX}
-                  y={y - 11}
-                  fill={color}
-                  fontSize={fontSize}
-                  fontFamily={isWide ? tokens.fontSans : tokens.fontMono}
-                  textAnchor="middle"
-                >
-                  {text}
-                </text>
+                <rect
+                  x={snap4(labelCenterX - lblW / 2)}
+                  y={rectY}
+                  width={lblW}
+                  height={lblH}
+                  rx={2}
+                  fill={tokens.paper}
+                />
+                {lines.map((line, lIdx) => (
+                  <text
+                    key={lIdx}
+                    x={labelCenterX}
+                    y={rectY + 11 + lIdx * lineH}
+                    fill={color}
+                    fontSize={fontSize}
+                    fontFamily={fontFamily}
+                    textAnchor="middle"
+                  >
+                    {line}
+                  </text>
+                ))}
               </g>
             );
           })}
@@ -169,14 +493,14 @@ export function SequenceDiagram({
           {/* Actor header boxes */}
           {actors.map((a) => {
             const cx = actorX.get(a.id)!;
-            const bw = 136;
+            const subIsWide = a.sublabel ? containsWideScript(a.sublabel) : false;
             return (
               <g key={a.id} data-diagram-node="true">
-                <rect x={cx - bw / 2} y={headerY} width={bw} height={headerH} rx={6} fill={tokens.paper} />
+                <rect x={cx - actorBoxW / 2} y={headerY} width={actorBoxW} height={headerH} rx={6} fill={tokens.paper} />
                 <rect
-                  x={cx - bw / 2}
+                  x={cx - actorBoxW / 2}
                   y={headerY}
-                  width={bw}
+                  width={actorBoxW}
                   height={headerH}
                   rx={6}
                   fill={a.focal ? tokens.accentTint : tokens.surface}
@@ -199,8 +523,8 @@ export function SequenceDiagram({
                     x={cx}
                     y={headerY + 38}
                     fill={tokens.muted}
-                    fontSize={9}
-                    fontFamily={tokens.fontMono}
+                    fontSize={subIsWide ? 10 : 9}
+                    fontFamily={subIsWide ? tokens.fontSans : tokens.fontMono}
                     textAnchor="middle"
                   >
                     {a.sublabel}
@@ -659,25 +983,10 @@ export function StepsDiagram({
   const gap = 32;
   const totalW = ceil4(64 + steps.length * cardW + Math.max(0, steps.length - 1) * gap);
   const totalH = 204;
+  const detailMaxWidth = cardW - 28;
 
-  const wrapDetail = (text: string, maxChars = 26): string[] => {
-    if (text.length <= maxChars) return [text];
-    const words = text.split(/\s+/);
-    const lines: string[] = [];
-    let curr = "";
-    for (const word of words) {
-      if (!curr) {
-        curr = word;
-      } else if (curr.length + 1 + word.length <= maxChars) {
-        curr += ` ${word}`;
-      } else {
-        lines.push(curr);
-        curr = word;
-      }
-    }
-    if (curr) lines.push(curr);
-    return lines.slice(0, 2);
-  };
+  const wrapDetail = (text: string): string[] =>
+    wrapTextByWidth(text, detailMaxWidth, 10, "sans", 3);
 
   return (
     <DiagramFrame
@@ -714,7 +1023,7 @@ export function StepsDiagram({
                   strokeWidth={s.focal ? 1.5 : 1}
                 />
                 <text x={x + 14} y={y + 24} fill={s.focal ? tokens.accent : tokens.muted} fontSize={10} fontWeight={600} fontFamily={tokens.fontMono}>
-                  0{idx + 1}
+                  {String(idx + 1).padStart(2, "0")}
                 </text>
                 {s.icon ? (
                   <DiagramIcon name={s.icon} x={x + cardW - 28} y={y + 12} size={16} color={s.focal ? tokens.accent : tokens.muted} />
