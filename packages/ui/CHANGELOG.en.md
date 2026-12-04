@@ -1,5 +1,13 @@
 # @hulianui/ui
 
+## 0.93.3
+
+### Patch Changes
+
+- c890e7d: fix(motion): preserve disabled item opacity during popup stagger enter animation
+
+  - **Motion / Menu / Select / Navbar**: omit `opacity: 1` from the end keyframe of item stagger animations in `usePopupContinuity` and `NavbarMenu` so WAAPI implicitly targets each item's computed CSS opacity (e.g. `data-[disabled]:opacity-[var(--hl-opacity-disabled,0.5)]` on `MenuItem` and `SelectItem`). Prevents disabled items in `RowActions` overflow menus and `Select` popups from fading up to full opacity and abruptly dimming only after the menu finishes opening.
+
 ## 0.93.2
 
 ### Patch Changes
