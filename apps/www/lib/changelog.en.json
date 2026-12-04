@@ -1,6 +1,19 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.93.4",
+    "date": "2026-12-04",
+    "entries": [
+      {
+        "sha": "a59d842",
+        "bump": "patch",
+        "breaking": false,
+        "body": "fix(select,motion): fix Select first-open highlight width, removable chip overlap, and popup stagger ordering\n\n- Measure popup sliding highlight rects in `offsetParent` layout space and observe popup and active item resizes via `ResizeObserver` so width stays aligned once `--anchor-width` settles, snapping without horizontal FLIP stretch on same-item resize.\n- Scope the sliding-highlight transparent background override in `SelectItem` with `not-data-[selected]` so it no longer overrides `data-[selected]:data-[highlighted]:bg-primary/20`.\n- Reserve a matching trailing remove-button slot in visual `SelectTrigger` chips and share chip box classes with the interactive overlay to eliminate `×` overlap and drift.\n- Sync stagger entrance across trailing items (11–24), group labels, and initial highlight mount with side-aware offsets so bottom elements no longer appear ahead of top options."
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.93.3",
     "date": "2026-12-04",
     "entries": [

@@ -1,5 +1,16 @@
 # @hulianui/ui
 
+## 0.93.4
+
+### Patch Changes
+
+- a59d842: fix(select,motion): fix Select first-open highlight width, removable chip overlap, and popup stagger ordering
+
+  - Measure popup sliding highlight rects in `offsetParent` layout space and observe popup and active item resizes via `ResizeObserver` so width stays aligned once `--anchor-width` settles, snapping without horizontal FLIP stretch on same-item resize.
+  - Scope the sliding-highlight transparent background override in `SelectItem` with `not-data-[selected]` so it no longer overrides `data-[selected]:data-[highlighted]:bg-primary/20`.
+  - Reserve a matching trailing remove-button slot in visual `SelectTrigger` chips and share chip box classes with the interactive overlay to eliminate `×` overlap and drift.
+  - Sync stagger entrance across trailing items (11–24), group labels, and initial highlight mount with side-aware offsets so bottom elements no longer appear ahead of top options.
+
 ## 0.93.3
 
 ### Patch Changes

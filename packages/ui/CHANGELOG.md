@@ -1,5 +1,16 @@
 # @hulianui/ui
 
+## 0.93.4
+
+### Patch Changes
+
+- a59d842: fix(select,motion): 修复 Select 首次展开高亮宽度不一致、chips 删除钮重叠及列表展开先后错位
+
+  - `usePopupContinuity` 改为基于 `offsetParent` 布局坐标并结合 `ResizeObserver` 监听面板与高亮项尺寸，在 `--anchor-width` 异步落位后实时同步高亮块宽高（同一高亮项尺寸重排时直接吸附，不触发横向拉伸动画）。
+  - `SelectItem` 将滑动高亮透明透出规则收窄为 `not-data-[selected]`，避免在 CSS 生成顺序上覆盖已选项 `data-[selected]:data-[highlighted]:bg-primary/20`。
+  - `SelectTrigger` 在 `display="chips"` + `removable` 下为视觉胶囊预留右侧删除槽位并与交互层共享布局，修复 `×` 按钮与文字重叠及逐项偏移。
+  - 列表展开交错入场同步覆盖 11–24 项尾部条目、分组标题与首次挂出的滑动高亮块，按展开方向匹配轻移位移，消除底部元素抢先于顶部显现的错位。
+
 ## 0.93.3
 
 ### Patch Changes
