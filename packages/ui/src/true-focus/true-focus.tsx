@@ -59,7 +59,14 @@ export function TrueFocus({
       if (!container || !el) return;
       const c = container.getBoundingClientRect();
       const r = el.getBoundingClientRect();
-      setFrame({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height });
+      const scaleX = container.offsetWidth > 0 && c.width > 0 ? c.width / container.offsetWidth : 1;
+      const scaleY = container.offsetHeight > 0 && c.height > 0 ? c.height / container.offsetHeight : 1;
+      setFrame({
+        x: (r.left - c.left) / scaleX,
+        y: (r.top - c.top) / scaleY,
+        w: r.width / scaleX,
+        h: r.height / scaleY,
+      });
     };
     measure();
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;

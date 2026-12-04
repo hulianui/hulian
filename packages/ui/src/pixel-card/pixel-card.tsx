@@ -188,9 +188,9 @@ export function PixelCard({
     let pixels: Pixel[] = [];
 
     const initPixels = () => {
-      const rect = container.getBoundingClientRect();
-      const width = Math.floor(rect.width);
-      const height = Math.floor(rect.height);
+      const rect = container.clientWidth > 0 && container.clientHeight > 0 ? null : container.getBoundingClientRect();
+      const width = Math.floor(container.clientWidth || rect?.width || 0);
+      const height = Math.floor(container.clientHeight || rect?.height || 0);
       if (width === 0 || height === 0) return;
 
       canvas.width = width;

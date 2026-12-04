@@ -113,10 +113,14 @@ export const FitScreen = forwardRef<HTMLDivElement, FitScreenProps>(function Fit
     const el = outerRef.current;
     if (!el) return;
     const update = () => {
-      const r = el.getBoundingClientRect();
+      // 优先读未变换的布局尺寸 clientWidth/Height，避免套在 transform: scale 祖先里被双重缩小；
+      // jsdom 无布局引擎时 clientWidth 为 0，回退 getBoundingClientRect 保持单测兼容。
+      const rect = el.clientWidth > 0 && el.clientHeight > 0 ? null : el.getBoundingClientRect();
+      const outerW = el.clientWidth || rect?.width || 0;
+      const outerH = el.clientHeight || rect?.height || 0;
       const next = computeFit({
-        outerW: r.width,
-        outerH: r.height,
+        outerW,
+        outerH,
         designW: designWidth,
         designH: designHeight,
         mode,

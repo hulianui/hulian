@@ -101,11 +101,13 @@ export function GooeyNav({
     if (!li) return;
     const cRect = container.getBoundingClientRect();
     const lRect = li.getBoundingClientRect();
+    const scaleX = container.offsetWidth > 0 && cRect.width > 0 ? cRect.width / container.offsetWidth : 1;
+    const scaleY = container.offsetHeight > 0 && cRect.height > 0 ? cRect.height / container.offsetHeight : 1;
     setPill({
-      left: lRect.left - cRect.left,
-      top: lRect.top - cRect.top,
-      width: lRect.width,
-      height: lRect.height,
+      left: (lRect.left - cRect.left) / scaleX,
+      top: (lRect.top - cRect.top) / scaleY,
+      width: lRect.width / scaleX,
+      height: lRect.height / scaleY,
     });
   }, []);
 

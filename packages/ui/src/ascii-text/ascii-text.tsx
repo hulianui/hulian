@@ -93,12 +93,14 @@ export function ASCIIText({
     // 根据 asciiFontSize 计算字符网格列/行，并把源位图缩绘到 sampleCanvas（每像素 = 一字符）。
     const layout = () => {
       const { w, h } = drawSource();
-      const rootRect = root.getBoundingClientRect();
+      const rootRect = root.clientWidth > 0 && root.clientHeight > 0 ? null : root.getBoundingClientRect();
+      const rootW = root.clientWidth || rootRect?.width || 0;
+      const rootH = root.clientHeight || rootRect?.height || 0;
       const charW = asciiFontSize * 0.6; // 等宽字符近似单元宽
       const charH = asciiFontSize; //                     单元高
       // 列数 = 容器可容纳的字符数（无布局尺寸时回退到源宽推算）。
       const fallbackCols = Math.round(w / charW);
-      const maxCols = Math.floor((rootRect.width || 0) / charW);
+      const maxCols = Math.floor(rootW / charW);
       cols = Math.max(8, maxCols > 0 ? maxCols : fallbackCols);
       // 保持源宽高比：网格物理宽高 cols·charW / rows·charH = w / h
       // → rows = cols · charW · h / (charH · w)
@@ -111,8 +113,8 @@ export function ASCIIText({
       sampleCtx.imageSmoothingEnabled = false;
       sampleCtx.clearRect(0, 0, cols, rows);
       sampleCtx.drawImage(srcCanvas, 0, 0, w, h, 0, 0, cols, rows);
-      center.x = rootRect.width / 2;
-      center.y = rootRect.height / 2;
+      center.x = rootW / 2;
+      center.y = rootH / 2;
     };
 
     let raf = 0;

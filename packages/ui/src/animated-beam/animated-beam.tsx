@@ -40,11 +40,13 @@ export function AnimatedBeam({
       const cr = c.getBoundingClientRect();
       const ar = a.getBoundingClientRect();
       const br = b.getBoundingClientRect();
-      setDim({ w: cr.width, h: cr.height });
-      const sx = ar.left - cr.left + ar.width / 2 + startXOffset;
-      const sy = ar.top - cr.top + ar.height / 2 + startYOffset;
-      const ex = br.left - cr.left + br.width / 2 + endXOffset;
-      const ey = br.top - cr.top + br.height / 2 + endYOffset;
+      const scaleX = c.offsetWidth > 0 && cr.width > 0 ? cr.width / c.offsetWidth : 1;
+      const scaleY = c.offsetHeight > 0 && cr.height > 0 ? cr.height / c.offsetHeight : 1;
+      setDim({ w: cr.width / scaleX, h: cr.height / scaleY });
+      const sx = (ar.left - cr.left + ar.width / 2) / scaleX + startXOffset;
+      const sy = (ar.top - cr.top + ar.height / 2) / scaleY + startYOffset;
+      const ex = (br.left - cr.left + br.width / 2) / scaleX + endXOffset;
+      const ey = (br.top - cr.top + br.height / 2) / scaleY + endYOffset;
       const cx = (sx + ex) / 2;
       const cy = (sy + ey) / 2 - curvature;
       setPathD(`M ${sx},${sy} Q ${cx},${cy} ${ex},${ey}`);

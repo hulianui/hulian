@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { ComponentThumbnail } from "./component-thumbnail";
 import { canPreviewCategory } from "../lib/gallery-preview";
 import { CATEGORIES } from "../lib/manifest";
@@ -66,5 +66,56 @@ describe("ComponentThumbnail", () => {
     const host = container.querySelector("[data-component-thumbnail]")!;
     expect(host.getAttribute("data-mounted")).toBe(null);
     expect(screen.queryByText("默认")).toBeNull();
+  });
+
+  it("舞台显式给宽（不 shrink-to-fit），且高骨架自动扩到桌面宽再等比缩放", () => {
+    const { container } = render(<ComponentThumbnail slug="button" />);
+    const host = container.querySelector("[data-component-thumbnail]") as HTMLElement;
+    const stage = host.firstElementChild as HTMLElement;
+    // 默认贴合宿主内宽，避免 w-full / @container / ResizeObserver 坍缩为 0px
+    expect(stage.className).toContain("shrink-0");
+    expect(stage.style.width).toBe("calc(100% - 24px)");
+  });
+
+  it("内容超高时扩到 860px 桌面舞台，极高内容切顶部对齐避免裁掉头部", () => {
+    const callbacks: Array<{ cb: ResizeObserverCallback; targets: Element[] }> = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        entry: { cb: ResizeObserverCallback; targets: Element[] };
+        constructor(cb: ResizeObserverCallback) {
+          this.entry = { cb, targets: [] };
+          callbacks.push(this.entry);
+        }
+        observe(target: Element) {
+          this.entry.targets.push(target);
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+
+    const { container } = render(<ComponentThumbnail slug="layout" />);
+    const host = container.querySelector("[data-component-thumbnail]") as HTMLElement;
+    const stage = host.firstElementChild as HTMLElement;
+
+    Object.defineProperty(host, "clientWidth", { configurable: true, value: 331 });
+    Object.defineProperty(host, "clientHeight", { configurable: true, value: 132 });
+    // 模拟极高大骨架（860×900）
+    Object.defineProperty(stage, "scrollWidth", { configurable: true, value: 860 });
+    Object.defineProperty(stage, "scrollHeight", { configurable: true, value: 900 });
+    Object.defineProperty(stage, "clientWidth", { configurable: true, value: 860 });
+    Object.defineProperty(stage, "clientHeight", { configurable: true, value: 900 });
+
+    const thumbObserver = callbacks.find((c) => c.targets.includes(host));
+    expect(thumbObserver).toBeTruthy();
+
+    act(() => {
+      thumbObserver!.cb([], {} as ResizeObserver);
+    });
+    expect(stage.style.width).toBe("860px");
+    // 极高骨架走保宽顶对齐裁切（不再居中把页头裁掉）
+    expect(host.className).toContain("items-start");
+    expect(stage.style.transformOrigin).toBe("top center");
   });
 });

@@ -145,6 +145,30 @@ describe("FitScreen", () => {
     expect(onScaleChange).toHaveBeenCalledWith({ scaleX: 0.5, scaleY: 0.5 });
   });
 
+  it("外层套了 transform: scale 时按未变换的 clientWidth/Height 计算，不双重缩小", () => {
+    const onScaleChange = vi.fn();
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(960);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(540);
+    // 模拟祖先套了 scale(0.5) 导致 getBoundingClientRect 减半
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      bottom: 270,
+      right: 480,
+      width: 480,
+      height: 270,
+      toJSON: () => ({}),
+    });
+    render(
+      <FitScreen designWidth={1920} designHeight={1080} onScaleChange={onScaleChange}>
+        x
+      </FitScreen>,
+    );
+    expect(onScaleChange).toHaveBeenCalledWith({ scaleX: 0.5, scaleY: 0.5 });
+  });
+
   it("apiRef 全屏切换与 fullscreenchange 状态同步", async () => {
     const apiRef = createRef<FitScreenApi | null>();
     const onFullscreenChange = vi.fn();
