@@ -315,7 +315,7 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [Citation](https://github.com/hulianui/hulian/blob/master/packages/ui/src/citation/citation.md): 在正文里内联标注一条来源，可点开原文
 - [ConfirmCard](https://github.com/hulianui/hulian/blob/master/packages/ui/src/confirm-card/confirm-card.md): 请用户确认智能体提出的操作，或要求修正
 - [Conversation](https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation/conversation.md): 纵向堆叠对话消息，新内容自动贴底
-- [ConversationList](https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md): 展示 IM 客服会话，含头像、在线状态、未读数与内置搜索
+- [ConversationList](https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md): 展示 IM 客服会话列表，含头像、在线状态、未读数与内置搜索
 - [Dossier](https://github.com/hulianui/hulian/blob/master/packages/ui/src/dossier/dossier.md): 展示智能体各信息域的收集进度和内容摘要
 - [MessageActions](https://github.com/hulianui/hulian/blob/master/packages/ui/src/message-actions/message-actions.md): 给一条消息配上复制、重试和点赞点踩
 - [PromptInput](https://github.com/hulianui/hulian/blob/master/packages/ui/src/prompt-input/prompt-input.md): 输入并发送提示词，支持停止、换行和输入法保护

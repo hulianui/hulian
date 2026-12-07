@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { MarkdownEditor } from "./markdown-editor";
 import { ConfigProvider, enUS } from "../config";
 
@@ -130,5 +130,82 @@ describe("MarkdownEditor", () => {
     const region = await screen.findByRole("textbox", { name: "ed7" });
     // Placeholder 扩展给空首段加 data-placeholder 属性
     expect(region.querySelector("[data-placeholder='请输入内容']")).toBeTruthy();
+  });
+
+  it("支持 onUploadImage：工具栏选图上传并插入图片节点", async () => {
+    const onUploadImage = vi.fn(async () => ({ url: "https://cdn.example.com/demo.png" }));
+    const onChange = vi.fn();
+    const { container } = render(
+      <MarkdownEditor
+        defaultValue="hello"
+        onUploadImage={onUploadImage}
+        onChange={onChange}
+        aria-label="ed-upload"
+      />,
+    );
+    await screen.findByRole("textbox", { name: "ed-upload" });
+    expect(screen.getByRole("button", { name: "插入图片" })).toBeTruthy();
+
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput).toBeTruthy();
+    const file = new File(["img"], "poster.png", { type: "image/png" });
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => expect(onUploadImage).toHaveBeenCalledWith(file));
+    await waitFor(() => {
+      const img = container.querySelector('img[src="https://cdn.example.com/demo.png"]');
+      expect(img).toBeTruthy();
+    });
+  });
+
+  it("支持 split 分栏实时预览与 source 源码模式切换", async () => {
+    const onChange = vi.fn();
+    const onModeChange = vi.fn();
+    const { container } = render(
+      <MarkdownEditor
+        defaultValue="# 初始标题"
+        defaultMode="split"
+        onChange={onChange}
+        onModeChange={onModeChange}
+        aria-label="ed-split"
+      />,
+    );
+    const source = (await screen.findByLabelText("Markdown 源码")) as HTMLTextAreaElement;
+    expect(source.value).toContain("# 初始标题");
+    expect(container.querySelector("[data-preview-pane] h1")?.textContent).toBe("初始标题");
+
+    // 修改源码 → 右侧预览实时同步 & 触发 onChange
+    fireEvent.change(source, { target: { value: "# 更新标题\n\n段落正文" } });
+    expect(onChange).toHaveBeenLastCalledWith("# 更新标题\n\n段落正文");
+    await waitFor(() => {
+      expect(container.querySelector("[data-preview-pane] h1")?.textContent).toBe("更新标题");
+    });
+
+    // 切换到纯源码模式
+    fireEvent.click(screen.getByRole("button", { name: "源码模式" }));
+    expect(onModeChange).toHaveBeenCalledWith("source");
+    expect(container.querySelector("[data-preview-pane]")).toBeNull();
+    expect(screen.getByLabelText("Markdown 源码")).toBeTruthy();
+
+    // 切回所见即所得
+    fireEvent.click(screen.getByRole("button", { name: "所见即所得" }));
+    expect(onModeChange).toHaveBeenCalledWith("wysiwyg");
+    const region = await screen.findByRole("textbox", { name: "ed-split" });
+    expect(region.querySelector("h1")?.textContent).toBe("更新标题");
+  });
+
+  it("支持 allowFullscreen 全屏切换及 Esc 退出", async () => {
+    const { container } = render(
+      <MarkdownEditor defaultValue="abc" allowFullscreen aria-label="ed-fs" />,
+    );
+    await screen.findByRole("textbox", { name: "ed-fs" });
+    const btn = screen.getByRole("button", { name: "全屏编辑" });
+    fireEvent.click(btn);
+    expect(container.querySelector("[data-fullscreen]")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "退出全屏" })).toBeTruthy();
+
+    // Esc 退出全屏
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(container.querySelector("[data-fullscreen]")).toBeNull());
   });
 });

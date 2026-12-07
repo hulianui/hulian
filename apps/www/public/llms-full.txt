@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`) — 全量组件使用文档
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.93.5 · 416 个组件文档（自包含，供 AI 一次性消费）
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · v0.93.5 · 417 个组件文档（自包含，供 AI 一次性消费）
 
 安装 `npm i @hulianui/ui @hulianui/tokens`（tokens 提供主题 CSS，必装）；默认从根 barrel 导入 `import { X } from "@hulianui/ui"`，每个组件也有同名子路径入口 `@hulianui/ui/<slug>`，只用少数几个组件时用它可少拉几百个文件。
 
@@ -6179,6 +6179,8 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | value | `string \| number \| readonly string[] \| null` | - | 受控值。除原生类型外**还收 `null`，按空串渲染**（#220）：[`useForm`](https://hulianui.haloritual.com/zh/components/form) 的 `register().value` 会把「显式清空」的 `null` 原样给出来，而原生 `<input value={null}>` 会被 React 判成非受控并打告警，故在本组件收口。不传（`undefined`）仍是非受控 |
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传 |
 | passwordToggle | `boolean` | `false` | `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438） |
+| clearable | `boolean` | `false` | 值非空且未禁用时在右侧展示一键清空按钮，清空后聚焦输入框 |
+| showCount | `boolean` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`） |
 | disabled | `boolean` | `false` | 禁用 |
 | ref | `Ref<HTMLInputElement>` | - | 转发到**内层原生 `<input>`**（不是外壳 span）。`focus()` / `select()` / 取 `.value` / react-hook-form 的 `register()` 都靠它 |
 
@@ -6187,6 +6189,7 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | 事件 | 类型 | 说明 |
 |------|------|------|
 | onChange | `(e: ChangeEvent<HTMLInputElement>) => void` | 透传原生输入回调（受控时配合 `value` 使用） |
+| onClear | `() => void` | 点击 `clearable` 清空按钮时触发 |
 
 ## Slots
 
@@ -6948,6 +6951,10 @@ import { MarkdownEditor } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 校验失败态：外壳变 danger（也可由外层 Field 经 data-invalid 驱动） |
 | disabled | `boolean` | `false` | 禁用 |
 | minRows | `number` | `6` | 内容区最小高度（行） |
+| mode | `"wysiwyg" \| "split" \| "source"` | - | 受控编辑视图模式：所见即所得 / 分栏实时预览 / 纯源码 |
+| defaultMode | `"wysiwyg" \| "split" \| "source"` | `"wysiwyg"` | 非受控初始编辑模式 |
+| allowModeSwitch | `boolean` | 传入 `mode` / `defaultMode` / `onModeChange` 时默认 `true` | 是否在工具栏展示模式切换按钮 |
+| allowFullscreen | `boolean` | `false` | 是否在工具栏展示全屏编辑开关（按 `Esc` 退出） |
 | className | `string` | - | 透传到外壳 |
 | aria-label | `string` | - | 无障碍标签 |
 
@@ -6956,6 +6963,8 @@ import { MarkdownEditor } from "@hulianui/ui"
 | 事件 | 类型 | 说明 |
 |------|------|------|
 | onChange | `(markdown: string) => void` | 内容变化回调，参数为 markdown 字符串 |
+| onModeChange | `(mode: "wysiwyg" \| "split" \| "source") => void` | 编辑视图模式切换回调 |
+| onUploadImage | `(file: File) => Promise<{ url: string }>` | 图片上传回调（与 `RichTextEditor` 签名一致）；传入后开启工具栏插图、粘贴/拖入自动上传 |
 
 ## 国际化
 
@@ -7523,6 +7532,7 @@ import { NumberField } from "@hulianui/ui"
 | min | `number` | - | 最小值 |
 | max | `number` | - | 最大值 |
 | step | `number` | `1` | 步进量 |
+| precision | `number` | - | 小数精度位数（同步配置格式化小数位并在 `onValueChange` 回调前四舍五入归一化） |
 | disabled | `boolean` | `false` | 禁用 |
 | readOnly | `boolean` | `false` | 只读 |
 | required | `boolean` | - | 表单必填 |
@@ -9771,6 +9781,7 @@ import { Textarea, textareaVariants } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动 |
 | autoResize | `boolean` | `false` | 随内容自适应高度（JS scrollHeight，`rows` 为下限） |
 | rows | `number` | `3`（`variant="cell"` 时 `1`） | 初始/最小行高 |
+| showCount | `boolean` | `false` | 右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；不传时保持原 DOM 结构零包裹） |
 | disabled | `boolean` | `false` | 禁用 |
 
 ## Events
@@ -23472,7 +23483,7 @@ import { modal, ModalProvider, hulianModalManager } from "@hulianui/ui"
 
 ## API / Options
 
-调用入口：`modal.confirm(opts)` / `modal.info` / `modal.success` / `modal.error` / `modal.warning`，返回 `ModalInstance`。语调由入口隐含。`ModalProvider` 需在应用根挂一次（同 Toast 范式）。
+调用入口：`modal.confirm(opts)` / `modal.info` / `modal.success` / `modal.error` / `modal.warning` 返回 `ModalInstance`；`modal.prompt(opts)` 返回 `Promise<string | null>`（取消返回 `null`，确认返回输入字符串）。语调由入口隐含。`ModalProvider` 需在应用根挂一次（同 Toast 范式）。
 
 `ModalOptions` Props：
 
@@ -23498,6 +23509,26 @@ import { modal, ModalProvider, hulianModalManager } from "@hulianui/ui"
 | `cancelText` | `ReactNode` | 取消按钮文案，默认 `"取消"`（仅 confirm 渲染取消键） |
 
 `ModalInstance`：`destroy()` 立即关闭销毁；`update(next)` 更新已打开对话框配置。
+
+### ModalPromptOptions
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `title` | `ReactNode` | - | 标题（加粗主行） |
+| `description` | `ReactNode` | - | 说明文案（与 `content` 同义，优先渲染 `description`） |
+| `content` | `ReactNode` | - | 正文内容（未传 `description` 时回退渲染） |
+| `placeholder` | `string` | - | 输入框占位文本 |
+| `defaultValue` | `string` | `""` | 输入框初始值 |
+| `multiline` | `boolean` | `false` | `true` 渲染多行 `Textarea`，否则渲染单行 `Input` |
+| `rows` | `number` | `3` | 多行模式初始行数（仅 `multiline` 为 `true` 时生效） |
+| `required` | `boolean` | `false` | 是否必填；为空或纯空白时拦截提交并展示错误提示 |
+| `requiredMessage` | `string` | `"请输入内容"` | 必填校验失败时的提示文案 |
+| `maxLength` | `number` | - | 最大字符数限制，传入后自动展示字数统计 |
+| `validate` | `(value: string) => string \| undefined \| null` | - | 自定义校验函数，返回非空字符串表示校验失败 |
+| `okText` | `ReactNode` | `"确定"` | 确定按钮文案 |
+| `cancelText` | `ReactNode` | `"取消"` | 取消按钮文案 |
+| `danger` | `boolean` | `false` | 危险操作：确定键走 `tone="danger"`，左侧图标转 `text-danger` |
+| `onConfirm` | `(value: string) => void \| Promise<unknown>` | - | 确认回调；返回 Promise 时确定键进 loading，resolve 后关闭并 resolve 输入值，reject 保持打开 |
 
 ## 示例
 ```tsx
@@ -24729,6 +24760,85 @@ import { Conversation } from "@hulianui/ui"
 
 ## 相关
 [ChatMessage](https://hulianui.haloritual.com/zh/components/chat-message) · [PromptInput](https://hulianui.haloritual.com/zh/components/prompt-input) · [TypingDots](https://hulianui.haloritual.com/zh/components/typing-dots) · [ThinkingBlock](https://hulianui.haloritual.com/zh/components/thinking-block) · [ToolCall](https://hulianui.haloritual.com/zh/components/tool-call) · [AgentPlan](https://hulianui.haloritual.com/zh/components/agent-plan)
+
+<!-- ════════════════════════════════════════════════════════ -->
+# ConversationList
+
+**导出**：`ConversationList`
+
+> 展示 IM 客服会话列表，含头像、在线状态、未读数与内置搜索 · ai/agent
+
+## 何时用
+
+用于 IM 聊天与客服工作台左侧的联系人 / 客户会话列表。与面向 AI 历史会话的极简 [ThreadList](https://hulianui.haloritual.com/zh/components/thread-list) 相比，`ConversationList` 内置头像、在线/离线状态点、未读消息徽标（超出 99 自动展示 `99+`）、最后一条消息预览与时间、来源标签槽、内置搜索过滤，以及顶部/底部固定插槽。
+
+## 导入
+```ts
+import { ConversationList } from "@hulianui/ui"
+```
+
+## Props
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| items* | `ConversationListItem[]` | - | 会话列表数据 |
+| searchable | `boolean` | `false` | 是否显示内置搜索框 |
+| searchValue | `string` | - | 受控搜索关键词 |
+| searchPlaceholder | `string` | `"搜索会话…"` | 搜索框占位提示 |
+| loading | `boolean` | `false` | 加载骨架态 |
+| bare | `boolean` | `false` | 去掉外层边框和圆角，用于嵌入侧边栏容器 |
+| className | `string` | - | 透传外层容器类名 |
+
+### ConversationListItem
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| id* | `string` | - | 唯一标识，作为 `onSelect` 的入参 |
+| name* | `ReactNode` | - | 会话对象名称（客户昵称 / 群聊名） |
+| searchText | `string` | - | 用于内置搜索匹配的纯文本关键词（`name` 非纯字符串时可补充） |
+| avatar | `ReactNode` | - | 自定义头像节点（优先级高于 `avatarSrc` / `avatarFallback`） |
+| avatarSrc | `string` | - | 头像图片地址 |
+| avatarFallback | `string` | - | 头像占位文字（默认取 `name` 字符串首字） |
+| online | `boolean` | - | 在线状态：`true` 绿点 / `false` 灰点 / `undefined` 不渲染状态点 |
+| preview | `ReactNode` | - | 最后一条消息预览（单行截断） |
+| time | `ReactNode` | - | 最后一条消息时间（右上角弱化色） |
+| unread | `number` | `0` | 未读消息计数（`>0` 显示徽标，`>99` 显示 `99+`） |
+| tags | `ReactNode` | - | 来源或身份标签槽（如「小程序」「本地」「VIP」） |
+| pinned | `boolean` | `false` | 是否置顶会话（弱底色区分） |
+| active | `boolean` | `false` | 是否为当前选中的会话 |
+
+## Events
+
+| 事件 | 类型 | 说明 |
+|------|------|------|
+| onSelect | `(id: string) => void` | 点击会话项时触发 |
+| onSearchChange | `(value: string) => void` | 搜索关键词变化回调（受控搜索时可由父级过滤 `items`） |
+
+## Slots
+
+| 插槽 | 类型 | 说明 |
+|------|------|------|
+| header | `ReactNode` | 顶部固定头部插槽（标题 / 在线人数统计 / 筛选器） |
+| footer | `ReactNode` | 底部固定插槽（当前坐席信息 / 在线状态 / 退出登录） |
+| empty | `ReactNode` | 空态内容（默认展示简短提示） |
+
+## 示例
+```tsx
+<ConversationList
+  searchable
+  header={<span className="text-sm font-semibold">在线客户</span>}
+  items={items}
+  onSelect={setActiveId}
+/>
+```
+
+## 禁忌 / 坑
+
+- 若 `item.name` 传入复杂 `ReactNode`（而非纯字符串），开启内置 `searchable` 时请同步提供 `item.searchText` 以确保搜索匹配生效。
+- 嵌入已有边框的侧边栏面板时传 `bare`，避免内外双层边框与圆角叠加。
+
+## 相关
+[ThreadList](https://hulianui.haloritual.com/zh/components/thread-list) · [Conversation](https://hulianui.haloritual.com/zh/components/conversation) · [ChatMessage](https://hulianui.haloritual.com/zh/components/chat-message) · [PromptInput](https://hulianui.haloritual.com/zh/components/prompt-input)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # Dossier

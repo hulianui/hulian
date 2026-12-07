@@ -34,6 +34,7 @@ import { Textarea, textareaVariants } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动 |
 | autoResize | `boolean` | `false` | 随内容自适应高度（JS scrollHeight，`rows` 为下限） |
 | rows | `number` | `3`（`variant="cell"` 时 `1`） | 初始/最小行高 |
+| showCount | `boolean` | `false` | 右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；不传时保持原 DOM 结构零包裹） |
 | disabled | `boolean` | `false` | 禁用 |
 
 ## Events

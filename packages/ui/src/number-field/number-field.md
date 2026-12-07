@@ -30,6 +30,7 @@ import { NumberField } from "@hulianui/ui"
 | min | `number` | - | 最小值 |
 | max | `number` | - | 最大值 |
 | step | `number` | `1` | 步进量 |
+| precision | `number` | - | 小数精度位数（同步配置格式化小数位并在 `onValueChange` 回调前四舍五入归一化） |
 | disabled | `boolean` | `false` | 禁用 |
 | readOnly | `boolean` | `false` | 只读 |
 | required | `boolean` | - | 表单必填 |

@@ -32,6 +32,8 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | value | `string ｜ number ｜ readonly string[] ｜ null` | - | 受控值。除原生类型外**还收 `null`，按空串渲染**（#220）：[`useForm`](../form/form.md) 的 `register().value` 会把「显式清空」的 `null` 原样给出来，而原生 `<input value={null}>` 会被 React 判成非受控并打告警，故在本组件收口。不传（`undefined`）仍是非受控 |
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传 |
 | passwordToggle | `boolean` | `false` | `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438） |
+| clearable | `boolean` | `false` | 值非空且未禁用时在右侧展示一键清空按钮，清空后聚焦输入框 |
+| showCount | `boolean` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`） |
 | disabled | `boolean` | `false` | 禁用 |
 | ref | `Ref<HTMLInputElement>` | - | 转发到**内层原生 `<input>`**（不是外壳 span）。`focus()` / `select()` / 取 `.value` / react-hook-form 的 `register()` 都靠它 |
 
@@ -40,6 +42,7 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | 事件 | 类型 | 说明 |
 |------|------|------|
 | onChange | `(e: ChangeEvent<HTMLInputElement>) => void` | 透传原生输入回调（受控时配合 `value` 使用） |
+| onClear | `() => void` | 点击 `clearable` 清空按钮时触发 |
 
 ## Slots
 

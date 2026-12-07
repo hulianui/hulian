@@ -32,6 +32,8 @@ Inherit the native `<input>` properties (except `size`/`prefix` are overridden b
 | value | `string \| number \| readonly string[] \| null` | - | Controlled value. Beyond the native types it **also accepts `null` and renders it as an empty string** (#220): `register().value` from [`useForm`](../form/form.md) passes an explicitly cleared `null` straight through, and a native `<input value={null}>` would be treated as uncontrolled by React with a warning, so this component folds it here. Omitting it (`undefined`) still means uncontrolled |
 | invalid | `boolean` | `false` | Marked red when used independently; automatically driven by Field.Root invalid in hulian Field, no need to repeat the transmission |
 | passwordToggle | `boolean` | `false` | Renders a built-in show/hide password toggle button with a localized `aria-label` when `type="password"` (#438) |
+| clearable | `boolean` | `false` | Shows a one-click clear button when non-empty and enabled, refocusing the input after clearing |
+| showCount | `boolean` | `false` | Shows a character counter on the trailing edge (`length/maxLength` when `maxLength` is set) |
 | disabled | `boolean` | `false` | Disable |
 | ref | `Ref<HTMLInputElement>` | - | Forward to the inner native `<input>` (not the shell span). `focus()` / `select()` / `register()` from `.value` / react-hook-form all rely on it |
 
@@ -40,6 +42,7 @@ Inherit the native `<input>` properties (except `size`/`prefix` are overridden b
 | Event | Type | Description |
 |------|------|------|
 | onChange | `(e: ChangeEvent<HTMLInputElement>) => void` | supports native input callback (used with `value` when controlled) |
+| onClear | `() => void` | Fired when the `clearable` clear button is clicked |
 
 ## Slots
 

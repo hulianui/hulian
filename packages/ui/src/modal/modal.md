@@ -23,7 +23,7 @@ import { modal, ModalProvider, hulianModalManager } from "@hulianui/ui"
 
 ## API / Options
 
-调用入口：`modal.confirm(opts)` / `modal.info` / `modal.success` / `modal.error` / `modal.warning`，返回 `ModalInstance`。语调由入口隐含。`ModalProvider` 需在应用根挂一次（同 Toast 范式）。
+调用入口：`modal.confirm(opts)` / `modal.info` / `modal.success` / `modal.error` / `modal.warning` 返回 `ModalInstance`；`modal.prompt(opts)` 返回 `Promise<string | null>`（取消返回 `null`，确认返回输入字符串）。语调由入口隐含。`ModalProvider` 需在应用根挂一次（同 Toast 范式）。
 
 `ModalOptions` Props：
 
@@ -49,6 +49,26 @@ import { modal, ModalProvider, hulianModalManager } from "@hulianui/ui"
 | `cancelText` | `ReactNode` | 取消按钮文案，默认 `"取消"`（仅 confirm 渲染取消键） |
 
 `ModalInstance`：`destroy()` 立即关闭销毁；`update(next)` 更新已打开对话框配置。
+
+### ModalPromptOptions
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| `title` | `ReactNode` | - | 标题（加粗主行） |
+| `description` | `ReactNode` | - | 说明文案（与 `content` 同义，优先渲染 `description`） |
+| `content` | `ReactNode` | - | 正文内容（未传 `description` 时回退渲染） |
+| `placeholder` | `string` | - | 输入框占位文本 |
+| `defaultValue` | `string` | `""` | 输入框初始值 |
+| `multiline` | `boolean` | `false` | `true` 渲染多行 `Textarea`，否则渲染单行 `Input` |
+| `rows` | `number` | `3` | 多行模式初始行数（仅 `multiline` 为 `true` 时生效） |
+| `required` | `boolean` | `false` | 是否必填；为空或纯空白时拦截提交并展示错误提示 |
+| `requiredMessage` | `string` | `"请输入内容"` | 必填校验失败时的提示文案 |
+| `maxLength` | `number` | - | 最大字符数限制，传入后自动展示字数统计 |
+| `validate` | `(value: string) => string \| undefined \| null` | - | 自定义校验函数，返回非空字符串表示校验失败 |
+| `okText` | `ReactNode` | `"确定"` | 确定按钮文案 |
+| `cancelText` | `ReactNode` | `"取消"` | 取消按钮文案 |
+| `danger` | `boolean` | `false` | 危险操作：确定键走 `tone="danger"`，左侧图标转 `text-danger` |
+| `onConfirm` | `(value: string) => void \| Promise<unknown>` | - | 确认回调；返回 Promise 时确定键进 loading，resolve 后关闭并 resolve 输入值，reject 保持打开 |
 
 ## 示例
 ```tsx

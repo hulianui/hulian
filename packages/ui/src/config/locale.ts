@@ -347,6 +347,13 @@ export interface ComponentLocale {
     link: string;
     horizontalRule: string;
     linkUrl: string;
+    image?: string;
+    wysiwygMode?: string;
+    splitMode?: string;
+    sourceMode?: string;
+    sourceEditor?: string;
+    enterFullscreen?: string;
+    exitFullscreen?: string;
   };
   /** Optional so existing custom component dictionaries remain source-compatible. */
   datePicker?: {
@@ -1349,6 +1356,13 @@ const zhComponents: ComponentLocale = {
     link: "链接",
     horizontalRule: "分割线",
     linkUrl: "链接地址",
+    image: "插入图片",
+    wysiwygMode: "所见即所得",
+    splitMode: "分栏预览",
+    sourceMode: "源码模式",
+    sourceEditor: "Markdown 源码",
+    enterFullscreen: "全屏编辑",
+    exitFullscreen: "退出全屏",
   },
   datePicker: {
     clear: "清除",
@@ -2341,6 +2355,13 @@ const enComponents: ComponentLocale = {
     link: "Link",
     horizontalRule: "Horizontal rule",
     linkUrl: "Link URL",
+    image: "Insert image",
+    wysiwygMode: "WYSIWYG mode",
+    splitMode: "Split preview",
+    sourceMode: "Source mode",
+    sourceEditor: "Markdown source",
+    enterFullscreen: "Fullscreen",
+    exitFullscreen: "Exit fullscreen",
   },
   datePicker: {
     clear: "Clear",

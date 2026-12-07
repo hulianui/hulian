@@ -4875,6 +4875,7 @@
         "forms"
       ],
       "dependencies": [
+        "@tiptap/extension-image",
         "@tiptap/extension-link",
         "@tiptap/extension-placeholder",
         "@tiptap/react",
@@ -4893,7 +4894,8 @@
           "MarkdownEditor"
         ],
         "types": [
-          "MarkdownEditorProps"
+          "MarkdownEditorProps",
+          "MarkdownEditorMode"
         ],
         "group": "advanced",
         "tags": [],
@@ -16195,8 +16197,10 @@
       "registryDependencies": [
         "https://hulianui.haloritual.com/zh/r/_icons.json",
         "https://hulianui.haloritual.com/zh/r/button.json",
+        "https://hulianui.haloritual.com/zh/r/input.json",
         "https://hulianui.haloritual.com/zh/r/lib.json",
-        "https://hulianui.haloritual.com/zh/r/motion.json"
+        "https://hulianui.haloritual.com/zh/r/motion.json",
+        "https://hulianui.haloritual.com/zh/r/textarea.json"
       ],
       "meta": {
         "import": "import { modal, ModalProvider, hulianModalManager } from \"@hulianui/ui\"",
@@ -16208,7 +16212,8 @@
         "types": [
           "ModalType",
           "ModalOptions",
-          "ModalInstance"
+          "ModalInstance",
+          "ModalPromptOptions"
         ],
         "group": "overlay",
         "tags": [],
@@ -17126,7 +17131,7 @@
       "name": "conversation-list",
       "type": "registry:ui",
       "title": "ConversationList",
-      "description": "展示 IM 客服会话，含头像、在线状态、未读数与内置搜索",
+      "description": "展示 IM 客服会话列表，含头像、在线状态、未读数与内置搜索",
       "categories": [
         "ai"
       ],
@@ -17154,7 +17159,7 @@
         "webgl": false,
         "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md",
         "docLocal": "packages/ui/src/conversation-list/conversation-list.md",
-        "status": "scaffold",
+        "status": "enriched",
         "preferred": "npm"
       },
       "files": [

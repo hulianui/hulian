@@ -1,2 +1,2 @@
 export { MarkdownEditor } from "./markdown-editor";
-export type { MarkdownEditorProps } from "./markdown-editor.types";
+export type { MarkdownEditorProps, MarkdownEditorMode } from "./markdown-editor.types";

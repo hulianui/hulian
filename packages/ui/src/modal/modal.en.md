@@ -23,7 +23,7 @@ import { modal, ModalProvider, hulianModalManager } from "@hulianui/ui"
 
 ## API / Options
 
-Call `modal.confirm(opts)`, `modal.info`, `modal.success`, `modal.error`, or `modal.warning`; each returns a `ModalInstance`, and the method implies the tone. Mount `ModalProvider` once at the application root, following the Toast pattern.
+Call `modal.confirm(opts)`, `modal.info`, `modal.success`, `modal.error`, or `modal.warning` to receive a `ModalInstance`, or `modal.prompt(opts)` to open a single-field input dialog returning `Promise<string | null>` (`null` on cancel, entered string on confirm). Mount `ModalProvider` once at the application root, following the Toast pattern.
 
 `ModalOptions` Props:
 
@@ -49,6 +49,26 @@ Call `modal.confirm(opts)`, `modal.info`, `modal.success`, `modal.error`, or `mo
 | `cancelText` | `ReactNode` | Cancel-button copy. Defaults to built-in Chinese `"\u53d6\u6d88"`, meaning “Cancel”; rendered only for confirm dialogs. |
 
 `ModalInstance` provides `destroy()` to close immediately and `update(next)` to change an open dialog.
+
+### ModalPromptOptions
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| `title` | `ReactNode` | - | Bold primary title. |
+| `description` | `ReactNode` | - | Explanatory text shown above the input (takes precedence over `content`). |
+| `content` | `ReactNode` | - | Fallback body text when `description` is omitted. |
+| `placeholder` | `string` | - | Input placeholder text. |
+| `defaultValue` | `string` | `""` | Initial input value. |
+| `multiline` | `boolean` | `false` | Renders a multi-line `Textarea` when `true`, otherwise a single-line `Input`. |
+| `rows` | `number` | `3` | Initial row count when `multiline` is `true`. |
+| `required` | `boolean` | `false` | Blocks empty or whitespace-only submission with an inline validation message. |
+| `requiredMessage` | `string` | - | Validation message shown when `required` fails. |
+| `maxLength` | `number` | - | Maximum character length; automatically enables character counting when set. |
+| `validate` | `(value: string) => string \| undefined \| null` | - | Custom validator returning a non-empty error message on failure. |
+| `okText` | `ReactNode` | - | Confirm-button copy. |
+| `cancelText` | `ReactNode` | - | Cancel-button copy. |
+| `danger` | `boolean` | `false` | Destructive styling for the confirm button and leading icon. |
+| `onConfirm` | `(value: string) => void \| Promise<unknown>` | - | Confirm callback; returning a Promise puts the confirm button in loading state and keeps the dialog open on reject. |
 
 ## Example
 ```tsx

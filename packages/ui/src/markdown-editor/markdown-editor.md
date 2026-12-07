@@ -32,6 +32,10 @@ import { MarkdownEditor } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 校验失败态：外壳变 danger（也可由外层 Field 经 data-invalid 驱动） |
 | disabled | `boolean` | `false` | 禁用 |
 | minRows | `number` | `6` | 内容区最小高度（行） |
+| mode | `"wysiwyg" \| "split" \| "source"` | - | 受控编辑视图模式：所见即所得 / 分栏实时预览 / 纯源码 |
+| defaultMode | `"wysiwyg" \| "split" \| "source"` | `"wysiwyg"` | 非受控初始编辑模式 |
+| allowModeSwitch | `boolean` | 传入 `mode` / `defaultMode` / `onModeChange` 时默认 `true` | 是否在工具栏展示模式切换按钮 |
+| allowFullscreen | `boolean` | `false` | 是否在工具栏展示全屏编辑开关（按 `Esc` 退出） |
 | className | `string` | - | 透传到外壳 |
 | aria-label | `string` | - | 无障碍标签 |
 
@@ -40,6 +44,8 @@ import { MarkdownEditor } from "@hulianui/ui"
 | 事件 | 类型 | 说明 |
 |------|------|------|
 | onChange | `(markdown: string) => void` | 内容变化回调，参数为 markdown 字符串 |
+| onModeChange | `(mode: MarkdownEditorMode) => void` | 编辑视图模式切换回调 |
+| onUploadImage | `(file: File) => Promise<{ url: string }>` | 图片上传回调（与 `RichTextEditor` 签名一致）；传入后开启工具栏插图、粘贴/拖入自动上传 |
 
 ## 国际化
 

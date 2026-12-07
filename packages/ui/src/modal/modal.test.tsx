@@ -135,4 +135,115 @@ describe("Modal（命令式）", () => {
     expect(screen.queryByText("旧标题-唯一")).toBeNull();
     expect(screen.getByText("新标题-唯一")).toBeTruthy();
   });
+
+  it("modal.prompt 单行输入：确认返回输入值，取消返回 null", async () => {
+    render(<ModalProvider />);
+    let resultPromise!: Promise<string | null>;
+    act(() => {
+      resultPromise = modal.prompt({
+        title: "重命名文件夹-唯一",
+        description: "请输入新的文件夹名称",
+        placeholder: "请输入名称",
+      });
+    });
+
+    const input = screen.getByPlaceholderText("请输入名称") as HTMLInputElement;
+    expect(input.tagName).toBe("INPUT");
+    fireEvent.change(input, { target: { value: "项目文档" } });
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+
+    expect(await resultPromise).toBe("项目文档");
+    await waitFor(() => expect(screen.queryByText("重命名文件夹-唯一")).toBeNull());
+
+    let cancelPromise!: Promise<string | null>;
+    act(() => {
+      cancelPromise = modal.prompt({
+        title: "取消测试-唯一",
+        placeholder: "取消输入",
+      });
+    });
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    expect(await cancelPromise).toBeNull();
+    await waitFor(() => expect(screen.queryByText("取消测试-唯一")).toBeNull());
+  });
+
+  it("modal.prompt 多行 + required + maxLength 校验", async () => {
+    render(<ModalProvider />);
+    let resultPromise!: Promise<string | null>;
+    act(() => {
+      resultPromise = modal.prompt({
+        title: "驳回退款申请-唯一",
+        description: "请填写驳回原因",
+        placeholder: "请输入驳回原因",
+        multiline: true,
+        required: true,
+        maxLength: 200,
+      });
+    });
+
+    const textarea = screen.getByPlaceholderText("请输入驳回原因") as HTMLTextAreaElement;
+    expect(textarea.tagName).toBe("TEXTAREA");
+    expect(screen.getByText("0/200")).toBeTruthy();
+
+    // 空值提交被拦截并展示错误提示
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    expect(screen.getByRole("alert").textContent).toBe("请输入内容");
+
+    // 填写内容后错误消失并可正常提交
+    fireEvent.change(textarea, { target: { value: "不符合退款条件" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByText("7/200")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    expect(await resultPromise).toBe("不符合退款条件");
+  });
+
+  it("modal.prompt 支持异步 onConfirm loading，reject 保持打开", async () => {
+    let resolveConfirm: (() => void) | undefined;
+    let rejectConfirm: ((err: Error) => void) | undefined;
+    let attempt = 0;
+    const onConfirm = vi.fn((_val: string) => {
+      attempt += 1;
+      if (attempt === 1) {
+        return new Promise<void>((_, reject) => {
+          rejectConfirm = reject;
+        });
+      }
+      return new Promise<void>((resolve) => {
+        resolveConfirm = resolve;
+      });
+    });
+
+    render(<ModalProvider />);
+    let resultPromise!: Promise<string | null>;
+    act(() => {
+      resultPromise = modal.prompt({
+        title: "异步备注-唯一",
+        placeholder: "异步输入",
+        defaultValue: "首次提交",
+        onConfirm,
+      });
+    });
+
+    const okBtn = screen.getByRole("button", { name: "确定" }) as HTMLButtonElement;
+    fireEvent.click(okBtn);
+    await waitFor(() => expect(okBtn.disabled).toBe(true));
+
+    await act(async () => {
+      rejectConfirm?.(new Error("网络异常"));
+    });
+    // reject 后保持打开，按钮恢复可点击
+    await waitFor(() => expect(okBtn.disabled).toBe(false));
+    expect(screen.getByText("异步备注-唯一")).toBeTruthy();
+
+    // 再次提交并 resolve
+    fireEvent.click(okBtn);
+    await waitFor(() => expect(okBtn.disabled).toBe(true));
+    await act(async () => {
+      resolveConfirm?.();
+    });
+    expect(await resultPromise).toBe("首次提交");
+    expect(onConfirm).toHaveBeenCalledTimes(2);
+    expect(onConfirm).toHaveBeenLastCalledWith("首次提交");
+  });
 });

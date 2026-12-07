@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useEditor, EditorContent, type AnyExtension } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
 import { Markdown } from "tiptap-markdown";
 import Placeholder from "@tiptap/extension-placeholder";
 import { cn } from "../lib/cn";
-import type { MarkdownEditorProps } from "./markdown-editor.types";
+import type { MarkdownEditorMode, MarkdownEditorProps } from "./markdown-editor.types";
 import { MarkdownEditorToolbar } from "./markdown-editor-toolbar";
 import { useComponentLocale } from "../config/locale-context";
 
@@ -35,6 +36,8 @@ const editorProseClass = cn(
   // 引用
   // 引用不加 italic：中文无真意大利体字形，合成伪斜体会让笔画变形（与 Prose 同一判据）。
   "[&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_blockquote]:text-muted-foreground",
+  // 图片
+  "[&_img]:my-4 [&_img]:max-w-full [&_img]:rounded-[var(--radius)]",
 );
 
 export function MarkdownEditor({
@@ -46,22 +49,65 @@ export function MarkdownEditor({
   invalid,
   disabled,
   minRows = 6,
+  mode,
+  defaultMode = "wysiwyg",
+  onModeChange,
+  allowModeSwitch,
+  allowFullscreen = false,
+  onUploadImage,
   className,
+  style,
   "aria-label": ariaLabelProp,
   ...rest
 }: MarkdownEditorProps) {
   const componentLocale = useComponentLocale();
   const ariaLabel = ariaLabelProp ?? componentLocale.markdownEditor?.editor ?? "Markdown 编辑器";
+  const sourceAriaLabel = componentLocale.markdownEditor?.sourceEditor ?? "Markdown 源码";
   const init = value ?? defaultValue ?? "";
   const lastEmitted = useRef<string>(init);
   const [mdValue, setMdValue] = useState(init);
+  const [internalMode, setInternalMode] = useState<MarkdownEditorMode>(defaultMode);
+  const activeMode = mode ?? internalMode;
+  const showModeSwitch =
+    allowModeSwitch ?? (mode !== undefined || defaultMode !== "wysiwyg" || onModeChange !== undefined);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  const sourceTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const activeModeRef = useRef(activeMode);
+  activeModeRef.current = activeMode;
+  const mdValueRef = useRef(mdValue);
+  mdValueRef.current = mdValue;
+  const uploadRef = useRef(onUploadImage);
+  uploadRef.current = onUploadImage;
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const handleModeChange = useCallback(
+    (next: MarkdownEditorMode) => {
+      if (mode === undefined) setInternalMode(next);
+      onModeChange?.(next);
+    },
+    [mode, onModeChange],
+  );
+
+  // Fullscreen 按 Escape 退出
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setFullscreen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [fullscreen]);
 
   const editor = useEditor({
     immediatelyRender: false, // Next SSR：防服务端立即渲染导致水合错
-    editable: !disabled,
+    editable: !disabled && activeMode === "wysiwyg",
     extensions: [
       StarterKit.configure({ link: false }), // StarterKit v3 自带 link，关掉用单独 Link
       Link.configure({ openOnClick: false, autolink: true }),
+      Image.configure({ allowBase64: false }),
       // tiptap-markdown 0.8.x 的类型绑 @tiptap/core v2（peer ^2.0.3），本库用 v3。本包是源码
       // 分发，消费方 tsc 会直接检查本文件——其依赖树里 tiptap-markdown 若挂自己的 v2 core
       // 副本，v2 Extension 进 v3 AnyExtension[] 即类型不匹配（vite 只转译不受影响）。
@@ -82,16 +128,92 @@ export function MarkdownEditor({
           "[&_.is-editor-empty]:before:pointer-events-none [&_.is-editor-empty]:before:float-left [&_.is-editor-empty]:before:h-0 [&_.is-editor-empty]:before:text-muted-foreground [&_.is-editor-empty]:before:content-[attr(data-placeholder)]",
         ),
       },
+      handlePaste: (_view, event) => {
+        const upload = uploadRef.current;
+        if (!upload) return false;
+        const files = Array.from(event.clipboardData?.files ?? []).filter((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        for (const file of files) {
+          void uploadAndInsertRef.current(file);
+        }
+        return true;
+      },
+      handleDrop: (_view, event) => {
+        const upload = uploadRef.current;
+        if (!upload) return false;
+        const files = Array.from(event.dataTransfer?.files ?? []).filter((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        for (const file of files) {
+          void uploadAndInsertRef.current(file);
+        }
+        return true;
+      },
     },
-    onUpdate: ({ editor }) => {
+    onUpdate: ({ editor: ed }) => {
       const md = (
-        editor.storage as unknown as { markdown: { getMarkdown(): string } }
+        ed.storage as unknown as { markdown: { getMarkdown(): string } }
       ).markdown.getMarkdown();
       lastEmitted.current = md;
       setMdValue(md);
-      onChange?.(md);
+      onChangeRef.current?.(md);
     },
   });
+
+  const syncFromSource = useCallback(
+    (next: string) => {
+      lastEmitted.current = next;
+      setMdValue(next);
+      onChangeRef.current?.(next);
+      if (editor) {
+        editor.commands.setContent(next, { emitUpdate: false } as Parameters<
+          typeof editor.commands.setContent
+        >[1]);
+      }
+    },
+    [editor],
+  );
+
+  const uploadAndInsert = useCallback(
+    async (file: File) => {
+      const upload = uploadRef.current;
+      if (!upload || !editor) return;
+      setUploading(true);
+      try {
+        const { url } = await upload(file);
+        if (!url) return;
+        const alt = file.name.replace(/\.[^.]+$/, "");
+        if (activeModeRef.current === "wysiwyg") {
+          editor.chain().focus().setImage({ src: url, alt }).run();
+        } else {
+          const snippet = `![${alt}](${url})`;
+          const ta = sourceTextareaRef.current;
+          const current = mdValueRef.current;
+          if (ta) {
+            const start = ta.selectionStart ?? current.length;
+            const end = ta.selectionEnd ?? current.length;
+            const next = `${current.slice(0, start)}${snippet}${current.slice(end)}`;
+            syncFromSource(next);
+          } else {
+            syncFromSource(current ? `${current}\n${snippet}` : snippet);
+          }
+        }
+      } catch {
+        // 上传失败由调用方处理提示，不插入破损节点
+      } finally {
+        setUploading(false);
+      }
+    },
+    [editor, syncFromSource],
+  );
+
+  const uploadAndInsertRef = useRef(uploadAndInsert);
+  uploadAndInsertRef.current = uploadAndInsert;
 
   // 受控 value 外部变更同步进编辑器，防回环：相同内容不 setContent
   useEffect(() => {
@@ -104,32 +226,90 @@ export function MarkdownEditor({
     >[1]);
   }, [editor, value]);
 
-  // 响应 disabled 变化：动态切换编辑器可编辑状态（跳过 editor 首次挂载，已由 editable 初值处理）
-  const prevDisabled = useRef<boolean | undefined>(disabled);
+  // 响应 disabled 或 activeMode 变化：动态切换编辑器可编辑状态
+  const shouldBeEditable = !disabled && activeMode === "wysiwyg";
+  const prevEditable = useRef<boolean>(shouldBeEditable);
   useEffect(() => {
     if (!editor) return;
-    if (prevDisabled.current === disabled) return; // 初次 editor 就绪时跳过
-    prevDisabled.current = disabled;
-    editor.setEditable(!disabled);
-  }, [editor, disabled]);
+    if (prevEditable.current === shouldBeEditable) return;
+    prevEditable.current = shouldBeEditable;
+    editor.setEditable(shouldBeEditable);
+  }, [editor, shouldBeEditable]);
 
   if (!editor) return null;
+
+  const sourcePane = (
+    <textarea
+      ref={sourceTextareaRef}
+      value={mdValue}
+      disabled={disabled}
+      placeholder={placeholder}
+      aria-label={sourceAriaLabel}
+      onChange={(e) => syncFromSource(e.target.value)}
+      onPaste={(e) => {
+        if (!uploadRef.current) return;
+        const files = Array.from(e.clipboardData?.files ?? []).filter((f) =>
+          f.type.startsWith("image/"),
+        );
+        if (files.length === 0) return;
+        e.preventDefault();
+        for (const file of files) {
+          void uploadAndInsert(file);
+        }
+      }}
+      className={cn(
+        "min-h-[calc(var(--mde-min-rows)*1.75rem)] w-full resize-none bg-transparent px-3 py-2 font-mono text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground",
+        fullscreen && "h-full",
+      )}
+    />
+  );
 
   return (
     <div
       {...rest}
       {...(invalid && { "data-invalid": "" })}
+      {...(fullscreen && { "data-fullscreen": "" })}
+      data-mode={activeMode}
       className={cn(
         "w-full rounded-[var(--radius)] border border-border bg-surface text-foreground",
         "focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-bg",
         invalid && "border-danger focus-within:ring-danger",
         disabled && "pointer-events-none opacity-50",
+        fullscreen && "fixed inset-0 z-[var(--hl-z-overlay,50)] flex flex-col rounded-none border-0",
         className,
       )}
-      style={{ ["--mde-min-rows" as string]: String(minRows) }}
+      style={{ ...style, ["--mde-min-rows" as string]: String(minRows) }}
     >
-      {!disabled && <MarkdownEditorToolbar editor={editor} />}
-      <EditorContent editor={editor} />
+      {!disabled && (
+        <MarkdownEditorToolbar
+          editor={editor}
+          mode={activeMode}
+          onModeChange={handleModeChange}
+          showModeSwitch={showModeSwitch}
+          allowFullscreen={allowFullscreen}
+          fullscreen={fullscreen}
+          onToggleFullscreen={() => setFullscreen((v) => !v)}
+          onSelectImage={onUploadImage ? (file) => void uploadAndInsert(file) : undefined}
+          uploading={uploading}
+        />
+      )}
+      <div className={cn(fullscreen && "min-h-0 flex-1 overflow-auto")}>
+        {activeMode === "wysiwyg" && <EditorContent editor={editor} />}
+        {activeMode === "source" && sourcePane}
+        {activeMode === "split" && (
+          <div
+            className={cn(
+              "grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0",
+              fullscreen && "h-full",
+            )}
+          >
+            <div className="min-w-0">{sourcePane}</div>
+            <div className="min-w-0 bg-bg/30" data-preview-pane="">
+              <EditorContent editor={editor} />
+            </div>
+          </div>
+        )}
+      </div>
       {name != null && <input type="hidden" name={name} value={mdValue} readOnly />}
     </div>
   );

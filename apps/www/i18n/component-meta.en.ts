@@ -1427,6 +1427,12 @@ export const componentMetaEn: Record<string, LocalizedComponentMeta> = {
       "Stacks chat messages in a scrollable timeline that follows new messages and streamed growth.",
     keywords: ["conversation", "ai"],
   },
+  "conversation-list": {
+    shortName: "ConversationList",
+    description:
+      "Displays IM and customer-service conversation threads with avatars, presence dots, unread badges, and built-in search.",
+    keywords: ["conversation", "list", "im", "chat", "sidebar", "ai"],
+  },
   "chat-message": {
     shortName: "ChatMessage",
     description: "Displays one chat turn with role, content, status, and supporting actions.",

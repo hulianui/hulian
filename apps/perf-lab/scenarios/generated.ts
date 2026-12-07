@@ -289,6 +289,12 @@ export const scenarioLoaders = {
   conversation: async () =>
     (await import("@hulianui/ui-internal/conversation/conversation.showcase"))
       .conversationShowcase,
+  "conversation-list": async () =>
+    (
+      await import(
+        "@hulianui/ui-internal/conversation-list/conversation-list.showcase"
+      )
+    ).conversationListShowcase,
   "country-select": async () =>
     (
       await import(
@@ -2365,6 +2371,17 @@ export const scenarioMetadata = {
     animated: false,
     webgl: false,
     source: "packages/ui/src/conversation/index.ts",
+  },
+  "conversation-list": {
+    id: "conversation-list",
+    scenarioId: "conversation-list/basic",
+    component: "ConversationList",
+    entry: "@hulianui/ui/conversation-list",
+    category: "standard",
+    categories: ["agent", "ai"],
+    animated: false,
+    webgl: false,
+    source: "packages/ui/src/conversation-list/index.ts",
   },
   "country-select": {
     id: "country-select",

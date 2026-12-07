@@ -2625,7 +2625,14 @@
       "id": "component/conversation-list/pitfall/1",
       "scope": "conversation-list",
       "title": "ConversationList",
-      "rule": "<!-- AI:PITFALL — 校验下方候选坑 skill 是否真适用本组件，删不适用的；可补从源码看出的坑。无坑则写「暂无已知坑」。引用写 [[skill-name]]。 -->",
+      "rule": "若 `item.name` 传入复杂 `ReactNode`（而非纯字符串），开启内置 `searchable` 时请同步提供 `item.searchText` 以确保搜索匹配生效。",
+      "source": "packages/ui/src/conversation-list/conversation-list.md"
+    },
+    {
+      "id": "component/conversation-list/pitfall/2",
+      "scope": "conversation-list",
+      "title": "ConversationList",
+      "rule": "嵌入已有边框的侧边栏面板时传 `bare`，避免内外双层边框与圆角叠加。",
       "source": "packages/ui/src/conversation-list/conversation-list.md"
     },
     {
@@ -11670,7 +11677,7 @@
   ],
   "stats": {
     "componentDocs": 417,
-    "componentAdvisories": 1628,
-    "totalAdvisories": 1638
+    "componentAdvisories": 1629,
+    "totalAdvisories": 1639
   }
 }

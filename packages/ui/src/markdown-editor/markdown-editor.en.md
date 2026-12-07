@@ -32,14 +32,20 @@ import { MarkdownEditor } from "@hulianui/ui"
 | invalid | `boolean` | `false` | Applies the danger style; an enclosing Field may also drive this through `data-invalid`. |
 | disabled | `boolean` | `false` | Disables editing. |
 | minRows | `number` | `6` | Content area minimum height (rows) |
+| mode | `"wysiwyg" \| "split" \| "source"` | - | Controlled editor view mode: WYSIWYG, split live preview, or raw source. |
+| defaultMode | `"wysiwyg" \| "split" \| "source"` | `"wysiwyg"` | Initial editor view mode when uncontrolled. |
+| allowModeSwitch | `boolean` | `true` when mode props are provided | Shows mode-switch toolbar buttons (WYSIWYG / Split / Source). |
+| allowFullscreen | `boolean` | `false` | Shows a fullscreen toggle button in the toolbar (`Escape` exits). |
 | className | `string` | - | Additional class name for the editor shell. |
 | aria-label | `string` | ConfigProvider locale | Accessible name for the editor. An explicit value takes precedence over the locale. |
 
 ## Events
 
 | Event | Type | Description |
-|------|------|------|
+|-------|------|-------------|
 | onChange | `(markdown: string) => void` | Content change callback, parameter is markdown string |
+| onModeChange | `(mode: MarkdownEditorMode) => void` | Fired when switching between `wysiwyg`, `split`, and `source` modes. |
+| onUploadImage | `(file: File) => Promise<{ url: string }>` | Image upload handler (same signature as `RichTextEditor`); enables toolbar upload, paste, and drag-and-drop image upload. |
 
 ## Localization
 

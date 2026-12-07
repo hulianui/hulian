@@ -30,6 +30,7 @@ import { NumberField } from "@hulianui/ui"
 | min | `number` | - | Minimum value. |
 | max | `number` | - | Maximum value. |
 | step | `number` | `1` | Increment or decrement amount. |
+| precision | `number` | - | Fixed decimal precision digits; configures display formatting and rounds values before `onValueChange`. |
 | disabled | `boolean` | `false` | Disables interaction. |
 | readOnly | `boolean` | `false` | Makes the field read-only. |
 | required | `boolean` | - | Marks the native form field as required. |

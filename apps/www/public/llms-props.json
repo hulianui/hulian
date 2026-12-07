@@ -578,6 +578,11 @@
       "credentials",
       "password-only"
     ],
+    "MarkdownEditorMode": [
+      "wysiwyg",
+      "split",
+      "source"
+    ],
     "MathFieldKeyboardPolicy": [
       "auto",
       "manual",
@@ -11106,6 +11111,22 @@
           "description": "`type=\"password\"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438）"
         },
         {
+          "name": "clearable",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "值非空且未禁用时在右侧展示一键清空按钮，清空后聚焦输入框"
+        },
+        {
+          "name": "showCount",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`）"
+        },
+        {
           "name": "disabled",
           "required": false,
           "kind": "boolean",
@@ -11130,6 +11151,14 @@
           "type": "(e: ChangeEvent<HTMLInputElement>) => void",
           "default": null,
           "description": "透传原生输入回调（受控时配合 `value` 使用）"
+        },
+        {
+          "name": "onClear",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "点击 `clearable` 清空按钮时触发"
         }
       ],
       "slots": [
@@ -12233,7 +12262,8 @@
         "MarkdownEditor"
       ],
       "types": [
-        "MarkdownEditorProps"
+        "MarkdownEditorProps",
+        "MarkdownEditorMode"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/markdown-editor/markdown-editor.md",
       "props": [
@@ -12294,6 +12324,50 @@
           "description": "内容区最小高度（行）"
         },
         {
+          "name": "mode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"wysiwyg\" | \"split\" | \"source\"",
+          "values": [
+            "wysiwyg",
+            "split",
+            "source"
+          ],
+          "valueType": "string",
+          "default": null,
+          "description": "受控编辑视图模式：所见即所得 / 分栏实时预览 / 纯源码"
+        },
+        {
+          "name": "defaultMode",
+          "required": false,
+          "kind": "enum",
+          "type": "\"wysiwyg\" | \"split\" | \"source\"",
+          "values": [
+            "wysiwyg",
+            "split",
+            "source"
+          ],
+          "valueType": "string",
+          "default": "\"wysiwyg\"",
+          "description": "非受控初始编辑模式"
+        },
+        {
+          "name": "allowModeSwitch",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "传入 `mode` / `defaultMode` / `onModeChange` 时默认 `true`",
+          "description": "是否在工具栏展示模式切换按钮"
+        },
+        {
+          "name": "allowFullscreen",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在工具栏展示全屏编辑开关（按 `Esc` 退出）"
+        },
+        {
           "name": "className",
           "required": false,
           "kind": "string",
@@ -12318,6 +12392,23 @@
           "type": "(markdown: string) => void",
           "default": null,
           "description": "内容变化回调，参数为 markdown 字符串"
+        },
+        {
+          "name": "onModeChange",
+          "required": false,
+          "kind": "function",
+          "type": "(mode: MarkdownEditorMode) => void",
+          "resolvedType": "(mode: \"wysiwyg\" | \"split\" | \"source\") => void",
+          "default": null,
+          "description": "编辑视图模式切换回调"
+        },
+        {
+          "name": "onUploadImage",
+          "required": false,
+          "kind": "function",
+          "type": "(file: File) => Promise<{ url: string }>",
+          "default": null,
+          "description": "图片上传回调（与 `RichTextEditor` 签名一致）；传入后开启工具栏插图、粘贴/拖入自动上传"
         }
       ],
       "slots": []
@@ -13200,6 +13291,14 @@
           "type": "number",
           "default": "1",
           "description": "步进量"
+        },
+        {
+          "name": "precision",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "小数精度位数（同步配置格式化小数位并在 `onValueChange` 回调前四舍五入归一化）"
         },
         {
           "name": "disabled",
@@ -16800,6 +16899,14 @@
           "type": "number",
           "default": "`3`（`variant=\"cell\"` 时 `1`）",
           "description": "初始/最小行高"
+        },
+        {
+          "name": "showCount",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；不传时保持原 DOM 结构零包裹）"
         },
         {
           "name": "disabled",
@@ -39090,7 +39197,8 @@
       "types": [
         "ModalType",
         "ModalOptions",
-        "ModalInstance"
+        "ModalInstance",
+        "ModalPromptOptions"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/modal/modal.md",
       "props": [],
@@ -40622,7 +40730,7 @@
       "name": "ConversationList",
       "category": "ai",
       "group": "agent",
-      "status": "scaffold",
+      "status": "enriched",
       "import": "import { ConversationList } from \"@hulianui/ui\"",
       "exports": [
         "ConversationList"
@@ -40632,9 +40740,216 @@
         "ConversationListProps"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md",
-      "props": [],
-      "events": [],
-      "slots": []
+      "props": [
+        {
+          "name": "items",
+          "required": true,
+          "kind": "array",
+          "type": "ConversationListItem[]",
+          "default": null,
+          "description": "会话列表数据"
+        },
+        {
+          "name": "searchable",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否显示内置搜索框"
+        },
+        {
+          "name": "searchValue",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "受控搜索关键词"
+        },
+        {
+          "name": "searchPlaceholder",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"搜索会话…\"",
+          "description": "搜索框占位提示"
+        },
+        {
+          "name": "loading",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "加载骨架态"
+        },
+        {
+          "name": "bare",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "去掉外层边框和圆角，用于嵌入侧边栏容器"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "透传外层容器类名"
+        },
+        {
+          "name": "id",
+          "owner": "ConversationListItem",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "唯一标识，作为 `onSelect` 的入参"
+        },
+        {
+          "name": "name",
+          "owner": "ConversationListItem",
+          "required": true,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "会话对象名称（客户昵称 / 群聊名）"
+        },
+        {
+          "name": "searchText",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "用于内置搜索匹配的纯文本关键词（`name` 非纯字符串时可补充）"
+        },
+        {
+          "name": "avatar",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "自定义头像节点（优先级高于 `avatarSrc` / `avatarFallback`）"
+        },
+        {
+          "name": "avatarSrc",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "头像图片地址"
+        },
+        {
+          "name": "avatarFallback",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "头像占位文字（默认取 `name` 字符串首字）"
+        },
+        {
+          "name": "online",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": null,
+          "description": "在线状态：`true` 绿点 / `false` 灰点 / `undefined` 不渲染状态点"
+        },
+        {
+          "name": "preview",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "最后一条消息预览（单行截断）"
+        },
+        {
+          "name": "time",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "最后一条消息时间（右上角弱化色）"
+        },
+        {
+          "name": "unread",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "0",
+          "description": "未读消息计数（`>0` 显示徽标，`>99` 显示 `99+`）"
+        },
+        {
+          "name": "tags",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "来源或身份标签槽（如「小程序」「本地」「VIP」）"
+        },
+        {
+          "name": "pinned",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否置顶会话（弱底色区分）"
+        },
+        {
+          "name": "active",
+          "owner": "ConversationListItem",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否为当前选中的会话"
+        }
+      ],
+      "events": [
+        {
+          "name": "onSelect",
+          "required": false,
+          "kind": "function",
+          "type": "(id: string) => void",
+          "default": null,
+          "description": "点击会话项时触发"
+        },
+        {
+          "name": "onSearchChange",
+          "required": false,
+          "kind": "function",
+          "type": "(value: string) => void",
+          "default": null,
+          "description": "搜索关键词变化回调（受控搜索时可由父级过滤 `items`）"
+        }
+      ],
+      "slots": [
+        {
+          "name": "header",
+          "type": "ReactNode",
+          "description": "顶部固定头部插槽（标题 / 在线人数统计 / 筛选器）"
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "description": "底部固定插槽（当前坐席信息 / 在线状态 / 退出登录）"
+        },
+        {
+          "name": "empty",
+          "type": "ReactNode",
+          "description": "空态内容（默认展示简短提示）"
+        }
+      ]
     },
     {
       "slug": "dossier",

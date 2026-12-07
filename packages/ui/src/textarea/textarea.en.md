@@ -34,6 +34,7 @@ Inherit the native `<textarea>` properties (except `size` is overwritten, such a
 | invalid | `boolean` | `false` | Marked red when used independently; automatically driven by Field.Root invalid in hulian Field |
 | autoResize | `boolean` | `false` | Adapt height according to content (JS scrollHeight, `rows` is the lower limit) |
 | rows | `number` | `3` (`1` under `variant="cell"`) | Initial/minimum row height |
+| showCount | `boolean` | `false` | Displays a bottom-right character counter (`length/maxLength` when `maxLength` is set; omits wrapper DOM when false) |
 | disabled | `boolean` | `false` | Disable |
 
 ## Events
