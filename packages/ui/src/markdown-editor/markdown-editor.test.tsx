@@ -10,6 +10,17 @@ beforeAll(() => {
   if (!document.elementFromPoint) {
     document.elementFromPoint = vi.fn(() => null);
   }
+  // 插入图片节点后 ProseMirror 会 scrollToSelection → coordsAtPos → 调 getClientRects，
+  // jsdom 未实现 Text.prototype.getClientRects，缺省会抛 unhandled error 让 vitest 整轮 exit 1。
+  const rect = { top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => ({}) };
+  const list = Object.assign([rect], { item: () => rect });
+  for (const proto of [Text.prototype, Element.prototype, Range.prototype] as unknown as Record<
+    string,
+    unknown
+  >[]) {
+    if (!proto.getClientRects) proto.getClientRects = () => list;
+    if (!proto.getBoundingClientRect) proto.getBoundingClientRect = () => rect;
+  }
 });
 afterEach(cleanup);
 

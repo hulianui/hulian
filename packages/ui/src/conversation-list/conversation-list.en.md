@@ -76,5 +76,10 @@ import { ConversationList } from "@hulianui/ui"
 />
 ```
 
+## Usage guidelines
+
+- When `item.name` is a custom `ReactNode` rather than a plain string, provide `item.searchText` so built-in `searchable` filtering can still match it.
+- Pass `bare` when embedding inside an already bordered sidebar panel to avoid doubled outer borders and corner radii.
+
 ## Related
 [ThreadList](../thread-list/thread-list.md) · [Conversation](../conversation/conversation.md) · [ChatMessage](../chat-message/chat-message.md) · [PromptInput](../prompt-input/prompt-input.md)

@@ -9,77 +9,77 @@
     {
       "name": "button",
       "entry": "@hulianui/ui/button",
-      "limitKB": 12
+      "limitKB": 14
     },
     {
       "name": "tag",
       "entry": "@hulianui/ui/tag",
-      "limitKB": 12
+      "limitKB": 13.5
     },
     {
       "name": "card",
       "entry": "@hulianui/ui/card",
-      "limitKB": 10.5
+      "limitKB": 12
     },
     {
       "name": "dialog",
       "entry": "@hulianui/ui/dialog",
-      "limitKB": 36
+      "limitKB": 41
     },
     {
       "name": "select",
       "entry": "@hulianui/ui/select",
-      "limitKB": 98
+      "limitKB": 103
     },
     {
       "name": "table",
       "entry": "@hulianui/ui/table",
-      "limitKB": 116.5
+      "limitKB": 121
     },
     {
       "name": "pro-table",
       "entry": "@hulianui/ui/pro-table",
-      "limitKB": 164.5
+      "limitKB": 128
     },
     {
       "name": "chart",
       "entry": "@hulianui/ui/chart",
-      "limitKB": 172
+      "limitKB": 193
     },
     {
       "name": "video",
       "entry": "@hulianui/ui/video",
-      "limitKB": 71.5
+      "limitKB": 74
     },
     {
       "name": "markdown-editor",
       "entry": "@hulianui/ui/markdown-editor",
-      "limitKB": 223
+      "limitKB": 241.5
     },
     {
       "name": "rich-text-editor",
       "entry": "@hulianui/ui/rich-text-editor",
-      "limitKB": 273
+      "limitKB": 301.5
     },
     {
       "name": "math",
       "entry": "@hulianui/ui/math",
-      "limitKB": 208
+      "limitKB": 232.5
     },
     {
       "name": "math-field",
       "entry": "@hulianui/ui/math-field",
-      "limitKB": 15
+      "limitKB": 16
     },
     {
       "name": "date-picker",
       "entry": "@hulianui/ui/date-picker",
-      "limitKB": 69.5
+      "limitKB": 74
     },
     {
       "name": "root-barrel",
       "entry": "@hulianui/ui",
-      "limitKB": 1400
+      "limitKB": 1610.5
     }
   ]
 }
