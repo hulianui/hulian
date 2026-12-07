@@ -1,5 +1,26 @@
 # @hulianui/ui
 
+## 0.94.0
+
+### Minor Changes
+
+- 4db3f70: feat(conversation-list,chat-message,prompt-input): add ConversationList and enhance IM chat components (#488, #489, #490)
+
+  - Add `ConversationList` (#488) with avatars, online/offline presence dots, unread badges (`99+`), message previews, timestamps, source tags, built-in search, and header/footer slots
+  - Enhance `ChatMessage` (#489) with `variant="card"` bubble-free rich card mode and `status="failed"` + `onRetry` retry action
+  - Enhance `PromptInput` (#490) with `onBlur`, `maxLength`, and `header` shortcut slot
+
+- ad62a89: feat(input,textarea,number-field): add clearable, showCount, and precision props (#491, #492)
+
+  - `Input`: add `clearable`, `onClear`, and `showCount` props (#491)
+  - `Textarea`: add `showCount` character counter prop preserving exact DOM when omitted (#491)
+  - `NumberField`: add `precision` decimal digits constraint and rounded `onValueChange` output (#492)
+
+- aa9c0cf: feat(modal,markdown-editor): add imperative `modal.prompt()` and MarkdownEditor upload/split/fullscreen (#493, #494)
+
+  - `Modal`: add imperative `modal.prompt()` single-field input confirmation dialog with `multiline`, `required`, `maxLength`, `validate`, and async `onConfirm` loading (#493)
+  - `MarkdownEditor`: add `onUploadImage` image upload (toolbar, paste, drop), `mode` (`wysiwyg` / `split` / `source`) live split preview, and `allowFullscreen` fullscreen editing (#494)
+
 ## 0.93.5
 
 ### Patch Changes

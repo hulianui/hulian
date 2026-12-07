@@ -1,6 +1,31 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.94.0",
+    "date": "2026-12-07",
+    "entries": [
+      {
+        "sha": "4db3f70",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(conversation-list,chat-message,prompt-input): add ConversationList and enhance IM chat components (#488, #489, #490)\n\n- Add `ConversationList` (#488) with avatars, online/offline presence dots, unread badges (`99+`), message previews, timestamps, source tags, built-in search, and header/footer slots\n- Enhance `ChatMessage` (#489) with `variant=\"card\"` bubble-free rich card mode and `status=\"failed\"` + `onRetry` retry action\n- Enhance `PromptInput` (#490) with `onBlur`, `maxLength`, and `header` shortcut slot"
+      },
+      {
+        "sha": "ad62a89",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(input,textarea,number-field): add clearable, showCount, and precision props (#491, #492)\n\n- `Input`: add `clearable`, `onClear`, and `showCount` props (#491)\n- `Textarea`: add `showCount` character counter prop preserving exact DOM when omitted (#491)\n- `NumberField`: add `precision` decimal digits constraint and rounded `onValueChange` output (#492)"
+      },
+      {
+        "sha": "aa9c0cf",
+        "bump": "minor",
+        "breaking": false,
+        "body": "feat(modal,markdown-editor): add imperative `modal.prompt()` and MarkdownEditor upload/split/fullscreen (#493, #494)\n\n- `Modal`: add imperative `modal.prompt()` single-field input confirmation dialog with `multiline`, `required`, `maxLength`, `validate`, and async `onConfirm` loading (#493)\n- `MarkdownEditor`: add `onUploadImage` image upload (toolbar, paste, drop), `mode` (`wysiwyg` / `split` / `source`) live split preview, and `allowFullscreen` fullscreen editing (#494)"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.93.5",
     "date": "2026-12-04",
     "entries": [

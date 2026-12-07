@@ -1,5 +1,26 @@
 # @hulianui/ui
 
+## 0.94.0
+
+### Minor Changes
+
+- 4db3f70: feat(conversation-list,chat-message,prompt-input): IM 客服工作台场景增强
+
+  - 新增 `ConversationList` 组件（#488）：支持头像、在线状态点、未读计数（99+）、最后消息预览、时间戳、来源标签、内置搜索栏及头部/底部插槽
+  - 增强 `ChatMessage`（#489）：新增 `variant="card"` 富卡片/图片无气泡模式与 `status="failed"` + `onRetry` 重试回调
+  - 增强 `PromptInput`（#490）：新增 `onBlur`、`maxLength` 与 `header` 快捷栏插槽
+
+- ad62a89: feat(input,textarea,number-field): 表单输入增强（清空、字数统计与小数精度）
+
+  - `Input`：新增 `clearable` 一键清空、`onClear` 回调与 `showCount` 字数统计（#491）
+  - `Textarea`：新增 `showCount` 字数统计（不传时保持原 DOM 结构零包裹，#491）
+  - `NumberField`：新增 `precision` 小数精度控制与 `onValueChange` 归一化（#492）
+
+- aa9c0cf: feat(modal,markdown-editor): 新增命令式 `modal.prompt()` 与 MarkdownEditor 图片上传/分栏/全屏
+
+  - `Modal`：新增命令式 `modal.prompt()` 单字段输入确认弹窗，支持 `multiline`、`required`、`maxLength`、`validate` 与 `onConfirm` 异步 loading（#493）
+  - `MarkdownEditor`：新增 `onUploadImage` 图片上传（工具栏、粘贴、拖入）、`mode`（`wysiwyg` / `split` / `source`）分栏实时预览与 `allowFullscreen` 全屏编辑（#494）
+
 ## 0.93.5
 
 ### Patch Changes
