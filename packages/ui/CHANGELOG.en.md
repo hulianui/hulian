@@ -1,5 +1,11 @@
 # @hulianui/ui
 
+## 0.94.1
+
+### Patch Changes
+
+- Audited and aligned documentation and showcase usage across all 414 components (updating 214 components and syncing conventions), and fixed 7 component source bugs (`CodeDiff` split-mode annotation gutter markers, `FlickeringGrid` and `Iridescence` CSS `var(--*)` color resolution, `StarBorder` polymorphic element prop types, `Plasma` `color={null}` rainbow fallback, `Prism` `timeScale={0}` static frame freeze, and `TiltedCard` empty figcaption gating). <!-- parity-id: hulianui-ui-0.94.1-1 -->
+
 ## 0.94.0
 
 ### Minor Changes
