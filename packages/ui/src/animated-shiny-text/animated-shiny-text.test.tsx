@@ -9,10 +9,11 @@ describe("AnimatedShinyText", () => {
     expect(span.textContent).toBe("Introducing");
     expect(span.getAttribute("class")).toContain("[animation:hulian-shiny-text");
   });
-  it("bg-clip-text + 高光走 via-foreground/80（token）", () => {
+  it("bg-clip-text + 半透明底色 + 高光走 via-foreground/80（token）", () => {
     const { container } = render(<AnimatedShinyText>x</AnimatedShinyText>);
     const cls = container.firstElementChild!.getAttribute("class")!;
     expect(cls).toContain("bg-clip-text");
+    expect(cls).toContain("text-muted-foreground/60");
     expect(cls).toContain("via-foreground/80");
   });
   it("shimmerWidth 落 --hulian-shiny-width 变量", () => {
