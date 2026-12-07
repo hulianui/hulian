@@ -21,6 +21,8 @@ export interface NumberFieldProps extends Omit<HTMLAttributes<HTMLDivElement>, "
   max?: number;
   /** 步进量，默认 1。 */
   step?: number;
+  /** 小数位数精度（0 表示整数，#492）。 */
+  precision?: number;
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;

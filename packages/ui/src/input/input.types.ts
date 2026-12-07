@@ -17,6 +17,12 @@ export interface InputProps
   invalid?: boolean;
   /** `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（#438）。@default false */
   passwordToggle?: boolean;
+  /** 是否在非空时显示一键清空按钮（#491）。@default false */
+  clearable?: boolean;
+  /** 点击一键清空按钮时触发（#491）。 */
+  onClear?: () => void;
+  /** 显示字符计数；传函数可自定义渲染格式（#491）。 */
+  showCount?: boolean | ((info: { count: number; maxLength?: number }) => ReactNode);
   prefix?: ReactNode;
   suffix?: ReactNode;
 }

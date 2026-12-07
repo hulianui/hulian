@@ -21,6 +21,7 @@ function NumberFieldImpl({
   onValueChange,
   defaultValue,
   value,
+  precision,
   ...props
 }: NumberFieldProps) {
   const labels = useComponentLocale().numberField ?? { decrement: "减少", increment: "增加" };
@@ -37,16 +38,35 @@ function NumberFieldImpl({
         `常见来源：把 useForm 的 register().value 直接交给本组件——旧版本会把 null 归一成空串（#220）。`,
     );
   }
+  const normalizedPrecision =
+    precision !== undefined && Number.isFinite(precision)
+      ? Math.max(0, Math.min(20, Math.floor(precision)))
+      : undefined;
+
+  const handleValueChange = onValueChange
+    ? (v: number | null) => {
+        if (v !== null && normalizedPrecision !== undefined) {
+          onValueChange(Number(v.toFixed(normalizedPrecision)));
+        } else {
+          onValueChange(v);
+        }
+      }
+    : undefined;
+
   return (
     <BaseNumberField.Root
       {...props}
       value={controlled}
-      // 瑚琏这一侧 `value` 与 `defaultValue` 都收 null（null=空），Base UI 的 defaultValue 类型
-      // 只收 number。两者对「空」的表达法不同而不是语义不同，故在这里归一：`?? undefined`
-      // 而不是 `|| undefined`——`defaultValue={0}` 必须留住 0（「显式为零」是三态字段里的一档，
-      // 与「留空 = 沿用默认」是两个相反的业务结论，塌成同一个就把这个字段毁了）。
+      format={
+        normalizedPrecision !== undefined
+          ? {
+              minimumFractionDigits: normalizedPrecision,
+              maximumFractionDigits: normalizedPrecision,
+            }
+          : undefined
+      }
       defaultValue={defaultValue ?? undefined}
-      onValueChange={onValueChange ? (v) => onValueChange(v) : undefined}
+      onValueChange={handleValueChange}
       className={className}
     >
       <BaseNumberField.Group

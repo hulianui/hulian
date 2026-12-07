@@ -1,9 +1,11 @@
 "use client";
 import { Input as BaseInput } from "@base-ui/react/input";
 import { cva } from "class-variance-authority";
-import { forwardRef, useState } from "react";
+import { forwardRef, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useComponentLocale } from "../config/locale-context";
 import { cn } from "../lib/cn";
+import { mergeRefs } from "../lib/merge-refs";
 import type { InputProps } from "./input.types";
 
 // 外壳承载视觉：border/bg/圆角/focus-ring/invalid/disabled。内层 Base Input 透明。
@@ -122,28 +124,109 @@ function PasswordToggleButton({
 // ref 转发到真正的 <input>（不是外壳 span）：focus()/select()/取 .value、以及 react-hook-form
 // 的 register() 都指望拿到原生控件。此前不转发，消费方只能「受控值 + 包一层容器查询 DOM」绕。
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { className, size, variant, invalid, passwordToggle, type, prefix, suffix, value, ...props },
-  ref,
+  {
+    className,
+    size,
+    variant,
+    invalid,
+    passwordToggle,
+    clearable,
+    onClear,
+    showCount,
+    type,
+    prefix,
+    suffix,
+    value,
+    defaultValue,
+    onChange,
+    ...props
+  },
+  forwardedRef,
 ) {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [uncontrolledText, setUncontrolledText] = useState(() =>
+    defaultValue != null ? String(defaultValue) : "",
+  );
+  const isControlled = value !== undefined;
+  const currentText = isControlled ? (value == null ? "" : String(value)) : uncontrolledText;
   const canTogglePassword = Boolean(passwordToggle) && type === "password";
   const resolvedType = canTogglePassword ? (passwordVisible ? "text" : "password") : type;
+  const canClear =
+    Boolean(clearable) && !props.disabled && !props.readOnly && currentText.length > 0;
+
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!isControlled) setUncontrolledText(e.target.value);
+    onChange?.(e);
+  };
+
+  const handleClear = () => {
+    const el = inputRef.current;
+    if (!isControlled) {
+      setUncontrolledText("");
+      if (el) el.value = "";
+    }
+    if (el && onChange) {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+      setter?.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    onClear?.();
+    el?.focus();
+  };
+
+  const countNode = showCount
+    ? typeof showCount === "function"
+      ? showCount({ count: currentText.length, maxLength: props.maxLength })
+      : props.maxLength != null
+        ? `${currentText.length}/${props.maxLength}`
+        : `${currentText.length}`
+    : null;
 
   return (
     <span className={cn(inputShellVariants({ size, variant }), className)}>
       {prefix != null && <span className="shrink-0 text-muted-foreground">{prefix}</span>}
       <BaseInput
-        ref={ref}
+        ref={mergeRefs(inputRef, forwardedRef)}
         {...props}
         type={resolvedType}
-        // null 当空串（#220）。`useForm` 的 `register().value` 现在会把 `null` 原样给出来
-        // （它是「显式清空」这个业务值，不能塌成 ""），而文档推荐的绑法正是把它直接交给本组件。
-        // 原生 `<input value={null}>` 会被 React 判成非受控并打告警，故在这里收口。
-        // **只映射 null，不动 undefined**：undefined 是「非受控」，塞 "" 会把它变成受控。
+        defaultValue={defaultValue}
         value={value === null ? "" : value}
+        onChange={handleChange}
         {...(invalid && { "data-invalid": "", "aria-invalid": true })}
         className="w-full bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
       />
+      {canClear && (
+        <button
+          type="button"
+          data-slot="input-clear"
+          aria-label="清空"
+          onClick={handleClear}
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-3.5"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      )}
+      {countNode != null && (
+        <span
+          data-slot="input-count"
+          className="shrink-0 text-xs tabular-nums text-muted-foreground"
+        >
+          {countNode}
+        </span>
+      )}
       {canTogglePassword && (
         <PasswordToggleButton
           visible={passwordVisible}

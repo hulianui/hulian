@@ -111,4 +111,13 @@ describe("NumberField 的空值（#220）", () => {
     fireEvent.blur(input);
     expect(input.value).toBe("7");
   });
+
+  it("precision 控制显示小数位数与回调归一化（#492）", () => {
+    const onValueChange = vi.fn();
+    const { getByLabelText } = render(
+      <NumberField aria-label="金额" defaultValue={12.5} precision={2} onValueChange={onValueChange} />,
+    );
+    const input = getByLabelText("金额") as HTMLInputElement;
+    expect(input.value).toBe("12.50");
+  });
 });

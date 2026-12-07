@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { createRef } from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { textareaVariants, Textarea } from "./textarea";
@@ -190,5 +190,18 @@ describe("Textarea", () => {
     const el = container.querySelector("textarea")!;
     expect(el.className).toContain("text-xs");
     expect(el.className).toContain("px-2");
+  });
+
+  it("showCount 展示实时字数与上限，不传时保持原 DOM 结构（#491）", () => {
+    const plain = render(<Textarea aria-label="plain" />);
+    expect(plain.container.querySelector("[data-slot='textarea-count']")).toBeNull();
+
+    const { container, getByText } = render(
+      <Textarea showCount maxLength={200} defaultValue="hello" aria-label="备注" />,
+    );
+    expect(getByText("5/200")).toBeTruthy();
+    const el = container.querySelector("textarea")!;
+    fireEvent.change(el, { target: { value: "hello world" } });
+    expect(getByText("11/200")).toBeTruthy();
   });
 });

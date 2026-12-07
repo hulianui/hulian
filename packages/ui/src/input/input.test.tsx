@@ -153,4 +153,27 @@ describe("Input", () => {
     const { queryByRole } = render(<Input type="text" passwordToggle aria-label="用户名" />);
     expect(queryByRole("button")).toBeNull();
   });
+
+  it("clearable 在非空时显示清空按钮并清空值（#491）", () => {
+    const onClear = vi.fn();
+    const { container, getByRole, queryByRole } = render(
+      <Input clearable defaultValue="hello" onClear={onClear} aria-label="搜索" />,
+    );
+    const input = container.querySelector("input")!;
+    const clearBtn = getByRole("button", { name: "清空" });
+    fireEvent.click(clearBtn);
+    expect(input.value).toBe("");
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(queryByRole("button", { name: "清空" })).toBeNull();
+  });
+
+  it("showCount 展示实时字数与上限（#491）", () => {
+    const { container, getByText } = render(
+      <Input showCount maxLength={20} defaultValue="abc" aria-label="名称" />,
+    );
+    expect(getByText("3/20")).toBeTruthy();
+    const input = container.querySelector("input")!;
+    fireEvent.change(input, { target: { value: "abcdef" } });
+    expect(getByText("6/20")).toBeTruthy();
+  });
 });

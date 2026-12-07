@@ -1,4 +1,4 @@
-import type { TextareaHTMLAttributes } from "react";
+import type { ReactNode, TextareaHTMLAttributes } from "react";
 import type { VariantProps } from "class-variance-authority";
 import type { textareaVariants } from "./textarea";
 
@@ -17,4 +17,6 @@ export interface TextareaProps
   invalid?: boolean;
   /** 随内容自适应高度（JS scrollHeight，rows 为下限）。 */
   autoResize?: boolean;
+  /** 显示字符计数；传函数可自定义渲染格式（#491）。 */
+  showCount?: boolean | ((info: { count: number; maxLength?: number }) => ReactNode);
 }

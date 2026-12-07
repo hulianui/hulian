@@ -1,6 +1,6 @@
 "use client";
-import { forwardRef, useLayoutEffect, useRef } from "react";
-import type { InputEvent } from "react";
+import { forwardRef, useLayoutEffect, useRef, useState } from "react";
+import type { ChangeEvent, InputEvent } from "react";
 import { Field as BaseField } from "@base-ui/react/field";
 import { cva } from "class-variance-authority";
 import { cn } from "../lib/cn";
@@ -61,17 +61,32 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
     variant,
     invalid,
     autoResize,
+    showCount,
     // 单元格里的默认下限是 1 行：3 行下限会把表格行撑成三倍高，于是每个调用处都得补 rows={1}
     // —— 那正是本变体要消灭的「在调用处打补丁」（#149）。
     rows = variant === "cell" ? 1 : 3,
     onInput,
+    onChange,
+    defaultValue,
     ...props
   },
   forwardedRef,
 ) {
-  // 内部 ref 量 scrollHeight（autoResize），消费方 ref 拿同一个节点做 focus()/select()/
-  // react-hook-form register()。两者并起来而不是二选一 —— 此前内部占着 ref，消费方直接 TS2322（#186）。
   const ref = useRef<HTMLTextAreaElement>(null);
+  const [uncontrolledText, setUncontrolledText] = useState(() =>
+    defaultValue != null ? String(defaultValue) : "",
+  );
+  const isControlled = props.value !== undefined;
+  const currentText = isControlled
+    ? props.value == null
+      ? ""
+      : String(props.value)
+    : uncontrolledText;
+
+  const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
+    if (!isControlled) setUncontrolledText(e.target.value);
+    onChange?.(e);
+  };
 
   // 红线①: 先 height='auto' 再读 scrollHeight（否则删字后高度不回收，只增不减）。
   // rows 属性在 height='auto' 态下决定最小高度 → 天然作下限(红线③)。
@@ -113,30 +128,47 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   // 用 Base UI Field.Control 承载 → 放进 Field 内自动取 id/aria-describedby/aria-invalid 串联
   // (与 Input 对称)。textarea 专属 props(ref/rows/onInput/...props) 走 render 元素(原生 textarea
   // 类型)，绕开 FieldControl ref 绑 HTMLInputElement 的类型约束；独立用时 Field.Control 优雅降级为纯渲染。
-  return (
+  const control = (
     <BaseField.Control
       render={
         <textarea
           ref={mergeRefs(ref, forwardedRef)}
           rows={rows}
           onInput={handleInput}
+          onChange={handleChange}
+          defaultValue={defaultValue}
           {...props}
-          // null 当空串（#220，同 Input）：`register().value` 会把「显式清空」的 null 原样给出来，
-          // 而原生 `<textarea value={null}>` 会被 React 判成非受控并打告警。
-          // 只映射 null，undefined 保持非受控。
           value={props.value === null ? "" : props.value}
           {...(invalid && { "data-invalid": "", "aria-invalid": true })}
           className={cn(
             textareaVariants({ size, variant }),
-            // cell 与 autoResize 同样是「高度由内容决定」，留着拖拽手柄等于给用户一个
-            // 下一次重测就会被抹掉的操作。两条路都只是把高度交给内容，叠加也不冲突：
-            // autoResize 写的是内联 style.height，优先级高于 field-sizing 的固有尺寸，
-            // 所以在没有 field-sizing 的浏览器上加 autoResize 就是无缝兜底。
             autoResize || variant === "cell" ? "resize-none overflow-hidden" : "resize-y",
+            showCount && "pb-6",
             className,
           )}
         />
       }
     />
+  );
+
+  if (!showCount) return control;
+
+  const countNode =
+    typeof showCount === "function"
+      ? showCount({ count: currentText.length, maxLength: props.maxLength })
+      : props.maxLength != null
+        ? `${currentText.length}/${props.maxLength}`
+        : `${currentText.length}`;
+
+  return (
+    <div className="relative w-full">
+      {control}
+      <span
+        data-slot="textarea-count"
+        className="pointer-events-none absolute right-2.5 bottom-2 text-xs tabular-nums text-muted-foreground"
+      >
+        {countNode}
+      </span>
+    </div>
   );
 });
