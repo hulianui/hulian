@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { render } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
 import { ChatMessage } from "./chat-message";
 import { ConfigProvider } from "../config/config-provider";
 import { enUS } from "../config/locale";
@@ -71,5 +71,28 @@ describe("ChatMessage", () => {
       </ChatMessage>,
     );
     expect(queryByLabelText("已读")).toBeNull();
+  });
+
+  it("variant=card 移除纯色气泡包装，适合富卡片与图片", () => {
+    const { getByTestId } = render(
+      <ChatMessage role="user" variant="card">
+        <div data-testid="rich-card">订单卡片</div>
+      </ChatMessage>,
+    );
+    const wrapper = getByTestId("rich-card").parentElement!;
+    expect(wrapper.className).not.toContain("bg-primary");
+    expect(wrapper.className).not.toContain("px-3.5");
+  });
+
+  it("status=failed 渲失败图标并支持 onRetry 重试回调", () => {
+    const onRetry = vi.fn();
+    const { getByLabelText } = render(
+      <ChatMessage role="user" status="failed" onRetry={onRetry}>
+        发不出去
+      </ChatMessage>,
+    );
+    expect(getByLabelText("发送失败")).toBeTruthy();
+    fireEvent.click(getByLabelText("重试"));
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });

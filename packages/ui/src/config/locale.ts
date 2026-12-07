@@ -449,6 +449,14 @@ export interface ComponentLocale {
     sending: string;
     sent: string;
     read: string;
+    failed?: string;
+    retry?: string;
+  };
+  conversationList?: {
+    searchPlaceholder: string;
+    empty: string;
+    online: string;
+    offline: string;
   };
   navMenu?: { navigation: string };
   sidebar?: {
@@ -1421,7 +1429,13 @@ const zhComponents: ComponentLocale = {
       symbols: "符号",
     },
   },
-  chatMessage: { me: "我", sending: "发送中", sent: "已送达", read: "已读" },
+  chatMessage: { me: "我", sending: "发送中", sent: "已送达", read: "已读", failed: "发送失败", retry: "重试" },
+  conversationList: {
+    searchPlaceholder: "搜索会话…",
+    empty: "暂无会话",
+    online: "在线",
+    offline: "离线",
+  },
   navMenu: { navigation: "侧边导航" },
   sidebar: {
     toggle: "切换侧栏",
@@ -2407,7 +2421,13 @@ const enComponents: ComponentLocale = {
       symbols: "Symbols",
     },
   },
-  chatMessage: { me: "Me", sending: "Sending", sent: "Delivered", read: "Read" },
+  chatMessage: { me: "Me", sending: "Sending", sent: "Delivered", read: "Read", failed: "Failed", retry: "Retry" },
+  conversationList: {
+    searchPlaceholder: "Search conversations…",
+    empty: "No conversations",
+    online: "Online",
+    offline: "Offline",
+  },
   navMenu: { navigation: "Sidebar navigation" },
   sidebar: {
     toggle: "Toggle sidebar",

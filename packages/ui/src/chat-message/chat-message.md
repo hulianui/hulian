@@ -30,8 +30,10 @@ import { ChatMessage } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | role * | `"user" ｜ "assistant" ｜ "system"` | `"assistant"`(showcase) | user 右对齐(primary 底) / assistant 左对齐(surface 底) / system 居中弱化通告 |
+| variant | `"bubble" ｜ "card"` | `"bubble"` | 展示形态：bubble 标准文本气泡 / card 富卡片或图片（无外层纯色气泡底与内边距） |
 | loading | `boolean` | `false` | 加载态：正文位置显示 TypingDots（agent 生成中） |
-| status | `"sending" ｜ "sent" ｜ "read"` | - | 已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾 |
+| status | `"sending" ｜ "sent" ｜ "read" ｜ "failed"` | - | 已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾 / failed 失败 |
+| onRetry | `() => void` | - | `status="failed"` 时点击重试按钮触发的回调 |
 
 ## Slots
 

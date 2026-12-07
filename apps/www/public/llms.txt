@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`)
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 416 个组件 · v0.93.5
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 417 个组件 · v0.93.5
 
 AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（自包含）或各组件源码旁 `<slug>.md`。
 安装 `npm i @hulianui/ui`，默认从根 barrel 导入：`import { X } from "@hulianui/ui"`；只用少数几个组件时可改子路径 `@hulianui/ui/<slug>`（见 docs/consuming.md §3）。
@@ -308,13 +308,14 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 - [Tooltip](https://github.com/hulianui/hulian/blob/master/packages/ui/src/tooltip/tooltip.md): 悬停时在旁边浮出一句简短说明，带指向箭头
 - [Tour](https://github.com/hulianui/hulian/blob/master/packages/ui/src/tour/tour.md): 带用户走一遍功能引导，高亮目标并逐步说明
 
-## AI 智能体 ai（16）
+## AI 智能体 ai（17）
 - [AgentPlan](https://github.com/hulianui/hulian/blob/master/packages/ui/src/agent-plan/agent-plan.md): 列出智能体的执行计划，逐条标出进行和完成
 - [Artifact](https://github.com/hulianui/hulian/blob/master/packages/ui/src/artifact/artifact.md): 在对话里承载生成的文档或代码，可展开收起
 - [ChatMessage](https://github.com/hulianui/hulian/blob/master/packages/ui/src/chat-message/chat-message.md): 对话气泡 · user右(primary)/assistant左(surface)/system居中 + 头像(复用Avatar)/名称/时间 + loading态(TypingDots) + 操作槽
 - [Citation](https://github.com/hulianui/hulian/blob/master/packages/ui/src/citation/citation.md): 在正文里内联标注一条来源，可点开原文
 - [ConfirmCard](https://github.com/hulianui/hulian/blob/master/packages/ui/src/confirm-card/confirm-card.md): 请用户确认智能体提出的操作，或要求修正
 - [Conversation](https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation/conversation.md): 纵向堆叠对话消息，新内容自动贴底
+- [ConversationList](https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md): 展示 IM 客服会话，含头像、在线状态、未读数与内置搜索
 - [Dossier](https://github.com/hulianui/hulian/blob/master/packages/ui/src/dossier/dossier.md): 展示智能体各信息域的收集进度和内容摘要
 - [MessageActions](https://github.com/hulianui/hulian/blob/master/packages/ui/src/message-actions/message-actions.md): 给一条消息配上复制、重试和点赞点踩
 - [PromptInput](https://github.com/hulianui/hulian/blob/master/packages/ui/src/prompt-input/prompt-input.md): 输入并发送提示词，支持停止、换行和输入法保护

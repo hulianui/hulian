@@ -436,6 +436,7 @@ export const manifest: ComponentMeta[] = [
   { slug: "artifact", name: "Artifact", shortName: "工件卡", description: "在对话里承载生成的文档或代码，可展开收起", category: "ai", group: "agent", status: "new" },
   { slug: "confirm-card", name: "ConfirmCard", shortName: "确认卡", description: "请用户确认智能体提出的操作，或要求修正", category: "ai", group: "agent", status: "new" },
   { slug: "thread-list", name: "ThreadList", shortName: "会话历史列表", description: "列出历史会话，可切换、删除和新建", category: "ai", group: "agent", status: "new" },
+  { slug: "conversation-list", name: "ConversationList", shortName: "客服会话列表", description: "展示 IM 客服会话，含头像、在线状态、未读数与内置搜索", category: "ai", group: "agent", status: "new" },
   { slug: "task-runner", name: "TaskRunner", shortName: "任务运行卡", description: "汇总一次任务运行的状态、步骤、进度和耗时", category: "ai", group: "agent", status: "new" },
   { slug: "streaming-text", name: "StreamingText", shortName: "流式文本", description: "展示流式增长的文本，末尾跟一个闪烁光标", category: "ai", group: "assist", tags: ["animated"], status: "new" },
   { slug: "prompt-suggestions", name: "PromptSuggestions", shortName: "建议提示", description: "给出可点击的起始提问或追问建议", category: "ai", group: "assist", status: "new" },

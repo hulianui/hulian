@@ -28,6 +28,7 @@ import { PromptInput } from "@hulianui/ui"
 | value | `string` | - | 受控值（配 onValueChange） |
 | defaultValue | `string` | `""` | 非受控初值 |
 | placeholder | `string` | `"发消息…"` | 占位提示 |
+| maxLength | `number` | - | 最大输入字符数 |
 | loading | `boolean` | `false` | 生成中：发送键变停止键、屏蔽提交 |
 | disabled | `boolean` | `false` | 禁用 |
 | maxRows | `number` | `8` | 自增高最大行数（超出滚动） |
@@ -39,12 +40,14 @@ import { PromptInput } from "@hulianui/ui"
 |------|------|------|
 | onValueChange | `(value: string) => void` | 值变化回调 |
 | onSubmit | `(value: string) => void` | 提交（Enter 或点发送）；收到 trim 后的当前文本。非受控时内部自动清空 |
+| onBlur | `FocusEventHandler<HTMLTextAreaElement>` | 失焦回调（常用于 IM 场景停止「正在输入」状态） |
 | onStop | `() => void` | 点停止回调（loading 时显示停止键） |
 
 ## Slots
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
+| header | `ReactNode` | 输入框上方插槽（如快捷回复栏、附件/引用预览条） |
 | actions | `ReactNode` | 底部工具栏左侧操作槽（深度思考 / 智能搜索等开关 chip） |
 | trailing | `ReactNode` | 底部工具栏右侧、发送键之前的尾随槽（附件 / 语音等图标按钮） |
 

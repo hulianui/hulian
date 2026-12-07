@@ -15,11 +15,14 @@ export function PromptInput({
   defaultValue = "",
   onValueChange,
   onSubmit,
+  onBlur,
   placeholder,
+  maxLength,
   loading,
   onStop,
   disabled,
   maxRows = 8,
+  header,
   actions,
   trailing,
   className,
@@ -63,10 +66,13 @@ export function PromptInput({
         className,
       )}
     >
+      {header && <div className="flex flex-wrap items-center gap-1.5 border-b border-border/60 pb-2">{header}</div>}
       <Textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={onKeyDown}
+        onBlur={onBlur}
+        maxLength={maxLength}
         placeholder={placeholder ?? labels.placeholder}
         disabled={disabled}
         autoResize

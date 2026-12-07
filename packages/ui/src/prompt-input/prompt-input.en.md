@@ -28,6 +28,7 @@ import { PromptInput } from "@hulianui/ui"
 | value | `string` | - | Controlled value (with onValueChange) |
 | defaultValue | `string` | `""` | Uncontrolled initial value |
 | placeholder | `string` | `"\u53d1\u6d88\u606f\u2026"` ("Send a message...") | Placeholder prompt |
+| maxLength | `number` | - | Maximum character length |
 | loading | `boolean` | `false` | Generating: Send key becomes stop key, block submission |
 | disabled | `boolean` | `false` | Disabled |
 | maxRows | `number` | `8` | Maximum rows before the textarea scrolls internally |
@@ -39,12 +40,14 @@ import { PromptInput } from "@hulianui/ui"
 |------|------|------|
 | onValueChange | `(value: string) => void` | Value change callback |
 | onSubmit | `(value: string) => void` | Submit (Enter or click Send); receive the current text after trim. Automatically clear internally when not under control |
+| onBlur | `FocusEventHandler<HTMLTextAreaElement>` | Blur callback (useful for stopping typing indicators in IM) |
 | onStop | `() => void` | Click to stop callback (stop button is displayed during loading) |
 
 ## Slots
 
 | Slot | Type | Description |
 |------|------|------|
+| header | `ReactNode` | Optional slot above the textarea (e.g., quick-reply chips or reply preview) |
 | actions | `ReactNode` | Operation slot on the left side of the bottom toolbar (switch chip for deep thinking/intelligent search, etc.) |
 | trailing | `ReactNode` | Trailing slot on the right side of the bottom toolbar, before the send key (attachment/voice, etc. icon buttons) |
 

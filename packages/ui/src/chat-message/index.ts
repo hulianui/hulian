@@ -1,2 +1,7 @@
 export { ChatMessage } from "./chat-message";
-export type { ChatMessageProps, ChatRole } from "./chat-message.types";
+export type {
+  ChatMessageProps,
+  ChatMessageStatus,
+  ChatMessageVariant,
+  ChatRole,
+} from "./chat-message.types";

@@ -248,6 +248,7 @@ export { eventStreamShowcase } from "./event-stream/event-stream.showcase";
 export { interceptCardShowcase } from "./intercept-card/intercept-card.showcase";
 export { scopeMatrixShowcase } from "./scope-matrix/scope-matrix.showcase";
 export { threadListShowcase } from "./thread-list/thread-list.showcase";
+export { conversationListShowcase } from "./conversation-list/conversation-list.showcase";
 export { taskRunnerShowcase } from "./task-runner/task-runner.showcase";
 export { promptSuggestionsShowcase } from "./prompt-suggestions/prompt-suggestions.showcase";
 export { messageActionsShowcase } from "./message-actions/message-actions.showcase";

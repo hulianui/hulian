@@ -24528,8 +24528,10 @@ import { ChatMessage } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | role * | `"user" \| "assistant" \| "system"` | `"assistant"`(showcase) | user 右对齐(primary 底) / assistant 左对齐(surface 底) / system 居中弱化通告 |
+| variant | `"bubble" \| "card"` | `"bubble"` | 展示形态：bubble 标准文本气泡 / card 富卡片或图片（无外层纯色气泡底与内边距） |
 | loading | `boolean` | `false` | 加载态：正文位置显示 TypingDots（agent 生成中） |
-| status | `"sending" \| "sent" \| "read"` | - | 已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾 |
+| status | `"sending" \| "sent" \| "read" \| "failed"` | - | 已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾 / failed 失败 |
+| onRetry | `() => void` | - | `status="failed"` 时点击重试按钮触发的回调 |
 
 ## Slots
 
@@ -24884,6 +24886,7 @@ import { PromptInput } from "@hulianui/ui"
 | value | `string` | - | 受控值（配 onValueChange） |
 | defaultValue | `string` | `""` | 非受控初值 |
 | placeholder | `string` | `"发消息…"` | 占位提示 |
+| maxLength | `number` | - | 最大输入字符数 |
 | loading | `boolean` | `false` | 生成中：发送键变停止键、屏蔽提交 |
 | disabled | `boolean` | `false` | 禁用 |
 | maxRows | `number` | `8` | 自增高最大行数（超出滚动） |
@@ -24895,12 +24898,14 @@ import { PromptInput } from "@hulianui/ui"
 |------|------|------|
 | onValueChange | `(value: string) => void` | 值变化回调 |
 | onSubmit | `(value: string) => void` | 提交（Enter 或点发送）；收到 trim 后的当前文本。非受控时内部自动清空 |
+| onBlur | `FocusEventHandler<HTMLTextAreaElement>` | 失焦回调（常用于 IM 场景停止「正在输入」状态） |
 | onStop | `() => void` | 点停止回调（loading 时显示停止键） |
 
 ## Slots
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
+| header | `ReactNode` | 输入框上方插槽（如快捷回复栏、附件/引用预览条） |
 | actions | `ReactNode` | 底部工具栏左侧操作槽（深度思考 / 智能搜索等开关 chip） |
 | trailing | `ReactNode` | 底部工具栏右侧、发送键之前的尾随槽（附件 / 语音等图标按钮） |
 

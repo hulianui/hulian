@@ -16947,6 +16947,8 @@
         ],
         "types": [
           "ChatMessageProps",
+          "ChatMessageStatus",
+          "ChatMessageVariant",
           "ChatRole"
         ],
         "group": "conversation",
@@ -17117,6 +17119,59 @@
           "path": "components/hulianui/conversation/index.ts",
           "type": "registry:ui",
           "target": "components/hulianui/conversation/index.ts"
+        }
+      ]
+    },
+    {
+      "name": "conversation-list",
+      "type": "registry:ui",
+      "title": "ConversationList",
+      "description": "展示 IM 客服会话，含头像、在线状态、未读数与内置搜索",
+      "categories": [
+        "ai"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "https://hulianui.haloritual.com/zh/r/_icons.json",
+        "https://hulianui.haloritual.com/zh/r/avatar.json",
+        "https://hulianui.haloritual.com/zh/r/config.json",
+        "https://hulianui.haloritual.com/zh/r/input.json",
+        "https://hulianui.haloritual.com/zh/r/lib.json",
+        "https://hulianui.haloritual.com/zh/r/skeleton.json"
+      ],
+      "meta": {
+        "import": "import { ConversationList } from \"@hulianui/ui\"",
+        "exports": [
+          "ConversationList"
+        ],
+        "types": [
+          "ConversationListItem",
+          "ConversationListProps"
+        ],
+        "group": "agent",
+        "tags": [],
+        "animated": false,
+        "webgl": false,
+        "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md",
+        "docLocal": "packages/ui/src/conversation-list/conversation-list.md",
+        "status": "scaffold",
+        "preferred": "npm"
+      },
+      "files": [
+        {
+          "path": "components/hulianui/conversation-list/conversation-list.tsx",
+          "type": "registry:ui",
+          "target": "components/hulianui/conversation-list/conversation-list.tsx"
+        },
+        {
+          "path": "components/hulianui/conversation-list/conversation-list.types.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/conversation-list/conversation-list.types.ts"
+        },
+        {
+          "path": "components/hulianui/conversation-list/index.ts",
+          "type": "registry:ui",
+          "target": "components/hulianui/conversation-list/index.ts"
         }
       ]
     },

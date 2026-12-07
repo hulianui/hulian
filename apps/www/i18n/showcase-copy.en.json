@@ -9353,6 +9353,29 @@
       "通过受控 activeStep 与幻灯片翻页同步，叠加 StageDraw 可在演示期实时圈画标注。": "Sync controlled activeStep with slide progression and overlay StageDraw for live presentation annotations.",
       "点击 <FigRef to=\"tx-arch\" state=\"ingress\">网关与鉴权校验</FigRef> 高亮对应节点。": "Click <FigRef to=\"tx-arch\" state=\"ingress\">Gateway & Auth Guard</FigRef> to highlight the active nodes.",
       "<PaperFigure id=\"tx-arch\" states={states} caption=\"核心交易链路与聚焦高亮\">": "<PaperFigure id=\"tx-arch\" states={states} caption=\"Core transaction pipeline with narrative focus\">"
+    },
+    "packages/ui/src/conversation-list/conversation-list.showcase.tsx": {
+      "林清雅": "Lin Qingya",
+      "您好，请问可以加您微信吗？": "Hi, may I add your WeChat?",
+      "小程序": "Mini-program",
+      "陈志远": "Chen Zhiyuan",
+      "[订单] 日常保洁 · 3小时": "[Order] Standard Cleaning · 3h",
+      "本地": "Local",
+      "周晓明": "Zhou Xiaoming",
+      "好的，周末见！": "Sounds good, see you this weekend!",
+      "昨天": "Yesterday",
+      "客户列表": "Customers",
+      "2/3 在线": "2/3 online",
+      "管家在线": "Agent online",
+      "基础客服会话列表": "Basic IM Conversation List",
+      "带头像、在线状态点、未读徽标、来源标签与内置搜索框。": "Includes avatars, presence dots, unread badges, source tags, and built-in search.",
+      "空态与加载态": "Empty & Loading States",
+      "支持 loading 骨架与自定义空态。": "Supports loading skeletons and custom empty states.",
+      "暂无在线客户": "No online customers",
+      "交互列表": "Interactive List",
+      "空态": "Empty",
+      "  header={<span className=\"text-sm font-semibold\">客户列表</span>}": "  header={<span className=\"text-sm font-semibold\">Customers</span>}",
+      "<ConversationList items={[]} empty=\"暂无在线客户\" />": "<ConversationList items={[]} empty=\"No online customers\" />"
     }
   }
 }

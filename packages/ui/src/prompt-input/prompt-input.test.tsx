@@ -67,4 +67,20 @@ describe("PromptInput", () => {
     expect(getByPlaceholderText("发消息…")).toBeTruthy();
     expect(getByLabelText("发送")).toBeTruthy();
   });
+
+  it("支持 onBlur、maxLength 与 header 插槽", () => {
+    const onBlur = vi.fn();
+    const { container, getByText } = render(
+      <PromptInput
+        maxLength={500}
+        onBlur={onBlur}
+        header={<span>快捷回复</span>}
+      />,
+    );
+    const ta = container.querySelector("textarea")!;
+    expect(ta.maxLength).toBe(500);
+    expect(getByText("快捷回复")).toBeTruthy();
+    fireEvent.blur(ta);
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
 });

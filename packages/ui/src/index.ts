@@ -265,6 +265,7 @@ export * from "./event-stream";
 export * from "./intercept-card";
 export * from "./scope-matrix";
 export * from "./thread-list";
+export * from "./conversation-list";
 export * from "./task-runner";
 export * from "./prompt-suggestions";
 export * from "./message-actions";

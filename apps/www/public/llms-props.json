@@ -146,6 +146,16 @@
       "assistant",
       "system"
     ],
+    "ChatMessageVariant": [
+      "bubble",
+      "card"
+    ],
+    "ChatMessageStatus": [
+      "sending",
+      "sent",
+      "read",
+      "failed"
+    ],
     "CircularHover": [
       "speedUp",
       "slow",
@@ -2196,6 +2206,7 @@
     "Citation": "citation",
     "ConfirmCard": "confirm-card",
     "Conversation": "conversation",
+    "ConversationList": "conversation-list",
     "Dossier": "dossier",
     "MessageActions": "message-actions",
     "PromptInput": "prompt-input",
@@ -40333,6 +40344,8 @@
       ],
       "types": [
         "ChatMessageProps",
+        "ChatMessageStatus",
+        "ChatMessageVariant",
         "ChatRole"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/chat-message/chat-message.md",
@@ -40352,6 +40365,19 @@
           "description": "user 右对齐(primary 底) / assistant 左对齐(surface 底) / system 居中弱化通告"
         },
         {
+          "name": "variant",
+          "required": false,
+          "kind": "enum",
+          "type": "\"bubble\" | \"card\"",
+          "values": [
+            "bubble",
+            "card"
+          ],
+          "valueType": "string",
+          "default": "\"bubble\"",
+          "description": "展示形态：bubble 标准文本气泡 / card 富卡片或图片（无外层纯色气泡底与内边距）"
+        },
+        {
           "name": "loading",
           "required": false,
           "kind": "boolean",
@@ -40363,15 +40389,24 @@
           "name": "status",
           "required": false,
           "kind": "enum",
-          "type": "\"sending\" | \"sent\" | \"read\"",
+          "type": "\"sending\" | \"sent\" | \"read\" | \"failed\"",
           "values": [
             "sending",
             "sent",
-            "read"
+            "read",
+            "failed"
           ],
           "valueType": "string",
           "default": null,
-          "description": "已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾"
+          "description": "已读回执：仅 role=user 渲染。sending 转圈 / sent 单勾 / read 双蓝勾 / failed 失败"
+        },
+        {
+          "name": "onRetry",
+          "required": false,
+          "kind": "function",
+          "type": "() => void",
+          "default": null,
+          "description": "`status=\"failed\"` 时点击重试按钮触发的回调"
         }
       ],
       "events": [],
@@ -40583,6 +40618,25 @@
       "slots": []
     },
     {
+      "slug": "conversation-list",
+      "name": "ConversationList",
+      "category": "ai",
+      "group": "agent",
+      "status": "scaffold",
+      "import": "import { ConversationList } from \"@hulianui/ui\"",
+      "exports": [
+        "ConversationList"
+      ],
+      "types": [
+        "ConversationListItem",
+        "ConversationListProps"
+      ],
+      "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/conversation-list/conversation-list.md",
+      "props": [],
+      "events": [],
+      "slots": []
+    },
+    {
       "slug": "dossier",
       "name": "Dossier",
       "category": "ai",
@@ -40790,6 +40844,14 @@
           "description": "占位提示"
         },
         {
+          "name": "maxLength",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": null,
+          "description": "最大输入字符数"
+        },
+        {
           "name": "loading",
           "required": false,
           "kind": "boolean",
@@ -40840,6 +40902,14 @@
           "description": "提交（Enter 或点发送）；收到 trim 后的当前文本。非受控时内部自动清空"
         },
         {
+          "name": "onBlur",
+          "required": false,
+          "kind": "other",
+          "type": "FocusEventHandler<HTMLTextAreaElement>",
+          "default": null,
+          "description": "失焦回调（常用于 IM 场景停止「正在输入」状态）"
+        },
+        {
           "name": "onStop",
           "required": false,
           "kind": "function",
@@ -40849,6 +40919,11 @@
         }
       ],
       "slots": [
+        {
+          "name": "header",
+          "type": "ReactNode",
+          "description": "输入框上方插槽（如快捷回复栏、附件/引用预览条）"
+        },
         {
           "name": "actions",
           "type": "ReactNode",
