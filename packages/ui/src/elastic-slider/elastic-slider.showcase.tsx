@@ -79,7 +79,7 @@ export const elasticSliderShowcase: ShowcaseSpec = {
     { prop: "startingValue", type: "number", defaultValue: 0, label: "下界" },
     { prop: "maxValue", type: "number", defaultValue: 100, label: "上界" },
     { prop: "isStepped", type: "boolean", defaultValue: false, label: "步长吸附" },
-    { prop: "stepSize", type: "number", defaultValue: 10, label: "步长" },
+    { prop: "stepSize", type: "number", defaultValue: 1, label: "步长" },
     { prop: "showValue", type: "boolean", defaultValue: true, label: "显示数值" },
   ],
 

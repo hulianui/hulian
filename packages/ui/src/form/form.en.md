@@ -4,7 +4,7 @@ name: Form
 category: forms
 group: framework
 tags: []
-exports: [Form, useForm, validateValue, FormList]
+exports: [Form, useForm, validateValue, FormList, FormSection]
 status: enriched
 ---
 
@@ -14,11 +14,11 @@ status: enriched
 
 ## When to use
 
-Use Form for a group of fields that submits structured values and owns its validation flow. `Form` collects values by native field name, `useForm` adds registration, rules, dependencies, and controlled submission, and `FormList` manages dynamic rows. Use [ModalForm / DrawerForm](../form-dialog/form-dialog.md) for overlays, [ProForm](../pro-form/pro-form.md) for an inline grid with a standard footer, or [SearchForm](../search-form/search-form.md) for list filters.
+Use Form for a group of fields that submits structured values and owns its validation flow. `Form` collects values by native field name, `useForm` adds registration, rules, dependencies, and controlled submission, `FormList` manages dynamic rows, and `FormSection` provides visual sections with a title, description, extra slot, and optional top divider for longer or dialog forms. Use [ModalForm / DrawerForm](../form-dialog/form-dialog.md) for overlays, [ProForm](../pro-form/pro-form.md) for an inline grid with a standard footer, or [SearchForm](../search-form/search-form.md) for list filters.
 
 ## Import
 ```ts
-import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
+import { Form, useForm, validateValue, FormList, FormSection } from "@hulianui/ui"
 ```
 
 ## Props
@@ -30,6 +30,17 @@ import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
 | validationMode | `"onSubmit" \| "onBlur" \| "onChange"` | `"onSubmit"` | Point at which validation runs. |
 | errors | `Record<string, string \| string[]>` | - | External or server errors keyed by `<Field name>`. The matching Field must render `Field.Error`. |
 | className | `string` | - | Additional class name for the form container. |
+
+`FormSection` (extends native `<fieldset>` attributes, omitting `title`):
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| title | `ReactNode` | - | Section heading. |
+| description | `ReactNode` | - | Helper text shown under the title. |
+| extra | `ReactNode` | - | Extra content aligned to the right of the section header (e.g., count badge or quick action). |
+| divided | `boolean` | `false` | Whether to render a top divider before the section. |
+| children | `ReactNode` | - | Fields rendered inside the section. |
+| className | `string` | - | Additional class name for the `<fieldset>` container. |
 
 ## Events
 
@@ -116,6 +127,21 @@ const confirm = form.register("confirm", {
     <Input type="password" value={confirm.value as string} onChange={confirm.onChange} onBlur={confirm.onBlur} />
   </Field>
 </form>
+```
+```tsx
+// FormSection: grouped form sections
+<Form className="w-80" onFormSubmit={(v) => console.log(v)}>
+  <FormSection title="Basic info" description="Public profile details">
+    <Field label="Name" name="name">
+      <Input name="name" placeholder="Hulian Team" />
+    </Field>
+  </FormSection>
+  <FormSection title="Notifications" divided extra={<span className="text-xs text-muted-foreground">Optional</span>}>
+    <Field label="Notification email" name="notifyEmail">
+      <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+    </Field>
+  </FormSection>
+</Form>
 ```
 
 ## Usage guidelines

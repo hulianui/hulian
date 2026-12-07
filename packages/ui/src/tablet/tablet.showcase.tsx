@@ -1,3 +1,4 @@
+import type { DeviceOrientation } from "../lib/device-metrics";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Tablet } from "./tablet";
 import type { TabletModel } from "./tablet.types";
@@ -15,7 +16,7 @@ export const tabletShowcase: ShowcaseSpec = {
   examples: [
     {
       title: "基础用法",
-      description: "iPad 系平板外壳包裹屏幕内容，默认机型 iPad Pro 11。",
+      description: "iPad 系平板外壳包裹屏幕内容；未传 model 与 width 时竖屏默认宽 320px，高度按内屏比例反推。",
       code: `<Tablet>
   <img src="/app.png" alt="" />
 </Tablet>`,
@@ -33,6 +34,18 @@ export const tabletShowcase: ShowcaseSpec = {
 </Tablet>`,
       render: () => (
         <Tablet model="ipad-pro-13">
+          <Screen />
+        </Tablet>
+      ),
+    },
+    {
+      title: "横屏模式",
+      description: "orientation=\"landscape\" 交换内屏宽高（或翻转机型比例），前置摄像头移至左侧边框居中。",
+      code: `<Tablet model="ipad-pro-11" orientation="landscape" width={360}>
+  <img src="/app.png" alt="" />
+</Tablet>`,
+      render: () => (
+        <Tablet model="ipad-pro-11" orientation="landscape" width={360}>
           <Screen />
         </Tablet>
       ),
@@ -68,10 +81,17 @@ export const tabletShowcase: ShowcaseSpec = {
       defaultValue: "ipad-pro-11",
       label: "机型",
     },
+    {
+      prop: "orientation",
+      type: "select",
+      options: ["portrait", "landscape"],
+      defaultValue: "portrait",
+      label: "方向",
+    },
   ],
   states: [
     {
-      name: "iPad Pro 11（默认）",
+      name: "iPad Pro 11",
       render: () => (
         <Tablet model="ipad-pro-11">
           <Screen />
@@ -96,9 +116,13 @@ export const tabletShowcase: ShowcaseSpec = {
     },
   ],
   renderWithProps: (p) => (
-    <Tablet model={p.model as TabletModel}>
+    <Tablet model={p.model as TabletModel} orientation={p.orientation as DeviceOrientation}>
       <Screen />
     </Tablet>
   ),
-  toCode: (p) => `<Tablet model="${p.model}">\n  <img src="/app.png" />\n</Tablet>`,
+  toCode: (p) => {
+    const attrs = [`model="${p.model}"`];
+    if (p.orientation && p.orientation !== "portrait") attrs.push(`orientation="${p.orientation}"`);
+    return `<Tablet ${attrs.join(" ")}>\n  <img src="/app.png" />\n</Tablet>`;
+  },
 };

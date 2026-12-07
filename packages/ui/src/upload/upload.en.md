@@ -72,7 +72,7 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | buttonLabel | `ReactNode` | Button-mode label; the default is `"\u9009\u62e9\u6587\u4ef6"`, built-in Chinese copy meaning “Choose files.” |
 | children | `ReactNode` | Custom dropzone content that replaces `label` and `hint`. |
 
-> `UploadFile`: `{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw? }`
+> `UploadFile`: `{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw?; badge? }`
 > · `progress` displays a progress bar and percentage only for `status="uploading"`; values are clamped internally to 0-100.
 > · `url` and `raw` are **metadata only**. Upload does not interpret them; they are available to `renderPreview` and consumer code. `onSelect` still emits `File[]`.
 
@@ -146,9 +146,10 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
   });
 ```
 
-Image gallery with thumbnails and drag sorting:
+Image gallery with thumbnails, badges, and drag sorting:
 ```tsx
 <Upload
+  variant="picture-card"
   multiple
   accept="image/*"
   limit={6}
@@ -157,7 +158,7 @@ Image gallery with thumbnails and drag sorting:
   onSelect={up.add}
   onRemove={up.remove}
   onSort={up.reorder}
-  renderPreview={(f) => <img src={f.url ?? objectUrl(f.raw)} alt={f.name} />}
+  renderBadge={(_, i) => (i === 0 ? "Cover" : null)}
 />
 ```
 

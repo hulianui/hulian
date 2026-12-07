@@ -1,11 +1,14 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Dialog, DialogTrigger, DialogClose, DialogContent } from "../../../../packages/ui/src/dialog/dialog";
+import type { DialogSize } from "../../../../packages/ui/src/dialog/dialog.types";
 import { Button } from "../../../../packages/ui/src/button/button";
-function Demo() {
+function Demo({ size = "sm" }: {
+    size?: DialogSize;
+}) {
     return (<Dialog>
       <DialogTrigger render={<Button variant="outline">Open dialog box</Button>}/>
-      <DialogContent title="Hulian Dialog Box" description="Portal + focus trap Verification: Tab does not come out of the frame, Esc closes, and the focus returns to the trigger button.">
+      <DialogContent size={size} title="Hulian Dialog Box" description="Portal + focus trap Verification: Tab does not come out of the frame, Esc closes, and the focus returns to the trigger button.">
         <div className="flex justify-end gap-2">
           <DialogClose render={<Button variant="ghost">Cancel</Button>}/>
           <DialogClose render={<Button>OK</Button>}/>
@@ -97,13 +100,48 @@ export const dialogShowcase: ShowcaseSpec = {
           </DialogContent>
         </Dialog>),
         },
+        {
+            title: "Size Presets",
+            description: "size controls the dialog width preset: sm (default 28rem), md (34rem), lg (42rem, ideal for two-column forms), xl (52rem, for complex configs or data previews).",
+            code: `<>
+  {(["sm", "md", "lg", "xl"] as const).map((size) => (
+    <Dialog key={size}>
+      <DialogTrigger render={<Button variant="outline">{size}</Button>} />
+      <DialogContent
+        size={size}
+        title={\`Size: \${size}\`}
+        description="Each preset is capped by viewport width so it won't overflow on narrow screens."
+        footer={<DialogClose render={<Button>Close</Button>} />}
+      >
+        <p className="text-sm text-muted-foreground">Current dialog width preset is {size}.</p>
+      </DialogContent>
+    </Dialog>
+  ))}
+</>`,
+            render: () => (<div className="flex flex-wrap gap-2">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (<Dialog key={size}>
+              <DialogTrigger render={<Button variant="outline">{size}</Button>}/>
+              <DialogContent size={size} title={`Size: ${size}`} description="Each preset is capped by viewport width so it won't overflow on narrow screens." footer={<DialogClose render={<Button>Close</Button>}/>}>
+                <p className="text-sm text-muted-foreground">Current dialog width preset is {size}.</p>
+              </DialogContent>
+            </Dialog>))}
+        </div>),
+        },
     ],
-    controls: [],
+    controls: [
+        {
+            prop: "size",
+            type: "select",
+            options: ["sm", "md", "lg", "xl"],
+            defaultValue: "sm",
+            label: "Size",
+        },
+    ],
     states: [{ name: "default", render: () => <Demo /> }],
-    renderWithProps: () => <Demo />,
-    toCode: () => `<Dialog>
+    renderWithProps: (p) => <Demo size={(p.size as DialogSize) ?? "sm"}/>,
+    toCode: (p) => `<Dialog>
   <DialogTrigger render={<Button>Open</Button>} />
-  <DialogContent title="Title" description="...">
+  <DialogContent size="${p.size}" title="Title" description="...">
     {/* Content */}
   </DialogContent>
 </Dialog>`,

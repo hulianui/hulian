@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
+import { Button } from "../button";
+import { Tag } from "../tag";
 import { PromptInput } from "./prompt-input";
 
 function Demo() {
@@ -53,6 +55,48 @@ export const promptInputShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "插槽扩展（header / actions / trailing）",
+      description: "header 放附件或引用预览，actions 放左下角开关，trailing 放发送键前的辅助按钮。",
+      code: `<PromptInput
+  placeholder="结合附件继续提问…"
+  header={<Tag size="sm" tone="info">设计规范.md</Tag>}
+  actions={
+    <>
+      <Button type="button" size="sm" variant="outline">深度思考</Button>
+      <Button type="button" size="sm" variant="ghost">联网搜索</Button>
+    </>
+  }
+  trailing={<Button type="button" size="sm" variant="ghost">附件</Button>}
+/>`,
+      render: () => (
+        <div className="w-full max-w-lg">
+          <PromptInput
+            placeholder="结合附件继续提问…"
+            header={
+              <Tag size="sm" tone="info">
+                设计规范.md
+              </Tag>
+            }
+            actions={
+              <>
+                <Button type="button" size="sm" variant="outline">
+                  深度思考
+                </Button>
+                <Button type="button" size="sm" variant="ghost">
+                  联网搜索
+                </Button>
+              </>
+            }
+            trailing={
+              <Button type="button" size="sm" variant="ghost">
+                附件
+              </Button>
+            }
+          />
+        </div>
+      ),
+    },
   ],
   controls: [
     { prop: "placeholder", type: "text", defaultValue: "发消息…" },
@@ -79,6 +123,13 @@ export const promptInputShowcase: ShowcaseSpec = {
       />
     </div>
   ),
-  toCode: (p) =>
-    `<PromptInput onSubmit={(v) => send(v)}${p.loading ? " loading onStop={stop}" : ""} />`,
+  toCode: (p) => {
+    const attrs = ["onSubmit={(v) => send(v)}"];
+    if (p.placeholder && p.placeholder !== "发消息…") {
+      attrs.push(`placeholder=${JSON.stringify(p.placeholder)}`);
+    }
+    if (p.loading) attrs.push("loading", "onStop={stop}");
+    if (p.disabled) attrs.push("disabled");
+    return `<PromptInput ${attrs.join(" ")} />`;
+  },
 };

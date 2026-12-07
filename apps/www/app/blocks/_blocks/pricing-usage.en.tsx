@@ -80,7 +80,7 @@ export function PricingUsageBlock({ ctaHref = "#" }: {
               </Stack>
               <Slider value={reqMillions} onValueChange={(v) => setReqMillions(Array.isArray(v) ? v[0] : v)} min={REQ_MIN} max={REQ_MAX} step={REQ_STEP} aria-label="Monthly requests (millions)"/>
               <Text tone="muted" size="sm" className="mt-2">
-                First {REQ_INCLUDED} million requests are free, then ¥{REQ_PRICE} per month.
+                First {REQ_INCLUDED} million requests are free, then per-million overage is ¥{REQ_PRICE} per month.
               </Text>
             </div>
 

@@ -34,8 +34,8 @@ export const pixelBlastShowcase: ShowcaseSpec = {
             description: "variant supports four pixel unit shapes square / circle / triangle / diamond, and pixelSize controls the single cell size.",
             code: `<>
   <PixelBlast variant="circle" pixelSize={6} />
-  <PixelBlast variant="triangle" patternDensity={1.3} />
-  <PixelBlast variant="diamond" pixelSize={5} />
+  <PixelBlast variant="triangle" patternDensity={1.3} patternScale={2.5} />
+  <PixelBlast variant="diamond" pixelSizeJitter={0.5} pixelSize={5} />
 </>`,
             render: () => (<div className="flex flex-col gap-3">
           <Stage>

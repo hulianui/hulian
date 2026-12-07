@@ -33,7 +33,7 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传 |
 | passwordToggle | `boolean` | `false` | `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438） |
 | clearable | `boolean` | `false` | 值非空且未禁用时在右侧展示一键清空按钮，清空后聚焦输入框 |
-| showCount | `boolean` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`） |
+| showCount | `boolean ｜ ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`；传函数可自定义渲染格式） |
 | disabled | `boolean` | `false` | 禁用 |
 | ref | `Ref<HTMLInputElement>` | - | 转发到**内层原生 `<input>`**（不是外壳 span）。`focus()` / `select()` / 取 `.value` / react-hook-form 的 `register()` 都靠它 |
 

@@ -126,7 +126,7 @@ function Topbar({ onMenu }: { onMenu: () => void }) {
           <Menu className="size-5" />
         </button>
         <div>
-          <h1 className="text-base font-semibold tracking-tight text-foreground">{current?.label ?? copy("hanpay")}</h1>
+          <span className="text-base font-semibold tracking-tight text-foreground">{current?.label ?? copy("hanpay")}</span>
         </div>
       </div>
       <div className="flex items-center gap-1">

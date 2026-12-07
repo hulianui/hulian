@@ -30,7 +30,7 @@ import { Fab } from "@hulianui/ui"
 | `position` | `"bottom-right" \| "bottom-left" \| "bottom-center"` | `"bottom-right"` | 贴边位置 |
 | `size` | `"sm" \| "md"` | `"md"` | md=56px 主钮，sm=48px（紧凑场景） |
 | `draggable` | `boolean` | `false` | 按住拖动重定位（位移 >3px 视为拖拽，该次不触发 onClick） |
-| `aria-label` | `string` | `"操作"` | 主按钮无障碍标签 |
+| `aria-label` | `string` | `label` ?? locale `fab.action`（缺省 `"操作"`） | 主按钮无障碍标签；依次回退到 `label`、`ConfigProvider` locale `fab.action`、`"操作"` |
 | `className` | `string` | - | - |
 
 **FabAction**：`key: string` · `icon: ReactNode` · `label?: string`（展开时显示在图标侧并作 aria-label）· `onClick?: () => void`。

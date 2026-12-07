@@ -77,6 +77,78 @@ function Demo() {
   );
 }
 
+function SummaryAndValidateDemo() {
+  const [data, setData] = useState<Row[]>([
+    { id: 1, name: "张三", role: "admin", salary: 24000 },
+    { id: 2, name: "李四", role: "editor", salary: 16000 },
+  ]);
+  const [error, setError] = useState<string | null>(null);
+
+  const columns: EditableColumn<Row>[] = [
+    { key: "name", title: "姓名", editable: true, width: 160 },
+    {
+      key: "role",
+      title: "角色",
+      render: (v) => <Tag tone="brand">{ROLE_LABEL[v as Row["role"]]}</Tag>,
+    },
+    {
+      key: "salary",
+      title: "月薪",
+      editable: true,
+      align: "right",
+      render: (v) => `¥${Number(v).toLocaleString()}`,
+      editor: (value, onChange) => (
+        <input
+          type="number"
+          value={value as number}
+          onChange={(e) => onChange(Number(e.target.value))}
+          aria-label="salary"
+          className="h-9 w-28 rounded-[var(--radius)] border border-border bg-surface px-2 text-sm text-foreground outline-none focus:border-primary"
+        />
+      ),
+    },
+  ];
+
+  return (
+    <div className="flex w-full max-w-2xl flex-col gap-2">
+      <EditableTable<Row>
+        columns={columns}
+        data={data}
+        rowKey={(r) => String(r.id)}
+        onChange={(next) => {
+          setError(null);
+          setData(next);
+        }}
+        validateRow={(row) => {
+          if (!row.name.trim()) {
+            setError("姓名不能为空");
+            return false;
+          }
+          if (!(row.salary > 0)) {
+            setError("月薪必须大于 0");
+            return false;
+          }
+          setError(null);
+          return true;
+        }}
+        summary={(rows) => {
+          const total = rows.reduce((sum, r) => sum + r.salary, 0);
+          return (
+            <tr>
+              <td colSpan={2} className="px-3 py-2 text-left">
+                合计（{rows.length} 人）
+              </td>
+              <td className="px-3 py-2 text-right tabular-nums">¥{total.toLocaleString()}</td>
+              <td className="px-3 py-2" />
+            </tr>
+          );
+        }}
+      />
+      {error && <p className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+
 export const editableTableShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -114,6 +186,40 @@ const columns: EditableColumn<Row>[] = [
   newRow={() => ({ id: nextId(), name: "", role: "viewer", salary: 0 })}
 />`,
       render: () => <Demo />,
+    },
+    {
+      title: "保存前校验与合计页脚（validateRow / summary）",
+      description:
+        "validateRow 返回 false 阻断保存并保持编辑态（错误提示由业务自理）；summary 渲染 tfoot 合计行，跨列对齐由消费方自备 <tr> / colSpan。",
+      code: `<EditableTable<Row>
+  columns={columns}
+  data={data}
+  rowKey={(r) => String(r.id)}
+  onChange={setData}
+  validateRow={(row) => {
+    if (!row.name.trim()) {
+      setError("姓名不能为空");
+      return false;
+    }
+    if (!(row.salary > 0)) {
+      setError("月薪必须大于 0");
+      return false;
+    }
+    setError(null);
+    return true;
+  }}
+  summary={(rows) => {
+    const total = rows.reduce((sum, r) => sum + r.salary, 0);
+    return (
+      <tr>
+        <td colSpan={2} className="px-3 py-2 text-left">合计（{rows.length} 人）</td>
+        <td className="px-3 py-2 text-right tabular-nums">¥{total.toLocaleString()}</td>
+        <td className="px-3 py-2" />
+      </tr>
+    );
+  }}
+/>`,
+      render: () => <SummaryAndValidateDemo />,
     },
   ],
   controls: [],

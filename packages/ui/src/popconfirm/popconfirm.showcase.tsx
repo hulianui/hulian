@@ -1,10 +1,33 @@
 "use client";
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Button } from "../button/button";
 import { Popconfirm } from "./popconfirm";
 
 type Side = "top" | "right" | "bottom" | "left";
+
+function SkipConfirmDemo() {
+  const [skip, setSkip] = useState(true);
+  const [count, setCount] = useState(0);
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Popconfirm
+        title="正文里还有未填写的占位符，仍要导出？"
+        disabled={skip}
+        onConfirm={() => setCount((c) => c + 1)}
+      >
+        <Button variant="outline" size="sm">
+          导出 Word
+        </Button>
+      </Popconfirm>
+      <Button variant="ghost" size="sm" onClick={() => setSkip((v) => !v)}>
+        {skip ? "当前：跳过确认（点此开启确认）" : "当前：需要确认（点此跳过确认）"}
+      </Button>
+      {count > 0 && <span className="text-xs text-muted-foreground">已执行 {count} 次</span>}
+    </div>
+  );
+}
 
 export const popconfirmShowcase: ShowcaseSpec = {
   examples: [
@@ -98,6 +121,18 @@ export const popconfirmShowcase: ShowcaseSpec = {
         </Popconfirm>
       ),
     },
+    {
+      title: "跳过确认（disabled）",
+      description: "disabled 为真时不弹浮层，但点击触发器仍直接执行 onConfirm——适合按条件决定是否需要二次确认的场景。",
+      code: `<Popconfirm
+  title="正文里还有未填写的占位符，仍要导出？"
+  disabled={!hasPlaceholders}
+  onConfirm={exportDocx}
+>
+  <Button variant="outline" size="sm">导出 Word</Button>
+</Popconfirm>`,
+      render: () => <SkipConfirmDemo />,
+    },
   ],
   controls: [
     { prop: "side", type: "select", options: ["top", "right", "bottom", "left"], defaultValue: "top" },
@@ -169,5 +204,5 @@ export const popconfirmShowcase: ShowcaseSpec = {
     </Popconfirm>
   ),
   toCode: (p) =>
-    `<Popconfirm\n  title="${p.title}"\n  description="删除后不可恢复。"${p.danger ? "\n  danger" : ""}\n  side="${p.side}"\n  onConfirm={async () => { await api.remove(id); }}\n>\n  <Button variant="outline" tone="danger" size="sm">删除</Button>\n</Popconfirm>`,
+    `<Popconfirm\n  title="${p.title}"\n  description="删除后不可恢复。"${p.danger ? "\n  danger" : ""}\n  side="${p.side}"\n  onConfirm={async () => { await api.remove(id); }}\n>\n  <Button variant="outline" tone="${p.danger ? "danger" : "brand"}" size="sm">删除</Button>\n</Popconfirm>`,
 };

@@ -16,13 +16,13 @@ const FUNNEL = [
 
 const GIFT_TREND = Array.from({ length: 12 }, (_, i) => ({
   t: `${i * 10}m`,
-  礼物: Math.round(200 + r() * 800),
-  打赏: Math.round(120 + r() * 500),
+  gifts: Math.round(200 + r() * 800),
+  tips: Math.round(120 + r() * 500),
 }));
 
 const HOURLY = Array.from({ length: 8 }, (_, i) => ({
   t: `${19 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"}`,
-  在线: Math.round(6000 + r() * 9000),
+  online: Math.round(6000 + r() * 9000),
 }));
 
 const AGE = [
@@ -73,8 +73,8 @@ export function ReviewBoard() {
               height={240}
               stacked
               series={[
-                { key: copy("gifts"), label: copy("giftValue"), color: "var(--color-chart-1)" },
-                { key: copy("tips"), label: copy("tipValue"), color: "var(--color-chart-4)" },
+                { key: "gifts", label: copy("giftValue"), color: "var(--color-chart-1)" },
+                { key: "tips", label: copy("tipValue"), color: "var(--color-chart-4)" },
               ]}
             />
           </CardBody>
@@ -86,7 +86,7 @@ export function ReviewBoard() {
               data={HOURLY}
               xKey="t"
               height={220}
-              series={[{ key: copy("online"), label: copy("viewers2"), color: "var(--color-chart-3)" }]}
+              series={[{ key: "online", label: copy("viewers2"), color: "var(--color-chart-3)" }]}
             />
           </CardBody>
         </Card>

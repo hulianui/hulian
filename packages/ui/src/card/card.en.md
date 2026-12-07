@@ -18,7 +18,7 @@ Use Card to group related content in a bordered or elevated container. Use [List
 
 ## Import
 ```ts
-import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
+import { Card, CardHeader, CardBody, CardFooter } from "@hulianui/ui"
 ```
 
 ## Props
@@ -47,7 +47,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 
 With **none** of the three passed, `CardHeader` stays the bare slot it is today: `children` is the content and the container carries `font-medium`. Passing any of them switches to a two-column heading / action layout, and `font-medium` moves off the container onto the title element, so icons, `Tag`s, and counts on the same row are no longer painted with heading weight. `children` remains the escape hatch and renders after the title and description, still in the left column.
 
-`plain` is the no-chrome variant: no border, no background, no shadow, just the corner radius, the text color, and the three slot roles. Use it when **the container already gets its appearance from somewhere else**: a hero style the page brings along during a migration, an outer card that already draws a frame, or a card sitting inside a gradient section. The other three variants all paint a background (`bg-surface`), so they produce a doubled border and a doubled surface. The [Accordion](../accordion/accordion.md) and [Collapsible](../collapsible/collapsible.md) panels take a `plain` prop with the same meaning: **when the content brings its own appearance, the answer is no skin rather than a different skin**.
+`plain` is the no-chrome variant: no border, no background, no shadow, just the corner radius, the text color, and the three slot roles. Use it when **the container already gets its appearance from somewhere else**: a hero style the page brings along during a migration, an outer card that already draws a frame, or a card sitting inside a gradient section. The other four variants all paint a background (`bg-surface` for `outline` / `elevated` / `featured`, and a `bg-primary` gradient for `primary`), so they produce a doubled border and a doubled surface. The [Accordion](../accordion/accordion.md) and [Collapsible](../collapsible/collapsible.md) panels take a `plain` prop with the same meaning: **when the content brings its own appearance, the answer is no skin rather than a different skin**.
 
 ## Example
 ```tsx

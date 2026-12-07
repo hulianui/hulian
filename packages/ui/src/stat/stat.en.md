@@ -26,6 +26,8 @@ import { Stat } from "@hulianui/ui"
 | Name | Type | Default | Description |
 |------|------|------|------|
 | delta | `number` | - | Percentage change; nonnegative is primary and negative is danger. Omission hides the trend. |
+| deltaPlacement | `"below" \| "inline"` | `"below"` | Where the trend goes: `"below"` under the value (default), or `"inline"` beside the value with the chart taking the card bottom. Prefer `"inline"` when `chart` is set. |
+| hintPlacement | `"below" \| "inline"` | `"below"` | Where the footnote goes: `"below"` at the card bottom (default), or `"inline"` beside the value (and inline trend) on the same baseline. |
 | tone | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"` | Semantic color applied **only to the `icon` base** (subtle background plus semantic text). It never changes `value` or `delta` colors and has no effect without `icon`. |
 | …HTMLAttributes | `HTMLAttributes<HTMLDivElement>` | - | Forwarded div attributes including className. |
 
@@ -36,9 +38,7 @@ import { Stat } from "@hulianui/ui"
 | label* | `ReactNode` | Metric label. |
 | value* | `ReactNode` | Consumer-formatted metric value. |
 | deltaLabel | `ReactNode` | Comparison label rendered only with `delta`. |
-| deltaPlacement | `"below" \| "inline"` | Where the trend goes: `"below"` under the value (default), or `"inline"` beside the value with the chart taking the card bottom. Prefer `"inline"` when `chart` is set. |
 | hint | `ReactNode` | Independent footnote below the trend by default. |
-| hintPlacement | `"below" \| "inline"` | Where the footnote goes: `"below"` at the card bottom (default), or `"inline"` beside the value (and inline trend) on the same baseline. |
 | icon | `ReactNode` | Corner icon. |
 | chart | `ReactNode` | Graphic such as a KPI sparkline between value and delta. |
 

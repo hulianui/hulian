@@ -27,7 +27,7 @@ import { ChromaGrid } from "@hulianui/ui"
 |------|------|------|------|
 | items | `ChromaGridItem[]` | Built-in placeholders | Cards; omission uses six built-in Chinese sample profiles for preview. |
 | radius | `number` | `300` | Full-color reveal radius in pixels. |
-| columns | `number` | `3` | Desktop columns, falling back to one on narrow screens. |
+| columns | `number` | `3` | Number of grid columns. |
 | damping | `number` | `0.45` | Pointer damping from 0 to 1; larger follows more slowly. |
 | fadeOut | `number` | `0.6` | Seconds for grayscale to return after pointer exit. |
 | className | `string` | - | Root class name. |
@@ -40,7 +40,7 @@ import { ChromaGrid } from "@hulianui/ui"
 | image | `string` | - | Card header image (portrait or cover). Without it only the text area renders. |
 | title | `string` | - | Primary title such as a person or product name. |
 | subtitle | `string` | - | Secondary line such as a role or description. |
-| handle | `string` | - | Handle such as `@name`, rendered on the left of the subtitle row. |
+| handle | `string` | - | Handle such as `@name`, rendered on the right of the title row. |
 | location | `string` | - | Extra line such as a location, rendered on the right of the subtitle row. |
 | borderColor | `string` | - | Card outline color, which lights up on hover. `var(--color-chart-1)` through `var(--color-chart-5)` are recommended. |
 | gradient | `string` | - | Card background gradient such as `linear-gradient(145deg, var(--color-chart-1), transparent)`. The card face is a **dark context**: a neutral dark base always sits below this gradient, so the `transparent` end reveals that base rather than the page background, and light themes never end up with white text on a pale surface (#129). |

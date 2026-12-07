@@ -9,6 +9,7 @@ import {
   Users,
 } from "lucide-react";
 import type { ShowcaseSpec } from "../showcase/types";
+import { Sparkline } from "../sparkline";
 import { Stat } from "./stat";
 
 export const statShowcase: ShowcaseSpec = {
@@ -104,6 +105,56 @@ export const statShowcase: ShowcaseSpec = {
             delta={6.4}
             deltaLabel="较上场"
             hint="2 人未交卷"
+            className="w-64"
+          />
+        </div>
+      ),
+    },
+    {
+      title: "行内趋势 / 注脚与图表插槽",
+      description:
+        '通过 chart 嵌入走势图；deltaPlacement="inline" 与 hintPlacement="inline" 可将趋势或注脚排到数值同一行右侧，让图表独占卡底。',
+      code: `<div className="flex flex-wrap gap-4">
+  <Stat
+    label="本周活跃"
+    value="12,480"
+    delta={8.2}
+    deltaLabel="较上周"
+    deltaPlacement="inline"
+    chart={<Sparkline data={[32, 38, 35, 44, 52, 58, 72]} variant="area" width={220} height={40} />}
+    className="w-72"
+  />
+  <Stat
+    label="题篮题数"
+    value="12"
+    hint="上限 200 题"
+    hintPlacement="inline"
+    className="w-64"
+  />
+</div>`,
+      render: () => (
+        <div className="flex flex-wrap gap-4">
+          <Stat
+            label="本周活跃"
+            value="12,480"
+            delta={8.2}
+            deltaLabel="较上周"
+            deltaPlacement="inline"
+            chart={
+              <Sparkline
+                data={[32, 38, 35, 44, 52, 58, 72]}
+                variant="area"
+                width={220}
+                height={40}
+              />
+            }
+            className="w-72"
+          />
+          <Stat
+            label="题篮题数"
+            value="12"
+            hint="上限 200 题"
+            hintPlacement="inline"
             className="w-64"
           />
         </div>

@@ -514,26 +514,50 @@ export function useVault() {
     setNodes((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id], collaborators } } : prev));
   }, []);
 
-  return {
-    nodes,
-    list,
-    fileNodes,
-    childrenOf,
-    folders,
-    pathOfId,
-    idOfPath,
-    breadcrumbOf,
-    get: (id: string | null) => (id ? nodes[id] : undefined),
-    createDoc,
-    createFolder,
-    rename,
-    remove,
-    move,
-    upload,
-    updateContent,
-    updateTags,
-    updateCollaborators,
-  };
+  const get = useCallback((id: string | null) => (id ? nodes[id] : undefined), [nodes]);
+
+  return useMemo(
+    () => ({
+      nodes,
+      list,
+      fileNodes,
+      childrenOf,
+      folders,
+      pathOfId,
+      idOfPath,
+      breadcrumbOf,
+      get,
+      createDoc,
+      createFolder,
+      rename,
+      remove,
+      move,
+      upload,
+      updateContent,
+      updateTags,
+      updateCollaborators,
+    }),
+    [
+      nodes,
+      list,
+      fileNodes,
+      childrenOf,
+      folders,
+      pathOfId,
+      idOfPath,
+      breadcrumbOf,
+      get,
+      createDoc,
+      createFolder,
+      rename,
+      remove,
+      move,
+      upload,
+      updateContent,
+      updateTags,
+      updateCollaborators,
+    ],
+  );
 }
 
 export type VaultApi = ReturnType<typeof useVault>;

@@ -1,5 +1,5 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
-import { Avatar, Card, Heading, Tag, Text } from "@hulianui/ui";
+import { Avatar, Card, CardBody, Heading, Tag, Text } from "@hulianui/ui";
 
 const FEATURED = {
   category: "架构",
@@ -87,7 +87,7 @@ export function BlogListBlock() {
 
         <Card variant="outline" className="mb-8 grid grid-cols-1 overflow-hidden md:grid-cols-2">
           <div className={`min-h-56 bg-gradient-to-br ${FEATURED.gradient}`} aria-hidden />
-          <div className="flex flex-col justify-center gap-4 p-8">
+          <CardBody className="flex flex-col justify-center gap-4">
             <Tag variant="soft" tone="neutral" size="sm">
               {FEATURED.category}
             </Tag>
@@ -106,14 +106,14 @@ export function BlogListBlock() {
                 {FEATURED.date}
               </Text>
             </div>
-          </div>
+          </CardBody>
         </Card>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {POSTS.map((post) => (
             <Card key={post.title} variant="outline" className="flex flex-col overflow-hidden">
               <div className={`aspect-video bg-gradient-to-br ${post.gradient}`} aria-hidden />
-              <div className="flex flex-1 flex-col gap-3 p-5">
+              <CardBody className="flex flex-1 flex-col gap-3">
                 <Tag variant="soft" tone="neutral" size="sm">
                   {post.category}
                 </Tag>
@@ -132,7 +132,7 @@ export function BlogListBlock() {
                     {post.date}
                   </Text>
                 </div>
-              </div>
+              </CardBody>
             </Card>
           ))}
         </div>

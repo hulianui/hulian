@@ -114,6 +114,43 @@ export const listShowcase: ShowcaseSpec = {
             render: () => <GridDemo />,
         },
         {
+            title: "Load more",
+            description: "loadMore renders a load-more button at the bottom with loading state and automatic hiding via hasMore.",
+            code: `const [count, setCount] = useState(2);
+const [loading, setLoading] = useState(false);
+
+<List
+  bordered
+  items={people.slice(0, count)}
+  renderItem={(p) => <PersonItem p={p} />}
+  loadMore={{
+    loading,
+    hasMore: count < people.length,
+    onLoadMore: () => {
+      setLoading(true);
+      setTimeout(() => {
+        setCount((c) => Math.min(c + 2, people.length));
+        setLoading(false);
+      }, 600);
+    },
+  }}
+/>`,
+            render: () => <LoadMoreDemo />,
+        },
+        {
+            title: "Pagination",
+            description: "The pagination slot mounts a paginator at the bottom-right of the list (reusing Pagination).",
+            code: `const [page, setPage] = useState(1);
+
+<List
+  bordered
+  items={people.slice((page - 1) * 2, page * 2)}
+  renderItem={(p) => <PersonItem p={p} />}
+  pagination={<Pagination page={page} total={2} onPageChange={setPage} />}
+/>`,
+            render: () => <PaginationDemo />,
+        },
+        {
             title: "Empty",
             description: "When items is an empty array, there is a built-in <Empty> placeholder.",
             code: `<List bordered items={[]} header={<span>Team Member</span>} renderItem={(p) => ...} />`,
@@ -124,7 +161,7 @@ export const listShowcase: ShowcaseSpec = {
     ],
     controls: [
         { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md", label: "Size" },
-        { prop: "bordered", type: "boolean", defaultValue: true, label: "Border" },
+        { prop: "bordered", type: "boolean", defaultValue: false, label: "Border" },
         { prop: "split", type: "boolean", defaultValue: true, label: "Divider line" },
     ],
     states: [
@@ -146,10 +183,10 @@ export const listShowcase: ShowcaseSpec = {
         </div>),
         },
     ],
-    renderWithProps: (p) => (<BasicDemo size={(p.size as ListSize) ?? "md"} bordered={(p.bordered as boolean) ?? true} split={(p.split as boolean) ?? true}/>),
+    renderWithProps: (p) => (<BasicDemo size={(p.size as ListSize) ?? "md"} bordered={(p.bordered as boolean) ?? false} split={(p.split as boolean) ?? true}/>),
     toCode: (p) => `<List
   size="${p.size ?? "md"}"
-  bordered={${p.bordered ?? true}}
+  bordered={${p.bordered ?? false}}
   split={${p.split ?? true}}
   items={people}
   renderItem={(p) => (

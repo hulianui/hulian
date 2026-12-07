@@ -4,7 +4,7 @@ import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Switch } from "../../../../packages/ui/src/switch/switch";
 function Controlled(p: Record<string, unknown>) {
     const [on, setOn] = useState(false);
-    return (<Switch checked={on} onCheckedChange={setOn} disabled={p.disabled as boolean} aria-label="demo"/>);
+    return (<Switch checked={on} onCheckedChange={setOn} size={(p.size as "sm" | "md" | "lg") ?? "md"} touchTarget={p.touchTarget as boolean} disabled={p.disabled as boolean} aria-label="demo"/>);
 }
 export const switchShowcase: ShowcaseSpec = {
     examples: [
@@ -34,18 +34,42 @@ export const switchShowcase: ShowcaseSpec = {
         },
         {
             title: "With caption",
-            description: "Use label to associate copywriting, and you can switch by clicking on the text.",
-            code: `<label className="inline-flex items-center gap-2">
-  <Switch defaultChecked aria-label="Receive notification" />
-  <span className="text-sm text-foreground">Receive notification</span>
-</label>`,
-            render: () => (<label className="inline-flex items-center gap-2">
-          <Switch defaultChecked aria-label="Receive notifications"/>
-          <span className="text-sm text-foreground">Receive notifications</span>
-        </label>),
+            description: "Pass text via label or children; the component automatically wraps it with <label> so clicking the text also toggles the switch.",
+            code: `<>
+  <Switch defaultChecked label="Receive notifications" />
+  <Switch>Enable dark mode</Switch>
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-6">
+          <Switch defaultChecked label="Receive notifications"/>
+          <Switch>Enable dark mode</Switch>
+        </div>),
+        },
+        {
+            title: "Size",
+            description: "Available in sm, md, and lg sizes (default md); track and thumb scale together.",
+            code: `<>
+  <Switch size="sm" defaultChecked label="sm" />
+  <Switch size="md" defaultChecked label="md" />
+  <Switch size="lg" defaultChecked label="lg" />
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-6">
+          <Switch size="sm" defaultChecked label="sm"/>
+          <Switch size="md" defaultChecked label="md"/>
+          <Switch size="lg" defaultChecked label="lg"/>
+        </div>),
+        },
+        {
+            title: "Expanded touch target (touchTarget)",
+            description: "touchTarget expands an invisible >=44px hit area without changing visuals or layout space, ideal for mobile.",
+            code: `<Switch touchTarget defaultChecked label="Mobile touch target" />`,
+            render: () => <Switch touchTarget defaultChecked label="Mobile touch target"/>,
         },
     ],
-    controls: [{ prop: "disabled", type: "boolean", defaultValue: false }],
+    controls: [
+        { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+        { prop: "touchTarget", type: "boolean", defaultValue: false },
+        { prop: "disabled", type: "boolean", defaultValue: false },
+    ],
     states: [
         { name: "off", render: () => <Switch aria-label="off"/> },
         { name: "on", render: () => <Switch defaultChecked aria-label="on"/> },
@@ -53,5 +77,10 @@ export const switchShowcase: ShowcaseSpec = {
         { name: "disabled-on", render: () => <Switch disabled defaultChecked aria-label="disabled-on"/> },
     ],
     renderWithProps: (p) => <Controlled {...p}/>,
-    toCode: (p) => `<Switch${p.disabled ? " disabled" : ""} />`,
+    toCode: (p) => {
+        const size = p.size && p.size !== "md" ? ` size="${p.size}"` : "";
+        const touch = p.touchTarget ? " touchTarget" : "";
+        const dis = p.disabled ? " disabled" : "";
+        return `<Switch${size}${touch}${dis} />`;
+    },
 };

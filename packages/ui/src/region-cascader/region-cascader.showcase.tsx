@@ -104,10 +104,14 @@ export const regionCascaderShowcase: ShowcaseSpec = {
       invalid={Boolean(p.invalid)}
     />
   ),
-  toCode: () =>
-    `<RegionCascader
-  value={codes}
-  onChange={(codes, names) => save(codes, names)}
-  showSearch
-/>`,
+  toCode: (p) => {
+    const lines = [
+      `  value={codes}`,
+      `  onChange={(codes, names) => save(codes, names)}`,
+      p.showSearch === false ? `  showSearch={false}` : null,
+      p.disabled ? `  disabled` : null,
+      p.invalid ? `  invalid` : null,
+    ].filter(Boolean);
+    return `<RegionCascader\n${lines.join("\n")}\n/>`;
+  },
 };

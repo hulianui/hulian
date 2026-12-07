@@ -51,7 +51,7 @@ import { ScrollVelocity } from "@hulianui/ui"
 - 文本越短越要调大 numCopies：份数不足时铺不满视口宽度会露出空隙。
 - 字色/字号走 `className`（作用于每行文本 span），容器整体样式走 `containerClassName`，别混用。
 - 默认监听 window 滚动：内嵌在自定义可滚动区时要传 scrollContainerRef，否则速度感应绑错滚动源。
-- reduced-motion 下冻结跟滚加速、保留匀速自走帧与 DOM，文本仍可读。
+- reduced-motion 下冻结整个动画循环（同时停止跟滚加速与匀速自走帧），保留全部 DOM 结构，文本仍完整可读。
 
 ## 相关
 [Text](../text/text.md) · [Heading](../heading/heading.md) · [Prose](../prose/prose.md) · [Markdown](../markdown/markdown.md) · [AuroraText](../aurora-text/aurora-text.md) · [AnimatedShinyText](../animated-shiny-text/animated-shiny-text.md)

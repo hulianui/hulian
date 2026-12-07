@@ -2,6 +2,7 @@
 import type { ShowcaseSpec } from "../showcase/types";
 import { Card, CardBody } from "../card";
 import { Progress } from "./progress";
+import type { ProgressProps } from "./progress.types";
 
 export const progressShowcase: ShowcaseSpec = {
   examples: [
@@ -19,7 +20,7 @@ export const progressShowcase: ShowcaseSpec = {
     },
     {
       title: "色调",
-      description: "tone 切换 primary / success / warning / danger 四种语义色。",
+      description: "tone 切换 primary / success / warning / danger 四种语义色，另有反色档 inverse（见下方彩色卡示例）。",
       code: `<>
   <Progress value={40} tone="primary" showValue className="w-64" />
   <Progress value={70} tone="success" showValue className="w-64" />
@@ -122,8 +123,8 @@ export const progressShowcase: ShowcaseSpec = {
       <Progress
         value={indeterminate ? undefined : (p.value as number)}
         max={p.max as number}
-        variant={p.variant as "linear" | "circular"}
-        tone={p.tone as "primary" | "danger" | "success" | "warning"}
+        variant={p.variant as ProgressProps["variant"]}
+        tone={p.tone as ProgressProps["tone"]}
         showValue={p.showValue as boolean}
         className={p.variant === "circular" ? undefined : "w-64"}
       />
@@ -132,8 +133,9 @@ export const progressShowcase: ShowcaseSpec = {
   toCode: (p) => {
     const indeterminate = p.indeterminate as boolean;
     const valueAttr = indeterminate ? "" : ` value={${p.value}}`;
+    const maxAttr = p.max !== undefined && p.max !== 100 ? ` max={${p.max}}` : "";
     const variantAttr = p.variant === "circular" ? ` variant="circular"` : "";
     const toneAttr = p.tone && p.tone !== "primary" ? ` tone="${p.tone}"` : "";
-    return `<Progress${variantAttr}${valueAttr}${toneAttr}${p.showValue ? " showValue" : ""} />`;
+    return `<Progress${variantAttr}${valueAttr}${maxAttr}${toneAttr}${p.showValue ? " showValue" : ""} />`;
   },
 };

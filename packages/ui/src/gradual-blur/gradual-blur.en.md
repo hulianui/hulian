@@ -10,7 +10,7 @@ status: enriched
 
 # GradualBlur
 
-> Edge blur · Layers multiple backdrop filters along one side of a container for a progressive fade · Eight directions, easing curves, exponential strength, hover enhancement, and fade-in · decoration/overlay-fx · #animated
+> Edge blur · Layers multiple backdrop filters along one side of a container for a progressive fade · Four directions, easing curves, exponential strength, hover enhancement, and fade-in · decoration/overlay-fx · #animated
 
 ## When to Use
 
@@ -35,7 +35,7 @@ import { GradualBlur } from "@hulianui/ui"
 | opacity | `number` | `1` | Overall opacity |
 | hoverIntensity | `number` | - | Blur multiplier on hover. Providing it enables pointer events; when omitted, the overlay does not block interaction |
 | revealOnScroll | `boolean` | `false` | Fade in when entering the viewport (IntersectionObserver driver), invisible by default when turned on |
-| duration | `string` | `"0.3s"` | Fade-in transition duration, only valid for `revealOnScroll` |
+| duration | `string` | `"0.3s"` | Transition duration for `revealOnScroll` fade-in and `hoverIntensity` hover blur transitions |
 | zIndex | `number` | `10` | Overlaid z-index |
 | className | `string` | - | Root container additional className |
 | style | `CSSProperties` | - | Forward the root container inline style (merged with the internal calculation style, the same name shall prevail) |

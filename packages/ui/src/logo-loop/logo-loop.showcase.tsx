@@ -28,10 +28,16 @@ const NODE_LOGOS: LogoItem[] = [
   { node: <Sparkles className="size-7" />, ariaLabel: "Sparkles" },
 ];
 
-/** 展示用容器，给跑马灯一个干净的边框背景 */
-function Stage({ children }: { children: React.ReactNode }) {
+/** 展示用容器，给跑马灯一个干净的边框背景；纵向滚动时提供固定高度。 */
+function Stage({ children, vertical = false }: { children: React.ReactNode; vertical?: boolean }) {
   return (
-    <div className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-surface py-8">
+    <div
+      className={
+        vertical
+          ? "h-56 overflow-hidden rounded-xl border border-border bg-surface px-8"
+          : "w-full max-w-xl overflow-hidden rounded-xl border border-border bg-surface py-8"
+      }
+    >
       {children}
     </div>
   );
@@ -114,8 +120,8 @@ export const logoLoopShowcase: ShowcaseSpec = {
     },
     { prop: "gap", type: "number", defaultValue: 32, label: "间距 px" },
     { prop: "logoHeight", type: "number", defaultValue: 28, label: "logo 高度 px" },
-    { prop: "fadeOut", type: "boolean", defaultValue: true, label: "两端渐隐" },
-    { prop: "scaleOnHover", type: "boolean", defaultValue: true, label: "悬停放大" },
+    { prop: "fadeOut", type: "boolean", defaultValue: false, label: "两端渐隐" },
+    { prop: "scaleOnHover", type: "boolean", defaultValue: false, label: "悬停放大" },
     { prop: "pauseOnHover", type: "boolean", defaultValue: true, label: "悬停暂停" },
   ],
 
@@ -160,20 +166,24 @@ export const logoLoopShowcase: ShowcaseSpec = {
     },
   ],
 
-  renderWithProps: (p) => (
-    <Stage>
-      <LogoLoop
-        logos={NODE_LOGOS}
-        speed={p.speed as number}
-        direction={p.direction as "left" | "right" | "up" | "down"}
-        gap={p.gap as number}
-        logoHeight={p.logoHeight as number}
-        fadeOut={p.fadeOut as boolean}
-        scaleOnHover={p.scaleOnHover as boolean}
-        pauseOnHover={p.pauseOnHover as boolean}
-      />
-    </Stage>
-  ),
+  renderWithProps: (p) => {
+    const direction = p.direction as "left" | "right" | "up" | "down";
+    const isVertical = direction === "up" || direction === "down";
+    return (
+      <Stage vertical={isVertical}>
+        <LogoLoop
+          logos={NODE_LOGOS}
+          speed={p.speed as number}
+          direction={direction}
+          gap={p.gap as number}
+          logoHeight={p.logoHeight as number}
+          fadeOut={p.fadeOut as boolean}
+          scaleOnHover={p.scaleOnHover as boolean}
+          pauseOnHover={p.pauseOnHover as boolean}
+        />
+      </Stage>
+    );
+  },
 
   toCode: (p) =>
     [

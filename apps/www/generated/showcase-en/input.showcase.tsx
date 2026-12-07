@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Table } from "../../../../packages/ui/src/table";
 import type { ColumnDef } from "../../../../packages/ui/src/table/table.types";
@@ -21,6 +22,10 @@ const cellColumns: ColumnDef<SeedRow, any>[] = [
         cell: ({ row }) => (<Input variant="cell" defaultValue={row.original.value} aria-label={row.original.field} placeholder="Empty"/>),
     },
 ];
+function ClearableDemo() {
+    const [value, setValue] = useState("Clearable content");
+    return (<Input value={value} onChange={(e) => setValue(e.target.value)} clearable onClear={() => setValue("")} placeholder="Type to show clear button" className="w-64"/>);
+}
 export const inputShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -37,17 +42,46 @@ export const inputShowcase: ShowcaseSpec = {
         },
         {
             title: "Size",
-            description: "size provides three levels of sm / md (default) / lg.",
+            description: "size supports four presets: xs / sm / md (default) / lg.",
             code: `<>
+  <Input size="xs" placeholder="xs" className="w-64" />
   <Input size="sm" placeholder="sm" className="w-64" />
   <Input size="md" placeholder="md" className="w-64" />
   <Input size="lg" placeholder="lg" className="w-64" />
 </>`,
             render: () => (<div className="flex flex-col gap-3">
+          <Input size="xs" placeholder="xs" className="w-64"/>
           <Input size="sm" placeholder="sm" className="w-64"/>
           <Input size="md" placeholder="md" className="w-64"/>
           <Input size="lg" placeholder="lg" className="w-64"/>
         </div>),
+        },
+        {
+            title: "Password visibility toggle",
+            description: "Combine type=\"password\" with passwordToggle to add a built-in show/hide password button on the right.",
+            code: `<Input type="password" passwordToggle defaultValue="hulian2026" className="w-64" />`,
+            render: () => <Input type="password" passwordToggle defaultValue="hulian2026" className="w-64"/>,
+        },
+        {
+            title: "Clearable input",
+            description: "clearable shows a clear button when the value is non-empty and not disabled, firing onClear on click.",
+            code: `const [value, setValue] = useState("Clearable content");
+
+<Input
+  value={value}
+  onChange={(e) => setValue(e.target.value)}
+  clearable
+  onClear={() => setValue("")}
+  placeholder="Type to show clear button"
+  className="w-64"
+/>`,
+            render: () => <ClearableDemo />,
+        },
+        {
+            title: "Character count",
+            description: "showCount displays a character count on the right, showing current/max with maxLength or accepting a custom formatter function.",
+            code: `<Input showCount maxLength={20} defaultValue="Hulian UI" className="w-64" />`,
+            render: () => <Input showCount maxLength={20} defaultValue="Hulian component library" className="w-64"/>,
         },
         {
             title: "Inline cell editing",
@@ -98,6 +132,6 @@ export const inputShowcase: ShowcaseSpec = {
             render: () => <Input variant="cell" defaultValue="Edit in place" className="w-40"/>,
         },
     ],
-    renderWithProps: (p) => (<Input size={p.size as "sm" | "md" | "lg"} placeholder={p.placeholder as string} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-64"/>),
+    renderWithProps: (p) => (<Input size={p.size as "xs" | "sm" | "md" | "lg"} placeholder={p.placeholder as string} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-64"/>),
     toCode: (p) => `<Input size="${p.size}" placeholder="${p.placeholder}"${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""} />`,
 };

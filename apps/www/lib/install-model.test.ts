@@ -91,7 +91,7 @@ maybe("安装面板与 registry 产物一致", () => {
     }
   });
 
-  it("issue #40 点名的 page-admin-list：3 个递归区块 + ThemeProvider + 三个插槽", () => {
+  it("issue #40 点名的 page-admin-list：3 个递归区块 + ThemeProvider / ToastProvider + 三个插槽", () => {
     const model = buildInstallModel(load("page-admin-list"), registry, {
       "block-data-table": "数据表格页",
     });
@@ -101,7 +101,7 @@ maybe("安装面板与 registry 产物一致", () => {
       "block-page-header",
     ]);
     expect(model.registryDeps[0].title).toBe("数据表格页");
-    expect(model.providers).toEqual(["ThemeProvider"]);
+    expect(model.providers).toEqual(["ThemeProvider", "ToastProvider"]);
     expect(model.slots).toEqual(["data-table", "kpi-rail", "page-header"]);
     expect(model.selfContained).toBe(false);
     expect(model.targets).toEqual(["components/hulianui/pages/admin-list.tsx"]);

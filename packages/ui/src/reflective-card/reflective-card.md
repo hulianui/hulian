@@ -37,11 +37,11 @@ import { ReflectiveCard } from "@hulianui/ui"
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| title | `ReactNode` | 大字号主标题（人名/卡名），留空不渲染标题行 |
-| subtitle | `ReactNode` | 标题下方小字说明（职位/等级） |
-| badge | `ReactNode` | 卡头左侧徽标文案（默认配锁图标），传 `null` 隐藏整个卡头徽标区 |
-| footerLabel | `ReactNode` | 卡尾左侧标注小灰字（如 "ID NUMBER"） |
-| footerValue | `ReactNode` | 卡尾左侧的值（等宽字体，如 "8901-2345-6789"） |
+| title | `ReactNode` | 大字号主标题（人名/卡名），默认 `"ALEXANDER DOE"`，传 `null` 隐藏标题行 |
+| subtitle | `ReactNode` | 标题下方小字说明（职位/等级），默认 `"SENIOR DEVELOPER"`，传 `null` 隐藏 |
+| badge | `ReactNode` | 卡头左侧徽标文案（默认配锁图标），默认 `"SECURE ACCESS"`，传 `null` 隐藏整个卡头徽标区 |
+| footerLabel | `ReactNode` | 卡尾左侧标注小灰字，默认 `"ID NUMBER"`，传 `null` 隐藏 |
+| footerValue | `ReactNode` | 卡尾左侧的值（等宽字体），默认 `"8901-2345-6789"`，传 `null` 隐藏 |
 | children | `ReactNode` | 自定义主体，传入后完全替换内置证件版式，仅保留反光背景层与边框 |
 
 ## 示例

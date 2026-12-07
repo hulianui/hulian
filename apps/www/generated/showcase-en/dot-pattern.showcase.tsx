@@ -72,6 +72,6 @@ export const dotPatternShowcase: ShowcaseSpec = {
       <DotPattern width={p.width as number} height={p.width as number} cr={p.cr as number}/>
     </Frame>),
     toCode: (p) => `<div className="relative">
-  <DotPattern width={${p.width}} cr={${p.cr}} />
+  <DotPattern width={${p.width}} height={${p.width}} cr={${p.cr}} />
 </div>`,
 };

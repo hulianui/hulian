@@ -67,7 +67,7 @@ export const sideRaysShowcase: ShowcaseSpec = {
             defaultValue: "top-right",
             label: "Starting corner",
         },
-        { prop: "opacity", type: "number", defaultValue: 0.85, label: "Opacity" },
+        { prop: "opacity", type: "number", defaultValue: 1, label: "Opacity" },
     ],
     states: [
         {

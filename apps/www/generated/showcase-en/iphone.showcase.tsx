@@ -1,4 +1,5 @@
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
+import type { DeviceOrientation, DeviceStatusBarTone } from "../../../../packages/ui/src/lib/device-metrics";
 import { IPhone } from "../../../../packages/ui/src/iphone/iphone";
 import type { IPhoneModel } from "../../../../packages/ui/src/iphone/iphone.types";
 function Screen() {
@@ -11,7 +12,7 @@ export const iphoneShowcase: ShowcaseSpec = {
     examples: [
         {
             title: "Basic usage",
-            description: "The iPhone casing with Smart Island wraps the screen content, the default model is 15 Pro.",
+            description: "iPhone frame with Dynamic Island wrapping screen content; defaults to 280px wide in portrait when model is omitted.",
             code: `<IPhone>
   <img src="/app.png" alt="" />
 </IPhone>`,
@@ -40,6 +41,32 @@ export const iphoneShowcase: ShowcaseSpec = {
         </IPhone>),
         },
         {
+            title: "Landscape Mode",
+            description: "orientation=\"landscape\" swaps inner screen dimensions and rotates the Dynamic Island to the left center.",
+            code: `<IPhone model="15-pro" orientation="landscape">
+  <img src="/app.png" alt="" />
+</IPhone>`,
+            render: () => (<IPhone model="15-pro" orientation="landscape">
+          <Screen />
+        </IPhone>),
+        },
+        {
+            title: "Status bar & Home indicator",
+            description: "Enable statusBar and homeIndicator, with customizable statusBarTime and statusBarTone (auto / light / dark).",
+            code: `<IPhone
+  model="15-pro"
+  statusBar
+  statusBarTime="10:24"
+  statusBarTone="auto"
+  homeIndicator
+>
+  <img src="/app.png" alt="" />
+</IPhone>`,
+            render: () => (<IPhone model="15-pro" statusBar statusBarTime="10:24" statusBarTone="auto" homeIndicator>
+          <Screen />
+        </IPhone>),
+        },
+        {
             title: "Picture content",
             description: "Pass imageSrc and directly render the App screenshot (priority to children).",
             code: `<IPhone model="15-pro" imageSrc="/app.png" />`,
@@ -56,10 +83,42 @@ export const iphoneShowcase: ShowcaseSpec = {
             defaultValue: "15-pro",
             label: "Model",
         },
+        {
+            prop: "orientation",
+            type: "select",
+            options: ["portrait", "landscape"],
+            defaultValue: "portrait",
+            label: "Direction",
+        },
+        {
+            prop: "statusBar",
+            type: "boolean",
+            defaultValue: false,
+            label: "Status Bar",
+        },
+        {
+            prop: "statusBarTime",
+            type: "text",
+            defaultValue: "9:41",
+            label: "Status Bar Time",
+        },
+        {
+            prop: "statusBarTone",
+            type: "select",
+            options: ["auto", "light", "dark"],
+            defaultValue: "auto",
+            label: "Status Bar Tone",
+        },
+        {
+            prop: "homeIndicator",
+            type: "boolean",
+            defaultValue: false,
+            label: "Home indicator",
+        },
     ],
     states: [
         {
-            name: "15 Pro (default)",
+            name: "15 Pro (295px)",
             render: () => (<IPhone model="15-pro">
           <Screen />
         </IPhone>),
@@ -76,11 +135,32 @@ export const iphoneShowcase: ShowcaseSpec = {
           <Screen />
         </IPhone>),
         },
+        {
+            name: "Landscape + status bar & Home indicator",
+            render: () => (<IPhone model="15-pro" orientation="landscape" statusBar homeIndicator>
+          <Screen />
+        </IPhone>),
+        },
     ],
-    renderWithProps: (p) => (<IPhone model={p.model as IPhoneModel}>
+    renderWithProps: (p) => (<IPhone model={p.model as IPhoneModel} orientation={p.orientation as DeviceOrientation} statusBar={p.statusBar as boolean} statusBarTime={p.statusBarTime as string} statusBarTone={p.statusBarTone as DeviceStatusBarTone} homeIndicator={p.homeIndicator as boolean}>
       <Screen />
     </IPhone>),
-    toCode: (p) => `<IPhone model="${p.model}">
+    toCode: (p) => {
+        const attrs = [`model="${p.model}"`];
+        if (p.orientation !== "portrait")
+            attrs.push(`orientation="${p.orientation}"`);
+        if (p.statusBar)
+            attrs.push("statusBar");
+        if (p.statusBar && p.statusBarTime !== "9:41") {
+            attrs.push(`statusBarTime="${p.statusBarTime}"`);
+        }
+        if ((p.statusBar || p.homeIndicator) && p.statusBarTone !== "auto") {
+            attrs.push(`statusBarTone="${p.statusBarTone}"`);
+        }
+        if (p.homeIndicator)
+            attrs.push("homeIndicator");
+        return `<IPhone ${attrs.join(" ")}>
   <img src="/app.png" />
-</IPhone>`,
+</IPhone>`;
+    },
 };

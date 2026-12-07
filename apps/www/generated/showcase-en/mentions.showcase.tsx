@@ -1,6 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Mentions } from "../../../../packages/ui/src/mentions/mentions";
+import { MentionText } from "../../../../packages/ui/src/mentions/mention-text";
 import type { MentionOption } from "../../../../packages/ui/src/mentions/mentions.types";
 function Initial({ name }: {
     name: string;
@@ -55,10 +56,25 @@ export const mentionsShowcase: ShowcaseSpec = {
             code: `<Mentions options={people} disabled defaultValue="Disabled @Lin Xiao" />`,
             render: () => (<Mentions options={PEOPLE} disabled defaultValue="Disabled @Lin Xiao " className="w-72"/>),
         },
+        {
+            title: "Read-only highlight (MentionText)",
+            description: "MentionText parses and highlights mentions in plain text using the same rules, ideal for comments or activity feeds.",
+            code: `<p className="text-sm text-foreground">
+  <MentionText text="Please ask @Lin Xiao and @Chen Hang to review this change." />
+</p>`,
+            render: () => (<div className="flex flex-col gap-1.5 text-sm text-foreground">
+          <p>
+            <MentionText text="Please ask @Lin Xiao and @Chen Hang to review this change."/>
+          </p>
+          <p>
+            <MentionText prefix="#" text="Linked #Ticket-1024 and #Ticket-1031."/>
+          </p>
+        </div>),
+        },
     ],
     controls: [
         { prop: "prefix", type: "text", defaultValue: "@", label: "Trigger" },
-        { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+        { prop: "size", type: "select", options: ["xs", "sm", "md", "lg"], defaultValue: "md" },
         { prop: "placeholder", type: "text", defaultValue: "Enter @ to mention a colleague...", label: "Placeholder" },
         { prop: "rows", type: "number", defaultValue: 3, label: "rows" },
         { prop: "invalid", type: "boolean", defaultValue: false, label: "invalid" },
@@ -86,7 +102,7 @@ export const mentionsShowcase: ShowcaseSpec = {
             render: () => (<Mentions options={PEOPLE} disabled defaultValue="Disabled @Lin Xiao " className="w-72"/>),
         },
     ],
-    renderWithProps: (p) => (<Mentions options={PEOPLE} prefix={(p.prefix as string) || "@"} size={p.size as "sm" | "md" | "lg"} placeholder={p.placeholder as string} rows={p.rows as number} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-72"/>),
+    renderWithProps: (p) => (<Mentions options={PEOPLE} prefix={(p.prefix as string) || "@"} size={p.size as "xs" | "sm" | "md" | "lg"} placeholder={p.placeholder as string} rows={p.rows as number} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-72"/>),
     toCode: (p) => `<Mentions
   prefix="${p.prefix}"
   size="${p.size}"

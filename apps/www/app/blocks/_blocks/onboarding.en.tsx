@@ -9,12 +9,24 @@ const STEPS: StepsItem[] = [
     { title: "Production release", description: "Complete deployment" },
 ];
 const STEP_ICONS = [UserPlus, GitBranch, Settings2, Cloud];
+const REPO_SOURCES = ["GitHub", "GitLab", "Upload archive"] as const;
 export function OnboardingBlock() {
     const [current, setCurrent] = useState(0);
+    const [workspaceName, setWorkspaceName] = useState("HanCloud commerce team");
+    const [teamEmail, setTeamEmail] = useState("");
+    const [repoSource, setRepoSource] = useState<(typeof REPO_SOURCES)[number]>("GitHub");
+    const [buildCommand, setBuildCommand] = useState("pnpm build");
+    const [outputDir, setOutputDir] = useState("dist");
+    const [envVars, setEnvVars] = useState("");
+    const [deployed, setDeployed] = useState(false);
     const total = STEPS.length;
     const isLast = current === total - 1;
     const progress = Math.round((current / (total - 1)) * 100);
     const Icon = STEP_ICONS[current];
+    const handleStepChange = (step: number) => {
+        setDeployed(false);
+        setCurrent(step);
+    };
     return (<div className="mx-auto w-full max-w-3xl">
       <div className="mb-8 text-center">
         <Heading level={1} size="2xl" weight="bold" className="text-foreground">
@@ -26,7 +38,7 @@ export function OnboardingBlock() {
       </div>
 
 
-      <Steps items={STEPS} current={current} onChange={setCurrent} className="mb-8"/>
+      <Steps items={STEPS} current={current} onChange={handleStepChange} className="mb-8"/>
 
 
       <div className="rounded-[var(--radius)] border border-border bg-surface p-6 sm:p-8">
@@ -50,10 +62,10 @@ export function OnboardingBlock() {
               First tell us some basic information so we can create a workspace for you.
             </Text>
             <Field label="Workspace name">
-              <Input placeholder="For example: HanCloud commerce team" defaultValue="HanCloud commerce team"/>
+              <Input placeholder="For example: HanCloud commerce team" value={workspaceName} onChange={(e) => setWorkspaceName(e.target.value)}/>
             </Field>
             <Field label="Team email" description="Used for deployment and incident alerts">
-              <Input type="email" placeholder="team@company.com"/>
+              <Input type="email" placeholder="team@company.com" value={teamEmail} onChange={(e) => setTeamEmail(e.target.value)}/>
             </Field>
           </div>)}
 
@@ -62,14 +74,17 @@ export function OnboardingBlock() {
               Choose a code source and HanCloud will clone and build your project automatically.
             </Text>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {["GitHub", "GitLab", "Upload archive"].map((src, i) => (<button key={src} type="button" className={[
-                    "rounded-[var(--radius)] border p-4 text-left text-sm font-medium transition-colors",
-                    i === 0
-                        ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                ].join(" ")}>
-                  <GitBranch className="mb-2 size-5 text-primary"/>
-                  {src}
-                </button>))}
+              {REPO_SOURCES.map((src) => {
+                const selected = repoSource === src;
+                return (<button key={src} type="button" aria-pressed={selected} onClick={() => setRepoSource(src)} className={[
+                        "rounded-[var(--radius)] border p-4 text-left text-sm font-medium transition-colors",
+                        selected
+                            ? "border-primary bg-primary/5 text-foreground" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    ].join(" ")}>
+                    <GitBranch className="mb-2 size-5 text-primary" aria-hidden/>
+                    {src}
+                  </button>);
+            })}
             </div>
           </div>)}
 
@@ -78,17 +93,19 @@ export function OnboardingBlock() {
               Configure the runtime and build command, or leave them blank to use smart defaults.
             </Text>
             <Field label="Build command">
-              <Input defaultValue="pnpm build"/>
+              <Input value={buildCommand} onChange={(e) => setBuildCommand(e.target.value)}/>
             </Field>
             <Field label="Output directory">
-              <Input defaultValue="dist"/>
+              <Input value={outputDir} onChange={(e) => setOutputDir(e.target.value)}/>
             </Field>
             <Field label="Environment variables" description="Format KEY=VALUE, one per line">
-              <Input placeholder="NODE_ENV=production"/>
+              <Input placeholder="NODE_ENV=production" value={envVars} onChange={(e) => setEnvVars(e.target.value)}/>
             </Field>
           </div>)}
 
-        {current === 3 && (<Result status="success" icon={<Check className="size-7"/>} title="Everything is ready to ship" subTitle="Configuration is complete. Click the button below and HanCloud will start building and deploying your application to edge nodes around the world."/>)}
+        {current === 3 && (<Result status="success" icon={<Check className="size-7"/>} title={deployed ? "Deployment started" : "Everything is ready to ship"} subTitle={deployed
+                ? `Pulling from ${repoSource} for "${workspaceName || "Untitled workspace"}" and running ${buildCommand || "default build"}.`
+                : "Configuration is complete. Click the button below and HanCloud will start building and deploying your application to edge nodes around the world."}/>)}
 
 
         <div className="mt-6">
@@ -101,14 +118,14 @@ export function OnboardingBlock() {
 
 
         <div className="mt-6 flex items-center justify-between">
-          <Button variant="outline" disabled={current === 0} onClick={() => setCurrent((c) => Math.max(0, c - 1))}>
+          <Button variant="outline" disabled={current === 0} onClick={() => handleStepChange(Math.max(0, current - 1))}>
             <ArrowLeft className="size-4"/>
             Previous step
           </Button>
-          {isLast ? (<Button>
+          {isLast ? (<Button disabled={deployed} onClick={() => setDeployed(true)}>
               <Cloud className="size-4"/>
-              Deploy now
-            </Button>) : (<Button onClick={() => setCurrent((c) => Math.min(total - 1, c + 1))}>
+              {deployed ? "Deploying" : "Deploy now"}
+            </Button>) : (<Button onClick={() => handleStepChange(Math.min(total - 1, current + 1))}>
               Next step
               <ArrowRight className="size-4"/>
             </Button>)}

@@ -78,8 +78,8 @@ export function AppointmentForm({
         patient: editing.patient,
         doctorId: editing.doctorId,
         room:
-          editing.subtitle && ROOMS.includes(editing.subtitle as (typeof ROOMS)[number])
-            ? editing.subtitle
+          editing.room && ROOMS.includes(editing.room as (typeof ROOMS)[number])
+            ? editing.room
             : ROOMS[0],
         type: editing.type,
         start: editing.start,

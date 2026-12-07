@@ -1,4 +1,5 @@
-import { Button, DotPattern, Result } from "@hulianui/ui";
+"use client";
+import { Button, DotPattern, Result, toast } from "@hulianui/ui";
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 export function ErrorPageBlock() {
     return (<div className="relative overflow-hidden rounded-[var(--radius)] border border-border bg-surface">
@@ -17,12 +18,12 @@ export function ErrorPageBlock() {
         </div>
 
         <Result status="404" icon={null} title="Page not found" subTitle="This page doesn't exist or has moved. Check the URL or return home to keep exploring HanCloud.">
-          <Button>
-            <ArrowLeft className="size-4"/>
+          <Button type="button" onClick={() => toast({ title: "Returning home (demo)", tone: "info" })}>
+            <ArrowLeft className="size-4" aria-hidden/>
             Return to home page
           </Button>
-          <Button variant="outline">
-            <LifeBuoy className="size-4"/>
+          <Button type="button" variant="outline" onClick={() => toast({ title: "Opening technical support (demo)", tone: "info" })}>
+            <LifeBuoy className="size-4" aria-hidden/>
             Contact support
           </Button>
         </Result>

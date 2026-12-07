@@ -1,4 +1,4 @@
-import { Avatar, Card, Heading, Tag, Text } from "@hulianui/ui";
+import { Avatar, Card, CardBody, Heading, Tag, Text } from "@hulianui/ui";
 const FEATURED = {
     category: "Architecture",
     title: "Three years of HanCloud's scheduler: from one region to global elasticity",
@@ -23,16 +23,16 @@ const POSTS = [
         title: "Cold start time reduced from 1.8s to 400ms",
         summary: "Warm pools, layered images, and runtime snapshots reshape the startup experience for serverless functions.",
         author: "Zhou Mubai",
-        fallback: "Zhou",
+        fallback: "Z",
         date: "May 14, 2026",
         gradient: "from-primary/20 to-accent/10",
     },
     {
-        category: "edge",
+        category: "Edge",
         title: "Run compute within 20 ms of your users",
         summary: "How we chose HanCloud edge locations, designed origin routing and consistency, and learned from mistakes along the way.",
         author: "Lin Zhihua",
-        fallback: "Lin",
+        fallback: "L",
         date: "May 6, 2026",
         gradient: "from-accent/20 via-primary/10 to-bg",
     },
@@ -41,12 +41,12 @@ const POSTS = [
         title: "Multi-tenant isolation goes beyond namespaces",
         summary: "From kernel cgroups to network micro-segmentation, how we maintain hard isolation boundaries on shared infrastructure.",
         author: "Su Wan",
-        fallback: "Su",
+        fallback: "S",
         date: "April 29, 2026",
         gradient: "from-primary/15 to-accent/15",
     },
     {
-        category: "data",
+        category: "Data",
         title: "Designing an event bus for millions of metrics",
         summary: "Backpressure, batching, and partitioning strategies build an internal pipeline that won't collapse during traffic spikes.",
         author: "Elena Volkov",
@@ -81,7 +81,7 @@ export function BlogListBlock() {
 
         <Card variant="outline" className="mb-8 grid grid-cols-1 overflow-hidden md:grid-cols-2">
           <div className={`min-h-56 bg-gradient-to-br ${FEATURED.gradient}`} aria-hidden/>
-          <div className="flex flex-col justify-center gap-4 p-8">
+          <CardBody className="flex flex-col justify-center gap-4">
             <Tag variant="soft" tone="neutral" size="sm">
               {FEATURED.category}
             </Tag>
@@ -100,13 +100,13 @@ export function BlogListBlock() {
                 {FEATURED.date}
               </Text>
             </div>
-          </div>
+          </CardBody>
         </Card>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {POSTS.map((post) => (<Card key={post.title} variant="outline" className="flex flex-col overflow-hidden">
               <div className={`aspect-video bg-gradient-to-br ${post.gradient}`} aria-hidden/>
-              <div className="flex flex-1 flex-col gap-3 p-5">
+              <CardBody className="flex flex-1 flex-col gap-3">
                 <Tag variant="soft" tone="neutral" size="sm">
                   {post.category}
                 </Tag>
@@ -125,7 +125,7 @@ export function BlogListBlock() {
                     {post.date}
                   </Text>
                 </div>
-              </div>
+              </CardBody>
             </Card>))}
         </div>
       </div>

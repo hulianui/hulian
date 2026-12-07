@@ -8,6 +8,7 @@ import {
   type NavMenuNode,
   Avatar,
   Button,
+  Input,
   Toggle,
   Tag,
   Stack,
@@ -119,11 +120,18 @@ function Rail({
   onDelete: (id: string) => void;
   loadingConvos: boolean;
 }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleConvos = normalizedQuery
+    ? convos.filter((c) => c.title.toLowerCase().includes(normalizedQuery))
+    : convos;
+
   const navItems: NavMenuNode[] = CONVERSATION_GROUPS.map((group) => ({
     type: "group" as const,
     key: group,
     label: CONVERSATION_GROUP_LABELS[group],
-    children: convos
+    children: visibleConvos
       .filter((c) => c.group === group)
       .map((c) => ({
         key: c.id,
@@ -172,6 +180,10 @@ function Rail({
                 <Button
                   variant="ghost"
                   size="iconSm"
+                  onClick={() => {
+                    if (searchOpen) setSearchQuery("");
+                    setSearchOpen(!searchOpen);
+                  }}
                   aria-label={copy("searchConversations")}
                   className="text-muted-foreground hover:text-foreground"
                 >
@@ -209,6 +221,16 @@ function Rail({
         >
           <Plus className="size-4" aria-hidden /> {copy("newConversation")}
         </Button>
+        {searchOpen ? (
+          <Input
+            size="sm"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={copy("searchConversationsPlaceholder")}
+            aria-label={copy("searchConversations")}
+            autoFocus
+          />
+        ) : null}
         {/* 加载态：useMockData 驱动骨架，模拟初始会话列表加载 */}
         {loadingConvos ? (
           <ListSkeleton rows={4} />
@@ -216,7 +238,7 @@ function Rail({
           <NavMenu
             className="w-full"
             items={navItems}
-            selectedKeys={[activeId]}
+            selectedKeys={activeId ? [activeId] : []}
             onSelect={(key) => {
               void onSelect(key);
             }}
@@ -404,16 +426,14 @@ export default function AiChatDemo() {
     setDrawerOpen(false);
   };
 
-  // 删除会话：若删除的是当前活跃会话则切到第一条剩余会话
+  // 删除会话：若删除的是当前活跃会话则切到第一条剩余会话，删空时清空当前会话
   const deleteConvo = (id: string) => {
-    setConvos((cs) => {
-      const next = cs.filter((c) => c.id !== id);
-      if (id === activeId && next.length > 0) {
-        setActiveId(next[0].id);
-        reset();
-      }
-      return next;
-    });
+    const next = convos.filter((c) => c.id !== id);
+    setConvos(next);
+    if (id === activeId) {
+      setActiveId(next[0]?.id ?? "");
+      reset();
+    }
   };
   // 发消息：让会话列表“活”起来 —— 新对话的首条消息自动成为其标题（同 DeepSeek/ChatGPT）
   const handleSend = (text: string) => {
@@ -652,6 +672,13 @@ export default function AiChatDemo() {
                           <Button
                             variant="ghost"
                             size="iconSm"
+                            onClick={() =>
+                              toast({
+                                title: copy("addAttachment"),
+                                description: copy("attachmentDemoTip"),
+                                tone: "info",
+                              })
+                            }
                             className="shrink-0 text-muted-foreground hover:text-foreground"
                             aria-label={copy("addAttachment")}
                           >

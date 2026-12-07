@@ -65,13 +65,15 @@ const stageData = [
     { stage: "LLM first sentence", p50: 890 },
     { stage: "TTS first tone", p50: 760 },
 ];
-const TYPES = ["area", "bar", "line", "pie", "donut", "radar", "radial"] as const;
+const TYPES = ["area", "bar", "line", "composed", "pie", "donut", "radar", "radial"] as const;
 function renderType(type: string) {
     switch (type) {
         case "bar":
             return <BarChart data={data} series={series} xKey="month" className={W}/>;
         case "line":
             return <LineChart data={data} series={series} xKey="month" className={W}/>;
+        case "composed":
+            return (<ComposedChart data={data} series={composedSeries} xKey="month" leftAxisLabel="Revenue (thousand yuan)" rightAxisLabel="Order" legend className={W}/>);
         case "pie":
             return <PieChart data={pieData} className={W}/>;
         case "donut":
@@ -85,9 +87,20 @@ function renderType(type: string) {
     }
 }
 const CODE: Record<string, string> = {
-    area: `<AreaChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
-    bar: `<BarChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
-    line: `<LineChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+    area: `<AreaChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+    bar: `<BarChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+    line: `<LineChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+    composed: `<ComposedChart
+  data={data}
+  xKey="month"
+  series={[
+    { key: "revenue", label: "Revenue (k)", type: "bar" },
+    { key: "orders", label: "Orders", type: "line", axis: "right" },
+  ]}
+  leftAxisLabel="Revenue (k)"
+  rightAxisLabel="Orders"
+  legend
+/>`,
     pie: `<PieChart data={[{ name: "Search", value: 420 }, { name: "Direct", value: 280 }]} />`,
     donut: `<PieChart donut data={[{ name: "Search", value: 420 }, { name: "Direct", value: 280 }]} />`,
     radar: `<RadarChart data={radarData} series={[{ key: "current" }, { key: "baseline" }]} xKey="dim" />`,
@@ -128,7 +141,7 @@ export const chartShowcase: ShowcaseSpec = {
         },
         {
             title: "Stacking",
-            description: "stacked enables multi-sequence stacking (Area/Bar takes effect).",
+            description: "stacked stacks multiple series (supported on AreaChart / BarChart / ComposedChart).",
             code: `<BarChart data={data} series={series} xKey="month" stacked />`,
             render: () => <BarChart data={data} series={series} xKey="month" stacked className={W}/>,
         },
@@ -149,6 +162,23 @@ export const chartShowcase: ShowcaseSpec = {
             render: () => (<BarChart horizontal data={stageData} xKey="stage" series={[{ key: "p50", label: "P50 Time-consuming (ms)" }]} className={W}/>),
         },
         {
+            title: "Per-Bar Coloring & Data Labels",
+            description: "getBarColor colors bars per data item; turning off showGrid / showValueAxis and enabling showDataLabels, dataLabelFormatter, and barRadius={0} creates a minimal ranking bar chart.",
+            code: `<BarChart
+  horizontal
+  data={stageData}
+  xKey="stage"
+  series={[{ key: "p50", label: "P50 Time-consuming (ms)" }]}
+  getBarColor={(d) => (d.p50 >= 800 ? "danger" : d.p50 >= 600 ? "warning" : "primary")}
+  showGrid={false}
+  showValueAxis={false}
+  showDataLabels
+  dataLabelFormatter={(v) => \`\${v}ms\`}
+  barRadius={0}
+/>`,
+            render: () => (<BarChart horizontal data={stageData} xKey="stage" series={[{ key: "p50", label: "P50 Time-consuming (ms)" }]} getBarColor={(d) => (d.p50 >= 800 ? "danger" : d.p50 >= 600 ? "warning" : "primary")} showGrid={false} showValueAxis={false} showDataLabels dataLabelFormatter={(v) => `${v}ms`} barRadius={0} className={W}/>),
+        },
+        {
             title: "Pie Chart/Donut",
             description: "Flat {name,value} data; donut center hollowed.",
             code: `<>
@@ -159,6 +189,38 @@ export const chartShowcase: ShowcaseSpec = {
           <PieChart data={pieData} className="w-64 max-w-full"/>
           <PieChart data={pieData} donut className="w-64 max-w-full"/>
         </div>),
+        },
+        {
+            title: "Pie Labels & Geometry",
+            description: "showLabels supports inside / outside (with labelFormatter / labelLine); innerRadius / outerRadius / startAngle / endAngle / paddingAngle / strokeWidth finely control ring width, direction, and gaps.",
+            code: `<>
+  <PieChart
+    data={pieData}
+    showLabels="outside"
+    labelLine
+    labelFormatter={({ name, percent }) => \`\${name} \${Math.round(percent * 100)}%\`}
+  />
+  <PieChart
+    data={pieData}
+    innerRadius="62%"
+    outerRadius="86%"
+    startAngle={90}
+    endAngle={-270}
+    paddingAngle={0}
+    strokeWidth={0}
+    showLabels="inside"
+  />
+</>`,
+            render: () => (<div className="flex flex-wrap gap-4">
+          <PieChart data={pieData} showLabels="outside" labelLine labelFormatter={({ name, percent }) => `${name} ${Math.round(percent * 100)}%`} className="w-72 max-w-full"/>
+          <PieChart data={pieData} innerRadius="62%" outerRadius="86%" startAngle={90} endAngle={-270} paddingAngle={0} strokeWidth={0} showLabels="inside" className="w-64 max-w-full"/>
+        </div>),
+        },
+        {
+            title: "Radial Progress Chart",
+            description: "RadialChart displays flat {name,value} proportions as concentric rings.",
+            code: `<RadialChart data={pieData} />`,
+            render: () => <RadialChart data={pieData} className="w-72 max-w-full"/>,
         },
         {
             title: "Dual Y axes",

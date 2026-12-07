@@ -79,7 +79,7 @@ Each subcomponent inherits the attributes of its underlying native element.
 
 ## Slots
 
-`Navbar`, `NavbarContent`, `NavbarItem`, and `NavbarBrand` all accept `children`.
+`Navbar`, `NavbarContent`, `NavbarItem`, `NavbarBrand`, and `NavbarMenu` all accept `children`.
 
 | Slot | Type | Description |
 |------|------|------|

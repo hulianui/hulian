@@ -43,7 +43,7 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 | indicator | `"text" \| "dot"` | `"text"` | Active indicator mode passed down to `TabsTab`. `text` tints the selected label with `tone`; `dot` keeps the selected label high-contrast (`text-foreground font-semibold`) and places a 6px `tone`-coloured dot before the label (#434). |
 | className | `string` | - | Additional class name. |
 
-`TabsTab` accepts required `value`, plus `disabled` and `className`; `TabsPanel` accepts `value` and `className`.
+`TabsTab` accepts required `value`, plus `disabled` and `className`; `TabsPanel` accepts `value`, `focusable` (`boolean`, default `false`; when `true`, the panel container itself enters the tab order with a focus ring, useful for read-only panels without focusable children), and `className`.
 
 ## Events
 

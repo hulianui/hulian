@@ -18,7 +18,6 @@ const roots = {
 };
 
 const EXPECTED_CONVENTION_COUNT_MISMATCHES = {
-  badge: [0, 1],
   "bubble-menu": [3, 4],
   carousel: [3, 4],
   chip: [0, 1],
@@ -47,8 +46,7 @@ const EXPECTED_CONVENTION_COUNT_MISMATCHES = {
   "image-viewer": [4, 5],
   "infinite-menu": [3, 4],
   "infinite-scroll": [0, 1],
-  "json-viewer": [2, 3],
-  kanban: [3, 4],
+  kanban: [4, 5],
   "laser-flow": [3, 5],
   "light-pillar": [4, 5],
   lightfall: [4, 5],
@@ -374,7 +372,7 @@ test("English advisories keep complete natural rules without repeated entries in
   );
 });
 
-test("all 69 reviewed locale-specific convention count differences stay explicit", () => {
+test("all 67 reviewed locale-specific convention count differences stay explicit", () => {
   assert.equal(typeof conventionsGenerator.extractPitfalls, "function");
   const uiRoot = join(ROOT, "packages", "ui", "src");
   const actual = {};
@@ -390,7 +388,7 @@ test("all 69 reviewed locale-specific convention count differences stay explicit
     if (counts[0] !== counts[1]) actual[slug] = counts;
   }
 
-  assert.equal(Object.keys(actual).length, 69);
+  assert.equal(Object.keys(actual).length, 67);
   assert.deepEqual(actual, EXPECTED_CONVENTION_COUNT_MISMATCHES);
 });
 

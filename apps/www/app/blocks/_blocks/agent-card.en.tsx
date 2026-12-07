@@ -34,7 +34,7 @@ const AGENTS: AgentData[] = [
         health: "healthy",
         loadPct: 77,
         trend: [40, 55, 62, 70, 75, 72, 77],
-        capabilities: ["text", "code", "reasoning"],
+        capabilities: ["Text", "Code", "Reasoning"],
         latencyMs: 210,
     },
     {

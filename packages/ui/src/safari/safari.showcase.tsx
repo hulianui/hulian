@@ -45,6 +45,40 @@ export const safariShowcase: ShowcaseSpec = {
         </Safari>
       ),
     },
+    {
+      title: "顶栏右侧工具入口",
+      description: "通过 headerExtra 在顶栏右端放入分享、下载等工具入口；不传时保持对称占位。",
+      code: `<Safari
+  url="hulian.design"
+  style={{ width: 375 }}
+  headerExtra={
+    <button
+      type="button"
+      className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-surface hover:text-foreground"
+    >
+      分享
+    </button>
+  }
+>
+  <img src="/screenshot.png" alt="" />
+</Safari>`,
+      render: () => (
+        <Safari
+          url="hulian.design"
+          style={{ width: 375 }}
+          headerExtra={
+            <button
+              type="button"
+              className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-surface hover:text-foreground"
+            >
+              分享
+            </button>
+          }
+        >
+          <Demo />
+        </Safari>
+      ),
+    },
   ],
   controls: [{ prop: "url", type: "text", defaultValue: "hulian.design" }],
   states: [

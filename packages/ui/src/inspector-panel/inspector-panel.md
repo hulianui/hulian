@@ -48,7 +48,7 @@ import { InspectorPanel, MIXED, inspectorSections, layoutFields, spacingSides } 
 | spacing | 四个数字框 + 链接锁定钮 | `sides?`（覆盖派生 path）· `min` / `max` / `step` / `unit` |
 | color | 色块（弹出 ColorPicker）+ 文本框 + token 色板 | `tokenGroup?` |
 | length | 滑杆 + 数字框 | `min` / `max` / `step` / `unit` |
-| number | 数字框 | `min` / `max` / `step` / `unit` |
+| number | 数字框 | `min` / `max` / `step` / `unit` / `inlineLabel?` |
 | enum | ≤4 项 Segmented，更多 Select | `options` * · `display?: "segmented" ｜ "select"` |
 | toggle | Switch | - |
 | text | 文本框 | `placeholder?` |
@@ -145,7 +145,7 @@ readInspectorValue({ style: { color: "red" } }, "style.color"); // "red"
 - 数字框清空回吐 `null` 不是 `0`。消费方要区分「没设置」和「设成 0」，`null` 应当删除该属性而不是写 `0`。
 - 面板不持有业务值：`props` 不回写，控件就不会动（`commit` 模式的输入草稿与拖动中的滑块除外）。它是受控组件，不是自带状态的编辑器。
 - 面板自身的文案（`title` / 空态 / `mixed` / `linkSides` / 四边名 / 两个色值控件名）走 ConfigProvider 的 locale，外层包 `<ConfigProvider locale={enUS}>` 即变英文。优先级是 `labels` / `title` / `emptyText` prop > locale > 内置中文兜底。
-- **内置预设的字段 `label` 仍是中文**，不在 locale 覆盖范围内——它们属于 `sections` 数据而不是面板本身。要整屏英文请自带 `sections`。
+- 内置预设的分组名、字段 `label` 与枚举选项文案同样跟随 `ConfigProvider` 的 locale（通过 `localeLabels.presets` 注入）；只有通过 `sections` 自定义传入的 schema 由调用方自行提供对应语言。
 
 ## 相关
 [Form](../form/form.md) · [ProForm](../pro-form/pro-form.md) · [ColorPicker](../colorpicker/colorpicker.md) · [ColorSwatchPicker](../color-swatch-picker/color-swatch-picker.md) · [Slider](../slider/slider.md) · [Segmented](../segmented/segmented.md) · [Collapsible](../collapsible/collapsible.md) · [Flow](../flow/flow.md)

@@ -35,7 +35,7 @@ export const liquidChromeShowcase: ShowcaseSpec = {
     {
       title: "自定义金属色",
       description: "baseColor 可传 [r,g,b]（0–1）数组或 CSS 颜色字符串，调出深蓝/暗铜等金属质感。",
-      code: `<LiquidChrome baseColor={[0.18, 0.1, 0.03]} speed={0.25} amplitude={0.7} />`,
+      code: `<LiquidChrome baseColor={[0.18, 0.1, 0.03]} speed={0.25} amplitude={0.7} frequencyX={3.0} frequencyY={2.0} />`,
       render: () => (
         <Frame>
           <LiquidChrome

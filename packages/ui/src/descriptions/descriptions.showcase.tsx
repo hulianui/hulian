@@ -1,7 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Descriptions, DescriptionsItem } from "./descriptions";
-import type { DescriptionsItemData } from "./descriptions.types";
+import type { DescriptionsAlign, DescriptionsItemData, DescriptionsSize } from "./descriptions.types";
 
 // 数据驱动 items（span 之和按行填满，bordered 态无空缺）：column=3 → 行1: 1+1+1，行2: 备注 span=3。
 const items: DescriptionsItemData[] = [
@@ -95,6 +95,72 @@ export const descriptionsShowcase: ShowcaseSpec = {
         />
       ),
     },
+    {
+      title: "紧凑尺寸与固定键宽",
+      description: "size=\"sm\" 压缩行距适合信息密集的详情页；labelWidth 统一多张表的键列宽度。",
+      code: `<Descriptions
+  bordered
+  size="sm"
+  column={2}
+  labelWidth={96}
+  items={[
+    { label: "实例 ID", children: "ins-8f3a19c" },
+    { label: "地域", children: "华南 1（广州）" },
+    { label: "规格", children: "4 vCPU · 8 GiB" },
+    { label: "计费方式", children: "按量付费" },
+  ]}
+/>`,
+      render: () => (
+        <Descriptions
+          bordered
+          size="sm"
+          column={2}
+          labelWidth={96}
+          items={[
+            { label: "实例 ID", children: "ins-8f3a19c" },
+            { label: "地域", children: "华南 1（广州）" },
+            { label: "规格", children: "4 vCPU · 8 GiB" },
+            { label: "计费方式", children: "按量付费" },
+          ]}
+        />
+      ),
+    },
+    {
+      title: "空值占位与纵向对齐",
+      description: "emptyText 统一空值占位（数字 0 照常显示）；align 控制键与高内容值的纵向对齐。",
+      code: `<Descriptions
+  column={2}
+  emptyText="暂无"
+  align="center"
+  items={[
+    { label: "负责人", children: <span className="inline-flex items-center gap-2"><span className="inline-block size-6 rounded-full bg-primary/15" />陈静</span> },
+    { label: "告警次数", children: 0 },
+    { label: "关联工单", children: null },
+    { label: "备注", children: "" },
+  ]}
+/>`,
+      render: () => (
+        <Descriptions
+          column={2}
+          emptyText="暂无"
+          align="center"
+          items={[
+            {
+              label: "负责人",
+              children: (
+                <span className="inline-flex items-center gap-2">
+                  <span className="inline-block size-6 rounded-full bg-primary/15" />
+                  陈静
+                </span>
+              ),
+            },
+            { label: "告警次数", children: 0 },
+            { label: "关联工单", children: null },
+            { label: "备注", children: "" },
+          ]}
+        />
+      ),
+    },
   ],
   controls: [
     {
@@ -103,6 +169,20 @@ export const descriptionsShowcase: ShowcaseSpec = {
       options: ["horizontal", "vertical"],
       defaultValue: "horizontal",
       label: "布局",
+    },
+    {
+      prop: "size",
+      type: "select",
+      options: ["sm", "md"],
+      defaultValue: "md",
+      label: "尺寸",
+    },
+    {
+      prop: "align",
+      type: "select",
+      options: ["baseline", "start", "center"],
+      defaultValue: "baseline",
+      label: "纵向对齐",
     },
     { prop: "bordered", type: "boolean", defaultValue: false, label: "边框态" },
     { prop: "column", type: "number", defaultValue: 3, label: "列数" },
@@ -151,19 +231,32 @@ export const descriptionsShowcase: ShowcaseSpec = {
       ),
     },
   ],
-  renderWithProps: (p) => (
-    <Descriptions
-      title="用户信息"
-      layout={p.layout as "horizontal" | "vertical"}
-      bordered={Boolean(p.bordered)}
-      column={Number(p.column) || 3}
-      items={items}
-    />
-  ),
+  renderWithProps: (p) => {
+    const bordered = Boolean(p.bordered);
+    const align = p.align as DescriptionsAlign | undefined;
+    return (
+      <Descriptions
+        title="用户信息"
+        layout={(p.layout as "horizontal" | "vertical") ?? "horizontal"}
+        size={(p.size as DescriptionsSize) ?? "md"}
+        align={bordered && align === "baseline" ? undefined : align}
+        bordered={bordered}
+        column={Number(p.column) || 3}
+        items={items}
+      />
+    );
+  },
   toCode: (p) => {
+    const bordered = Boolean(p.bordered);
+    const align = p.align as DescriptionsAlign | undefined;
+    const defaultAlign = bordered ? "start" : "baseline";
     const attrs = [
       p.layout === "vertical" ? ` layout="vertical"` : "",
-      p.bordered ? " bordered" : "",
+      p.size === "sm" ? ` size="sm"` : "",
+      align && align !== defaultAlign && !(bordered && align === "baseline")
+        ? ` align="${align}"`
+        : "",
+      bordered ? " bordered" : "",
       Number(p.column) !== 3 ? ` column={${Number(p.column) || 3}}` : "",
     ].join("");
     return `<Descriptions${attrs}>\n  <DescriptionsItem label="用户名">zhangsan</DescriptionsItem>\n  <DescriptionsItem label="地址" span={3}>...</DescriptionsItem>\n</Descriptions>`;

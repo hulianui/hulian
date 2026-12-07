@@ -52,8 +52,8 @@ export const pixelBlastShowcase: ShowcaseSpec = {
         "variant 支持 square / circle / triangle / diamond 四种像素单元形状，pixelSize 控制单格大小。",
       code: `<>
   <PixelBlast variant="circle" pixelSize={6} />
-  <PixelBlast variant="triangle" patternDensity={1.3} />
-  <PixelBlast variant="diamond" pixelSize={5} />
+  <PixelBlast variant="triangle" patternDensity={1.3} patternScale={2.5} />
+  <PixelBlast variant="diamond" pixelSizeJitter={0.5} pixelSize={5} />
 </>`,
       render: () => (
         <div className="flex flex-col gap-3">

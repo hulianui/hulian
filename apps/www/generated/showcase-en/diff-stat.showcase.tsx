@@ -11,7 +11,7 @@ export const diffStatShowcase: ShowcaseSpec = {
         },
         {
             title: "Status Logo",
-            description: "status Rendering Add/Modify/Delete/Rename Logo (renamed Borrow primary Blue Difference modified).",
+            description: "status renders Added / Modified / Deleted / Renamed badges (renamed uses the info semantic color to distinguish from modified).",
             code: `<>
   <DiffStat additions={142} deletions={0} status="added" />
   <DiffStat additions={24} deletions={6} status="modified" />

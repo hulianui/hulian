@@ -1,6 +1,6 @@
 "use client";
 import { copy } from "./page.content";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Carousel,
   Divider,
@@ -73,8 +73,11 @@ const ROTATE_WORDS = [copy("tech"), copy("homeEssentials"), copy("beautyCare"), 
 const flashProducts = products.filter((p) => p.flashSale);
 
 export default function ShopHomePage() {
-  // 秒杀倒计时：客户端 useState 初始化避免 hydration mismatch（deadline 不在 SSR 渲染）
-  const [deadline] = useState<number>(() => Date.now() + 4 * 60 * 60 * 1000); // 4 小时后
+  // 秒杀倒计时：在 useEffect 中初始化，避免 SSR 与客户端首屏 hydration mismatch
+  const [deadline, setDeadline] = useState<number>(0);
+  useEffect(() => {
+    setDeadline(Date.now() + 4 * 60 * 60 * 1000); // 4 小时后
+  }, []);
 
   // 首屏数据用 useMockData 模拟网络加载（delay 600ms · failOnce 模拟一次失败）
   const { data, loading, error, reload } = useMockData(

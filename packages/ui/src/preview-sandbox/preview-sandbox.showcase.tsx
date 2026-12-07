@@ -1,10 +1,14 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { useComponentLocale } from "../config/locale-context";
 import { Button } from "../button";
 import { PreviewSandbox } from "./preview-sandbox";
-import type { PreviewSandboxDevice } from "./preview-sandbox.types";
+import type {
+  PreviewSandboxApi,
+  PreviewSandboxDesktopFrame,
+  PreviewSandboxDevice,
+} from "./preview-sandbox.types";
 
 const PAGE = `<!doctype html>
 <html>
@@ -113,6 +117,105 @@ const Basic = () => (
   </Frame>
 );
 
+const DESKTOP_FRAMES: Exclude<PreviewSandboxDesktopFrame, "none">[] = ["safari", "chrome", "window"];
+
+const DesktopFrameDemo = () => {
+  const [desktopFrame, setDesktopFrame] = useState<Exclude<PreviewSandboxDesktopFrame, "none">>("safari");
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap gap-2">
+        {DESKTOP_FRAMES.map((frame) => (
+          <Button
+            key={frame}
+            size="sm"
+            variant={frame === desktopFrame ? "solid" : "outline"}
+            onClick={() => setDesktopFrame(frame)}
+          >
+            {frame}
+          </Button>
+        ))}
+      </div>
+      <Frame>
+        <PreviewSandbox
+          code={PAGE}
+          device="desktop"
+          showDeviceFrame
+          desktopFrame={desktopFrame}
+          frameUrl="https://hulian.dev/preview"
+          frameTitle="产品预览"
+        />
+      </Frame>
+    </div>
+  );
+};
+
+const MobileChromeDemo = () => {
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">("landscape");
+  const [statusBar, setStatusBar] = useState(true);
+  const [homeIndicator, setHomeIndicator] = useState(true);
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          variant={orientation === "landscape" ? "solid" : "outline"}
+          onClick={() => setOrientation((o) => (o === "landscape" ? "portrait" : "landscape"))}
+        >
+          {orientation === "landscape" ? "横屏 landscape" : "竖屏 portrait"}
+        </Button>
+        <Button
+          size="sm"
+          variant={statusBar ? "solid" : "outline"}
+          onClick={() => setStatusBar((v) => !v)}
+        >
+          状态栏
+        </Button>
+        <Button
+          size="sm"
+          variant={homeIndicator ? "solid" : "outline"}
+          onClick={() => setHomeIndicator((v) => !v)}
+        >
+          Home 指示条
+        </Button>
+      </div>
+      <Frame>
+        <PreviewSandbox
+          code={PAGE}
+          device="iphone"
+          orientation={orientation}
+          showDeviceFrame
+          statusBar={statusBar}
+          homeIndicator={homeIndicator}
+        />
+      </Frame>
+    </div>
+  );
+};
+
+const SRC_DATA_URL = `data:text/html;charset=utf-8,${encodeURIComponent(PAGE)}`;
+
+const SrcAndReloadDemo = () => {
+  const apiRef = useRef<PreviewSandboxApi | null>(null);
+  const [readyCount, setReadyCount] = useState(0);
+  return (
+    <div className="w-full space-y-3">
+      <div className="flex items-center gap-3">
+        <Button size="sm" variant="outline" onClick={() => apiRef.current?.reload()}>
+          重新载入
+        </Button>
+        <span className="text-xs text-muted-foreground">已就绪次数：{readyCount}</span>
+      </div>
+      <Frame>
+        <PreviewSandbox
+          src={SRC_DATA_URL}
+          apiRef={apiRef}
+          onReady={() => setReadyCount((c) => c + 1)}
+        />
+      </Frame>
+    </div>
+  );
+};
+
 export const previewSandboxShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -156,12 +259,61 @@ export const previewSandboxShowcase: ShowcaseSpec = {
 </PreviewSandbox>`,
       render: () => <ReactModeDemo />,
     },
+    {
+      title: "桌面外壳",
+      description:
+        "桌面视口开启 showDeviceFrame 后配合 desktopFrame（safari / chrome / window）套用浏览器或窗口外壳，支持地址栏与标题。",
+      code: `<PreviewSandbox
+  code={html}
+  device="desktop"
+  showDeviceFrame
+  desktopFrame="safari"
+  frameUrl="https://hulian.dev/preview"
+  frameTitle="产品预览"
+/>`,
+      render: () => <DesktopFrameDemo />,
+    },
+    {
+      title: "横屏与手机系统栏",
+      description:
+        "orientation=\"landscape\" 自动交换视口宽高；statusBar 与 homeIndicator 为手机外框补齐系统安全区并扣除视口高度。",
+      code: `<PreviewSandbox
+  code={html}
+  device="iphone"
+  orientation="landscape"
+  showDeviceFrame
+  statusBar
+  homeIndicator
+/>`,
+      render: () => <MobileChromeDemo />,
+    },
+    {
+      title: "无外框抬高",
+      description:
+        "无设备外框时开启 elevated，为缩放后的视口本体增加圆角、描边与悬浮阴影，避免白底原型与画布融成一片。",
+      code: `<PreviewSandbox code={html} device={{ width: 640, height: 360 }} elevated />`,
+      render: () => (
+        <Frame>
+          <PreviewSandbox code={PAGE} device={{ width: 640, height: 360 }} elevated />
+        </Frame>
+      ),
+    },
+    {
+      title: "URL 模式与命令式重载",
+      description:
+        "src 适合托管的静态原型或在线演示链接；配合 apiRef.current?.reload() 可由外层工具栏主动触发重载。",
+      code: `const apiRef = useRef<PreviewSandboxApi | null>(null);
+
+<Button onClick={() => apiRef.current?.reload()}>重新载入</Button>
+<PreviewSandbox src="/prototypes/demo/index.html" apiRef={apiRef} />`,
+      render: () => <SrcAndReloadDemo />,
+    },
   ],
   controls: [
     {
       prop: "device",
       type: "select",
-      options: ["desktop", "iphone", "android", "tablet"],
+      options: ["desktop", "iphone", "android", "tablet", "watch"],
       defaultValue: "iphone",
     },
     { prop: "showDeviceFrame", type: "boolean", defaultValue: true },

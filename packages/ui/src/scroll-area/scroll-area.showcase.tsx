@@ -101,12 +101,14 @@ export const scrollAreaShowcase: ShowcaseSpec = {
       render: () => <Both />,
     },
   ],
-  controls: [{ prop: "orientation", type: "select", options: ["vertical", "horizontal"], defaultValue: "vertical" }],
+  controls: [{ prop: "orientation", type: "select", options: ["vertical", "horizontal", "both"], defaultValue: "vertical" }],
   states: [
     { name: "vertical", render: () => <Vertical /> },
     { name: "horizontal", render: () => <Horizontal /> },
+    { name: "both", render: () => <Both /> },
   ],
-  renderWithProps: (p) => (p.orientation === "horizontal" ? <Horizontal /> : <Vertical />),
+  renderWithProps: (p) =>
+    p.orientation === "horizontal" ? <Horizontal /> : p.orientation === "both" ? <Both /> : <Vertical />,
   toCode: (p) =>
-    `<ScrollArea${p.orientation === "horizontal" ? ' orientation="horizontal"' : ""} className="h-48 w-72">\n  {/* 内容 */}\n</ScrollArea>`,
+    `<ScrollArea${p.orientation && p.orientation !== "vertical" ? ` orientation="${p.orientation}"` : ""} className="h-48 w-72">\n  {/* 内容 */}\n</ScrollArea>`,
 };

@@ -153,8 +153,15 @@ export const danmakuShowcase: ShowcaseSpec = {
       paused={p.paused as boolean}
     />
   ),
-  toCode: () => `<div className="relative aspect-video">
+  toCode: (p) => {
+    const tracks = p.tracks ?? 4;
+    const speed = p.speed ?? 100;
+    const density = (p.density as string) ?? "normal";
+    const paused = Boolean(p.paused);
+    const pausedAttr = paused ? " paused" : "";
+    return `<div className="relative aspect-video">
   <video ... />
-  <Danmaku items={items} tracks={4} speed={100} density="normal" />
-</div>`,
+  <Danmaku items={items} tracks={${tracks}} speed={${speed}} density="${density}"${pausedAttr} />
+</div>`;
+  },
 };

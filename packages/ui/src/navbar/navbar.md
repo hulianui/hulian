@@ -29,8 +29,8 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| sticky | `boolean` | - | 是否 sticky 吸顶 |
-| bordered | `boolean` | - | 是否显示底部分隔边框 |
+| sticky | `boolean` | `false` | 是否 sticky 吸顶 |
+| bordered | `boolean` | `true` | 是否显示底部分隔边框 |
 | size | `"md" \| "sm"` | `"md"` | 高度档：`md` 64px（中后台）；`sm` 56px，文档 / 营销站的紧凑顶栏，左右内距同步收一档 |
 | variant | `"surface" \| "page"` | `"surface"` | 底色：`surface` 卡面色半透明（浮在内容上的面板）；`page` 页面底色半透明 + 更淡的分隔线（融进页面）。两档都带背景模糊 |
 
@@ -57,7 +57,7 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| isOpen | `boolean` | - | 受控展开态 |
+| isOpen | `boolean` | `false` | 受控展开态 |
 | aria-label | `string` | 跟随 locale，按 isOpen 切换 | 无障碍标签；显式传值优先 |
 | breakpoint | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | 从这一档断点起隐藏（宽屏横排导航接手） |
 | className | `string` | - | 类名 |
@@ -79,7 +79,7 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 ## Slots
 
-`Navbar` / `NavbarContent` / `NavbarItem` / `NavbarBrand` 均接受 `children`。
+`Navbar` / `NavbarContent` / `NavbarItem` / `NavbarBrand` / `NavbarMenu` 均接受 `children`。
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, PromptInput, PromptSuggestions, Tag, Text, toast, } from "@hulianui/ui";
 import { Sparkles, Globe, Paperclip } from "lucide-react";
 const SUGGESTIONS = [
@@ -23,7 +23,13 @@ export function PromptInputBlock() {
     const [webSearch, setWebSearch] = useState(false);
     const [modelIdx, setModelIdx] = useState(0);
     const [loading, setLoading] = useState(false);
-    const stopRef = useRef(false);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => {
+        return () => {
+            if (timerRef.current)
+                clearTimeout(timerRef.current);
+        };
+    }, []);
     const charCount = value.length;
     const overLimit = charCount > MAX_CHARS;
     const model = MODELS[modelIdx];
@@ -33,25 +39,28 @@ export function PromptInputBlock() {
     const handleSubmit = (text: string) => {
         if (overLimit || !text.trim())
             return;
+        if (timerRef.current)
+            clearTimeout(timerRef.current);
         setLoading(true);
-        stopRef.current = false;
-        const timer = setTimeout(() => {
-            if (!stopRef.current) {
-                setLoading(false);
-                toast({ title: "Sent (demo)", description: text.slice(0, 40) + (text.length > 40 ? "..." : ""), tone: "info" });
-                setValue("");
-            }
+        timerRef.current = setTimeout(() => {
+            timerRef.current = null;
+            setLoading(false);
+            toast({ title: "Sent (demo)", description: text.slice(0, 40) + (text.length > 40 ? "..." : ""), tone: "info" });
+            setValue("");
         }, 1800);
-        return () => clearTimeout(timer);
     };
     const handleStop = () => {
-        stopRef.current = true;
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
         setLoading(false);
         toast({ title: "Generation stopped", tone: "neutral" });
     };
     const cycleModel = () => {
-        setModelIdx((i) => (i + 1) % MODELS.length);
-        toast({ title: `Switched to ${MODELS[(modelIdx + 1) % MODELS.length].label}`, tone: "info" });
+        const nextIdx = (modelIdx + 1) % MODELS.length;
+        setModelIdx(nextIdx);
+        toast({ title: `Switched to ${MODELS[nextIdx].label}`, tone: "info" });
     };
     return (<div className="mx-auto w-full max-w-2xl space-y-4">
 
@@ -76,8 +85,8 @@ export function PromptInputBlock() {
                 <Globe className="size-3.5" aria-hidden/>
                 Internet search
               </button>
-            </div>} trailing={<Button variant="ghost" size="iconSm" aria-label="Add attachment" className="shrink-0 text-muted-foreground hover:text-foreground">
-              <Paperclip className="size-4"/>
+            </div>} trailing={<Button variant="ghost" size="iconSm" aria-label="Add attachment" onClick={() => toast({ title: "Add attachment (demo)", tone: "info" })} className="shrink-0 text-muted-foreground hover:text-foreground">
+              <Paperclip className="size-4" aria-hidden/>
             </Button>}/>
 
 

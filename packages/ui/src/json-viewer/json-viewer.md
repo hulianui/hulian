@@ -49,6 +49,7 @@ import { JsonViewer, valueType, jsonPath } from "@hulianui/ui"
 
 - 只读组件，不接受编辑回调；`onCopyPath` 只是 hover 复制 path/值，不改 `data`。
 - 超过 `maxAutoExpandKeys`(默认 50)子项的大对象会初始折叠以保护性能，需要手动展开——别误以为数据没渲染出来。
+- 复制按钮的无障碍文案读取 `ConfigProvider`（`useComponentLocale().jsonViewer`），未配置 locale 时默认回退中文「复制」/「已复制」。
 
 ## 相关
 [Table](../table/table.md) · [Book3D](../book-3d/book-3d.md) · [ProTable](../pro-table/pro-table.md) · [PricingTable](../pricing-table/pricing-table.md) · [EditableTable](../editable-table/editable-table.md) · [List](../list/list.md)

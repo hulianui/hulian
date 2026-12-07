@@ -70,9 +70,11 @@ function JobCard({ job, index }: { job: Job; index: number }) {
 function QueueLaneDemo({
   variant,
   maxVisible,
+  orientation = "horizontal",
 }: {
   variant: "priority" | "category";
   maxVisible?: number;
+  orientation?: "horizontal" | "vertical";
 }) {
   const lanes = variant === "priority" ? priorityLanes : categoryLanes;
   const items = variant === "priority" ? priorityJobs : categoryJobs;
@@ -81,6 +83,7 @@ function QueueLaneDemo({
       lanes={lanes}
       items={items}
       maxVisible={maxVisible}
+      orientation={orientation}
       onItemClick={() => {}}
       renderItem={(job, index) => <JobCard job={job} index={index} />}
     />
@@ -110,10 +113,26 @@ export const queueLaneShowcase: ShowcaseSpec = {
       code: `<QueueLane
   lanes={lanes}
   items={jobs}
-  maxVisible={4}
+  maxVisible={2}
   renderItem={(job, i) => <JobCard job={job} index={i} />}
 />`,
-      render: () => <QueueLaneDemo variant="priority" maxVisible={4} />,
+      render: () => <QueueLaneDemo variant="priority" maxVisible={2} />,
+    },
+    {
+      title: "纵向堆叠（vertical）",
+      description: "orientation=\"vertical\" 将泳道竖向堆叠，适合窄屏或侧栏监视。",
+      code: `<QueueLane
+  lanes={lanes}
+  items={jobs}
+  orientation="vertical"
+  maxVisible={2}
+  renderItem={(job, i) => <JobCard job={job} index={i} />}
+/>`,
+      render: () => (
+        <div className="w-full max-w-md">
+          <QueueLaneDemo variant="priority" orientation="vertical" maxVisible={2} />
+        </div>
+      ),
     },
     {
       title: "点击下钻",
@@ -136,32 +155,61 @@ export const queueLaneShowcase: ShowcaseSpec = {
       defaultValue: "priority",
       label: "泳道维度",
     },
-    { prop: "maxVisible", type: "number", defaultValue: 4, label: "每道直显条数" },
+    {
+      prop: "orientation",
+      type: "select",
+      options: ["horizontal", "vertical"],
+      defaultValue: "horizontal",
+      label: "方向",
+    },
+    { prop: "maxVisible", type: "number", defaultValue: 2, label: "每道直显条数" },
   ],
   states: [
     {
-      name: "优先级队列（P0-P3 · 道头聚合平均等待 · 超 4 条折叠）",
-      render: () => <QueueLaneDemo variant="priority" maxVisible={4} />,
+      name: "优先级队列（P0-P3 · 道头聚合平均等待 · 超 2 条折叠）",
+      render: () => <QueueLaneDemo variant="priority" maxVisible={2} />,
     },
     {
       name: "分类队列（按任务类型 · 道头聚合吞吐）",
       render: () => <QueueLaneDemo variant="category" />,
     },
+    {
+      name: "纵向堆叠（vertical）",
+      render: () => (
+        <div className="w-full max-w-md">
+          <QueueLaneDemo variant="priority" orientation="vertical" maxVisible={2} />
+        </div>
+      ),
+    },
   ],
   renderWithProps: (p) => (
     <QueueLaneDemo
       variant={(p.variant as "priority" | "category") ?? "priority"}
+      orientation={(p.orientation as "horizontal" | "vertical") ?? "horizontal"}
       maxVisible={p.maxVisible as number}
     />
   ),
-  toCode: () => `<QueueLane
-  lanes={[
+  toCode: (p) => {
+    const variant = (p.variant as "priority" | "category") ?? "priority";
+    const orientation = (p.orientation as "horizontal" | "vertical") ?? "horizontal";
+    const maxVisible = p.maxVisible ?? 2;
+    const lanesBlock =
+      variant === "category"
+        ? `  lanes={[
+    { id: "text", label: "文本生成", tone: "var(--color-primary)", meta: "吞吐 42/min" },
+    { id: "code", label: "代码", tone: "var(--color-chart-4)", meta: "吞吐 18/min" },
+  ]}`
+        : `  lanes={[
     { id: "p0", label: "P0 紧急", tone: "var(--color-chart-3)", meta: "均等 0.4s" },
-    { id: "p1", label: "P1 高", tone: "var(--color-chart-4)" },
-  ]}
+    { id: "p1", label: "P1 高", tone: "var(--color-chart-4)", meta: "均等 1.2s" },
+  ]}`;
+    const orientationLine = orientation !== "horizontal" ? `\n  orientation="${orientation}"` : "";
+    return `<QueueLane
+${lanesBlock}
   items={queue}
-  maxVisible={4}
+  maxVisible={${maxVisible}}${orientationLine}
   onItemClick={(job) => openDetail(job.id)}
-  renderItem={(job, i) => <JobCard job={job} rank={i + 1} />}
-/>`,
+  renderItem={(job, i) => <JobCard job={job} index={i} />}
+/>`;
+  },
 };

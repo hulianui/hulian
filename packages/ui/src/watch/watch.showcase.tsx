@@ -15,15 +15,15 @@ export const watchShowcase: ShowcaseSpec = {
   examples: [
     {
       title: "基础用法",
-      description: "用 children 填充表盘内容，默认为 Series 45mm 机型。",
-      code: `<Watch model="series-45">
+      description: "用 children 填充表盘内容；未传 model 与 width 时默认表壳宽 184px。",
+      code: `<Watch>
   <div className="flex h-full w-full flex-col items-center justify-center">
     <span className="text-base font-semibold">10:09</span>
     <span className="text-[10px] text-muted-foreground">瑚琏</span>
   </div>
 </Watch>`,
       render: () => (
-        <Watch model="series-45">
+        <Watch>
           <Face />
         </Watch>
       ),
@@ -86,7 +86,7 @@ export const watchShowcase: ShowcaseSpec = {
   ],
   states: [
     {
-      name: "Series 45mm（默认）",
+      name: "Series 45mm",
       render: () => (
         <Watch model="series-45">
           <Face />

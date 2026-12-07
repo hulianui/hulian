@@ -29,16 +29,16 @@ const PLANS: ComparePlan[] = [
         cta: "Start trial",
         highlight: true,
     },
-    { key: "enterprise", name: "enterprise", price: "Custom", unit: "Contact us for pricing", cta: "Book a demo" },
+    { key: "enterprise", name: "Enterprise", price: "Custom", unit: "Contact us for pricing", cta: "Book a demo" },
 ];
 const GROUPS: FeatureGroup[] = [
     {
         group: "Deployment and compute",
         rows: [
-            { feature: "Production projects", values: { starter: "1", pro: "unlimited", enterprise: "unlimited" } },
+            { feature: "Production projects", values: { starter: "1", pro: "Unlimited", enterprise: "Unlimited" } },
             {
                 feature: "Monthly traffic quota",
-                values: { starter: "100 GB", pro: "1 TB", enterprise: "Customize" },
+                values: { starter: "100 GB", pro: "1 TB", enterprise: "Custom" },
             },
             {
                 feature: "Autoscaling compute",
@@ -55,9 +55,9 @@ const GROUPS: FeatureGroup[] = [
         rows: [
             {
                 feature: "Metrics / logs / distributed traces",
-                values: { starter: "7 days", pro: "30 days", enterprise: "Customize" },
+                values: { starter: "7 days", pro: "30 days", enterprise: "Custom" },
             },
-            { feature: "team member", values: { starter: "1 person", pro: "10 people", enterprise: "unlimited" } },
+            { feature: "Team members", values: { starter: "1 person", pro: "10 people", enterprise: "Unlimited" } },
             {
                 feature: "Environment isolation and change auditing",
                 values: { starter: false, pro: true, enterprise: true },

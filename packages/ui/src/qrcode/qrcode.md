@@ -18,7 +18,7 @@ status: enriched
 
 ## 导入
 ```ts
-import { QRCode } from "@hulianui/ui"
+import { QRCode, buildQRCode, qrCodeSvgString, qrCodeToPngDataUrl } from "@hulianui/ui"
 ```
 
 ## Props

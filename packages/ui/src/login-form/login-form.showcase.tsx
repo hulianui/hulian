@@ -246,6 +246,56 @@ export const loginFormShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "仅密码门禁（mode=\"password-only\"）",
+      description:
+        'mode="password-only"（或显式 showUsername={false}）隐藏账号框并跳过 username 必填校验，配合 submitLabel 覆盖按钮文案，适合分享文档或原型解锁场景。',
+      code: `<LoginForm
+  mode="password-only"
+  title="输入访问密码"
+  subtitle="此原型仅限受邀访客查看"
+  submitLabel="验证并查看"
+  showRemember={false}
+  fields={{ password: { placeholder: "请输入访问密码" } }}
+  onFinish={({ password }) => unlock(password)}
+/>`,
+      render: () => (
+        <div className="w-full max-w-md">
+          <LoginForm
+            mode="password-only"
+            title="输入访问密码"
+            subtitle="此原型仅限受邀访客查看"
+            submitLabel="验证并查看"
+            showRemember={false}
+            fields={{ password: { placeholder: "请输入访问密码" } }}
+            onFinish={() => {}}
+          />
+        </div>
+      ),
+    },
+    {
+      title: "关闭密码显隐切换",
+      description:
+        "passwordToggle 默认开启（除非自定义了 fields.password.suffix）；在高敏环境下可传 passwordToggle={false} 禁用明文切换按钮，或通过 showUsername={false} 覆盖 mode 隐藏账号框。",
+      code: `<LoginForm
+  showUsername={false}
+  passwordToggle={false}
+  submitLabel="解锁"
+  showRemember={false}
+  onFinish={() => {}}
+/>`,
+      render: () => (
+        <div className="w-full max-w-md">
+          <LoginForm
+            showUsername={false}
+            passwordToggle={false}
+            submitLabel="解锁"
+            showRemember={false}
+            onFinish={() => {}}
+          />
+        </div>
+      ),
+    },
+    {
       title: "隐藏记住我",
       description: "showRemember={false} 去掉「记住我」勾选（如不支持持久会话的场景）。",
       code: `<LoginForm showRemember={false} onFinish={() => {}} />`,

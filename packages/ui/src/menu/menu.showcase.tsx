@@ -254,6 +254,10 @@ export const menuShowcase: ShowcaseSpec = {
   renderWithProps: (p) => (
     <Demo side={p.side as Side} align={p.align as Align} withGroup={p.withGroup as boolean} />
   ),
-  toCode: (p) =>
-    `<Menu>\n  <MenuTrigger render={<Button>菜单</Button>} />\n  <MenuContent side="${p.side}" align="${p.align}">\n    <MenuItem>编辑</MenuItem>\n    <MenuSeparator />\n    <MenuItem variant="danger">删除</MenuItem>\n  </MenuContent>\n</Menu>`,
+  toCode: (p) => {
+    const body = p.withGroup
+      ? `    <MenuGroup>\n      <MenuGroupLabel>操作</MenuGroupLabel>\n      <MenuItem>编辑</MenuItem>\n      <MenuItem>复制</MenuItem>\n    </MenuGroup>`
+      : `    <MenuItem>编辑</MenuItem>\n    <MenuItem>复制</MenuItem>\n    <MenuItem disabled>归档（禁用）</MenuItem>`;
+    return `<Menu>\n  <MenuTrigger render={<Button variant="outline">菜单</Button>} />\n  <MenuContent side="${p.side}" align="${p.align}">\n${body}\n    <MenuSeparator />\n    <MenuItem variant="danger">删除</MenuItem>\n  </MenuContent>\n</Menu>`;
+  },
 };

@@ -1,6 +1,6 @@
 "use client";
 import { copy } from "./move-dialog.content";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Drawer, DrawerContent, TreeSelect, type TreeNode } from "@hulianui/ui";
 import { useKnowledge } from "./knowledge-shell";
 
@@ -18,6 +18,10 @@ export function MoveDialog({
   const { v } = useKnowledge();
   const open = ids != null;
   const [target, setTarget] = useState<string>(ROOT_KEY);
+
+  useEffect(() => {
+    setTarget(ROOT_KEY);
+  }, [ids]);
 
   // 被移动项及其子孙不能作为目标（防移入自身）。
   const excluded = useMemo(() => {
@@ -45,6 +49,7 @@ export function MoveDialog({
     return [{ key: ROOT_KEY, label: copy("hankuRootDirectory"), children: build(null) }];
   }, [v.list, excluded]);
 
+  const safeTarget = excluded.has(target) ? ROOT_KEY : target;
   const count = ids?.length ?? 0;
   const names = (ids ?? []).map((id) => v.get(id)?.name).filter(Boolean);
 
@@ -61,7 +66,7 @@ export function MoveDialog({
             </Button>
             <Button
               size="sm"
-              onClick={() => onConfirm(ids ?? [], target === ROOT_KEY ? null : target)}
+              onClick={() => onConfirm(ids ?? [], safeTarget === ROOT_KEY ? null : safeTarget)}
             >
               {copy("moveHere")}
             </Button>
@@ -77,7 +82,7 @@ export function MoveDialog({
             <p className="mb-1.5 text-sm font-medium">{copy("destinationFolder")}</p>
             <TreeSelect
               nodes={folderTree}
-              value={target}
+              value={safeTarget}
               onChange={(val) => setTarget(val as string)}
               searchable
               showLine

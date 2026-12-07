@@ -22,7 +22,7 @@ function OrbitIcon({ children }: {
 export function IntegrationsBlock() {
     const outer = INTEGRATIONS.slice(0, 4);
     const inner = INTEGRATIONS.slice(4);
-    return (<section className="border-b border-border px-6 py-20 sm:py-24">
+    return (<section className="overflow-hidden border-b border-border px-6 py-20 sm:py-24">
       <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2">
         <div className="relative flex h-[360px] items-center justify-center">
           <span className="z-10 flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg">

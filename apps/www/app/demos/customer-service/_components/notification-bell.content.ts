@@ -19,6 +19,7 @@ export const content = {
     "allRead": "全部已读",
     "unread": "未读",
     "viewAllNotifications": "查看全部通知",
+    "allNotificationsShown": "当前已展示全部通知",
   },
   en: {
     "newSessionIncoming": "New session incoming",
@@ -37,6 +38,7 @@ export const content = {
     "allRead": "All read",
     "unread": "unread",
     "viewAllNotifications": "View all notifications",
+    "allNotificationsShown": "All notifications are shown in the panel.",
   },
 } as const;
 

@@ -21,7 +21,7 @@ export const rippleShowcase: ShowcaseSpec = {
 </div>`,
       render: () => (
         <Frame>
-          <Ripple mainCircleSize={160} />
+          <Ripple />
         </Frame>
       ),
     },
@@ -51,7 +51,7 @@ export const rippleShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "mainCircleSize", type: "number", defaultValue: 180 },
+    { prop: "mainCircleSize", type: "number", defaultValue: 210 },
     { prop: "numCircles", type: "number", defaultValue: 8 },
     { prop: "mainCircleOpacity", type: "number", defaultValue: 0.24 },
   ],
@@ -60,7 +60,7 @@ export const rippleShowcase: ShowcaseSpec = {
       name: "default（8 圈脉冲）",
       render: () => (
         <Frame>
-          <Ripple mainCircleSize={160} />
+          <Ripple />
         </Frame>
       ),
     },
@@ -83,5 +83,5 @@ export const rippleShowcase: ShowcaseSpec = {
     </Frame>
   ),
   toCode: (p) =>
-    `<div className="relative grid place-items-center">\n  <Ripple mainCircleSize={${p.mainCircleSize}} numCircles={${p.numCircles}} />\n</div>`,
+    `<div className="relative grid place-items-center">\n  <Ripple mainCircleSize={${p.mainCircleSize}} numCircles={${p.numCircles}} mainCircleOpacity={${p.mainCircleOpacity}} />\n</div>`,
 };

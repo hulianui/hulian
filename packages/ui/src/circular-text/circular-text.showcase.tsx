@@ -1,6 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { CircularText } from "./circular-text";
+import type { CircularHover } from "./circular-text.types";
 
 const DEMO_TEXT = "瑚琏 · HULIAN UI · 设计系统 · ";
 
@@ -127,7 +128,7 @@ export const circularTextShowcase: ShowcaseSpec = {
       <CircularText
         text={DEMO_TEXT}
         spinDuration={p.spinDuration as number}
-        onHover={p.onHover as "speedUp"}
+        onHover={p.onHover as CircularHover}
         radius={p.radius as number}
         className="text-sm font-semibold tracking-widest text-primary"
       />

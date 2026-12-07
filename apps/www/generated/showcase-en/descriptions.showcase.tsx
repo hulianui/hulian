@@ -1,7 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Descriptions, DescriptionsItem } from "../../../../packages/ui/src/descriptions/descriptions";
-import type { DescriptionsItemData } from "../../../../packages/ui/src/descriptions/descriptions.types";
+import type { DescriptionsAlign, DescriptionsItemData, DescriptionsSize } from "../../../../packages/ui/src/descriptions/descriptions.types";
 const items: DescriptionsItemData[] = [
     { label: "Username", children: "zhangsan" },
     { label: "Mobile phone", children: "138 0000 0000" },
@@ -74,6 +74,55 @@ export const descriptionsShowcase: ShowcaseSpec = {
                     { label: "Status", children: "has taken effect" },
                 ]}/>),
         },
+        {
+            title: "Compact Size & Fixed Label Width",
+            description: "size=\"sm\" tightens row spacing for dense detail pages; labelWidth aligns label column widths across multiple tables.",
+            code: `<Descriptions
+  bordered
+  size="sm"
+  column={2}
+  labelWidth={96}
+  items={[
+    { label: "Instance ID", children: "ins-8f3a19c" },
+    { label: "Region", children: "South China 1 (Guangzhou)" },
+    { label: "Spec", children: "4 vCPU \u00B7 8 GiB" },
+    { label: "Billing", children: "Pay-as-you-go" },
+  ]}
+/>`,
+            render: () => (<Descriptions bordered size="sm" column={2} labelWidth={96} items={[
+                    { label: "Instance ID", children: "ins-8f3a19c" },
+                    { label: "Region", children: "South China 1 (Guangzhou)" },
+                    { label: "Spec", children: "4 vCPU \u00B7 8 GiB" },
+                    { label: "Billing", children: "Pay-as-you-go" },
+                ]}/>),
+        },
+        {
+            title: "Empty Placeholder & Vertical Alignment",
+            description: "emptyText standardizes empty value placeholders (numeric 0 renders normally); align controls vertical alignment between labels and tall values.",
+            code: `<Descriptions
+  column={2}
+  emptyText="N/A"
+  align="center"
+  items={[
+    { label: "Owner", children: <span className="inline-flex items-center gap-2"><span className="inline-block size-6 rounded-full bg-primary/15" />Jing Chen</span> },
+    { label: "Alert Count", children: 0 },
+    { label: "Linked Ticket", children: null },
+    { label: "Notes", children: "" },
+  ]}
+/>`,
+            render: () => (<Descriptions column={2} emptyText="N/A" align="center" items={[
+                    {
+                        label: "Person in charge",
+                        children: (<span className="inline-flex items-center gap-2">
+                  <span className="inline-block size-6 rounded-full bg-primary/15"/>
+                  Chen Jing
+                </span>),
+                    },
+                    { label: "Alert Count", children: 0 },
+                    { label: "Linked Ticket", children: null },
+                    { label: "Remarks", children: "" },
+                ]}/>),
+        },
     ],
     controls: [
         {
@@ -82,6 +131,20 @@ export const descriptionsShowcase: ShowcaseSpec = {
             options: ["horizontal", "vertical"],
             defaultValue: "horizontal",
             label: "Layout",
+        },
+        {
+            prop: "size",
+            type: "select",
+            options: ["sm", "md"],
+            defaultValue: "md",
+            label: "Size",
+        },
+        {
+            prop: "align",
+            type: "select",
+            options: ["baseline", "start", "center"],
+            defaultValue: "baseline",
+            label: "Vertical alignment",
         },
         { prop: "bordered", type: "boolean", defaultValue: false, label: "Border state" },
         { prop: "column", type: "number", defaultValue: 3, label: "Number of columns" },
@@ -115,11 +178,22 @@ export const descriptionsShowcase: ShowcaseSpec = {
                 ]}/>),
         },
     ],
-    renderWithProps: (p) => (<Descriptions title="User information" layout={p.layout as "horizontal" | "vertical"} bordered={Boolean(p.bordered)} column={Number(p.column) || 3} items={items}/>),
+    renderWithProps: (p) => {
+        const bordered = Boolean(p.bordered);
+        const align = p.align as DescriptionsAlign | undefined;
+        return (<Descriptions title="User information" layout={(p.layout as "horizontal" | "vertical") ?? "horizontal"} size={(p.size as DescriptionsSize) ?? "md"} align={bordered && align === "baseline" ? undefined : align} bordered={bordered} column={Number(p.column) || 3} items={items}/>);
+    },
     toCode: (p) => {
+        const bordered = Boolean(p.bordered);
+        const align = p.align as DescriptionsAlign | undefined;
+        const defaultAlign = bordered ? "start" : "baseline";
         const attrs = [
             p.layout === "vertical" ? ` layout="vertical"` : "",
-            p.bordered ? " bordered" : "",
+            p.size === "sm" ? ` size="sm"` : "",
+            align && align !== defaultAlign && !(bordered && align === "baseline")
+                ? ` align="${align}"`
+                : "",
+            bordered ? " bordered" : "",
             Number(p.column) !== 3 ? ` column={${Number(p.column) || 3}}` : "",
         ].join("");
         return `<Descriptions${attrs}>

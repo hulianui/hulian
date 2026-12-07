@@ -36,6 +36,12 @@ function Demo() {
       <FileTree nodes={TREE} selectedPath={sel} onSelect={(_, path) => setSel(path)}/>
     </div>);
 }
+function SearchableDemo() {
+    const [sel, setSel] = useState("src/components/task-runner.tsx");
+    return (<div className="w-full max-w-xs">
+      <FileTree nodes={TREE} searchable defaultExpandedPaths={["src", "src/components"]} selectedPath={sel} onSelect={(_, path) => setSel(path)}/>
+    </div>);
+}
 const SMALL_TREE: FileNode[] = [
     {
         name: "app",
@@ -93,9 +99,7 @@ export const fileTreeShowcase: ShowcaseSpec = {
   selectedPath={sel}
   onSelect={(node, path) => setSel(path)}
 />`,
-            render: () => (<div className="w-full max-w-xs">
-          <FileTree nodes={TREE} searchable defaultExpandedPaths={["src", "src/components"]}/>
-        </div>),
+            render: () => <SearchableDemo />,
         },
     ],
     states: [

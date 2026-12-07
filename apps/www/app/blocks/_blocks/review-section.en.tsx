@@ -17,7 +17,7 @@ const REVIEWS: Review[] = [
     {
         id: "r1",
         author: "Lin**",
-        authorInitial: "Lin",
+        authorInitial: "L",
         rating: 5,
         content: "Better than expected: silky smooth, true to color, and worth the price. It arrived the same day, and I've already ordered another one.",
         date: "2026-05-28",
@@ -50,7 +50,7 @@ const REVIEWS: Review[] = [
     {
         id: "r4",
         author: "Chen**",
-        authorInitial: "Chen",
+        authorInitial: "C",
         rating: 5,
         content: "I bought this for my parents and they both love it. The material is comfortable, the finishing is excellent, and I'll gladly shop here again.",
         date: "2026-05-10",
@@ -78,6 +78,7 @@ const STAR_DIST = [
     { star: 1, count: 2 },
 ];
 const TOTAL_REVIEWS = STAR_DIST.reduce((s, d) => s + d.count, 0);
+const MAX_STAR_COUNT = Math.max(...STAR_DIST.map((d) => d.count));
 const AVG_RATING = STAR_DIST.reduce((s, d) => s + d.star * d.count, 0) / TOTAL_REVIEWS;
 export function ReviewSectionBlock() {
     const [likedIds, setLikedIds] = useState<string[]>([]);
@@ -100,14 +101,8 @@ export function ReviewSectionBlock() {
           </div>
 
 
-          <div className="flex-1 space-y-2">
-            {STAR_DIST.map(({ star, count }) => (<div key={star} className="flex items-center gap-3">
-                <span className="w-8 shrink-0 text-right text-sm text-muted-foreground">{star} star</span>
-                <div className="flex-1">
-                  <Meter value={count} max={Math.max(...STAR_DIST.map((d) => d.count))}/>
-                </div>
-                <span className="w-6 shrink-0 text-xs text-muted-foreground">{count}</span>
-              </div>))}
+          <div className="flex-1 space-y-2.5">
+            {STAR_DIST.map(({ star, count }) => (<Meter key={star} value={count} max={MAX_STAR_COUNT} label={`${star} star`} showValue formatValue={({ value }) => String(value)}/>))}
           </div>
         </CardBody>
       </Card>
@@ -132,7 +127,7 @@ export function ReviewSectionBlock() {
 
                 <div className="mt-2 flex items-center gap-4">
                   <Text size="xs" tone="muted">{r.date}</Text>
-                  <button type="button" onClick={() => toggleLike(r.id)} className={`flex items-center gap-1 text-xs transition-colors ${liked ? "text-primary" : "text-muted-foreground hover:text-foreground"}`} aria-label={liked ? "Cancel like" : "Like"}>
+                  <button type="button" onClick={() => toggleLike(r.id)} aria-pressed={liked} className={`flex items-center gap-1 text-xs transition-colors ${liked ? "text-primary" : "text-muted-foreground hover:text-foreground"}`} aria-label={liked ? "Cancel like" : "Like"}>
                     <ThumbsUp className="size-3" aria-hidden/>
                     {liked ? r.likes + 1 : r.likes}
                   </button>

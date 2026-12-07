@@ -18,9 +18,11 @@ const basic: RowActionItem[] = [
 function Table({
   actionsOf,
   variant,
+  revealOnHover,
 }: {
   actionsOf: (row: (typeof ROWS)[number]) => RowActionItem[];
   variant?: "text" | "button" | "icon";
+  revealOnHover?: boolean;
 }) {
   return (
     <table className="w-full text-sm">
@@ -34,12 +36,19 @@ function Table({
       </thead>
       <tbody>
         {ROWS.map((row) => (
-          <tr key={row.id} className="border-b border-hairline">
+          <tr
+            key={row.id}
+            className={
+              revealOnHover
+                ? "group/row border-b border-hairline transition-colors hover:bg-surface-hover/50"
+                : "border-b border-hairline"
+            }
+          >
             <td className="py-2 pe-4">{row.id}</td>
             <td className="py-2 pe-4">{row.customer}</td>
             <td className="py-2 pe-8 text-right tabular-nums">{row.amount}</td>
             <td className="py-2">
-              <RowActions actions={actionsOf(row)} variant={variant} />
+              <RowActions actions={actionsOf(row)} variant={variant} revealOnHover={revealOnHover} />
             </td>
           </tr>
         ))}
@@ -187,6 +196,7 @@ export const rowActionsShowcase: ShowcaseSpec = {
       render: () => (
         <div className="w-full max-w-2xl">
           <Table
+            variant="icon"
             actionsOf={() => [
               { key: "view", label: "查看", icon: <Eye className="size-4" aria-hidden /> },
               { key: "edit", label: "编辑", icon: <Pencil className="size-4" aria-hidden /> },
@@ -227,6 +237,54 @@ export const rowActionsShowcase: ShowcaseSpec = {
               },
             ]}
           />
+        </div>
+      ),
+    },
+    {
+      title: "角标与语气（badge / badgeTone）",
+      description:
+        "badge 支持红点（true）、数字计数（>99 显示 99+）或短文案；badgeTone 控制语义色；溢出的带角标项会自动在「⋯」键右上角亮红点。",
+      code: `<RowActions
+  max={3}
+  actions={[
+    { key: "review", label: "待审", tone: "brand", badge: 5, badgeTone: "danger" },
+    { key: "note", label: "备注", badge: true, badgeTone: "brand" },
+    { key: "log", label: "日志", badge: "NEW", badgeTone: "success" },
+    { key: "del", label: "删除", tone: "danger", confirm: { title: "确认删除？" } },
+  ]}
+/>`,
+      render: () => (
+        <div className="w-full max-w-2xl">
+          <Table
+            actionsOf={(row) => [
+              {
+                key: "review",
+                label: "待审",
+                tone: "brand",
+                badge: row.status === "待开票" ? 5 : 0,
+                badgeTone: "danger",
+              },
+              { key: "note", label: "备注", badge: true, badgeTone: "brand" },
+              { key: "log", label: "日志", badge: "NEW", badgeTone: "success" },
+              { key: "del", label: "删除", tone: "danger", confirm: { title: "确认删除这条记录？" } },
+            ]}
+          />
+        </div>
+      ),
+    },
+    {
+      title: "悬浮显现（revealOnHover）",
+      description:
+        "revealOnHover 平时隐去操作区、悬浮该行时淡入（需父级行元素带 group/row）；键盘聚焦同样显现，触屏设备恒显。",
+      code: `<tr className="group/row">
+  {/* ...其他列 */}
+  <td>
+    <RowActions revealOnHover actions={actions} />
+  </td>
+</tr>`,
+      render: () => (
+        <div className="w-full max-w-2xl">
+          <Table revealOnHover actionsOf={() => basic} />
         </div>
       ),
     },

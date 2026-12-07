@@ -17,7 +17,7 @@ function Row() {
 export const swipeActionShowcase: ShowcaseSpec = {
     examples: [
         {
-            title: "Swipe right to delete",
+            title: "Swipe left to delete",
             description: "The right array defines the action on the right (the content is moved to the left and exposed), and tone determines the background color.",
             code: `<SwipeAction right={[{ key: "del", label: "Delete", tone: "danger" }]}>
   <div className="bg-surface px-4 py-3">Conversation item \u00B7 Try sliding left</div>

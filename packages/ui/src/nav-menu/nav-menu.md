@@ -46,7 +46,7 @@ import { NavMenu } from "@hulianui/ui"
 | render | `ReactElement` | - | 渲染成自定义元素（框架路由件：`<Link to=… />` / `<NextLink href=… />`）。皮肤 class、ref、键盘漫游属性与点击回调都会合并进去 —— 于是「真链接语义（中键新标签页 / 右键复制 / 读屏播报为链接）」与「客户端路由」可以同时拿到。与 Button / Link 的 `render` 约定一致。父项（有 `children`）忽略 |
 | disabled | `boolean` | `false` | 不可点、不进键盘漫游 |
 | actions | `ReactNode` | - | 行尾操作区（如删除 / 更多按钮）。渲染在该行 treeitem 按钮/链接**之外**（绝对覆盖行右侧），避免把 `<button>` 嵌进 treeitem 按钮造成非法 HTML / hydration 报错。可用组件暴露的 `group-hover/nav-row` 钩子做「hover 才显」。仅 `inline` 态生效 |
-| children | `NavMenuNode[]` | - | 子项；有它即为可展开父项 |
+| children | `NavMenuItem[]` | - | 子项；有它即为可展开父项 |
 
 ## Events
 

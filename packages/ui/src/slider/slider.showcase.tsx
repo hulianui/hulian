@@ -40,7 +40,7 @@ export const sliderShowcase: ShowcaseSpec = {
     { prop: "min", type: "number", defaultValue: 0, label: "min" },
     { prop: "max", type: "number", defaultValue: 100, label: "max" },
     { prop: "step", type: "number", defaultValue: 1, label: "step" },
-    { prop: "showValue", type: "boolean", defaultValue: true, label: "显示数值" },
+    { prop: "showValue", type: "boolean", defaultValue: false, label: "显示数值" },
     { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
   ],
   states: [
@@ -52,6 +52,7 @@ export const sliderShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Slider
+      key={String(p.value)}
       defaultValue={p.value as number}
       min={p.min as number}
       max={p.max as number}

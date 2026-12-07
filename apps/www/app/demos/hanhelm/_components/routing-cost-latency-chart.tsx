@@ -20,8 +20,8 @@ export function RoutingCostLatencyChart({ executors }: Props) {
     const maxL = Math.max(...latencies, 1);
     return executors.map((e, i) => ({
       name: e.name,
-      成本指数: Math.round((prices[i] / maxP) * 100),
-      延迟指数: Math.round((latencies[i] / maxL) * 100),
+      costIndex: Math.round((prices[i] / maxP) * 100),
+      latencyIndex: Math.round((latencies[i] / maxL) * 100),
     }));
   }, [executors]);
 
@@ -29,8 +29,8 @@ export function RoutingCostLatencyChart({ executors }: Props) {
     <BarChart
       data={data}
       series={[
-        { key: copy("costIndex"), color: "var(--color-chart-2)" },
-        { key: copy("latencyIndex"), color: "var(--color-chart-3)" },
+        { key: "costIndex", label: copy("costIndex"), color: "var(--color-chart-2)" },
+        { key: "latencyIndex", label: copy("latencyIndex"), color: "var(--color-chart-3)" },
       ]}
       xKey="name"
       height={280}

@@ -7,6 +7,7 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarSeparator,
+  MenubarGroup,
   MenubarGroupLabel,
 } from "./menubar";
 
@@ -30,9 +31,11 @@ function Demo({ orientation = "horizontal" as Orientation }: { orientation?: Ori
           <MenubarItem>撤销</MenubarItem>
           <MenubarItem>重做</MenubarItem>
           <MenubarSeparator />
-          <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
-          <MenubarItem>复制</MenubarItem>
-          <MenubarItem>粘贴</MenubarItem>
+          <MenubarGroup>
+            <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
+            <MenubarItem>复制</MenubarItem>
+            <MenubarItem>粘贴</MenubarItem>
+          </MenubarGroup>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
@@ -93,16 +96,18 @@ export const menubarShowcase: ShowcaseSpec = {
     },
     {
       title: "分组标题",
-      description: "下拉内容里用 MenubarGroupLabel 给一组项加小标题。",
+      description: "下拉内容里用 MenubarGroup 包裹 MenubarGroupLabel 与菜单项，给一组操作加小标题。",
       code: `<Menubar>
   <MenubarMenu>
     <MenubarTrigger>编辑</MenubarTrigger>
     <MenubarContent>
       <MenubarItem>撤销</MenubarItem>
       <MenubarSeparator />
-      <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
-      <MenubarItem>复制</MenubarItem>
-      <MenubarItem>粘贴</MenubarItem>
+      <MenubarGroup>
+        <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
+        <MenubarItem>复制</MenubarItem>
+        <MenubarItem>粘贴</MenubarItem>
+      </MenubarGroup>
     </MenubarContent>
   </MenubarMenu>
 </Menubar>`,
@@ -113,9 +118,11 @@ export const menubarShowcase: ShowcaseSpec = {
             <MenubarContent>
               <MenubarItem>撤销</MenubarItem>
               <MenubarSeparator />
-              <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
-              <MenubarItem>复制</MenubarItem>
-              <MenubarItem>粘贴</MenubarItem>
+              <MenubarGroup>
+                <MenubarGroupLabel>剪贴板</MenubarGroupLabel>
+                <MenubarItem>复制</MenubarItem>
+                <MenubarItem>粘贴</MenubarItem>
+              </MenubarGroup>
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
@@ -156,6 +163,9 @@ export const menubarShowcase: ShowcaseSpec = {
     { name: "竖向菜单条", render: () => <Demo orientation="vertical" /> },
   ],
   renderWithProps: (p) => <Demo orientation={(p.orientation as Orientation) ?? "horizontal"} />,
-  toCode: () =>
-    `<Menubar>\n  <MenubarMenu>\n    <MenubarTrigger>文件</MenubarTrigger>\n    <MenubarContent>\n      <MenubarItem>新建窗口</MenubarItem>\n      <MenubarSeparator />\n      <MenubarItem variant="danger">退出</MenubarItem>\n    </MenubarContent>\n  </MenubarMenu>\n  {/* 更多顶层菜单… */}\n</Menubar>`,
+  toCode: (p) => {
+    const orientAttr =
+      p.orientation && p.orientation !== "horizontal" ? ` orientation="${p.orientation}"` : "";
+    return `<Menubar${orientAttr}>\n  <MenubarMenu>\n    <MenubarTrigger>文件</MenubarTrigger>\n    <MenubarContent>\n      <MenubarItem>新建窗口</MenubarItem>\n      <MenubarSeparator />\n      <MenubarItem variant="danger">退出</MenubarItem>\n    </MenubarContent>\n  </MenubarMenu>\n  {/* 更多顶层菜单… */}\n</Menubar>`;
+  },
 };

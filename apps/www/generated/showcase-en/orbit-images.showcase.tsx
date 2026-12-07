@@ -96,17 +96,19 @@ export const orbitImagesShowcase: ShowcaseSpec = {
                 "ellipse",
                 "circle",
                 "square",
+                "rectangle",
                 "triangle",
                 "star",
                 "heart",
                 "infinity",
                 "wave",
+                "custom",
             ],
             defaultValue: "ellipse",
             label: "Orbit shape",
         },
-        { prop: "duration", type: "number", defaultValue: 24, label: "Seconds per lap" },
-        { prop: "itemSize", type: "number", defaultValue: 48, label: "Sub-item size px" },
+        { prop: "duration", type: "number", defaultValue: 40, label: "Seconds per lap" },
+        { prop: "itemSize", type: "number", defaultValue: 64, label: "Sub-item size px" },
         { prop: "rotation", type: "number", defaultValue: -8, label: "Tilt angle deg" },
         { prop: "showPath", type: "boolean", defaultValue: false, label: "Trace the track" },
         { prop: "fill", type: "boolean", defaultValue: true, label: "Isometric spread" },
@@ -138,7 +140,8 @@ export const orbitImagesShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => (<Stage>
-      <OrbitImages items={chips(6)} shape={p.shape as OrbitShape} duration={p.duration as number} itemSize={p.itemSize as number} rotation={p.rotation as number} showPath={p.showPath as boolean} fill={p.fill as boolean}/>
+      <OrbitImages items={chips(6)} shape={p.shape as OrbitShape} customPath={p.shape === "custom"
+            ? "M 700 320 L 1080 700 L 700 1080 L 320 700 Z" : undefined} duration={p.duration as number} itemSize={p.itemSize as number} rotation={p.rotation as number} showPath={p.showPath as boolean} fill={p.fill as boolean}/>
     </Stage>),
     toCode: (p) => [
         `<OrbitImages`,
@@ -146,6 +149,9 @@ export const orbitImagesShowcase: ShowcaseSpec = {
         `    <img key={src} src={src} alt="" className="h-full w-full rounded-full object-cover" />`,
         `  ))}`,
         `  shape="${p.shape}"`,
+        ...(p.shape === "custom"
+            ? [`  customPath="M 700 320 L 1080 700 L 700 1080 L 320 700 Z"`]
+            : []),
         `  duration={${p.duration}}`,
         `  itemSize={${p.itemSize}}`,
         `  rotation={${p.rotation}}`,

@@ -195,16 +195,26 @@ const groups = [
         { name: "Self-painted glass shell", render: () => <GlassDemo /> },
     ],
     renderWithProps: (p) => (<Demo placeholder={(p.placeholder as string) || undefined} shortcut={p.shortcut as boolean} closeOnSelect={p.closeOnSelect as boolean} surface={(p.surface as "solid" | "glass" | "none") ?? "solid"}/>),
-    toCode: (p) => `const [open, setOpen] = useState(false);
+    toCode: (p) => {
+        const props = [
+            `open={open}`,
+            `onOpenChange={setOpen}`,
+            `placeholder="${(p.placeholder as string) ?? "Enter command or search..."}"`,
+        ];
+        if (p.surface && p.surface !== "solid")
+            props.push(`surface="${p.surface}"`);
+        if (p.shortcut)
+            props.push(`shortcut`);
+        if (p.closeOnSelect === false)
+            props.push(`closeOnSelect={false}`);
+        props.push(`groups={[
+    { heading: "Commonly used", items: [{ value: "new", label: "New file", onSelect: (v) => {} }] },
+  ]}`);
+        return `const [open, setOpen] = useState(false);
 
 <Button onClick={() => setOpen(true)}>Open the command panel</Button>
 <Command
-  open={open}
-  onOpenChange={setOpen}
-  placeholder="${(p.placeholder as string) ?? "Enter command or search..."}"
-  shortcut={${Boolean(p.shortcut)}}
-  groups={[
-    { heading: "Commonly used", items: [{ value: "new", label: "New file", onSelect: (v) => {} }] },
-  ]}
-/>`,
+  ${props.join("\n  ")}
+/>`;
+    },
 };

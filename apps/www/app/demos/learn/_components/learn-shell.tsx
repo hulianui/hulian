@@ -125,6 +125,7 @@ function LearnNavbar() {
           </li>
           <li className="flex md:hidden">
             <NavbarMenuToggle
+              breakpoint="md"
               isOpen={open}
               onToggle={() => setOpen((v) => !v)}
               aria-label={copy(open ? "closeMenu" : "openMenu")}

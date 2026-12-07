@@ -62,11 +62,11 @@ Call `modal.confirm(opts)`, `modal.info`, `modal.success`, `modal.error`, or `mo
 | `multiline` | `boolean` | `false` | Renders a multi-line `Textarea` when `true`, otherwise a single-line `Input`. |
 | `rows` | `number` | `3` | Initial row count when `multiline` is `true`. |
 | `required` | `boolean` | `false` | Blocks empty or whitespace-only submission with an inline validation message. |
-| `requiredMessage` | `string` | - | Validation message shown when `required` fails. |
+| `requiredMessage` | `string` | `"\u8bf7\u8f93\u5165\u5185\u5bb9"` | Validation message shown when `required` fails (defaults to built-in Chinese meaning "Please enter content"). |
 | `maxLength` | `number` | - | Maximum character length; automatically enables character counting when set. |
 | `validate` | `(value: string) => string \| undefined \| null` | - | Custom validator returning a non-empty error message on failure. |
-| `okText` | `ReactNode` | - | Confirm-button copy. |
-| `cancelText` | `ReactNode` | - | Cancel-button copy. |
+| `okText` | `ReactNode` | `"\u786e\u5b9a"` | Confirm-button copy (defaults to built-in Chinese meaning "Confirm"). |
+| `cancelText` | `ReactNode` | `"\u53d6\u6d88"` | Cancel-button copy (defaults to built-in Chinese meaning "Cancel"). |
 | `danger` | `boolean` | `false` | Destructive styling for the confirm button and leading icon. |
 | `onConfirm` | `(value: string) => void \| Promise<unknown>` | - | Confirm callback; returning a Promise puts the confirm button in loading state and keeps the dialog open on reject. |
 

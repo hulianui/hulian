@@ -157,6 +157,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
               <Link
                 key={item.key}
                 href={item.key}
+                aria-label={item.label}
                 aria-current={on ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
@@ -165,7 +166,7 @@ export function StudioShell({ children }: { children: ReactNode }) {
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <item.icon className="size-4" />
+                <item.icon className="size-4" aria-hidden />
                 <span className="hidden md:inline">{item.label}</span>
               </Link>
             );
@@ -177,10 +178,11 @@ export function StudioShell({ children }: { children: ReactNode }) {
           <Button
             variant="ghost"
             size="sm"
+            aria-label={copy("backToSampleLibrary")}
             render={<Link href="/demos" />}
             className="gap-1.5 px-2.5"
           >
-            <LayoutGrid className="size-4" />
+            <LayoutGrid className="size-4" aria-hidden />
             <span className="hidden lg:inline">{copy("backToSampleLibrary")}</span>
           </Button>
           <div className="mx-1 hidden h-6 w-px bg-border sm:block" aria-hidden />

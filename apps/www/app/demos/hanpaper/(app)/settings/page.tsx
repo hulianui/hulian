@@ -40,6 +40,7 @@ import {
   zhCN,
 } from "@hulianui/ui";
 import type { Locale } from "@hulianui/ui";
+import { DOCS_LOCALE } from "../../../../../lib/docs-locale";
 import { AUTHORS } from "../../_data/papers";
 import { usePending } from "../../../lib/async";
 
@@ -182,7 +183,7 @@ function ProfileTab() {
 }
 
 function TypesettingTab() {
-  const [lang, setLang] = useState<CaptionLang>("zh");
+  const [lang, setLang] = useState<CaptionLang>(DOCS_LOCALE === "en" ? "en" : "zh");
   const [font, setFont] = useState<SerifFont>("source-han-serif");
   const [numbering, setNumbering] = useState(true);
   const [saving, run] = usePending();

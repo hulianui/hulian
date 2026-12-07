@@ -1,9 +1,25 @@
 "use client";
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Button } from "../../../../packages/ui/src/button/button";
 import { Popconfirm } from "../../../../packages/ui/src/popconfirm/popconfirm";
 type Side = "top" | "right" | "bottom" | "left";
+function SkipConfirmDemo() {
+    const [skip, setSkip] = useState(true);
+    const [count, setCount] = useState(0);
+    return (<div className="flex flex-wrap items-center gap-3">
+      <Popconfirm title="There are still unfilled placeholders in the document. Export anyway?" disabled={skip} onConfirm={() => setCount((c) => c + 1)}>
+        <Button variant="outline" size="sm">
+          Export Word
+        </Button>
+      </Popconfirm>
+      <Button variant="ghost" size="sm" onClick={() => setSkip((v) => !v)}>
+        {skip ? "Current: Skip confirmation (click to enable)" : "Current: Confirm required (click to skip)"}
+      </Button>
+      {count > 0 && <span className="text-xs text-muted-foreground">Executed {count} times</span>}
+    </div>);
+}
 export const popconfirmShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -75,6 +91,18 @@ export const popconfirmShowcase: ShowcaseSpec = {
           </Button>
         </Popconfirm>),
         },
+        {
+            title: "Skip Confirmation (disabled)",
+            description: "When disabled is true, clicking the trigger skips the popover and invokes onConfirm directly -- ideal for conditional confirmation flows.",
+            code: `<Popconfirm
+  title="There are still unfilled placeholders in the document. Export anyway?"
+  disabled={!hasPlaceholders}
+  onConfirm={exportDocx}
+>
+  <Button variant="outline" size="sm">Export Word</Button>
+</Popconfirm>`,
+            render: () => <SkipConfirmDemo />,
+        },
     ],
     controls: [
         { prop: "side", type: "select", options: ["top", "right", "bottom", "left"], defaultValue: "top" },
@@ -124,6 +152,6 @@ export const popconfirmShowcase: ShowcaseSpec = {
   side="${p.side}"
   onConfirm={async () => { await api.remove(id); }}
 >
-  <Button variant="outline" tone="danger" size="sm">Delete</Button>
+  <Button variant="outline" tone="${p.danger ? "danger" : "brand"}" size="sm">Delete</Button>
 </Popconfirm>`,
 };

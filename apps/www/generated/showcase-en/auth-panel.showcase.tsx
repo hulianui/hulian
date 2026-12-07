@@ -2,29 +2,44 @@
 import { Brand } from "../../../../packages/ui/src/brand/brand";
 import { LoginForm } from "../../../../packages/ui/src/login-form/login-form";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
-import { AuthPanel } from "../../../../packages/ui/src/auth-panel/auth-panel";
+import { AuthLayout, AuthPanel } from "../../../../packages/ui/src/auth-panel/auth-panel";
 const HIGHLIGHTS = ["Start for free, and the computing power will automatically return to zero when you are free.", "From git push to global edge online", "End-to-end observable, fault location in seconds"];
 const BOX = "h-80 overflow-hidden rounded-[var(--radius)] border border-border";
 export const authPanelShowcase: ShowcaseSpec = {
     examples: [
         {
-            title: "Split screen login page",
-            description: "The left panel + right form is the standard layout for login/registration/password retrieval. The right half is equipped with LoginForm surface={false} - the visual weight is already borne by the left panel, and adding another card is the card within the card.",
-            code: `<div className="grid md:grid-cols-2">
-  <AuthPanel
-    brand={<Brand name="Hanyun" description="Global Edge Computing" />}
-    title="Sending ideas to the edge of the world"
-    description="Create an account in five minutes and start your first project. No credit card required."
-    highlights={["Start for free, computing power will automatically return to zero when idle", "From git push to global edge online"]}
-  />
-  <div className="grid place-items-center p-8">
-    <LoginForm surface={false} />
-  </div>
-</div>`,
-            render: () => (<div className={`grid md:grid-cols-2 ${BOX}`}>
-          <AuthPanel brand={<Brand name="Hanyun" description="Global Edge Computing"/>} title="Taking ideas to the edge of the world" description="Create an account in five minutes and start your first project." highlights={HIGHLIGHTS.slice(0, 2)}/>
-          <div className="hidden place-items-center overflow-auto p-6 md:grid">
-            <LoginForm surface={false} showRemember={false}/>
+            title: "Split-Screen Login (AuthLayout)",
+            description: "Build a standard split-screen auth page with AuthLayout (left panel + right form; left panel hides automatically on narrow screens). Pair the right side with LoginForm surface={false} -- the left panel already carries the visual weight, so wrapping the form in another card would create a card-in-card.",
+            code: `<AuthLayout
+  splitBreakpoint="md"
+  panel={
+    <AuthPanel
+      brand={<Brand name="Hanyun" description="Global Edge Computing" />}
+      title="Sending ideas to the edge of the world"
+      description="Create an account in five minutes and start your first project. No credit card required."
+      highlights={["Start for free, computing power will automatically return to zero when idle", "From git push to global edge online"]}
+    />
+  }
+>
+  <LoginForm surface={false} />
+</AuthLayout>`,
+            render: () => (<AuthLayout splitBreakpoint="md" className="h-80 min-h-0 overflow-hidden rounded-[var(--radius)] border border-border" panel={<AuthPanel brand={<Brand name="Hanyun" description="Global Edge Computing"/>} title="Taking ideas to the edge of the world" description="Create an account in five minutes and start your first project." highlights={HIGHLIGHTS.slice(0, 2)}/>} mainClassName="overflow-auto p-6">
+          <LoginForm surface={false} showRemember={false}/>
+        </AuthLayout>),
+        },
+        {
+            title: "Middle Content Alignment (contentAlign)",
+            description: "contentAlign=\"center\" vertically centers the tagline and description within the panel to align with the centered form on the right, while brand stays pinned to the top and highlights / footer stay at the bottom.",
+            code: `<>
+  <AuthPanel contentAlign="start" brand={<Brand name="Hanyun" />} title="Top Aligned (default)" footer="\u00A9 2026 Hanyun" />
+  <AuthPanel contentAlign="center" brand={<Brand name="Hanyun" />} title="Vertically Centered" footer="\u00A9 2026 Hanyun" />
+</>`,
+            render: () => (<div className="grid gap-3 sm:grid-cols-2">
+          <div className={BOX}>
+            <AuthPanel contentAlign="start" brand={<Brand name="Hanyun"/>} title="Top Aligned" description="contentAlign='start' (default)" footer="© 2026 Hanyun"/>
+          </div>
+          <div className={BOX}>
+            <AuthPanel contentAlign="center" brand={<Brand name="Hanyun"/>} title="Vertically Centered" description="contentAlign='center'" footer="© 2026 Hanyun"/>
           </div>
         </div>),
         },
@@ -84,6 +99,13 @@ export const authPanelShowcase: ShowcaseSpec = {
             defaultValue: "primary",
             label: "Brand color",
         },
+        {
+            prop: "contentAlign",
+            type: "select",
+            options: ["start", "center"],
+            defaultValue: "start",
+            label: "Content Alignment",
+        },
         { prop: "title", type: "text", defaultValue: "Taking ideas to the edge of the world" },
         { prop: "description", type: "text", defaultValue: "Create an account in five minutes and start your first project." },
     ],
@@ -108,11 +130,12 @@ export const authPanelShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => (<div className="h-60 w-full overflow-hidden rounded-[var(--radius)] border border-border">
-      <AuthPanel brand={<Brand name="Hanyun"/>} gradient={p.gradient as "radial" | "linear" | "mesh" | "none"} color={p.color as string} title={p.title as string} description={p.description as string} highlights={HIGHLIGHTS.slice(0, 2)}/>
+      <AuthPanel brand={<Brand name="Hanyun"/>} gradient={p.gradient as "radial" | "linear" | "mesh" | "none"} color={p.color as string} contentAlign={p.contentAlign as "start" | "center"} title={p.title as string} description={p.description as string} highlights={HIGHLIGHTS.slice(0, 2)}/>
     </div>),
     toCode: (p) => `<AuthPanel
   gradient="${p.gradient}"
-  color="${p.color}"
+  color="${p.color}"${p.contentAlign !== "start" ? `
+  contentAlign="${p.contentAlign}"` : ""}
   title="${p.title}"
   description="${p.description}"
 />`,

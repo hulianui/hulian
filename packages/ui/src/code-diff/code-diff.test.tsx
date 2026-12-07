@@ -104,4 +104,23 @@ describe("CodeDiff annotations", () => {
     );
     expect(getByText("删除批注")).toBeTruthy();
   });
+
+  it("split 模式渲染双侧 gutter 标记但不插入 content 槽", () => {
+    const { getByText, queryByText, container } = render(
+      <CodeDiff
+        mode="split"
+        oldText={"a\nx\nb"}
+        newText={"a\ny\nb"}
+        annotations={[
+          { side: "old", line: 2, gutter: <i>O</i>, content: <span>旧批注</span> },
+          { side: "new", line: 2, gutter: <i>N</i>, content: <span>新批注</span> },
+        ]}
+      />,
+    );
+    expect(getByText("O")).toBeTruthy();
+    expect(getByText("N")).toBeTruthy();
+    expect(queryByText("旧批注")).toBeNull();
+    expect(queryByText("新批注")).toBeNull();
+    expect(container.querySelector("[data-cd-annotation]")).toBeNull();
+  });
 });

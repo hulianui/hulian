@@ -1,6 +1,8 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Container } from "../../../../packages/ui/src/container/container";
+import type { ContainerSize } from "../../../../packages/ui/src/container/container.types";
+const SIZES: readonly ContainerSize[] = ["sm", "md", "lg", "xl", "2xl", "3xl", "full"];
 const Box = ({ children }: {
     children: React.ReactNode;
 }) => (<div className="rounded-lg border border-dashed border-border bg-surface py-4 text-center text-sm text-muted-foreground">
@@ -20,13 +22,16 @@ export const containerShowcase: ShowcaseSpec = {
         },
         {
             title: "Maximum width of each file",
-            description: "size: sm=2xl / md=3xl / lg=4xl / xl=5xl, relax step by step.",
+            description: "size: sm=2xl / md=3xl / lg=4xl / xl=5xl / 2xl=6xl / 3xl=7xl / full=unbounded, progressively wider.",
             code: `<Container size="sm">\u2026</Container>
 <Container size="md">\u2026</Container>
 <Container size="lg">\u2026</Container>
-<Container size="xl">\u2026</Container>`,
+<Container size="xl">\u2026</Container>
+<Container size="2xl">\u2026</Container>
+<Container size="3xl">\u2026</Container>
+<Container size="full">\u2026</Container>`,
             render: () => (<div className="space-y-3">
-          {(["sm", "md", "lg", "xl"] as const).map((s) => (<Container key={s} size={s}>
+          {SIZES.map((s) => (<Container key={s} size={s}>
               <Box>size = {s}</Box>
             </Container>))}
         </div>),
@@ -42,18 +47,18 @@ export const containerShowcase: ShowcaseSpec = {
         </Container>),
         },
     ],
-    controls: [{ prop: "size", type: "select", options: ["sm", "md", "lg", "xl", "full"], defaultValue: "xl" }],
+    controls: [{ prop: "size", type: "select", options: ["sm", "md", "lg", "xl", "2xl", "3xl", "full"], defaultValue: "xl" }],
     states: [
         {
             name: "Maximum width of each file",
             render: () => (<div className="space-y-3">
-          {(["sm", "md", "lg", "xl"] as const).map((s) => (<Container key={s} size={s}>
+          {SIZES.map((s) => (<Container key={s} size={s}>
               <Box>size = {s}</Box>
             </Container>))}
         </div>),
         },
     ],
-    renderWithProps: (p) => (<Container size={p.size as "sm" | "md" | "lg" | "xl" | "full"}>
+    renderWithProps: (p) => (<Container size={p.size as ContainerSize}>
       <Box>size = {String(p.size)}</Box>
     </Container>),
     toCode: (p) => `<Container size="${p.size}">\u2026</Container>`,

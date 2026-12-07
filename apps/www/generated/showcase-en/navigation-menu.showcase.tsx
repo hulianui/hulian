@@ -131,7 +131,10 @@ export const navigationMenuShowcase: ShowcaseSpec = {
         { name: "Zero delay (hover opens immediately)", render: () => <Demo delay={0}/> },
     ],
     renderWithProps: (p) => <Demo delay={Number(p.delay) || 0}/>,
-    toCode: () => `<NavigationMenu>
+    toCode: (p) => {
+        const delay = Number(p.delay);
+        const delayAttr = !Number.isNaN(delay) && delay !== 100 ? ` delay={${delay}}` : "";
+        return `<NavigationMenu${delayAttr}>
   <NavigationMenuList>
     <NavigationMenuItem value="products">
       <NavigationMenuTrigger>Product</NavigationMenuTrigger>
@@ -143,5 +146,6 @@ export const navigationMenuShowcase: ShowcaseSpec = {
       <NavigationMenuLink href="/pricing">Price</NavigationMenuLink>
     </NavigationMenuItem>
   </NavigationMenuList>
-</NavigationMenu>`,
+</NavigationMenu>`;
+    },
 };

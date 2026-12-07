@@ -36,12 +36,7 @@ const KPIS = [
 export function KpiRailBlock() {
     return (<div className="mx-auto w-full max-w-7xl">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {KPIS.map((kpi) => (<div key={kpi.label} className="relative">
-            <Stat label={kpi.label} value={kpi.value} delta={kpi.delta} deltaLabel={kpi.deltaLabel}/>
-            <div className="pointer-events-none absolute right-4 top-4">
-              <Sparkline data={kpi.data} variant="area" width={72} height={36} tone={kpi.tone} highlightLast/>
-            </div>
-          </div>))}
+        {KPIS.map((kpi) => (<Stat key={kpi.label} label={kpi.label} value={kpi.value} delta={kpi.delta} deltaLabel={kpi.deltaLabel} chart={<Sparkline data={kpi.data} variant="area" width={220} height={36} tone={kpi.tone} highlightLast className="w-full"/>}/>))}
       </div>
     </div>);
 }

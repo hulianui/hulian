@@ -33,7 +33,7 @@ import { Prism } from "@hulianui/ui"
 | noise | `number` | `0.5` | 颗粒噪声强度（电影感胶片颗粒）；0=纯净无颗粒 |
 | transparent | `boolean` | `true` | true 时画布 alpha 透出底色，且自动提升饱和度更通透 |
 | scale | `number` | `3.6` | 棱镜整体缩放；越大占视口越多 |
-| hueShift | `number` | 主题推导（`--color-chart-1`） | 色相旋转（弧度）；显式传值在自动推导基础上叠加偏移 |
+| hueShift | `number` | 主题推导（`--color-chart-1`） | 色相旋转（弧度）；显式传值替代自动推导的色相 |
 | colorFrequency | `number` | `1` | 分光色彩频率；越大彩虹条纹越密，越小色带越宽 |
 | hoverStrength | `number` | `2` | hover 模式下跟随强度；越大倾斜幅度越大 |
 | inertia | `number` | `0.05` | hover 模式惯性系数 0-1；越小越「黏滞」缓动越久 |

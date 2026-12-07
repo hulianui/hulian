@@ -55,7 +55,7 @@ import { ElasticSlider } from "@hulianui/ui"
 ```tsx
 // 自定义图标 + 量程 + 步长吸附
 <ElasticSlider
-  defaultValue={65}
+  defaultValue={10}
   startingValue={-50}
   maxValue={50}
   isStepped

@@ -89,6 +89,30 @@ function RemoteSortDemo() {
     const [list, setList] = useState(REMOTE_FILES);
     return (<Upload className="w-80" variant="button" multiple limit={3} sortable buttonLabel="Add image" files={list} onSort={setList} onRemove={(id) => setList((prev) => prev.filter((f) => f.id !== id))} renderPreview={(f) => (f.url ? <img src={f.url} alt={f.name}/> : null)}/>);
 }
+function PictureCardDemo() {
+    const [list, setList] = useState<UploadFile[]>(REMOTE_FILES);
+    const seq = useRef(10);
+    return (<Upload variant="picture-card" multiple accept="image/*" limit={6} sortable hint="Click a thumbnail to open the built-in ImageViewer preview, or drag to reorder." files={list} onSelect={(picked) => setList((prev) => [
+            ...prev,
+            ...picked.map((f) => ({
+                id: `pc${seq.current++}`,
+                name: f.name,
+                size: f.size,
+                raw: f,
+                status: "success" as const,
+            })),
+        ])} onSort={setList} onRemove={(id) => setList((prev) => prev.filter((f) => f.id !== id))} renderBadge={(_, i) => (i === 0 ? "Cover" : null)}/>);
+}
+function RetryDemo() {
+    const [list, setList] = useState<UploadFile[]>(PROGRESS_FILES);
+    const handleRetry = (id: string) => {
+        setList((prev) => prev.map((f) => (f.id === id ? { ...f, status: "uploading", progress: 45, error: undefined } : f)));
+        setTimeout(() => {
+            setList((prev) => prev.map((f) => (f.id === id ? { ...f, status: "success", progress: 100 } : f)));
+        }, 600);
+    };
+    return (<Upload className="w-80" variant="button" files={list} onRetry={handleRetry} onRemove={(id) => setList((prev) => prev.filter((f) => f.id !== id))}/>);
+}
 export const uploadShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -111,16 +135,52 @@ export const uploadShowcase: ShowcaseSpec = {
             render: () => <Upload className="w-80" variant="button" accept="image/*" buttonLabel="Upload avatar"/>,
         },
         {
-            title: "File List and Status",
-            description: "files Controlled display: success / uploading (with progress bar + percentage) / error (with error copy) three-state coexistence.",
+            title: "File list and retry on failure (onRetry)",
+            description: "Controlled files display success, uploading, and error states; passing onRetry shows a retry button on failed rows.",
             code: `const files = [
   { id: "a", name: "report-2026.pdf", size: 1.8 * 1024 * 1024, status: "success" },
   { id: "b", name: "cover.png", size: 820 * 1024, status: "uploading", progress: 62 },
   { id: "c", name: "huge-video.mov", status: "error", error: "Exceeds 5MB upper limit" },
 ];
 
-<Upload variant="button" files={files} onRemove={(id) => remove(id)} />`,
-            render: () => <Upload className="w-80" variant="button" files={PROGRESS_FILES} onRemove={() => { }}/>,
+<Upload
+  variant="button"
+  files={files}
+  onRetry={(id) => retry(id)}
+  onRemove={(id) => remove(id)}
+/>`,
+            render: () => <RetryDemo />,
+        },
+        {
+            title: "Picture Wall (picture-card)",
+            description: "variant=\"picture-card\" renders a grid of square thumbnails with a matching dashed trigger card; supports renderBadge / file.badge badges, and clicking a thumbnail opens the built-in ImageViewer when onPreview is omitted.",
+            code: `<Upload
+  variant="picture-card"
+  multiple
+  accept="image/*"
+  limit={6}
+  sortable
+  files={files}
+  onSelect={add}
+  onSort={setFiles}
+  onRemove={remove}
+  renderBadge={(_, i) => (i === 0 ? "Cover" : null)}
+/>`,
+            render: () => <PictureCardDemo />,
+        },
+        {
+            title: "Sizes (size)",
+            description: "Supports sm / md / lg sizes, controlling dropzone height, button height, or picture-card tile size.",
+            code: `<>
+  <Upload variant="button" size="sm" buttonLabel="Small (sm)" />
+  <Upload variant="button" size="md" buttonLabel="Medium (md)" />
+  <Upload variant="button" size="lg" buttonLabel="Large (lg)" />
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-3">
+          <Upload variant="button" size="sm" buttonLabel="Small (sm)"/>
+          <Upload variant="button" size="md" buttonLabel="Medium (md)"/>
+          <Upload variant="button" size="lg" buttonLabel="Large (lg)"/>
+        </div>),
         },
         {
             title: "Automatic upload (useUpload)",
@@ -175,8 +235,9 @@ export const uploadShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "variant", type: "select", options: ["dropzone", "button"], defaultValue: "dropzone" },
-        { prop: "multiple", type: "boolean", defaultValue: true },
+        { prop: "variant", type: "select", options: ["dropzone", "button", "picture-card"], defaultValue: "dropzone" },
+        { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+        { prop: "multiple", type: "boolean", defaultValue: false },
         { prop: "disabled", type: "boolean", defaultValue: false },
     ],
     states: [
@@ -198,12 +259,17 @@ export const uploadShowcase: ShowcaseSpec = {
             render: () => <Upload className="w-80" disabled hint="Disabled"/>,
         },
     ],
-    renderWithProps: (p) => (<Upload className="w-80" variant={(p.variant as "dropzone" | "button") ?? "dropzone"} multiple={(p.multiple as boolean) ?? true} disabled={(p.disabled as boolean) ?? false} hint="Support any format"/>),
-    toCode: (p) => `<Upload
-  variant="${(p.variant as string) ?? "dropzone"}"${(p.multiple as boolean) ?? true ? "\n  multiple" : ""}${(p.disabled as boolean) ? "\n  disabled" : ""}
+    renderWithProps: (p) => (<Upload className="w-80" variant={(p.variant as "dropzone" | "button" | "picture-card") ?? "dropzone"} size={(p.size as "sm" | "md" | "lg") ?? "md"} multiple={(p.multiple as boolean) ?? false} disabled={(p.disabled as boolean) ?? false} hint="Support any format"/>),
+    toCode: (p) => {
+        const variant = (p.variant as string) ?? "dropzone";
+        const size = (p.size as string) ?? "md";
+        return `<Upload${variant !== "dropzone" ? `
+  variant="${variant}"` : ""}${size !== "md" ? `
+  size="${size}"` : ""}${(p.multiple as boolean) ? "\n  multiple" : ""}${(p.disabled as boolean) ? "\n  disabled" : ""}
   maxSize={5 * 1024 * 1024}
   files={files}
   onSelect={(picked) => /* Upload and backfill files */}
   onRemove={(id) => /* Remove */}
-/>`,
+/>`;
+    },
 };

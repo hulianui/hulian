@@ -29,6 +29,7 @@ import { ImageViewer } from "@hulianui/ui"
 | images* | `ImageViewerImage[]` | - | `{src, alt?, caption?}` images. |
 | index* | `number` | - | Controlled current image index. |
 | lens | `boolean \| ImageViewerLensConfig` | `false` | Enables hover magnifier lens inside the viewer at 1x scale (toggle via top-bar button or `L` key; accepts `{ zoom?: number; size?: number; defaultEnabled?: boolean }`). |
+| sourceRef | `RefObject<HTMLElement \| null>` | - | Source thumbnail ref for shared-element FLIP expand on open and collapse back to the thumbnail on close or pull-down dismiss. |
 | className | `string` | - | Panel class name. |
 
 ## Events

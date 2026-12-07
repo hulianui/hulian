@@ -159,7 +159,7 @@ export const proseShowcase: ShowcaseSpec = {
     {
       prop: "size",
       type: "select",
-      options: ["sm", "base"],
+      options: ["sm", "base", "inherit"],
       defaultValue: "base",
       label: "尺寸",
     },
@@ -218,5 +218,5 @@ export const proseShowcase: ShowcaseSpec = {
     </Prose>
   ),
   toCode: (p) =>
-    `<Prose${p.size === "sm" ? ' size="sm"' : ""}${p.scrollableTables ? " scrollableTables" : ""}>{/* 富文本 HTML/JSX */}</Prose>`,
+    `<Prose${p.size && p.size !== "base" ? ` size="${p.size}"` : ""}${p.scrollableTables ? " scrollableTables" : ""}>{/* 富文本 HTML/JSX */}</Prose>`,
 };

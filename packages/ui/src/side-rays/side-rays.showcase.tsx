@@ -91,7 +91,7 @@ export const sideRaysShowcase: ShowcaseSpec = {
       defaultValue: "top-right",
       label: "起点角落",
     },
-    { prop: "opacity", type: "number", defaultValue: 0.85, label: "不透明度" },
+    { prop: "opacity", type: "number", defaultValue: 1, label: "不透明度" },
   ],
 
   states: [

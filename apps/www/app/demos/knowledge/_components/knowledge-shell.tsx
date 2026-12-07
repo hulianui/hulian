@@ -168,6 +168,13 @@ export function KnowledgeShell() {
                   variant="ghost"
                   size="sm"
                   aria-label={copy("notifications")}
+                  onClick={() =>
+                    toast({
+                      title: copy("notifications"),
+                      description: copy("noUnreadNotifications"),
+                      tone: "info",
+                    })
+                  }
                   className="size-9 px-0"
                 >
                   <Bell className="size-[18px]" />

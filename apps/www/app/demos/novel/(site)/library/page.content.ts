@@ -28,6 +28,8 @@ export const content = {
     unitPieces: "篇",
     unitChapters: "章",
     unitWords: "字",
+    chaptersCount: "{0} 章",
+    wordsCount: "{0} 字",
   },
   en: {
     eyebrow: "FERRY · SHORT FICTION",
@@ -55,6 +57,8 @@ export const content = {
     unitPieces: "stories",
     unitChapters: "chapters",
     unitWords: "words",
+    chaptersCount: "{0} chapters",
+    wordsCount: "{0} words",
   },
 } as const;
 

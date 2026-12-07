@@ -41,7 +41,7 @@ import { Danmaku, allocateTrack, densityGap, estimateWidth, leastBusyTrack, scro
 | id * | `string` | - | Deduplication key: it decides whether an item has already entered, so only unseen ids animate in. |
 | text * | `ReactNode` | - | Comment content. |
 | mode | `"scroll" \| "top" \| "bottom"` | `"scroll"` | Scrolling, pinned to the top, or pinned to the bottom. |
-| color | `string` | Inherits the foreground token | Text color. |
+| color | `string` | `"white"` | Text color. |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | Font size preset. |
 | bold | `boolean` | `false` | Bold text. |
 

@@ -151,6 +151,60 @@ function RemoteSortDemo() {
   );
 }
 
+function PictureCardDemo() {
+  const [list, setList] = useState<UploadFile[]>(REMOTE_FILES);
+  const seq = useRef(10);
+  return (
+    <Upload
+      variant="picture-card"
+      multiple
+      accept="image/*"
+      limit={6}
+      sortable
+      hint="点击缩略图可唤起内置 ImageViewer 大图预览，也可拖拽调序"
+      files={list}
+      onSelect={(picked) =>
+        setList((prev) => [
+          ...prev,
+          ...picked.map((f) => ({
+            id: `pc${seq.current++}`,
+            name: f.name,
+            size: f.size,
+            raw: f,
+            status: "success" as const,
+          })),
+        ])
+      }
+      onSort={setList}
+      onRemove={(id) => setList((prev) => prev.filter((f) => f.id !== id))}
+      renderBadge={(_, i) => (i === 0 ? "封面" : null)}
+    />
+  );
+}
+
+function RetryDemo() {
+  const [list, setList] = useState<UploadFile[]>(PROGRESS_FILES);
+  const handleRetry = (id: string) => {
+    setList((prev) =>
+      prev.map((f) => (f.id === id ? { ...f, status: "uploading", progress: 45, error: undefined } : f)),
+    );
+    setTimeout(() => {
+      setList((prev) =>
+        prev.map((f) => (f.id === id ? { ...f, status: "success", progress: 100 } : f)),
+      );
+    }, 600);
+  };
+  return (
+    <Upload
+      className="w-80"
+      variant="button"
+      files={list}
+      onRetry={handleRetry}
+      onRemove={(id) => setList((prev) => prev.filter((f) => f.id !== id))}
+    />
+  );
+}
+
 export const uploadShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -175,16 +229,55 @@ export const uploadShowcase: ShowcaseSpec = {
       render: () => <Upload className="w-80" variant="button" accept="image/*" buttonLabel="上传头像" />,
     },
     {
-      title: "文件列表与状态",
-      description: "files 受控展示：success / uploading（带进度条 + 百分比）/ error（带错误文案）三态共存。",
+      title: "文件列表与失败重试（onRetry）",
+      description: "files 受控展示 success / uploading / error 三态；传入 onRetry 后失败行出现重试按钮。",
       code: `const files = [
   { id: "a", name: "report-2026.pdf", size: 1.8 * 1024 * 1024, status: "success" },
   { id: "b", name: "cover.png", size: 820 * 1024, status: "uploading", progress: 62 },
   { id: "c", name: "huge-video.mov", status: "error", error: "超过 5MB 上限" },
 ];
 
-<Upload variant="button" files={files} onRemove={(id) => remove(id)} />`,
-      render: () => <Upload className="w-80" variant="button" files={PROGRESS_FILES} onRemove={() => {}} />,
+<Upload
+  variant="button"
+  files={files}
+  onRetry={(id) => retry(id)}
+  onRemove={(id) => remove(id)}
+/>`,
+      render: () => <RetryDemo />,
+    },
+    {
+      title: "图片墙（picture-card）",
+      description:
+        "variant=\"picture-card\" 平铺方格缩略图并附等大虚线触发卡；支持 renderBadge / file.badge 角标，不传 onPreview 时点击缩略图自动唤起内置 ImageViewer。",
+      code: `<Upload
+  variant="picture-card"
+  multiple
+  accept="image/*"
+  limit={6}
+  sortable
+  files={files}
+  onSelect={add}
+  onSort={setFiles}
+  onRemove={remove}
+  renderBadge={(_, i) => (i === 0 ? "封面" : null)}
+/>`,
+      render: () => <PictureCardDemo />,
+    },
+    {
+      title: "尺寸档（size）",
+      description: "支持 sm / md / lg 三档，同步控制落区高度、button 按钮高度或 picture-card 卡片边长。",
+      code: `<>
+  <Upload variant="button" size="sm" buttonLabel="小号 (sm)" />
+  <Upload variant="button" size="md" buttonLabel="中号 (md)" />
+  <Upload variant="button" size="lg" buttonLabel="大号 (lg)" />
+</>`,
+      render: () => (
+        <div className="flex flex-wrap items-center gap-3">
+          <Upload variant="button" size="sm" buttonLabel="小号 (sm)" />
+          <Upload variant="button" size="md" buttonLabel="中号 (md)" />
+          <Upload variant="button" size="lg" buttonLabel="大号 (lg)" />
+        </div>
+      ),
     },
     {
       title: "自动上传（useUpload）",
@@ -241,8 +334,9 @@ export const uploadShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "variant", type: "select", options: ["dropzone", "button"], defaultValue: "dropzone" },
-    { prop: "multiple", type: "boolean", defaultValue: true },
+    { prop: "variant", type: "select", options: ["dropzone", "button", "picture-card"], defaultValue: "dropzone" },
+    { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+    { prop: "multiple", type: "boolean", defaultValue: false },
     { prop: "disabled", type: "boolean", defaultValue: false },
   ],
   states: [
@@ -267,14 +361,20 @@ export const uploadShowcase: ShowcaseSpec = {
   renderWithProps: (p) => (
     <Upload
       className="w-80"
-      variant={(p.variant as "dropzone" | "button") ?? "dropzone"}
-      multiple={(p.multiple as boolean) ?? true}
+      variant={(p.variant as "dropzone" | "button" | "picture-card") ?? "dropzone"}
+      size={(p.size as "sm" | "md" | "lg") ?? "md"}
+      multiple={(p.multiple as boolean) ?? false}
       disabled={(p.disabled as boolean) ?? false}
       hint="支持任意格式"
     />
   ),
-  toCode: (p) =>
-    `<Upload\n  variant="${(p.variant as string) ?? "dropzone"}"${(p.multiple as boolean) ?? true ? "\n  multiple" : ""}${
+  toCode: (p) => {
+    const variant = (p.variant as string) ?? "dropzone";
+    const size = (p.size as string) ?? "md";
+    return `<Upload${variant !== "dropzone" ? `\n  variant="${variant}"` : ""}${
+      size !== "md" ? `\n  size="${size}"` : ""
+    }${(p.multiple as boolean) ? "\n  multiple" : ""}${
       (p.disabled as boolean) ? "\n  disabled" : ""
-    }\n  maxSize={5 * 1024 * 1024}\n  files={files}\n  onSelect={(picked) => /* 上传并回填 files */}\n  onRemove={(id) => /* 移除 */}\n/>`,
+    }\n  maxSize={5 * 1024 * 1024}\n  files={files}\n  onSelect={(picked) => /* 上传并回填 files */}\n  onRemove={(id) => /* 移除 */}\n/>`;
+  },
 };

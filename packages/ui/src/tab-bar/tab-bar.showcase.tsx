@@ -5,6 +5,12 @@ import type { ShowcaseSpec } from "../showcase/types";
 import { TabBar } from "./tab-bar";
 import type { TabBarItem } from "./tab-bar.types";
 
+const basicItems: TabBarItem[] = [
+  { key: "home", label: "首页", icon: <Menu className="size-5" aria-hidden /> },
+  { key: "find", label: "发现", icon: <Search className="size-5" aria-hidden /> },
+  { key: "me", label: "我的", icon: <Gauge className="size-5" aria-hidden /> },
+];
+
 const items: TabBarItem[] = [
   { key: "home", label: "首页", icon: <Menu className="size-5" aria-hidden /> },
   { key: "find", label: "发现", icon: <Search className="size-5" aria-hidden />, dot: true },
@@ -40,7 +46,7 @@ export const tabBarShowcase: ShowcaseSpec = {
 />`,
       render: () => (
         <div className="w-72 overflow-hidden rounded-[var(--radius)] border border-border">
-          <TabBar items={items.slice(0, 4)} defaultValue="home" fixed={false} safeArea={false} />
+          <TabBar items={basicItems} defaultValue="home" fixed={false} safeArea={false} />
         </div>
       ),
     },
@@ -58,7 +64,7 @@ export const tabBarShowcase: ShowcaseSpec = {
 />`,
       render: () => (
         <div className="w-72 overflow-hidden rounded-[var(--radius)] border border-border">
-          <TabBar items={items} defaultValue="find" fixed={false} safeArea={false} />
+          <TabBar items={items} defaultValue="home" fixed={false} safeArea={false} />
         </div>
       ),
     },
@@ -78,7 +84,7 @@ export const tabBarShowcase: ShowcaseSpec = {
           <TabBar
             items={[
               items[0],
-              { ...items[2], disabled: true },
+              { ...items[2], badge: undefined, disabled: true },
               items[3],
             ]}
             defaultValue="home"

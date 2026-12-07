@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   CardBody,
+  CardFooter,
   CardHeader,
   ChatMessage,
   Conversation,
@@ -79,99 +80,103 @@ export default function PlaygroundPage() {
 
       <div className="grid gap-4 lg:grid-cols-[260px_1fr_240px]">
         {/* 左：模型 + 参数 */}
-        <Card className="flex flex-col gap-4 self-start p-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{copy("model")}</label>
-            <Select items={selectItems} value={modelId} onValueChange={(v) => setModelId(v as string)}>
-              <SelectTrigger className="w-full" />
-              <SelectContent>
-                {models.map((m) => (
-                  <SelectItem key={m.id} value={m.id}>
-                    {m.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {model && (
-              <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                <Tag tone="neutral" size="sm" variant="soft">
-                  {formatPrice(model.inPrice)} / {formatPrice(model.outPrice)}{copy("everyM")}</Tag>
-              </div>
-            )}
-          </div>
+        <Card className="self-start">
+          <CardBody className="flex flex-col gap-4">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{copy("model")}</label>
+              <Select items={selectItems} value={modelId} onValueChange={(v) => setModelId(v as string)}>
+                <SelectTrigger className="w-full" />
+                <SelectContent>
+                  {models.map((m) => (
+                    <SelectItem key={m.id} value={m.id}>
+                      {m.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {model && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+                  <Tag tone="neutral" size="sm" variant="soft">
+                    {formatPrice(model.inPrice)} / {formatPrice(model.outPrice)}{copy("everyM")}</Tag>
+                </div>
+              )}
+            </div>
 
-          <ParamSlider label="Temperature" value={temperature} min={0} max={2} step={0.1} onChange={setTemperature} />
-          <ParamSlider label="Top P" value={topP} min={0} max={1} step={0.05} onChange={setTopP} />
+            <ParamSlider label="Temperature" value={temperature} min={0} max={2} step={0.1} onChange={setTemperature} />
+            <ParamSlider label="Top P" value={topP} min={0} max={1} step={0.05} onChange={setTopP} />
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Max Tokens</label>
-            <NumberField value={maxTokens} onValueChange={setMaxTokens} min={1} max={model?.maxOutput ?? 32000} step={256} aria-label={copy("maximumOutputTokens")} />
-          </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Max Tokens</label>
+              <NumberField value={maxTokens} onValueChange={setMaxTokens} min={1} max={model?.maxOutput ?? 32000} step={256} aria-label={copy("maximumOutputTokens")} />
+            </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{copy("systemPrompt")}</label>
-            <Textarea
-              value={systemPrompt}
-              onChange={(e) => setSystemPrompt(e.target.value)}
-              rows={4}
-              autoResize
-              placeholder={copy("setTheRoleAndBehaviorOfThe")}
-            />
-          </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{copy("systemPrompt")}</label>
+              <Textarea
+                value={systemPrompt}
+                onChange={(e) => setSystemPrompt(e.target.value)}
+                rows={4}
+                autoResize
+                placeholder={copy("setTheRoleAndBehaviorOfThe")}
+              />
+            </div>
+          </CardBody>
         </Card>
 
         {/* 中：对话 */}
         <Card className="flex min-h-[520px] flex-col">
-          <Conversation className="flex-1 p-4">
-            {turns.length === 0 ? (
-              <div className="flex h-full items-center justify-center">
-                <Empty description={copy("sendTheFirstMessageToStartThe")} />
-              </div>
-            ) : (
-              <div className="flex flex-col gap-4">
-                {turns.map((t, i) => {
-                  const isStreamingTail = streaming && i === turns.length - 1 && t.role === "assistant";
-                  return (
-                    <ChatMessage
-                      key={t.id}
-                      role={t.role}
-                      name={t.role === "user" ? copy("me") : model?.name ?? copy("assistant")}
-                      avatar={
-                        t.role === "assistant" && provider ? (
-                          <Avatar
-                            size="sm"
-                            fallback={
-                              <span
-                                className="flex size-full items-center justify-center text-xs font-bold text-white"
-                                style={{ backgroundColor: provider.color }}
-                              >
-                                {provider.glyph}
-                              </span>
-                            }
-                          />
-                        ) : undefined
-                      }
-                      loading={t.role === "assistant" && t.content === "" && streaming}
-                    >
-                      {t.role === "assistant" ? (
-                        <StreamingText text={t.content} streaming={isStreamingTail} />
-                      ) : (
-                        t.content
-                      )}
-                    </ChatMessage>
-                  );
-                })}
-              </div>
-            )}
-          </Conversation>
-          <div className="border-t border-border p-3">
+          <CardBody className="flex min-h-0 flex-1 flex-col p-0">
+            <Conversation className="flex-1 p-4">
+              {turns.length === 0 ? (
+                <div className="flex h-full items-center justify-center">
+                  <Empty description={copy("sendTheFirstMessageToStartThe")} />
+                </div>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  {turns.map((t, i) => {
+                    const isStreamingTail = streaming && i === turns.length - 1 && t.role === "assistant";
+                    return (
+                      <ChatMessage
+                        key={t.id}
+                        role={t.role}
+                        name={t.role === "user" ? copy("me") : model?.name ?? copy("assistant")}
+                        avatar={
+                          t.role === "assistant" && provider ? (
+                            <Avatar
+                              size="sm"
+                              fallback={
+                                <span
+                                  className="flex size-full items-center justify-center text-xs font-bold text-white"
+                                  style={{ backgroundColor: provider.color }}
+                                >
+                                  {provider.glyph}
+                                </span>
+                              }
+                            />
+                          ) : undefined
+                        }
+                        loading={t.role === "assistant" && t.content === "" && streaming}
+                      >
+                        {t.role === "assistant" ? (
+                          <StreamingText text={t.content} streaming={isStreamingTail} />
+                        ) : (
+                          t.content
+                        )}
+                      </ChatMessage>
+                    );
+                  })}
+                </div>
+              )}
+            </Conversation>
+          </CardBody>
+          <CardFooter className="p-3">
             <PromptInput
               onSubmit={send}
               loading={streaming}
               onStop={stop}
               placeholder={copy("sendAMessageToValue", model?.name ?? copy("model2"))}
             />
-          </div>
+          </CardFooter>
         </Card>
 
         {/* 右：实时计费 */}

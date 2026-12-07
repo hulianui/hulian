@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 export interface ReflectiveCardProps {
   /**
    * 卡片标题（大字号主标题），如人名 / 卡名。
-   * 留空则不渲染标题行。
+   * 默认 `"ALEXANDER DOE"`；传 `null` 可隐藏标题行。
    */
   title?: ReactNode;
   /**

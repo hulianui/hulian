@@ -150,7 +150,7 @@ export const proseShowcase: ShowcaseSpec = {
         {
             prop: "size",
             type: "select",
-            options: ["sm", "base"],
+            options: ["sm", "base", "inherit"],
             defaultValue: "base",
             label: "Size",
         },
@@ -204,5 +204,5 @@ export const proseShowcase: ShowcaseSpec = {
       </details>
       <blockquote>Containers have unified rules, and the content only cares about semantics.</blockquote>
     </Prose>),
-    toCode: (p) => `<Prose${p.size === "sm" ? " size=\"sm\"" : ""}${p.scrollableTables ? " scrollableTables" : ""}>{/* Rich text HTML/JSX */}</Prose>`,
+    toCode: (p) => `<Prose${p.size && p.size !== "base" ? ` size="${p.size}"` : ""}${p.scrollableTables ? " scrollableTables" : ""}>{/* Rich text HTML/JSX */}</Prose>`,
 };

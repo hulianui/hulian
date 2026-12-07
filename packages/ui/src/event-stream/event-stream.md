@@ -54,6 +54,7 @@ import { EventStream } from "@hulianui/ui";
 | `live` | `boolean` | `false` | 新条目淡入一次 |
 | `side` | `"left" \| "right"` | `"left"` | 时间轴所在侧 |
 | `defaultExpanded` | `boolean` | `false` | 是否默认展开 `detail` |
+| `className` | `string` | - | 容器自定义类 |
 
 ### EventStreamItem
 

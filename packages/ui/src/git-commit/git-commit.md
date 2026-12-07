@@ -54,7 +54,7 @@ import { GitCommit, shortSha, branchTone, type BranchTone } from "@hulianui/ui"
   branch="master"
   message="feat(www): 全局路由进度条"
   author="瑚琏"
-  avatar={<Avatar>瑚</Avatar>}
+  avatar={<Avatar fallback="瑚" />}
   href="#36e347f"
 />
 ```

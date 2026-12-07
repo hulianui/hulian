@@ -141,18 +141,22 @@ export const contextMenuShowcase: ShowcaseSpec = {
         { name: "Checkbox and radio items", render: () => <SelectionDemo /> },
     ],
     renderWithProps: (p) => (<Demo withGroup={p.withGroup as boolean} withSub={p.withSub as boolean}/>),
-    toCode: () => `<ContextMenu>
-  <ContextMenuTrigger>Right-click this area</ContextMenuTrigger>
-  <ContextMenuContent>
-    <ContextMenuItem>Edit</ContextMenuItem>
-    <ContextMenuSub>
-      <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
-      <ContextMenuSubContent>
-        <ContextMenuItem>Project A</ContextMenuItem>
-      </ContextMenuSubContent>
-    </ContextMenuSub>
-    <ContextMenuSeparator />
-    <ContextMenuItem variant="danger">Delete</ContextMenuItem>
-  </ContextMenuContent>
-</ContextMenu>`,
+    toCode: (p) => {
+        const lines = [
+            `<ContextMenu>`,
+            `  <ContextMenuTrigger>Right-click this area</ContextMenuTrigger>`,
+            `  <ContextMenuContent>`,
+        ];
+        if (p.withGroup) {
+            lines.push(`    <ContextMenuGroup>`, `      <ContextMenuGroupLabel>Operation</ContextMenuGroupLabel>`, `      <ContextMenuItem>Edit</ContextMenuItem>`, `      <ContextMenuItem>Copy</ContextMenuItem>`, `    </ContextMenuGroup>`);
+        }
+        else {
+            lines.push(`    <ContextMenuItem>Edit</ContextMenuItem>`, `    <ContextMenuItem>Copy</ContextMenuItem>`, `    <ContextMenuItem disabled>Archive (Disabled)</ContextMenuItem>`);
+        }
+        if (p.withSub) {
+            lines.push(`    <ContextMenuSub>`, `      <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>`, `      <ContextMenuSubContent>`, `        <ContextMenuItem>Project A</ContextMenuItem>`, `      </ContextMenuSubContent>`, `    </ContextMenuSub>`);
+        }
+        lines.push(`    <ContextMenuSeparator />`, `    <ContextMenuItem variant="danger">Delete</ContextMenuItem>`, `  </ContextMenuContent>`, `</ContextMenu>`);
+        return lines.join("\n");
+    },
 };

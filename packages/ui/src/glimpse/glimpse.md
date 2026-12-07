@@ -28,7 +28,7 @@ import { Glimpse } from "@hulianui/ui"
 | image | `string` | - | 预览图 URL（顶部封面） |
 | href | `string` | - | 链接地址；传入则触发器渲染为新标签页外链，卡底显示域名 |
 | side | `"top"｜"right"｜"bottom"｜"left"` | `"bottom"` | 浮层方位 |
-| align | `"start"｜"center"｜"end"` | - | 对齐 |
+| align | `"start"｜"center"｜"end"` | `"center"` | 对齐 |
 | openDelay | `number` | `300` | 悬停打开延迟(ms) |
 | closeDelay | `number` | `150` | 移出关闭延迟(ms) |
 | className | `string` | - | 触发器额外类名 |

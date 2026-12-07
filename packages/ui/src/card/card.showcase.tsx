@@ -7,11 +7,23 @@ import { Text } from "../text";
 import { ChevronRight } from "../_icons";
 import { Card, CardHeader, CardBody, CardFooter } from "./card";
 
-type CardVariant = "outline" | "elevated" | "featured" | "plain";
+type CardVariant = "outline" | "elevated" | "featured" | "primary" | "plain";
 
-function Demo(props: { variant?: CardVariant; withFooter?: boolean }) {
+function Demo(props: {
+  variant?: CardVariant;
+  size?: "sm" | "md";
+  divided?: boolean;
+  interactive?: boolean;
+  withFooter?: boolean;
+}) {
   return (
-    <Card variant={props.variant} className="w-64">
+    <Card
+      variant={props.variant}
+      size={props.size}
+      divided={props.divided}
+      interactive={props.interactive}
+      className="w-64"
+    >
       <CardHeader>瑚琏卡片</CardHeader>
       <CardBody>宗庙玉器，至美又大用。颜值 + 好用是第一生产力。</CardBody>
       {props.withFooter && <CardFooter>footer 区</CardFooter>}
@@ -213,6 +225,9 @@ export const cardShowcase: ShowcaseSpec = {
       options: ["outline", "elevated", "featured", "primary", "plain"],
       defaultValue: "outline",
     },
+    { prop: "size", type: "select", options: ["md", "sm"], defaultValue: "md", label: "密度" },
+    { prop: "divided", type: "boolean", defaultValue: true, label: "分隔线" },
+    { prop: "interactive", type: "boolean", defaultValue: false, label: "可点击" },
     { prop: "withFooter", type: "boolean", defaultValue: true, label: "显示 footer" },
   ],
   states: [
@@ -284,10 +299,25 @@ export const cardShowcase: ShowcaseSpec = {
     },
   ],
   renderWithProps: (p) => (
-    <Demo variant={p.variant as CardVariant} withFooter={p.withFooter as boolean} />
+    <Demo
+      variant={p.variant as CardVariant}
+      size={(p.size as "sm" | "md") ?? "md"}
+      divided={p.divided !== false}
+      interactive={Boolean(p.interactive)}
+      withFooter={p.withFooter as boolean}
+    />
   ),
-  toCode: (p) =>
-    `<Card variant="${p.variant}">\n  <CardHeader>瑚琏卡片</CardHeader>\n  <CardBody>...</CardBody>${
+  toCode: (p) => {
+    const attrs = [
+      `variant="${p.variant}"`,
+      p.size && p.size !== "md" ? `size="${p.size}"` : null,
+      p.divided === false ? "divided={false}" : null,
+      p.interactive ? "interactive" : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<Card ${attrs}>\n  <CardHeader>瑚琏卡片</CardHeader>\n  <CardBody>...</CardBody>${
       p.withFooter ? "\n  <CardFooter>footer 区</CardFooter>" : ""
-    }\n</Card>`,
+    }\n</Card>`;
+  },
 };

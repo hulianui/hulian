@@ -65,10 +65,11 @@ const [cards, setCards] = useState(initial);
 
 ## Usage notes
 
-- Kanban never mutates cards. Update the column field and insert at `toIndex`, or use `resolveKanbanMove`.
+- Kanban never mutates cards. `onMove` only reports a `KanbanMoveEvent`; update the card's column field and insert it at `toIndex` in your own state handler.
+- The exported `resolveKanbanMove(activeId, overId, columns, items, getId, getColumnId)` helper is a pure function that resolves dnd-kit drag IDs into `KanbanMoveEvent | null` (for unit testing or custom dnd-kit integration); it does not apply a move to `items`.
 - `toIndex` assumes the dragged card has already been removed, including for same-column moves.
 - IDs must be globally unique. Interactive descendants also rely on the guard described in [[dnd-kit-draggable-container-guard-interactive-children]].
-- Empty columns show built-in Chinese `"\u62d6\u62fd\u5361\u7247\u5230\u6b64"`, meaning “Drag a card here.”
+- Empty-column placeholder text reads from `ConfigProvider` (`useComponentLocale().kanban?.emptyColumn`) and falls back to the default Chinese label when no locale is provided.
 
 ## Related
 

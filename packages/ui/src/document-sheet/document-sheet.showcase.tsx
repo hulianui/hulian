@@ -145,6 +145,42 @@ export const documentSheetShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "自定义工具栏（toolbar）",
+      description: "通过 toolbar 插槽在纸面上方放导出、下载等辅助操作；打印时整条工具栏随内置打印按钮一起隐藏。",
+      code: `<DocumentSheet
+  size="a4"
+  toolbar={
+    <button type="button" onClick={() => exportPdf()}>
+      导出 PDF
+    </button>
+  }
+>
+  <DocumentSheetSection title="对账单">
+    2026 年 5 月结算明细
+  </DocumentSheetSection>
+</DocumentSheet>`,
+      render: () => (
+        <div className="text-sm [&_[data-document-sheet]]:p-[10mm]">
+          <DocumentSheet
+            size="auto"
+            onPrint={() => {}}
+            toolbar={
+              <button
+                type="button"
+                className="inline-flex h-8 items-center rounded-[var(--hl-radius-control,var(--radius))] border border-hairline bg-surface px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-surface-hover"
+              >
+                导出 PDF
+              </button>
+            }
+          >
+            <DocumentSheetSection title="对账单">
+              <span className="text-foreground">2026 年 5 月结算明细</span>
+            </DocumentSheetSection>
+          </DocumentSheet>
+        </div>
+      ),
+    },
+    {
       title: "自定义打印回调",
       description: "传 onPrint 接管打印动作（如先校验再 window.print），缺省时内置按钮直接调用 window.print()。",
       code: `<DocumentSheet
@@ -177,8 +213,8 @@ export const documentSheetShowcase: ShowcaseSpec = {
     { name: "自适应宽度", render: () => <Quotation size="auto" /> },
   ],
   renderWithProps: (p) => <Quotation size={p.size as "a4" | "auto"} />,
-  toCode: () =>
-    `<DocumentSheet size="a4" onPrint={() => window.print()}>
+  toCode: (p) =>
+    `<DocumentSheet size="${(p.size as string) ?? "a4"}" onPrint={() => window.print()}>
   <DocumentSheetHeader>
     <div>瑚琏设计工作室</div>
     <div>报价单 · QT-2026-0604</div>

@@ -39,7 +39,7 @@ export const sliderShowcase: ShowcaseSpec = {
         { prop: "min", type: "number", defaultValue: 0, label: "min" },
         { prop: "max", type: "number", defaultValue: 100, label: "max" },
         { prop: "step", type: "number", defaultValue: 1, label: "step" },
-        { prop: "showValue", type: "boolean", defaultValue: true, label: "Display value" },
+        { prop: "showValue", type: "boolean", defaultValue: false, label: "Display value" },
         { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
     ],
     states: [
@@ -49,6 +49,6 @@ export const sliderShowcase: ShowcaseSpec = {
         { name: "step=10", render: () => <Slider defaultValue={50} step={10} className="w-64"/> },
         { name: "disabled", render: () => <Slider defaultValue={40} disabled className="w-64"/> },
     ],
-    renderWithProps: (p) => (<Slider defaultValue={p.value as number} min={p.min as number} max={p.max as number} step={p.step as number} showValue={p.showValue as boolean} disabled={p.disabled as boolean} className="w-64"/>),
+    renderWithProps: (p) => (<Slider key={String(p.value)} defaultValue={p.value as number} min={p.min as number} max={p.max as number} step={p.step as number} showValue={p.showValue as boolean} disabled={p.disabled as boolean} className="w-64"/>),
     toCode: (p) => `<Slider defaultValue={${p.value}} min={${p.min}} max={${p.max}} step={${p.step}}${p.showValue ? " showValue" : ""}${p.disabled ? " disabled" : ""} />`,
 };

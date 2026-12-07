@@ -65,7 +65,7 @@
     "footer.tsx": {},
     "hero-split.tsx": {},
     "hero-terminal.tsx": {
-      "把应用送上全球边缘": "Deploy your app to the global edge"
+      "把应用送上全球边缘": "deploy your app to the global edge"
     },
     "hero-video.tsx": {},
     "hero-waitlist.tsx": {},

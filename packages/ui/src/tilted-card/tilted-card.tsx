@@ -121,7 +121,7 @@ export function TiltedCard({
           ) : null}
         </m.div>
 
-        {showTooltip ? (
+        {showTooltip && captionText !== "" && captionText != null && captionText !== false ? (
           <m.figcaption
             className={cn(
               "pointer-events-none absolute left-0 top-0 z-[3]",

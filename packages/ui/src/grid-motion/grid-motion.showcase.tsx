@@ -41,10 +41,12 @@ export const gridMotionShowcase: ShowcaseSpec = {
     {
       title: "自定义文字 + 光晕色",
       description: "items 传内容数组（字符串当文字，http 开头当图片），gradientColor 改中心光晕。",
-      code: `<GridMotion
+      code: `const WORDS = ["瑚琏", "组件库", "企业级", "高质量", "原生适配", "Token", "动效"];
+
+<GridMotion
   className="absolute inset-0"
   gradientColor="var(--color-chart-1)"
-  items={["瑚琏", "组件库", "企业级", "高质量", "原生适配", "Token", "动效"]}
+  items={Array.from({ length: 28 }, (_, i) => WORDS[i % WORDS.length])}
 />`,
       render: () => (
         <Stage>

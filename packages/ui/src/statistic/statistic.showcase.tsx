@@ -67,7 +67,8 @@ export const statisticShowcase: ShowcaseSpec = {
     {
       title: "倒计时",
       description: "Statistic.Countdown 按 deadline 实时倒数，format 控制模板（支持 D/H/m/s/S）。",
-      code: `<Statistic.Countdown title="距活动结束" deadline={Date.now() + 1000 * 60 * 60} />`,
+      code: `const [deadline] = useState(() => Date.now() + 1000 * 60 * 60);
+<Statistic.Countdown title="距活动结束" deadline={deadline} />`,
       render: () => <CountdownDemo />,
     },
   ],

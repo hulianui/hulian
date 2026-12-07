@@ -143,7 +143,7 @@ function SiteNavbar() {
             </Button>
           </li>
           <li className="flex md:hidden">
-            <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
+            <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} breakpoint="md" />
           </li>
         </NavbarContent>
       </Navbar>

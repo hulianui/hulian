@@ -136,7 +136,7 @@ export const stageDrawShowcase: ShowcaseSpec = {
             prop: "tool",
             type: "select",
             options: ["none", "pen", "highlighter", "laser", "eraser"],
-            defaultValue: "pen",
+            defaultValue: "none",
             label: "Active Tool",
         },
         {
@@ -148,7 +148,7 @@ export const stageDrawShowcase: ShowcaseSpec = {
         {
             prop: "toolbar",
             type: "boolean",
-            defaultValue: true,
+            defaultValue: false,
             label: "Show Toolbar",
         },
         {

@@ -1,7 +1,7 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   Field,
   Input,
@@ -13,7 +13,6 @@ import {
   Button,
   Heading,
   Text,
-  Spinner,
   Alert,
   toast,
 } from "../../../lib/fixture-ui";
@@ -27,7 +26,7 @@ import { Send, AlertCircle } from "lucide-react";
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const jitter = (min = 300, max = 600) => min + Math.floor(Math.random() * (max - min));
 
-/** 提交 pending：包一层延迟 + try/finally，配 Spinner + disabled。 */
+/** 提交 pending：包一层延迟 + try/finally，配合 Button loading。 */
 function usePending() {
   const [pending, setPending] = useState(false);
   const run = useCallback(async (fn: () => void | Promise<void>) => {
@@ -72,14 +71,13 @@ function validate(values: FormState): Errors {
   return errors;
 }
 
-// 演示：第一次提交模拟失败（展示错误 Alert），第二次成功。
-let _submitCount = 0;
-
 export function ContactFormBlock() {
   const [values, setValues] = useState<FormState>(empty);
   const [errors, setErrors] = useState<Errors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, run] = usePending();
+  // 演示：第一次提交模拟失败（展示错误 Alert），第二次成功。
+  const submitCountRef = useRef(0);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
@@ -96,9 +94,9 @@ export function ContactFormBlock() {
     }
     setSubmitError(null);
     void run(async () => {
-      _submitCount += 1;
+      submitCountRef.current += 1;
       // 演示：第一次提交模拟后端 500，展示内联 Alert 错误态；第二次成功。
-      if (_submitCount === 1) {
+      if (submitCountRef.current === 1) {
         setSubmitError("服务器繁忙，请稍后重试（演示模拟失败）。");
         return;
       }
@@ -192,12 +190,8 @@ export function ContactFormBlock() {
         </Alert>
       )}
 
-      <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
-        {pending ? (
-          <Spinner size="sm" tone="current" className="mr-2" />
-        ) : (
-          <Send className="mr-2 size-4" aria-hidden />
-        )}
+      <Button type="submit" size="lg" loading={pending} className="w-full sm:w-auto">
+        {!pending && <Send className="size-4" aria-hidden />}
         {pending ? "提交中…" : "提交需求"}
       </Button>
     </form>

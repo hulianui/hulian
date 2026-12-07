@@ -54,5 +54,10 @@ export const numberTickerShowcase: ShowcaseSpec = {
       className="text-4xl font-semibold"
     />
   ),
-  toCode: (p) => `<NumberTicker value={${p.value}} decimalPlaces={${p.decimalPlaces}} />`,
+  toCode: (p) => {
+    const start = p.startValue !== 0 ? ` startValue={${p.startValue}}` : "";
+    const decimals = p.decimalPlaces !== 0 ? ` decimalPlaces={${p.decimalPlaces}}` : "";
+    const duration = p.duration !== 1.2 ? ` duration={${p.duration}}` : "";
+    return `<NumberTicker value={${p.value}}${start}${decimals}${duration} />`;
+  },
 };

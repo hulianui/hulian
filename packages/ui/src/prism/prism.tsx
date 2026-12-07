@@ -269,11 +269,11 @@ export function Prism({
       const NOISE = Math.max(0, noise);
       const SAT = transparent ? 1.5 : 1;
       const SCALE = Math.max(0.001, scale);
-      const CFREQ = Math.max(0, colorFrequency || 1);
-      const BLOOM = Math.max(0, bloom || 1);
-      const TS = Math.max(0, timeScale || 1);
-      const HOVSTR = Math.max(0, hoverStrength || 1);
-      const INERT = Math.max(0, Math.min(1, inertia || 0.12));
+      const CFREQ = Math.max(0, colorFrequency ?? 1);
+      const BLOOM = Math.max(0, bloom ?? 1);
+      const TS = Math.max(0, timeScale ?? 0.5);
+      const HOVSTR = Math.max(0, hoverStrength ?? 2);
+      const INERT = Math.max(0, Math.min(1, inertia ?? 0.05));
 
       const dpr = Math.min(
         typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,

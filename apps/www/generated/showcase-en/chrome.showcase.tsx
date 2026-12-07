@@ -35,6 +35,30 @@ export const chromeShowcase: ShowcaseSpec = {
           <Demo />
         </Chrome>),
         },
+        {
+            title: "Toolbar Right Slot",
+            description: "Place extra actions or tool triggers on the right side of the toolbar via headerExtra; preserves default spacing when omitted.",
+            code: `<Chrome
+  url="hulian.design"
+  title="Hulian"
+  style={{ width: 375 }}
+  headerExtra={
+    <button
+      type="button"
+      className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-bg hover:text-foreground"
+    >
+      Share
+    </button>
+  }
+>
+  <img src="/screenshot.png" alt="" />
+</Chrome>`,
+            render: () => (<Chrome url="hulian.design" title="Hulian" style={{ width: 375 }} headerExtra={<button type="button" className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-bg hover:text-foreground">
+              Share
+            </button>}>
+          <Demo />
+        </Chrome>),
+        },
     ],
     controls: [
         { prop: "url", type: "text", defaultValue: "hulian.design" },

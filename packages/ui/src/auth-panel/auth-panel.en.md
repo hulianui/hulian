@@ -67,7 +67,32 @@ import { AuthLayout, AuthPanel } from "@hulianui/ui"
 
 ## Example
 ```tsx
-// Split sign-in page: remove the form card surface to avoid nesting one card inside another.
+// Split sign-in page with AuthLayout: collapses to a centered single column on narrow screens
+<AuthLayout
+  toolbar={<ThemeToggle />}
+  panel={
+    <AuthPanel
+      brand={<Brand name="Cloud Edge" description="Global edge computing" />}
+      title="Take your ideas to the global edge"
+      description="Create an account and launch your first project in five minutes. No credit card required."
+      highlights={["Start free and scale to zero when idle", "Go from git push to the global edge"]}
+      footer="© 2026 Cloud Edge"
+      contentAlign="center"
+    />
+  }
+>
+  <LoginForm
+    surface={false}
+    fields={{
+      username: { label: "Administrator account", placeholder: "Enter your account", prefix: <UserRound /> },
+      password: { placeholder: "Enter your password", prefix: <KeyRound /> },
+    }}
+  />
+</AuthLayout>
+```
+
+```tsx
+// Or compose AuthPanel inside a custom grid
 <div className="grid min-h-dvh xl:grid-cols-2">
   <AuthPanel
     brand={<Brand name="Cloud Edge" description="Global edge computing" />}

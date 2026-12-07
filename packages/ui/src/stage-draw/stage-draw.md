@@ -4,7 +4,7 @@ name: StageDraw
 category: data-display
 group: collection
 tags: []
-exports: [StageDraw, normalizePoint, strokeToSvgPath, hitTestStroke, pruneLaserPoints]
+exports: [StageDraw, createStrokeId, normalizePoint, strokeToSvgPath, hitTestStroke, pruneLaserPoints]
 status: enriched
 ---
 
@@ -23,6 +23,7 @@ status: enriched
 ```ts
 import {
   StageDraw,
+  createStrokeId,
   normalizePoint,
   strokeToSvgPath,
   hitTestStroke,
@@ -115,6 +116,7 @@ import {
 
 ## 纯函数工具
 
+- `createStrokeId()`：生成唯一笔迹 ID。
 - `normalizePoint(clientX, clientY, rect, pressure?)`：将视口指针坐标归一化并夹紧到 `[0, 1]`。
 - `strokeToSvgPath(points, width, height)`：将归一化点列平滑转换为二次贝塞尔 SVG Path `d` 字符串。
 - `hitTestStroke(stroke, point, threshold)`：计算归一化点到笔迹折线的最短距离，用于橡皮擦命中判定。
@@ -126,7 +128,7 @@ import {
 const [tool, setTool] = useState<StageDrawTool>("none");
 
 <div className="relative aspect-video w-full overflow-hidden">
-  <SlideDeck />
+  <SlideDeck slides={slides} />
   <StageDraw tool={tool} onToolChange={setTool} toolbar />
 </div>
 

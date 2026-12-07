@@ -84,7 +84,7 @@ export const resultShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "status", type: "select", options: STATUSES, defaultValue: "success" },
+    { prop: "status", type: "select", options: STATUSES, defaultValue: "info" },
     { prop: "title", type: "text", defaultValue: "操作成功" },
     { prop: "subTitle", type: "text", defaultValue: "你的提交已保存，可继续后续操作。" },
   ],
@@ -144,13 +144,13 @@ export const resultShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Result
-      status={(p.status as ResultStatus) ?? "success"}
+      status={(p.status as ResultStatus) ?? "info"}
       title={(p.title as string) || undefined}
       subTitle={(p.subTitle as string) || undefined}
     />
   ),
   toCode: (p) =>
-    `<Result\n  status="${(p.status as string) ?? "success"}"\n  title="${
+    `<Result\n  status="${(p.status as string) ?? "info"}"\n  title="${
       (p.title as string) ?? ""
     }"\n  subTitle="${(p.subTitle as string) ?? ""}"\n>\n  <Button size="sm">返回首页</Button>\n</Result>`,
 };

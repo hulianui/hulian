@@ -11,13 +11,13 @@ export function CtaBannerBlock({ ctaHref = "#", secondaryHref = "#", }: {
           <Heading level={2} size="xl" weight="bold" balance>
             Are you ready to move your project to HanCloud?
           </Heading>
-          <Text size="base" className="text-white/85">
+          <Text tone="muted" size="base">
             Get started in minutes with usage-based pricing, on-demand scaling, and team collaboration built in.
           </Text>
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
-          <Button size="lg" className="bg-white text-primary shadow-sm hover:bg-white/90" render={<Link href={ctaHref}/>}>
+          <Button size="lg" className="bg-primary-foreground text-primary shadow-sm hover:bg-primary-foreground/90" render={<Link href={ctaHref}/>}>
             Start for free
             <ArrowRight className="ml-2 size-4" aria-hidden/>
           </Button>

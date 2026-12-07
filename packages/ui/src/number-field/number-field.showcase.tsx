@@ -31,6 +31,18 @@ export const numberFieldShowcase: ShowcaseSpec = {
       render: () => <NumberField aria-label="步长5" defaultValue={10} step={5} />,
     },
     {
+      title: "小数精度（precision）",
+      description: "precision 固定展示与回传的小数位数（0 表示整数），配合小数 step 避免浮点误差。",
+      code: `<NumberField aria-label="金额" defaultValue={1.5} step={0.1} precision={2} />`,
+      render: () => <NumberField aria-label="金额" defaultValue={1.5} step={0.1} precision={2} />,
+    },
+    {
+      title: "占位提示（placeholder）",
+      description: "值为空（null）时展示 placeholder，适合「留空 = 不限 / 继承默认」的三态字段。",
+      code: `<NumberField aria-label="上限" defaultValue={null} placeholder="不限" />`,
+      render: () => <NumberField aria-label="上限" defaultValue={null} placeholder="不限" />,
+    },
+    {
       title: "禁用",
       description: "disabled 锁定整个控件。",
       code: `<NumberField aria-label="数量" defaultValue={3} disabled />`,
@@ -45,5 +57,5 @@ export const numberFieldShowcase: ShowcaseSpec = {
     { name: "disabled", render: () => <NumberField aria-label="数量" defaultValue={3} disabled /> },
   ],
   renderWithProps: (p) => <Controlled {...p} />,
-  toCode: (p) => `<NumberField defaultValue={3}${p.disabled ? " disabled" : ""} />`,
+  toCode: (p) => `<NumberField defaultValue={2} min={0} max={10}${p.disabled ? " disabled" : ""} />`,
 };

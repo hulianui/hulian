@@ -37,11 +37,11 @@ import { LiveChat } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | id * | `string` | - | 去重键 |
-| type * | `"message" ｜ "gift" ｜ "system" ｜ "enter"` | - | 条目类型，决定渲染成哪一种行 |
+| type * | `"message" ｜ "enter" ｜ "gift" ｜ "follow" ｜ "system"` | - | 条目类型，决定渲染成哪一种行 |
 | user | `LiveChatUser` | - | 发送者 `{ name, avatar?, badge?, level? }`；`system` 类型可省 |
 | text | `ReactNode` | - | `message` 类型的正文 |
 | gift | `{ name: string; icon?: ReactNode; combo?: number }` | - | `gift` 类型的礼物信息 |
-| at | `string` | - | 时间戳文本（原样展示，不做格式化） |
+| at | `string` | - | 时间戳文本（默认行不渲染，仅供自定义 `renderItem` 使用） |
 
 ## Slots
 

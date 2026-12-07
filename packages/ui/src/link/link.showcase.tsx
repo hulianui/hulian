@@ -2,7 +2,7 @@
 import type { ShowcaseSpec } from "../showcase/types";
 import { Link } from "./link";
 
-type Tone = "primary" | "foreground" | "danger";
+type Tone = "primary" | "foreground" | "danger" | "muted";
 type Underline = "always" | "hover" | "none";
 
 export const linkShowcase: ShowcaseSpec = {
@@ -15,17 +15,19 @@ export const linkShowcase: ShowcaseSpec = {
     },
     {
       title: "语调",
-      description: "tone 切换前景色：primary / foreground / danger。",
+      description: "tone 切换前景色：primary / foreground / danger / muted。",
       code: `<>
   <Link href="#" tone="primary">主色链接</Link>
   <Link href="#" tone="foreground">前景色链接</Link>
   <Link href="#" tone="danger">危险链接</Link>
+  <Link href="#" tone="muted">次要链接</Link>
 </>`,
       render: () => (
         <div className="flex gap-4">
           <Link href="#" tone="primary">主色链接</Link>
           <Link href="#" tone="foreground">前景色链接</Link>
           <Link href="#" tone="danger">危险链接</Link>
+          <Link href="#" tone="muted">次要链接</Link>
         </div>
       ),
     },

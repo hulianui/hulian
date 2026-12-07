@@ -52,6 +52,7 @@ export const questionCardShowcase: ShowcaseSpec = {
   type="blank"
   stem="规定盈利为正,某公司去年亏损了 3 万元,可记作____万元。"
   parts={["(1)数轴上点 B 表示的数 b 为____。", "(2)点 P 表示的数为____。"]}
+  chapter="第1章 有理数"
 />`,
       render: () => (
         <div className="w-full max-w-2xl">
@@ -72,6 +73,7 @@ export const questionCardShowcase: ShowcaseSpec = {
   number="7"
   type="single"
   stem="下列各式中,正确的是( )。"
+  options={[{ key: "A", text: "-|-16|>0" }]}
   issues={[{ label: "选项不足 4 个" }, { label: "题号不连续" }]}
   actions={<Button size="sm" variant="ghost">去校对</Button>}
 />`,
@@ -88,6 +90,44 @@ export const questionCardShowcase: ShowcaseSpec = {
                 去校对
               </Button>
             }
+          />
+        </div>
+      ),
+    },
+    {
+      title: "展示答案与解析",
+      description: "showAnswer 开启后渲染答案与解析区，支持 LaTeX 排版；学生作答前保持默认关闭。",
+      code: `<QuestionCard
+  number="2"
+  type="single"
+  difficulty="基础"
+  stem="将 \\\\frac{3}{8} 化成小数为( )。"
+  options={[
+    { key: "A", text: "0.125" },
+    { key: "B", text: "0.250" },
+    { key: "C", text: "0.375" },
+    { key: "D", text: "0.625" },
+  ]}
+  showAnswer
+  answer="C"
+  analysis="因为 \\\\frac{3}{8} = 3 \\\\div 8 = 0.375，所以选 C。"
+/>`,
+      render: () => (
+        <div className="w-full max-w-2xl">
+          <QuestionCard
+            number="2"
+            type="single"
+            difficulty="基础"
+            stem="将 \frac{3}{8} 化成小数为( )。"
+            options={[
+              { key: "A", text: "0.125" },
+              { key: "B", text: "0.250" },
+              { key: "C", text: "0.375" },
+              { key: "D", text: "0.625" },
+            ]}
+            showAnswer
+            answer="C"
+            analysis="因为 \frac{3}{8} = 3 \div 8 = 0.375，所以选 C。"
           />
         </div>
       ),
@@ -159,5 +199,15 @@ export const questionCardShowcase: ShowcaseSpec = {
     />
   ),
   toCode: (p) =>
-    `<QuestionCard number="${String(p.number ?? "")}" type="${String(p.type ?? "single")}" stem={${JSON.stringify(String(p.stem ?? ""))}} />`,
+    [
+      "<QuestionCard",
+      `  number="${String(p.number ?? "")}"`,
+      `  type="${String(p.type ?? "single")}"`,
+      p.difficulty ? `  difficulty="${String(p.difficulty)}"` : null,
+      `  stem={${JSON.stringify(String(p.stem ?? ""))}}`,
+      p.compact ? "  compact" : null,
+      "/>",
+    ]
+      .filter(Boolean)
+      .join("\n"),
 };

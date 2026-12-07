@@ -123,7 +123,7 @@ function DeviceMockup({ work }: { work: Work }) {
   switch (work.device) {
     case "chrome":
       return (
-        <Chrome url={`linyu.dev/${work.slug}`} title={work.nameEn} style={{ width: 560, maxWidth: "100%" }}>
+        <Chrome url={`linyu.dev/${work.slug}`} title={work.nameEn} className="w-[560px] max-w-full">
           <img
             src={imageSrc}
             alt={shot.caption}
@@ -256,8 +256,8 @@ function WorkDetailContent({ work }: { work: Work }) {
     <article>
       {/* ---- HERO ---- */}
       <section
-        className="relative overflow-hidden"
-        style={{ background: "oklch(0.10 0.02 265)" }}
+        data-theme="dark"
+        className="relative overflow-hidden bg-bg"
       >
         {/* 炫背景：absolute inset-0，在内容下层 */}
         <HeroBg bg={work.bg} hue={work.hue} />

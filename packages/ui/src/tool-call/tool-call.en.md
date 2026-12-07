@@ -44,7 +44,7 @@ import { ToolCall } from "@hulianui/ui"
 | icon | `ReactNode` | Tool icon slot (default Wrench) |
 | input | `ReactNode` | Input shown below the built-in **Input** heading; typically `<CodeBlock/>` or JSON text |
 | output | `ReactNode` | Result shown below the built-in **Output** heading; typically `<CodeBlock/>`, `<Prose/>`, or text |
-| children | `ReactNode` | Customize panel content (replace input/output) |
+| children | `ReactNode` | Custom panel content rendered sequentially after `input` and `output` (can be used alone or alongside them) |
 
 Status, Input, and Output labels follow the nearest `ConfigProvider` locale. They retain the Chinese defaults when no provider is present.
 
@@ -64,7 +64,7 @@ Status, Input, and Output labels follow the nearest `ConfigProvider` locale. The
 ## Usage Guidelines
 
 - Choose controlled or uncontrolled expansion. Pair `open` with `onOpenChange`; use `defaultOpen` only for the initial uncontrolled state.
-- `children` replaces the standard `input` and `output` panel, so choose one composition mode.
+- `children` renders sequentially after `input` and `output` rather than replacing them; omit `input` and `output` if you want a fully custom panel body.
 
 ## Related
 [ThinkingBlock](../thinking-block/thinking-block.md) · [AgentPlan](../agent-plan/agent-plan.md) · [Dossier](../dossier/dossier.md) · [Artifact](../artifact/artifact.md) · [ConfirmCard](../confirm-card/confirm-card.md) · [ThreadList](../thread-list/thread-list.md)

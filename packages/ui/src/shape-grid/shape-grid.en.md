@@ -3,7 +3,7 @@ slug: shape-grid
 name: ShapeGrid
 category: decoration
 group: backdrop
-tags: [animated, webgl]
+tags: [animated]
 exports: [ShapeGrid]
 status: enriched
 ---

@@ -96,11 +96,11 @@ export const choiceboxShowcase: ShowcaseSpec = {
         </ChoiceboxGroup>),
         },
     ],
-    renderWithProps: (p) => (<ChoiceboxGroup multiple={p.multiple as boolean} defaultValue={p.multiple ? ["a"] : "a"} columns={Number(p.columns) || 1} aria-label="Example" className="w-80">
+    renderWithProps: (p) => (<ChoiceboxGroup key={p.multiple ? "multi" : "single"} multiple={p.multiple as boolean} defaultValue={p.multiple ? ["a"] : "a"} columns={Number(p.columns) || 1} aria-label="Example" className="w-80">
       <Choicebox value="a" title="Option A" description="Description of the first option"/>
       <Choicebox value="b" title="Option B" description="Description of the second option"/>
     </ChoiceboxGroup>),
-    toCode: (p) => `<ChoiceboxGroup${p.multiple ? " multiple" : ""}${Number(p.columns) > 1 ? ` columns={${p.columns}}` : ""} defaultValue="a">
+    toCode: (p) => `<ChoiceboxGroup${p.multiple ? " multiple" : ""}${Number(p.columns) > 1 ? ` columns={${p.columns}}` : ""} ${p.multiple ? "defaultValue={[\"a\"]}" : "defaultValue=\"a\""}>
   <Choicebox value="a" title="Option A" description="..." />
   <Choicebox value="b" title="Option B" description="..." />
 </ChoiceboxGroup>`,

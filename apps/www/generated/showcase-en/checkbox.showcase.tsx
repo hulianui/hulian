@@ -18,7 +18,7 @@ function CheckboxPlayground(p: Record<string, unknown>) {
     return (<Checkbox checked={checked} indeterminate={indeterminate} onCheckedChange={(c) => {
             setChecked(c);
             setIndeterminate(false);
-        }} disabled={p.disabled as boolean} label={p.label as string}/>);
+        }} disabled={p.disabled as boolean} size={(p.size as "sm" | "md") ?? "md"} label={p.label as string}/>);
 }
 export const checkboxShowcase: ShowcaseSpec = {
     examples: [
@@ -49,6 +49,20 @@ export const checkboxShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Sizes & Label Styling",
+            description: "size=\"sm\" scales down the box, checkmark, and font size together; labelClassName overrides the label text style.",
+            code: `<>
+  <Checkbox defaultChecked size="sm" label="Compact (sm)" />
+  <Checkbox defaultChecked size="md" label="Default (md)" />
+  <Checkbox defaultChecked size="sm" label="Secondary label" labelClassName="text-muted-foreground" />
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-4">
+          <Checkbox defaultChecked size="sm" label="Compact (sm)"/>
+          <Checkbox defaultChecked size="md" label="Default (md)"/>
+          <Checkbox defaultChecked size="sm" label="Secondary label" labelClassName="text-muted-foreground"/>
+        </div>),
+        },
+        {
             title: "Disabled",
             description: "disabled Reduce transparency and block interaction (selected state can also be disabled).",
             code: `<>
@@ -73,6 +87,7 @@ export const checkboxShowcase: ShowcaseSpec = {
     ],
     controls: [
         { prop: "state", type: "select", options: ["Not selected", "Selected", "Half selection"], defaultValue: "Not selected", label: "Initial state" },
+        { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md", label: "size" },
         { prop: "label", type: "text", defaultValue: "Agree to the terms", label: "label" },
         { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
     ],
@@ -105,6 +120,7 @@ export const checkboxShowcase: ShowcaseSpec = {
     toCode: (p) => {
         const s = p.state as string;
         const tri = s === "Selected" ? " defaultChecked" : s === "Half selection" ? " indeterminate" : "";
-        return `<Checkbox${tri}${p.disabled ? " disabled" : ""} label="${p.label}" />`;
+        const size = p.size && p.size !== "md" ? ` size="${p.size}"` : "";
+        return `<Checkbox${tri}${size}${p.disabled ? " disabled" : ""} label="${p.label}" />`;
     },
 };

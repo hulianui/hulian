@@ -27,7 +27,7 @@ import { Android, ANDROID_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | `"pixel-9-pro"`(showcase) | 预设机型，决定默认宽度。 |
+| model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | -（showcase 用 `"pixel-9-pro"`） | 预设机型，决定默认宽度；组件本身无默认 model。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让打孔摄像头（#447）。 |

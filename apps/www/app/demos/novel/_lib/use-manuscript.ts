@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { NovelChapter } from "@hulianui/ui";
+import { DOCS_LOCALE } from "../../../../lib/docs-locale";
 
 function storageKey(bookId: string) {
-  return `hulian-demo-novel-manuscript:${bookId}`;
+  return `hulian-demo-novel-manuscript:${DOCS_LOCALE}:${bookId}`;
 }
 
 function isChapterList(value: unknown): value is NovelChapter[] {
@@ -25,10 +26,12 @@ function isChapterList(value: unknown): value is NovelChapter[] {
 export function useManuscript(bookId: string, seed: NovelChapter[]) {
   const seedRef = useRef(seed);
   seedRef.current = seed;
+  const dirtyRef = useRef(false);
   const [chapters, setChapters] = useState(seed);
   const [storeId, setStoreId] = useState<string | null>(null);
 
   useLayoutEffect(() => {
+    dirtyRef.current = false;
     let next = seedRef.current;
     try {
       const raw = localStorage.getItem(storageKey(bookId));
@@ -43,10 +46,19 @@ export function useManuscript(bookId: string, seed: NovelChapter[]) {
     setStoreId(bookId);
   }, [bookId]);
 
+  const updateChapters: typeof setChapters = useCallback((next) => {
+    dirtyRef.current = true;
+    setChapters(next);
+  }, []);
+
   useEffect(() => {
-    if (storeId !== bookId) return;
-    localStorage.setItem(storageKey(bookId), JSON.stringify(chapters));
+    if (storeId !== bookId || !dirtyRef.current) return;
+    try {
+      localStorage.setItem(storageKey(bookId), JSON.stringify(chapters));
+    } catch {
+      // 存储空间不足或隐私模式禁用时静默降级。
+    }
   }, [storeId, chapters, bookId]);
 
-  return [chapters, setChapters] as const;
+  return [chapters, updateChapters] as const;
 }

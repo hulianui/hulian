@@ -10,7 +10,7 @@ status: enriched
 
 # GradualBlur
 
-> 渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 八方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decoration/overlay-fx · #animated
+> 渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 四方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decoration/overlay-fx · #animated
 
 ## 何时用
 
@@ -35,7 +35,7 @@ import { GradualBlur } from "@hulianui/ui"
 | opacity | `number` | `1` | 整体不透明度 |
 | hoverIntensity | `number` | - | 悬停时模糊放大倍数；传入即启用并接管指针事件（pointer-events:auto），不传则容器穿透不挡交互 |
 | revealOnScroll | `boolean` | `false` | 进入视口时淡入（IntersectionObserver 驱动），开启后默认不可见 |
-| duration | `string` | `"0.3s"` | 淡入过渡时长，仅 `revealOnScroll` 时生效 |
+| duration | `string` | `"0.3s"` | 过渡时长，作用于 `revealOnScroll` 淡入与 `hoverIntensity` 悬停模糊过渡 |
 | zIndex | `number` | `10` | 叠加的 z-index |
 | className | `string` | - | 透传根容器额外 className |
 | style | `CSSProperties` | - | 透传根容器内联样式（与内部计算样式合并，同名以此为准） |

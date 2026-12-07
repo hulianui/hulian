@@ -46,7 +46,7 @@ Each `items` entry is a `NavMenuNode = NavMenuItem | NavMenuGroup`. `NavMenuGrou
 | render | `ReactElement` | - | Renders a custom element such as a framework link (`<Link to=… />` / `<NextLink href=… />`). Skin classes, ref, keyboard-roving attributes, and the click callback are merged into it, so real link semantics (middle-click, copy address, link announcement) and client-side routing both work. Matches the `render` contract used by Button and Link. Parent rows (those with `children`) ignore it. |
 | disabled | `boolean` | `false` | Not clickable and skipped by keyboard roving. |
 | actions | `ReactNode` | - | Trailing action area such as delete or more buttons. It renders **outside** the row's treeitem button or link (absolutely positioned on the right), which keeps a `<button>` from being nested inside the treeitem button and producing invalid HTML or hydration errors. Use the exposed `group-hover/nav-row` hook for hover-only actions. Only effective in `inline` mode. |
-| children | `NavMenuNode[]` | - | Child entries; their presence makes the row an expandable parent. |
+| children | `NavMenuItem[]` | - | Child entries; their presence makes the row an expandable parent. |
 
 ## Events
 

@@ -1,15 +1,22 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Drawer, DrawerTrigger, DrawerClose, DrawerContent } from "./drawer";
-import type { DrawerSide } from "./drawer.types";
+import type { DrawerSide, DrawerSize } from "./drawer.types";
 import { Button } from "../button/button";
 
-function Demo({ side }: { side: DrawerSide }) {
+function Demo({ side, size = "md" }: { side: DrawerSide; size?: DrawerSize }) {
   return (
     <Drawer>
-      <DrawerTrigger render={<Button variant="outline">{`打开 ${side} 抽屉`}</Button>} />
+      <DrawerTrigger
+        render={
+          <Button variant="outline">
+            {size === "md" ? `打开 ${side} 抽屉` : `打开 ${side} / ${size} 抽屉`}
+          </Button>
+        }
+      />
       <DrawerContent
         side={side}
+        size={size}
         title="设置面板"
         description="Esc / 点遮罩 / 关闭按钮均可收起；焦点锁在抽屉内。"
         footer={
@@ -131,6 +138,38 @@ export const drawerShowcase: ShowcaseSpec = {
 </DrawerContent>`,
       render: () => <ExtraDemo />,
     },
+    {
+      title: "尺寸档位",
+      description:
+        "size 控制主轴尺寸档：sm / md（默认）/ lg / xl / full。左右抽屉映射宽度，上下抽屉映射高度，除 full 外均带视口上限。",
+      code: `<>
+  {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (
+    <Drawer key={size}>
+      <DrawerTrigger render={<Button variant="outline">{size}</Button>} />
+      <DrawerContent side="right" size={size} title={\`尺寸：\${size}\`}>
+        <p className="text-sm text-muted-foreground">当前抽屉尺寸档位为 {size}。</p>
+      </DrawerContent>
+    </Drawer>
+  ))}
+</>`,
+      render: () => (
+        <div className="flex flex-wrap gap-2">
+          {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (
+            <Drawer key={size}>
+              <DrawerTrigger render={<Button variant="outline">{size}</Button>} />
+              <DrawerContent
+                side="right"
+                size={size}
+                title={`尺寸：${size}`}
+                footer={<DrawerClose render={<Button>关闭</Button>} />}
+              >
+                <p className="text-sm text-muted-foreground">当前抽屉尺寸档位为 {size}。</p>
+              </DrawerContent>
+            </Drawer>
+          ))}
+        </div>
+      ),
+    },
   ],
   controls: [
     {
@@ -140,6 +179,13 @@ export const drawerShowcase: ShowcaseSpec = {
       defaultValue: "right",
       label: "side",
     },
+    {
+      prop: "size",
+      type: "select",
+      options: ["sm", "md", "lg", "xl", "full"],
+      defaultValue: "md",
+      label: "size",
+    },
   ],
   states: [
     { name: "right（默认）", render: () => <Demo side="right" /> },
@@ -148,7 +194,9 @@ export const drawerShowcase: ShowcaseSpec = {
     { name: "bottom", render: () => <Demo side="bottom" /> },
     { name: "标题行操作（extra）", render: () => <ExtraDemo /> },
   ],
-  renderWithProps: (p) => <Demo side={(p.side as DrawerSide) ?? "right"} />,
+  renderWithProps: (p) => (
+    <Demo side={(p.side as DrawerSide) ?? "right"} size={(p.size as DrawerSize) ?? "md"} />
+  ),
   toCode: (p) =>
-    `<Drawer>\n  <DrawerTrigger render={<Button>打开</Button>} />\n  <DrawerContent\n    side="${p.side}"\n    title="设置面板"\n    footer={<>\n      <DrawerClose render={<Button variant="outline">取消</Button>} />\n      <DrawerClose render={<Button>保存</Button>} />\n    </>}\n  >\n    {/* 正文（超长自动滚动，footer 钉底） */}\n  </DrawerContent>\n</Drawer>`,
+    `<Drawer>\n  <DrawerTrigger render={<Button>打开</Button>} />\n  <DrawerContent\n    side="${p.side}"\n    size="${p.size}"\n    title="设置面板"\n    footer={<>\n      <DrawerClose render={<Button variant="outline">取消</Button>} />\n      <DrawerClose render={<Button>保存</Button>} />\n    </>}\n  >\n    {/* 正文（超长自动滚动，footer 钉底） */}\n  </DrawerContent>\n</Drawer>`,
 };

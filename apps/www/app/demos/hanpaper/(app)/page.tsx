@@ -1,7 +1,7 @@
 "use client";
 import { copy } from "./page.content";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Archive, Crosshair, FileText, PenLine, Plus, Search } from "lucide-react";
 import {
@@ -43,7 +43,8 @@ import { StageTag } from "../_components/stage";
 type StatusFilter = "all" | "active" | "published";
 
 const TIME_LOCALE = DOCS_LOCALE === "en" ? "en" : "zh";
-const minutesAgo = (m: number) => Date.now() - m * 60_000;
+const DEMO_NOW = Date.parse("2026-04-15T10:00:00Z");
+const minutesAgo = (m: number) => DEMO_NOW - m * 60_000;
 
 const VENUES = [...new Set(seedPapers.map((p) => p.venue))];
 
@@ -101,7 +102,7 @@ function PaperCard({ paper, onArchive }: { paper: PaperSummary; onArchive: (p: P
             ))}
           </div>
           <Text size="xs" tone="muted">
-            {copy("updated")} <RelativeTime value={minutesAgo(paper.updatedMinutesAgo)} locale={TIME_LOCALE} />
+            {copy("updated")} <RelativeTime value={minutesAgo(paper.updatedMinutesAgo)} base={DEMO_NOW} locale={TIME_LOCALE} />
           </Text>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
@@ -133,8 +134,13 @@ function NewPaperDrawer({ open, onOpenChange, onCreate }: { open: boolean; onOpe
   const [short, setShort] = useState("");
   const [venue, setVenue] = useState<string | null>(VENUES[0] ?? null);
   const [deadline, setDeadline] = useState<string | null>(null);
+  const [minDate, setMinDate] = useState<string | undefined>(undefined);
   const [touched, setTouched] = useState(false);
   const [pending, run] = usePending();
+
+  useEffect(() => {
+    setMinDate(new Date().toISOString().slice(0, 10));
+  }, []);
   const titleError = touched && !title.trim() ? copy("titleRequired") : undefined;
   const shortError = touched && !short.trim() ? copy("shortRequired") : undefined;
 
@@ -194,7 +200,7 @@ function NewPaperDrawer({ open, onOpenChange, onCreate }: { open: boolean; onOpe
             <Select items={VENUES.map((v) => ({ value: v, label: v }))} value={venue} onValueChange={(v) => setVenue(v as string | null)} />
           </Field>
           <Field label={copy("fieldDeadline")}>
-            <DatePicker value={deadline} onValueChange={setDeadline} minDate={new Date().toISOString().slice(0, 10)} />
+            <DatePicker value={deadline} onValueChange={setDeadline} minDate={minDate} />
           </Field>
         </div>
       </DrawerContent>
@@ -334,15 +340,15 @@ export default function WorkbenchPage() {
             <CardBody>
               <Timeline
                 items={[
-                  { color: "primary", children: copy("activityExport", AUTHORS.zhou), label: <RelativeTime value={minutesAgo(18)} locale={TIME_LOCALE} /> },
-                  { color: "warning", children: copy("activityReview", AUTHORS.he), label: <RelativeTime value={minutesAgo(60 * 6)} locale={TIME_LOCALE} /> },
-                  { color: "success", children: copy("activityMerge", AUTHORS.lin), label: <RelativeTime value={minutesAgo(60 * 20)} locale={TIME_LOCALE} /> },
-                  { children: copy("activityCite", AUTHORS.chen), label: <RelativeTime value={minutesAgo(60 * 30)} locale={TIME_LOCALE} /> },
+                  { color: "primary", children: copy("activityExport", AUTHORS.zhou), label: <RelativeTime value={minutesAgo(18)} base={DEMO_NOW} locale={TIME_LOCALE} /> },
+                  { color: "warning", children: copy("activityReview", AUTHORS.he), label: <RelativeTime value={minutesAgo(60 * 6)} base={DEMO_NOW} locale={TIME_LOCALE} /> },
+                  { color: "success", children: copy("activityMerge", AUTHORS.lin), label: <RelativeTime value={minutesAgo(60 * 20)} base={DEMO_NOW} locale={TIME_LOCALE} /> },
+                  { children: copy("activityCite", AUTHORS.chen), label: <RelativeTime value={minutesAgo(60 * 30)} base={DEMO_NOW} locale={TIME_LOCALE} /> },
                   {
                     color: "primary",
                     dot: <FileText className="size-3.5 text-primary" />,
                     children: copy("activitySubmit", seedPapers.find((p) => p.id === "sparse")?.short ?? ""),
-                    label: <RelativeTime value={minutesAgo(60 * 48)} locale={TIME_LOCALE} />,
+                    label: <RelativeTime value={minutesAgo(60 * 48)} base={DEMO_NOW} locale={TIME_LOCALE} />,
                   },
                 ]}
               />

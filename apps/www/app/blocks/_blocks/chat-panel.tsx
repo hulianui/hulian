@@ -5,10 +5,9 @@
 // 消息流：用户气泡 + 助手气泡（ThinkingBlock 推理 + ToolCall 工具调用 + Markdown 正文 + Citation 引用 + MessageActions 操作条）。
 // 底部 PromptInput 输入框，发送后 TypingDots → StreamingText 流式模拟。固定高度内部滚动。
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Avatar,
-  Button,
   Citation,
   Conversation,
   ChatMessage,
@@ -107,7 +106,14 @@ function useStream() {
   const [text, setText] = useState("");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
   const start = (onDone: (full: string) => void) => {
+    if (timerRef.current) clearTimeout(timerRef.current);
     setPhase("typing");
     setText("");
     timerRef.current = setTimeout(() => {
@@ -119,6 +125,7 @@ function useStream() {
         if (i < MOCK_REPLY.length) {
           timerRef.current = setTimeout(tick, 18);
         } else {
+          timerRef.current = null;
           setText(MOCK_REPLY);
           setPhase("done");
           onDone(MOCK_REPLY);
@@ -129,7 +136,10 @@ function useStream() {
   };
 
   const reset = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setPhase("idle");
     setText("");
   };
@@ -182,6 +192,8 @@ function AsstBody({ msg }: { msg: AsstMsg }) {
 // ── 区块主体 ─────────────────────────────────────────────────
 export function ChatPanelBlock() {
   const [messages, setMessages] = useState<Msg[]>(INITIAL_MESSAGES);
+  const [streamingId, setStreamingId] = useState<string | null>(null);
+  const nextIdRef = useRef(2);
   const { phase, text, start, reset } = useStream();
   const streaming = phase === "typing" || phase === "streaming";
 
@@ -189,24 +201,37 @@ export function ChatPanelBlock() {
     if (streaming) return;
     reset();
 
-    // 追加用户消息
-    const uid = `u${Date.now()}`;
-    const aid = `a${Date.now()}`;
-    setMessages((prev) => [...prev, { id: uid, role: "user", text: input }]);
+    const seq = nextIdRef.current++;
+    const uid = `u${seq}`;
+    const aid = `a${seq}`;
+    setStreamingId(aid);
+    setMessages((prev) => [
+      ...prev,
+      { id: uid, role: "user", text: input },
+      { id: aid, role: "assistant", text: "" } as AsstMsg,
+    ]);
 
-    // 追加占位助手消息（由 phase 驱动显示）
     start((full) => {
       setMessages((prev) =>
         prev.map((m) =>
           m.id === aid ? ({ ...m, text: full } as AsstMsg) : m,
         ),
       );
+      setStreamingId(null);
     });
+  };
 
-    setMessages((prev) => [
-      ...prev,
-      { id: aid, role: "assistant", text: "" } as AsstMsg,
-    ]);
+  const handleStop = () => {
+    const partial = text;
+    const activeId = streamingId;
+    reset();
+    setStreamingId(null);
+    if (!activeId) return;
+    setMessages((prev) =>
+      partial
+        ? prev.map((m) => (m.id === activeId ? ({ ...m, text: partial } as AsstMsg) : m))
+        : prev.filter((m) => m.id !== activeId),
+    );
   };
 
   return (
@@ -226,13 +251,15 @@ export function ChatPanelBlock() {
                 name="瑚琏助手"
                 avatar={<Avatar size="sm" fallback={<Bot className="size-4" />} />}
               >
-                {m.text ? (
+                {m.id === streamingId ? (
+                  phase === "typing" ? (
+                    <TypingDots />
+                  ) : (
+                    <StreamingText text={text} streaming className="text-sm leading-relaxed" />
+                  )
+                ) : (
                   <AsstBody msg={m as AsstMsg} />
-                ) : phase === "typing" ? (
-                  <TypingDots />
-                ) : phase === "streaming" ? (
-                  <StreamingText text={text} streaming className="text-sm leading-relaxed" />
-                ) : null}
+                )}
               </ChatMessage>
             ),
           )}
@@ -244,7 +271,7 @@ export function ChatPanelBlock() {
             placeholder="给瑚琏助手发消息…"
             loading={streaming}
             onSubmit={handleSend}
-            onStop={reset}
+            onStop={handleStop}
           />
         </div>
       </div>

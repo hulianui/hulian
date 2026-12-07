@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Avatar, Kanban, type KanbanColumn, type KanbanMoveEvent, Tag, Text, toast, } from "@hulianui/ui";
 type Column = "Pending" | "In progress" | "Completed" | "Archived";
-type Priority = "urgent" | "High" | "Medium" | "Low";
+type Priority = "Urgent" | "High" | "Medium" | "Low";
 interface Task {
     id: string;
     title: string;
@@ -12,7 +12,7 @@ interface Task {
     dueAt?: string;
 }
 const PRIORITY_TONE: Record<Priority, "danger" | "warning" | "brand" | "neutral"> = {
-    "urgent": "danger",
+    "Urgent": "danger",
     "High": "warning",
     "Medium": "brand",
     "Low": "neutral",
@@ -24,13 +24,13 @@ const COLUMNS: KanbanColumn[] = [
     { id: "Archived", title: "Archived" },
 ];
 const COLUMN_ACCENT: Record<Column, string> = {
-    "Pending": "bg-neutral/30",
-    "In progress": "bg-brand/20",
-    "Completed": "bg-success/20",
-    "Archived": "bg-muted-foreground/20",
+    "Pending": "bg-muted-foreground/50",
+    "In progress": "bg-primary",
+    "Completed": "bg-success",
+    "Archived": "bg-muted-foreground/30",
 };
 const SEED_TASKS: Task[] = [
-    { id: "T-01", title: "Fix production OOM crash", priority: "urgent", assignee: "Wang Lei", column: "In progress", dueAt: "06-06" },
+    { id: "T-01", title: "Fix production OOM crash", priority: "Urgent", assignee: "Wang Lei", column: "In progress", dueAt: "06-06" },
     { id: "T-02", title: "Database slow query optimization", priority: "High", assignee: "Li Siyuan", column: "Pending", dueAt: "06-08" },
     { id: "T-03", title: "Meet the LCP target for initial page load", priority: "High", assignee: "Wang Xuemei", column: "In progress", dueAt: "06-10" },
     { id: "T-04", title: "Add product analytics tracking", priority: "Medium", assignee: "Chen Jianguo", column: "Pending", dueAt: "06-12" },
@@ -75,14 +75,13 @@ function TaskCard({ task, dragging }: {
 export function KanbanBoardBlock() {
     const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
     const handleMove = (e: KanbanMoveEvent) => {
-        setTasks((prev) => {
-            if (e.fromColumn !== e.toColumn) {
-                const t = prev.find((x) => x.id === e.id);
-                if (t)
-                    toast({ title: "Task moved", description: `${t.title} \u2192 ${e.toColumn}`, tone: "info" });
+        if (e.fromColumn !== e.toColumn) {
+            const moved = tasks.find((x) => x.id === e.id);
+            if (moved) {
+                toast({ title: "Task moved", description: `${moved.title} \u2192 ${e.toColumn}`, tone: "info" });
             }
-            return applyMove(prev, prev, e);
-        });
+        }
+        setTasks((prev) => applyMove(prev, prev, e));
     };
     return (<div className="mx-auto w-full max-w-6xl">
       <div className="mb-4 flex items-center justify-between">

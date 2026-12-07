@@ -42,7 +42,7 @@ export const toolbarShowcase: ShowcaseSpec = {
     },
     {
       title: "可切换按钮",
-      description: "ToolbarToggle 为非受控开关，defaultPressed 设初始选中。选中态用主色填充，区别于 hover。",
+      description: "ToolbarToggle 支持非受控（defaultPressed）与受控（pressed / onPressedChange）两种模式。选中态用主色填充，区别于 hover。",
       code: `<Toolbar aria-label="文本格式">
   <ToolbarToggle aria-label="加粗" defaultPressed><Bold className="size-4" /></ToolbarToggle>
   <ToolbarToggle aria-label="斜体"><Italic className="size-4" /></ToolbarToggle>
@@ -80,6 +80,34 @@ export const toolbarShowcase: ShowcaseSpec = {
   <ToolbarButton aria-label="分享"><Share2 className="size-4" />分享</ToolbarButton>
 </Toolbar>`,
       render: () => <Demo />,
+    },
+    {
+      title: "垂直方向",
+      description: 'orientation="vertical" 将工具栏转为纵向排列，分隔符配合 orientation="horizontal" 渲染为横线。',
+      code: `<Toolbar orientation="vertical" aria-label="垂直工具栏">
+  <ToolbarToggle aria-label="加粗" defaultPressed><Bold className="size-4" /></ToolbarToggle>
+  <ToolbarToggle aria-label="斜体"><Italic className="size-4" /></ToolbarToggle>
+  <ToolbarToggle aria-label="下划线"><Underline className="size-4" /></ToolbarToggle>
+  <ToolbarSeparator orientation="horizontal" className="mx-0 my-1" />
+  <ToolbarButton aria-label="分享"><Share2 className="size-4" /></ToolbarButton>
+</Toolbar>`,
+      render: () => (
+        <Toolbar orientation="vertical" aria-label="垂直工具栏">
+          <ToolbarToggle aria-label="加粗" defaultPressed>
+            <Bold className="size-4" />
+          </ToolbarToggle>
+          <ToolbarToggle aria-label="斜体">
+            <Italic className="size-4" />
+          </ToolbarToggle>
+          <ToolbarToggle aria-label="下划线">
+            <Underline className="size-4" />
+          </ToolbarToggle>
+          <ToolbarSeparator orientation="horizontal" className="mx-0 my-1" />
+          <ToolbarButton aria-label="分享">
+            <Share2 className="size-4" />
+          </ToolbarButton>
+        </Toolbar>
+      ),
     },
   ],
   controls: [],

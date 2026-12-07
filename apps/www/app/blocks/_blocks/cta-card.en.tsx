@@ -24,7 +24,7 @@ export function CtaCardBlock({ ctaHref = "#", secondaryHref = "#", }: {
 
           </Heading>
 
-          <Text size="lg" className="max-w-xl text-white/85">
+          <Text tone="muted" size="lg" className="max-w-xl">
             A unified cloud development platform managed end to end, from code to production. Sign up for 30 days of Pro; you won't be charged automatically when the credit runs out.
           </Text>
 

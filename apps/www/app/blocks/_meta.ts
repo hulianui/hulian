@@ -59,7 +59,7 @@ export const blocks: BlockMeta[] = [
   {
     slug: "banner",
     name: "通栏公告",
-    description: "顶部公告条 · 信息 / 促销双 tone + 行动链接 + 可关闭。",
+    description: "顶部公告条 · 信息 / 促销双变体（soft / solid）+ 行动链接 + 可关闭。",
     category: "marketing",
     tags: ["公告", "可关闭", "Banner"],
     file: "banner.tsx",
@@ -187,9 +187,9 @@ export const blocks: BlockMeta[] = [
   {
     slug: "integrations",
     name: "集成生态",
-    description: "第三方服务图标网格 · 展示对接能力。",
+    description: "双环 OrbitingCircles 生态轨道 + 简介与服务标签列表 · 展示对接能力。",
     category: "marketing",
-    tags: ["生态对接", "图标网格"],
+    tags: ["生态对接", "OrbitingCircles", "轨道"],
     file: "integrations.tsx",
     installation: { providers: ["ThemeProvider"], replace: ["copy", "mock-data"], slots: [] },
   },
@@ -304,10 +304,10 @@ export const blocks: BlockMeta[] = [
     name: "联系表单",
     description: "字段校验 + 模拟异步提交(loading/成功/失败) · 销售线索收集。",
     category: "marketing",
-    tags: ["表单校验", "异步提交", "Form"],
+    tags: ["表单校验", "异步提交", "Field"],
     file: "contact-form.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -397,7 +397,7 @@ export const blocks: BlockMeta[] = [
     tags: ["登录", "鉴权", "LoginForm"],
     file: "login.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "navigation"],
       slots: [],
     },
@@ -410,7 +410,7 @@ export const blocks: BlockMeta[] = [
     tags: ["注册", "鉴权", "Field"],
     file: "signup.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data", "navigation"],
       slots: [],
     },
@@ -422,7 +422,11 @@ export const blocks: BlockMeta[] = [
     category: "marketing",
     tags: ["404", "错误页", "Result"],
     file: "error-page.tsx",
-    installation: { providers: ["ThemeProvider"], replace: ["copy"], slots: [] },
+    installation: {
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy", "event-handlers", "navigation"],
+      slots: [],
+    },
   },
   {
     slug: "footer",
@@ -432,7 +436,7 @@ export const blocks: BlockMeta[] = [
     tags: ["页脚", "订阅", "SocialButton"],
     file: "footer.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data", "navigation"],
       slots: [],
     },
@@ -446,7 +450,11 @@ export const blocks: BlockMeta[] = [
     category: "application",
     tags: ["面包屑", "操作区", "Breadcrumb"],
     file: "page-header.tsx",
-    installation: { providers: ["ThemeProvider"], replace: ["copy", "mock-data"], slots: [] },
+    installation: {
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy", "event-handlers", "mock-data", "navigation"],
+      slots: [],
+    },
   },
   {
     slug: "kpi-rail",
@@ -474,7 +482,7 @@ export const blocks: BlockMeta[] = [
     tags: ["数据表", "查询", "ProTable"],
     file: "data-table.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -509,7 +517,7 @@ export const blocks: BlockMeta[] = [
     tags: ["看板", "拖拽", "Kanban"],
     file: "kanban-board.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -522,7 +530,7 @@ export const blocks: BlockMeta[] = [
     tags: ["设置", "表单", "Tabs"],
     file: "settings-panel.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -572,7 +580,7 @@ export const blocks: BlockMeta[] = [
     tags: ["商品卡", "评分", "加购"],
     file: "product-grid.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -585,7 +593,7 @@ export const blocks: BlockMeta[] = [
     tags: ["详情", "规格", "Carousel"],
     file: "product-detail.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -598,8 +606,8 @@ export const blocks: BlockMeta[] = [
     tags: ["购物车", "结算", "NumberField"],
     file: "cart-summary.tsx",
     installation: {
-      providers: ["ThemeProvider"],
-      replace: ["copy", "event-handlers", "mock-data"],
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy", "event-handlers", "mock-data", "navigation"],
       slots: [],
     },
   },
@@ -624,7 +632,7 @@ export const blocks: BlockMeta[] = [
     tags: ["个人中心", "会员", "Tabs"],
     file: "user-profile.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -639,7 +647,7 @@ export const blocks: BlockMeta[] = [
     tags: ["对话", "流式", "Conversation"],
     file: "chat-panel.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data", "navigation"],
       slots: [],
     },
@@ -652,7 +660,7 @@ export const blocks: BlockMeta[] = [
     tags: ["输入框", "建议", "PromptInput"],
     file: "prompt-input.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -665,7 +673,7 @@ export const blocks: BlockMeta[] = [
     tags: ["智能体", "负载", "ScoreRing"],
     file: "agent-card.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data"],
       slots: [],
     },
@@ -679,7 +687,7 @@ export const blocks: BlockMeta[] = [
     file: "flow-canvas.tsx",
     installation: {
       providers: ["ThemeProvider"],
-      replace: ["copy", "mock-data", "navigation"],
+      replace: ["copy", "mock-data"],
       slots: [],
     },
   },

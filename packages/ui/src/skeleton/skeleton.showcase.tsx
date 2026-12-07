@@ -1,7 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Skeleton } from "./skeleton";
-import { CardSkeleton, ListSkeleton } from "./skeleton-presets";
+import { CardSkeleton, ListSkeleton, TableSkeleton } from "./skeleton-presets";
 
 export const skeletonShowcase: ShowcaseSpec = {
   examples: [
@@ -61,6 +61,16 @@ export const skeletonShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "表格预设",
+      description: "TableSkeleton 按 rows × cols 输出表格占位行，适合搭配 Table / ProTable。",
+      code: `<TableSkeleton rows={4} cols={4} />`,
+      render: () => (
+        <div className="w-full max-w-md">
+          <TableSkeleton rows={4} cols={4} />
+        </div>
+      ),
+    },
   ],
   controls: [
     { prop: "shape", type: "select", options: ["text", "circle", "rect"], defaultValue: "text" },
@@ -82,6 +92,14 @@ export const skeletonShowcase: ShowcaseSpec = {
       render: () => (
         <div className="w-full max-w-md">
           <CardSkeleton count={2} />
+        </div>
+      ),
+    },
+    {
+      name: "TableSkeleton 表格",
+      render: () => (
+        <div className="w-full max-w-md">
+          <TableSkeleton rows={4} cols={4} />
         </div>
       ),
     },

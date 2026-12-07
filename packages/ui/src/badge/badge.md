@@ -56,13 +56,10 @@ import { Badge } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-暂无已知坑。优先级链记牢：`content` > `dot` > `count`——同时传只生效最高者。`count=0` 默认隐藏整个角标，要显示「0」须显式 `showZero`。圆形宿主（头像）四角贴边常需 `offset` 外推几像素。候选坑 `workflow-badge-denominator-numerator-alignment` 讲的是工作流进度「分子/分母」对齐，与本计数角标无关，不适用。
-
-## 相关
-[Sparkline](../sparkline/sparkline.md) · [ImageViewer](../image-viewer/image-viewer.md) · [LiveProductCard](../live-product-card/live-product-card.md) · [DiffStat](../diff-stat/diff-stat.md) · [ScoreRing](../score-ring/score-ring.md) · [Dot](../dot/dot.md)
-
-## 禁忌 / 坑
-
+- 优先级链记牢：`content` > `dot` > `count`——同时传只生效最高者。`count=0` 默认隐藏整个角标，要显示「0」须显式 `showZero`。圆形宿主（头像）四角贴边常需 `offset` 外推几像素。候选坑 `workflow-badge-denominator-numerator-alignment` 讲的是工作流进度「分子/分母」对齐，与本计数角标无关，不适用。
 - **`signal` 那档需要 `@hulianui/tokens` ≥ 0.10.0**（`--color-signal-*` 是那一版加的）。旧版本下组件已写好兜底链，会退化成 `themed` 的配色而不是变透明；升级 tokens 即自动生效。
 - **别为了「暗色下角标是红底黑字」去覆盖颜色**。那不是 bug 而是 `themed` 那档的必然结果：暗色下 `--color-danger` 抬亮到 400 档（#fc5855），配套前景色只能翻成近黑才够对比（白字仅 3.15，达不到 AA）。要红底白字请用默认的 `signal`，它选的是明暗两头都成立的档位（danger-600 #d40924：白字 5.43、色块 vs 暗底 3.66、vs 亮底 5.21）。
 - `signal` 的四个色不是同一个数字档（danger/brand 取 600，success/warning 取 700）：绿与琥珀在同档天然更亮，600 档配白字只有 3.97 / 3.76，够不到 AA 4.5。档位是按对比度选的，不是按数字对齐。
+
+## 相关
+[Sparkline](../sparkline/sparkline.md) · [ImageViewer](../image-viewer/image-viewer.md) · [LiveProductCard](../live-product-card/live-product-card.md) · [DiffStat](../diff-stat/diff-stat.md) · [ScoreRing](../score-ring/score-ring.md) · [Dot](../dot/dot.md)

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Avatar, Button, Field, Heading, Input, Separator, Switch, Tabs, TabsPanel, Text, toast, } from "@hulianui/ui";
+import { Avatar, Button, Field, Heading, Input, Separator, Switch, Tabs, TabsList, TabsPanel, TabsTab, Text, toast, } from "@hulianui/ui";
 import { Bell, Lock, Palette, User } from "lucide-react";
 const NAV_ITEMS = [
     { value: "profile", label: "Profile", icon: User },
@@ -22,6 +22,18 @@ export function SettingsPanelBlock() {
     const [name, setName] = useState("Lin Wanqing");
     const [email, setEmail] = useState("lin@hulian.com");
     const [phone, setPhone] = useState("138-0000-8888");
+    const [profileErrors, setProfileErrors] = useState<{
+        name?: string;
+        email?: string;
+    }>({});
+    const [currentPassword, setCurrentPassword] = useState("");
+    const [newPassword, setNewPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [securityErrors, setSecurityErrors] = useState<{
+        current?: string;
+        next?: string;
+        confirm?: string;
+    }>({});
     const [notif, setNotif] = useState<Record<NotifKey, boolean>>({
         assign: true,
         comment: true,
@@ -33,27 +45,55 @@ export function SettingsPanelBlock() {
     const [animEnabled, setAnimEnabled] = useState(true);
     const [saving, setSaving] = useState(false);
     const handleSaveProfile = () => {
+        const errors: {
+            name?: string;
+            email?: string;
+        } = {};
+        if (!name.trim())
+            errors.name = "Please enter your name";
+        if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            errors.email = "Please enter a valid email address";
+        }
+        setProfileErrors(errors);
+        if (Object.keys(errors).length > 0)
+            return;
         setSaving(true);
         setTimeout(() => {
             setSaving(false);
-            toast({ title: "Profile saved", description: `Name: ${name}`, tone: "success" });
+            toast({ title: "Profile saved", description: `Name: ${name.trim()}`, tone: "success" });
         }, 600);
     };
+    const handleUpdatePassword = () => {
+        const errors: {
+            current?: string;
+            next?: string;
+            confirm?: string;
+        } = {};
+        if (!currentPassword)
+            errors.current = "Please enter your current password";
+        if (newPassword.length < 8)
+            errors.next = "New password must be at least 8 characters";
+        if (confirmPassword !== newPassword)
+            errors.confirm = "New passwords do not match";
+        setSecurityErrors(errors);
+        if (Object.keys(errors).length > 0)
+            return;
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        toast({ title: "Password updated (demo)", description: "Connect a server-side validation endpoint in production", tone: "success" });
+    };
     return (<div className="mx-auto w-full max-w-4xl">
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs orientation="vertical" value={activeTab} onValueChange={(v) => setActiveTab(v as NavValue)}>
         <div className="flex gap-6">
 
           <aside className="w-44 shrink-0">
-            <nav className="flex flex-col gap-0.5">
-              {NAV_ITEMS.map((n) => (<button key={n.value} type="button" onClick={() => setActiveTab(n.value)} className={[
-                "flex items-center gap-2 rounded-[var(--radius)] px-3 py-2 text-sm font-medium transition-colors",
-                activeTab === n.value
-                    ? "bg-surface-hover text-foreground" : "text-muted-foreground hover:bg-surface-hover/60 hover:text-foreground",
-            ].join(" ")}>
-                  <n.icon className="size-4 shrink-0"/>
+            <TabsList variant="pill" className="w-full">
+              {NAV_ITEMS.map((n) => (<TabsTab key={n.value} value={n.value} className="gap-2">
+                  <n.icon className="size-4 shrink-0" aria-hidden/>
                   {n.label}
-                </button>))}
-            </nav>
+                </TabsTab>))}
+            </TabsList>
           </aside>
 
           <Separator orientation="vertical" className="h-auto"/>
@@ -61,7 +101,7 @@ export function SettingsPanelBlock() {
 
           <div className="min-w-0 flex-1">
 
-            <TabsPanel value="profile">
+            <TabsPanel value="profile" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 Profile
               </Heading>
@@ -71,7 +111,7 @@ export function SettingsPanelBlock() {
 
 
               <div className="mb-5 flex items-center gap-4">
-                <Avatar fallback="Lin" size="xl"/>
+                <Avatar fallback="L" size="xl"/>
                 <div>
                   <Button variant="outline" size="sm" onClick={() => toast({ title: "Upload avatar", description: "Demo placeholder; file upload is not connected", tone: "neutral" })}>
                     Change avatar
@@ -83,11 +123,19 @@ export function SettingsPanelBlock() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <Field label="name">
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="your name"/>
+                <Field label="Name" required error={profileErrors.name}>
+                  <Input value={name} onChange={(e) => {
+            setName(e.target.value);
+            if (profileErrors.name)
+                setProfileErrors((prev) => ({ ...prev, name: undefined }));
+        }} placeholder="your name"/>
                 </Field>
-                <Field label="Email" description="Used for sign-in and notifications">
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com"/>
+                <Field label="Email" required description="Used for sign-in and notifications" error={profileErrors.email}>
+                  <Input type="email" value={email} onChange={(e) => {
+            setEmail(e.target.value);
+            if (profileErrors.email)
+                setProfileErrors((prev) => ({ ...prev, email: undefined }));
+        }} placeholder="you@company.com"/>
                 </Field>
                 <Field label="Mobile phone number" description="Optional">
                   <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="138-0000-0000"/>
@@ -98,14 +146,19 @@ export function SettingsPanelBlock() {
                 <Button loading={saving} onClick={handleSaveProfile}>
                   Save changes
                 </Button>
-                <Button variant="outline" onClick={() => { setName("Lin Wanqing"); setEmail("lin@hulian.com"); setPhone("138-0000-8888"); }}>
+                <Button variant="outline" onClick={() => {
+            setName("Lin Wanqing");
+            setEmail("lin@hulian.com");
+            setPhone("138-0000-8888");
+            setProfileErrors({});
+        }}>
                   Reset
                 </Button>
               </div>
             </TabsPanel>
 
 
-            <TabsPanel value="notify">
+            <TabsPanel value="notify" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 Notification settings
               </Heading>
@@ -134,7 +187,7 @@ export function SettingsPanelBlock() {
             </TabsPanel>
 
 
-            <TabsPanel value="appearance">
+            <TabsPanel value="appearance" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 Appearance
               </Heading>
@@ -176,7 +229,7 @@ export function SettingsPanelBlock() {
             </TabsPanel>
 
 
-            <TabsPanel value="security">
+            <TabsPanel value="security" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 Account security
               </Heading>
@@ -185,18 +238,30 @@ export function SettingsPanelBlock() {
               </Text>
 
               <div className="flex flex-col gap-4">
-                <Field label="Current password">
-                  <Input type="password" placeholder="Enter current password"/>
+                <Field label="Current password" required error={securityErrors.current}>
+                  <Input type="password" value={currentPassword} onChange={(e) => {
+            setCurrentPassword(e.target.value);
+            if (securityErrors.current)
+                setSecurityErrors((prev) => ({ ...prev, current: undefined }));
+        }} placeholder="Enter current password"/>
                 </Field>
-                <Field label="New password" description="At least 8 characters, including uppercase and lowercase letters and numbers">
-                  <Input type="password" placeholder="Enter new password"/>
+                <Field label="New password" required description="At least 8 characters, including uppercase and lowercase letters and numbers" error={securityErrors.next}>
+                  <Input type="password" value={newPassword} onChange={(e) => {
+            setNewPassword(e.target.value);
+            if (securityErrors.next)
+                setSecurityErrors((prev) => ({ ...prev, next: undefined }));
+        }} placeholder="Enter new password"/>
                 </Field>
-                <Field label="Confirm new password">
-                  <Input type="password" placeholder="Enter new password again"/>
+                <Field label="Confirm new password" required error={securityErrors.confirm}>
+                  <Input type="password" value={confirmPassword} onChange={(e) => {
+            setConfirmPassword(e.target.value);
+            if (securityErrors.confirm)
+                setSecurityErrors((prev) => ({ ...prev, confirm: undefined }));
+        }} placeholder="Enter new password again"/>
                 </Field>
               </div>
 
-              <Button className="mt-5" onClick={() => toast({ title: "Password updated (demo)", description: "Connect a server-side validation endpoint in production", tone: "success" })}>
+              <Button className="mt-5" onClick={handleUpdatePassword}>
                 Update password
               </Button>
             </TabsPanel>

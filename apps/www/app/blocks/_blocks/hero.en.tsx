@@ -23,7 +23,7 @@ export function HeroBlock({ ctaHref = "#", secondaryHref = "#", }: {
         </Text>
 
         <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
-          <ShimmerButton render={<Link href={ctaHref}/>}>
+          <ShimmerButton size="lg" render={<Link href={ctaHref}/>}>
             Start for free
             <ArrowRight className="ml-2 size-4" aria-hidden/>
           </ShimmerButton>

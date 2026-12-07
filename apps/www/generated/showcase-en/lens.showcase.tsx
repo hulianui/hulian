@@ -3,7 +3,7 @@ import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Lens } from "../../../../packages/ui/src/lens/lens";
 import { demoAsset } from "../../../../packages/ui/src/lib/demo-asset";
 const IMG = demoAsset("/demo/photo-lens.jpg");
-function Demo({ zoom = 1.8 }: {
+function Demo({ zoom = 1.6 }: {
     zoom?: number;
 }) {
     return (<Lens zoom={zoom} className="w-80 rounded-[var(--radius)] border border-border">
@@ -39,10 +39,10 @@ export const lensShowcase: ShowcaseSpec = {
         </Lens>),
         },
     ],
-    controls: [{ prop: "zoom", type: "number", defaultValue: 1.8 }],
+    controls: [{ prop: "zoom", type: "number", defaultValue: 1.6 }],
     states: [{ name: "default", render: () => <Demo /> }],
-    renderWithProps: (p) => <Demo zoom={(p.zoom as number) ?? 1.8}/>,
-    toCode: (p) => `<Lens zoom={${(p.zoom as number) ?? 1.8}}>
+    renderWithProps: (p) => <Demo zoom={(p.zoom as number) ?? 1.6}/>,
+    toCode: (p) => `<Lens zoom={${(p.zoom as number) ?? 1.6}}>
   <img src="/photo.jpg" />
 </Lens>`,
 };

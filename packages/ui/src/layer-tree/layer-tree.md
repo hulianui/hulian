@@ -4,7 +4,7 @@ name: LayerTree
 category: data-display
 group: collection
 tags: []
-exports: [LayerTree, flattenVisibleLayers, moveLayerNode, updateLayerNode, collectLayerIds, collectExpandableIds]
+exports: [LayerTree, canAcceptChildren, collectExpandableIds, collectLayerIds, flattenVisibleLayers, isDescendantLayer, moveLayerNode, updateLayerNode]
 status: enriched
 ---
 
@@ -24,11 +24,13 @@ status: enriched
 ```ts
 import {
   LayerTree,
+  canAcceptChildren,
+  collectExpandableIds,
+  collectLayerIds,
   flattenVisibleLayers,
+  isDescendantLayer,
   moveLayerNode,
   updateLayerNode,
-  collectLayerIds,
-  collectExpandableIds,
 } from "@hulianui/ui"
 ```
 

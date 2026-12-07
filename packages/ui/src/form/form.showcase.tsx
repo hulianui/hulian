@@ -4,6 +4,7 @@ import type { ShowcaseSpec } from "../showcase/types";
 import { Form } from "./form";
 import { useForm } from "./use-form";
 import { FormList } from "./form-list";
+import { FormSection } from "./form-section";
 import { Field } from "../field";
 import { Input } from "../input";
 import { Button } from "../button";
@@ -97,6 +98,29 @@ function FormListDemo() {
         )}
       </FormList>
     </div>
+  );
+}
+
+// 表单分段 FormSection
+function FormSectionDemo() {
+  return (
+    <Form className="w-80" onFormSubmit={() => {}}>
+      <FormSection title="基本信息" description="用于对外展示的团队基础资料">
+        <Field label="团队名称" name="teamName">
+          <Input name="teamName" placeholder="瑚琏设计团队" />
+        </Field>
+      </FormSection>
+      <FormSection
+        title="通知配置"
+        description="告警与审核结果将发送至此邮箱"
+        extra={<span className="text-xs text-muted-foreground">可选</span>}
+        divided
+      >
+        <Field label="接收邮箱" name="notifyEmail">
+          <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+        </Field>
+      </FormSection>
+    </Form>
   );
 }
 
@@ -200,12 +224,35 @@ const confirm = form.register("confirm", {
 </FormList>`,
       render: () => <FormListDemo />,
     },
+    {
+      title: "表单分段（FormSection）",
+      description: "FormSection 提供标题、说明、右侧扩展区与可选顶部分隔线，用于长表单和弹窗表单分区。",
+      code: `<Form className="w-80" onFormSubmit={(v) => console.log(v)}>
+  <FormSection title="基本信息" description="用于对外展示的团队基础资料">
+    <Field label="团队名称" name="teamName">
+      <Input name="teamName" placeholder="瑚琏设计团队" />
+    </Field>
+  </FormSection>
+  <FormSection
+    title="通知配置"
+    description="告警与审核结果将发送至此邮箱"
+    extra={<span className="text-xs text-muted-foreground">可选</span>}
+    divided
+  >
+    <Field label="接收邮箱" name="notifyEmail">
+      <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+    </Field>
+  </FormSection>
+</Form>`,
+      render: () => <FormSectionDemo />,
+    },
   ],
   controls: [],
   states: [
     { name: "基础(Base UI 提交)", render: () => <Demo /> },
     { name: "校验规则 + 字段联动", render: () => <ValidationDemo /> },
     { name: "FormList 动态列表", render: () => <FormListDemo /> },
+    { name: "FormSection 表单分段", render: () => <FormSectionDemo /> },
   ],
   renderWithProps: () => <Demo />,
   toCode: () =>

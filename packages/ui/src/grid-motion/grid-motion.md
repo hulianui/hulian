@@ -43,6 +43,8 @@ import { GridMotion } from "@hulianui/ui"
 ```
 ```tsx
 // 自定义文字 + 暖色光晕
+const WORDS = ["瑚琏", "组件库", "企业级", "高质量", "原生适配", "Token", "动效"];
+
 <GridMotion
   className="absolute inset-0"
   gradientColor="var(--color-chart-1)"

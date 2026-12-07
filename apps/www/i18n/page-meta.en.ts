@@ -49,7 +49,8 @@ export const pageMetaEn: Record<string, LocalizedPageMeta> = {
   },
   about: {
     name: "About Page",
-    description: "Company story with mission, metrics, team, testimonials, and a closing action.",
+    description:
+      "Company story with mission, metrics, milestone timeline, team, testimonials, and a closing action.",
     tags: ["about", "team", "mission"],
   },
   blog: {
@@ -60,13 +61,13 @@ export const pageMetaEn: Record<string, LocalizedPageMeta> = {
   "blog-post": {
     name: "Blog Article",
     description:
-      "Single-article reading page with metadata, prose content, and subscription conversion.",
+      "Single-article reading page with metadata, prose content, and a call to action.",
     tags: ["article", "Prose", "reading"],
   },
   "blog-post-guide": {
     name: "Long-form Blog Guide",
     description:
-      "Long-form article with a sticky side table of contents and subscription conversion.",
+      "Long-form article with a sticky side table of contents and a call to action.",
     tags: ["long form", "table of contents", "guide"],
   },
   changelog: {
@@ -77,13 +78,13 @@ export const pageMetaEn: Record<string, LocalizedPageMeta> = {
   dashboard: {
     name: "Application Dashboard",
     description:
-      "Operational dashboard composed from a page header, KPI rail, chart grid, and activity timeline.",
+      "Operational dashboard composed from a page header, KPI rail, chart grid, and data table.",
     tags: ["dashboard", "KPI", "charts"],
   },
   "admin-list": {
     name: "Admin List Page",
     description:
-      "Customer management list with summary metrics, filters, data table, and a record detail drawer.",
+      "Customer management list with page header, KPI summary rail, filters, and data table with inline row actions.",
     tags: ["customer management", "list page", "ProTable", "search"],
   },
   settings: {
@@ -108,12 +109,14 @@ export const pageMetaEn: Record<string, LocalizedPageMeta> = {
   },
   "product-detail": {
     name: "Product Detail Page",
-    description: "Commerce detail page with gallery, variants, cart action, and customer reviews.",
+    description:
+      "Commerce detail page with gallery, variants, cart action, customer reviews, and recommended products grid.",
     tags: ["product detail", "cart", "reviews"],
   },
   "user-center": {
     name: "Account Center",
-    description: "Customer account page with membership, profile, orders, and activity sections.",
+    description:
+      "Customer account page with membership, profile, orders, activity timeline, and recommended products grid.",
     tags: ["account", "membership", "activity"],
   },
   "ai-chat": {

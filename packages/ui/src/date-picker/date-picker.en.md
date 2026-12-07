@@ -10,11 +10,11 @@ status: enriched
 
 # DatePicker
 
-> Date picker · Dependency-free trigger and Popover around Calendar, with day/month/year granularity, bounds, `disabledDate`, and clear action · forms/datetime
+> Date picker · Dependency-free trigger and Popover around Calendar, with day/week/month/year granularity, bounds, `disabledDate`, and clear action · forms/datetime
 
 ## When to use
 
-Use DatePicker to select a date, month, or year in a form. Its trigger opens a Popover containing the [Calendar](../calendar/calendar.md) panel, so both components share the same drill-down and disabled-date behavior.
+Use DatePicker to select a date, week, month, or year in a form. Its trigger opens a Popover containing the [Calendar](../calendar/calendar.md) panel, so both components share the same drill-down and disabled-date behavior.
 
 Use [Calendar](../calendar/calendar.md) directly for an always-visible panel, [DateRangePicker](../date-range-picker/date-range-picker.md) for a range, or [DateTimePicker](../date-time-picker/date-time-picker.md) when the user also selects a time.
 
@@ -40,7 +40,7 @@ import { DatePicker } from "@hulianui/ui"
 | placeholder | `string` | Follows `picker` | Trigger placeholder. |
 | displayFormat | `string` | Follows `picker` | Day.js format string for the trigger. **Affects display only** and does not change the external value shape. |
 | clearable | `boolean` | `true` | Shows a clear button when a value exists and the component is neither disabled nor read-only. |
-| showToday | `boolean` | `true` | Shows the Today, This Month, or This Year shortcut at the bottom. |
+| showToday | `boolean` | `true` | Shows the Today, This Week, This Month, or This Year shortcut at the bottom. |
 | disabled | `boolean` | `false` | Disables the trigger and prevents the panel from opening. |
 | readOnly | `boolean` | `false` | Allows viewing the panel but prevents selection. |
 | aria-label | `string` | - | Accessible trigger name when no visible label is present. |
@@ -68,6 +68,9 @@ only its older `clear` field, keeps the original Chinese fallback placeholders.
 // Controlled
 const [date, setDate] = useState<string | null>(null);
 <DatePicker value={date} onValueChange={setDate} />
+
+// Week picker returns an ISO week string (YYYY-Www)
+<DatePicker picker="week" defaultValue="2026-W24" />
 
 // Month and year pickers return YYYY-MM and YYYY respectively
 <DatePicker picker="month" defaultValue="2026-06" />

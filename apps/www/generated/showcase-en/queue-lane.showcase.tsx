@@ -59,13 +59,14 @@ function JobCard({ job, index }: {
       </div>
     </div>);
 }
-function QueueLaneDemo({ variant, maxVisible, }: {
+function QueueLaneDemo({ variant, maxVisible, orientation = "horizontal", }: {
     variant: "priority" | "category";
     maxVisible?: number;
+    orientation?: "horizontal" | "vertical";
 }) {
     const lanes = variant === "priority" ? priorityLanes : categoryLanes;
     const items = variant === "priority" ? priorityJobs : categoryJobs;
-    return (<QueueLane<Job> lanes={lanes} items={items} maxVisible={maxVisible} onItemClick={() => { }} renderItem={(job, index) => <JobCard job={job} index={index}/>}/>);
+    return (<QueueLane<Job> lanes={lanes} items={items} maxVisible={maxVisible} orientation={orientation} onItemClick={() => { }} renderItem={(job, index) => <JobCard job={job} index={index}/>}/>);
 }
 export const queueLaneShowcase: ShowcaseSpec = {
     examples: [
@@ -89,10 +90,24 @@ export const queueLaneShowcase: ShowcaseSpec = {
             code: `<QueueLane
   lanes={lanes}
   items={jobs}
-  maxVisible={4}
+  maxVisible={2}
   renderItem={(job, i) => <JobCard job={job} index={i} />}
 />`,
-            render: () => <QueueLaneDemo variant="priority" maxVisible={4}/>,
+            render: () => <QueueLaneDemo variant="priority" maxVisible={2}/>,
+        },
+        {
+            title: "Vertical Stack (vertical)",
+            description: "orientation=\"vertical\" stacks swimlanes vertically, ideal for narrow screens or sidebar monitors.",
+            code: `<QueueLane
+  lanes={lanes}
+  items={jobs}
+  orientation="vertical"
+  maxVisible={2}
+  renderItem={(job, i) => <JobCard job={job} index={i} />}
+/>`,
+            render: () => (<div className="w-full max-w-md">
+          <QueueLaneDemo variant="priority" orientation="vertical" maxVisible={2}/>
+        </div>),
         },
         {
             title: "Click to drill down",
@@ -114,27 +129,52 @@ export const queueLaneShowcase: ShowcaseSpec = {
             defaultValue: "priority",
             label: "Lane Dimensions",
         },
-        { prop: "maxVisible", type: "number", defaultValue: 4, label: "Number of items displayed directly in each channel" },
+        {
+            prop: "orientation",
+            type: "select",
+            options: ["horizontal", "vertical"],
+            defaultValue: "horizontal",
+            label: "Direction",
+        },
+        { prop: "maxVisible", type: "number", defaultValue: 2, label: "Number of items displayed directly in each channel" },
     ],
     states: [
         {
-            name: "Priority queue (P0-P3 \u00B7 Track head aggregation average waiting \u00B7 More than 4 folds)",
-            render: () => <QueueLaneDemo variant="priority" maxVisible={4}/>,
+            name: "Priority Queue (P0-P3, lane header aggregates avg wait, collapses over 2 items)",
+            render: () => <QueueLaneDemo variant="priority" maxVisible={2}/>,
         },
         {
             name: "Classification queue (by task type \u00B7 Track head aggregate throughput)",
             render: () => <QueueLaneDemo variant="category"/>,
         },
+        {
+            name: "Vertical Stack (vertical)",
+            render: () => (<div className="w-full max-w-md">
+          <QueueLaneDemo variant="priority" orientation="vertical" maxVisible={2}/>
+        </div>),
+        },
     ],
-    renderWithProps: (p) => (<QueueLaneDemo variant={(p.variant as "priority" | "category") ?? "priority"} maxVisible={p.maxVisible as number}/>),
-    toCode: () => `<QueueLane
-  lanes={[
+    renderWithProps: (p) => (<QueueLaneDemo variant={(p.variant as "priority" | "category") ?? "priority"} orientation={(p.orientation as "horizontal" | "vertical") ?? "horizontal"} maxVisible={p.maxVisible as number}/>),
+    toCode: (p) => {
+        const variant = (p.variant as "priority" | "category") ?? "priority";
+        const orientation = (p.orientation as "horizontal" | "vertical") ?? "horizontal";
+        const maxVisible = p.maxVisible ?? 2;
+        const lanesBlock = variant === "category"
+            ? `  lanes={[
+    { id: "text", label: "Text Gen", tone: "var(--color-primary)", meta: "Throughput 42/min" },
+    { id: "code", label: "Code", tone: "var(--color-chart-4)", meta: "Throughput 18/min" },
+  ]}` : `  lanes={[
     { id: "p0", label: "P0 Emergency", tone: "var(--color-chart-3)", meta: "Equal 0.4s" },
-    { id: "p1", label: "P1 High", tone: "var(--color-chart-4)" },
-  ]}
+    { id: "p1", label: "P1 High", tone: "var(--color-chart-4)", meta: "Equal 1.2s" },
+  ]}`;
+        const orientationLine = orientation !== "horizontal" ? `
+  orientation="${orientation}"` : "";
+        return `<QueueLane
+${lanesBlock}
   items={queue}
-  maxVisible={4}
+  maxVisible={${maxVisible}}${orientationLine}
   onItemClick={(job) => openDetail(job.id)}
-  renderItem={(job, i) => <JobCard job={job} rank={i + 1} />}
-/>`,
+  renderItem={(job, i) => <JobCard job={job} index={i} />}
+/>`;
+    },
 };

@@ -10,11 +10,11 @@ status: enriched
 
 # DatePicker
 
-> 单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/月/年三粒度) + min-max/disabledDate/清除 · forms/datetime
+> 单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/周/月/年四粒度) + min-max/disabledDate/清除 · forms/datetime
 
 ## 何时用
 
-表单里选**一个**日期、月份或年份时用。触发器 + 弹层，弹层里就是 [Calendar](../calendar/calendar.md)
+表单里选**一个**日期、周、月份或年份时用。触发器 + 弹层，弹层里就是 [Calendar](../calendar/calendar.md)
 面板本身 —— 两者共用同一套下钻与禁用逻辑，所以行为完全一致。
 
 要面板常驻铺开、不带触发器和浮层，直接用 [Calendar](../calendar/calendar.md)；
@@ -44,7 +44,7 @@ import { DatePicker } from "@hulianui/ui"
 | placeholder | `string` | 随 picker | 触发器占位文本 |
 | displayFormat | `string` | 随 picker | 触发器显示格式（dayjs format 串）。**只影响显示**，对外值形状不变 |
 | clearable | `boolean` | `true` | 有值且非 disabled/readOnly 时显示清除按钮 |
-| showToday | `boolean` | `true` | 面板底部「今天 / 本月 / 今年」快捷 |
+| showToday | `boolean` | `true` | 面板底部「今天 / 本周 / 本月 / 今年」快捷 |
 | disabled | `boolean` | `false` | 整体置灰，面板打不开 |
 | readOnly | `boolean` | `false` | 面板可看，但选不动 |
 | aria-label | `string` | - | 触发器无障碍名（无可见 label 时给） |
@@ -71,6 +71,9 @@ import { DatePicker } from "@hulianui/ui"
 // 受控
 const [date, setDate] = useState<string | null>(null);
 <DatePicker value={date} onValueChange={setDate} />
+
+// 选周（值为 ISO 周串 YYYY-Www）
+<DatePicker picker="week" defaultValue="2026-W24" />
 
 // 选月份 / 选年份（值形状随之变成 YYYY-MM / YYYY）
 <DatePicker picker="month" defaultValue="2026-06" />

@@ -17,13 +17,11 @@ import { useShop } from "../../_lib/shop-store";
 import type { CouponData } from "../../_data/types";
 
 // ---- 会员等级配置 ----
-// colorDark 为各等级主色降约 15% 明度的预算十六进制；用作卡片渐变第二色标，
-// 避免 hsl(from … calc(l - 15%)) 相对色语法在部分环境不渲染 → 整条 gradient 失效 → 白字配浅底隐形。
 const LEVELS = [
-  { name: copy("bronzeMember"), min: 0, max: 999, color: "#b45309", colorDark: "#7c3a06" },
-  { name: copy("silverMember"), min: 1000, max: 4999, color: "#6b7280", colorDark: "#4b5563" },
-  { name: copy("goldMember"), min: 5000, max: 19999, color: "#d97706", colorDark: "#92560a" },
-  { name: copy("diamondMember"), min: 20000, max: Infinity, color: "#8b5cf6", colorDark: "#6d28d9" },
+  { name: copy("bronzeMember"), min: 0, max: 999, cardClass: "bg-gradient-to-br from-warning to-warning/80 text-warning-foreground" },
+  { name: copy("silverMember"), min: 1000, max: 4999, cardClass: "bg-gradient-to-br from-primary to-primary-hover text-primary-foreground" },
+  { name: copy("goldMember"), min: 5000, max: 19999, cardClass: "bg-gradient-to-br from-warning to-primary text-primary-foreground" },
+  { name: copy("diamondMember"), min: 20000, max: Infinity, cardClass: "bg-gradient-to-br from-primary to-info text-primary-foreground" },
 ];
 
 const MOCK_POINTS = 2680;
@@ -298,8 +296,7 @@ export default function AccountPage() {
     <main className="mx-auto max-w-3xl px-4 py-8">
       {/* 会员卡 */}
       <div
-        className="mb-8 overflow-hidden rounded-[var(--radius)] p-6 text-white shadow-lg"
-        style={{ background: `linear-gradient(135deg, ${level.color}, ${level.colorDark})` }}
+        className={`mb-8 overflow-hidden rounded-[var(--radius)] p-6 shadow-lg ${level.cardClass}`}
       >
         <div className="flex items-start gap-4">
           <Avatar
@@ -311,15 +308,15 @@ export default function AccountPage() {
           <div className="flex-1">
             <div className="flex items-center gap-2">
               <span className="text-lg font-bold">{copy("hanshopCustomer")}</span>
-              <span className="rounded-sm bg-white/20 px-2 py-0.5 text-xs font-medium">
+              <span className="rounded-sm bg-current/15 px-2 py-0.5 text-xs font-medium">
                 {level.name}
               </span>
             </div>
-            <p className="mt-1 text-sm text-white/80">{copy("uidHs10086001")}</p>
+            <p className="mt-1 text-sm opacity-80">{copy("uidHs10086001")}</p>
 
             {/* 等级进度 */}
             <div className="mt-4">
-              <div className="mb-1.5 flex justify-between text-xs text-white/80">
+              <div className="mb-1.5 flex justify-between text-xs opacity-80">
                 <span>{level.name}</span>
                 {next ? (
                   <span>{copy("pointsToNextTier", (next.min - MOCK_POINTS).toLocaleString(), next.name)}</span>
@@ -333,25 +330,25 @@ export default function AccountPage() {
         </div>
 
         {/* 核心数据 */}
-        <div className="mt-6 grid grid-cols-3 divide-x divide-white/20 text-center">
+        <div className="mt-6 grid grid-cols-3 divide-x divide-current/20 text-center">
           <Statistic
             value={MOCK_POINTS}
-            title={<span className="text-xs text-white/70">{copy("points")}</span>}
-            valueStyle={{ color: "white", fontSize: "1.5rem", fontWeight: 700 }}
+            title={<span className="text-xs opacity-75">{copy("points")}</span>}
+            valueStyle={{ color: "currentColor", fontSize: "1.5rem", fontWeight: 700 }}
             animate
           />
           <Statistic
             value={MOCK_BALANCE}
-            prefix={<span style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.9rem" }}>¥</span>}
-            title={<span className="text-xs text-white/70">{copy("balance")}</span>}
+            prefix={<span className="text-sm opacity-75">¥</span>}
+            title={<span className="text-xs opacity-75">{copy("balance")}</span>}
             precision={2}
-            valueStyle={{ color: "white", fontSize: "1.5rem", fontWeight: 700 }}
+            valueStyle={{ color: "currentColor", fontSize: "1.5rem", fontWeight: 700 }}
           />
           <Statistic
             value={claimedCount}
-            suffix={<span style={{ color: "rgba(255,255,255,0.7)", fontSize: "0.75rem" }}>{copy("coupons")}</span>}
-            title={<span className="text-xs text-white/70">{copy("coupons2")}</span>}
-            valueStyle={{ color: "white", fontSize: "1.5rem", fontWeight: 700 }}
+            suffix={<span className="text-xs opacity-75">{copy("coupons")}</span>}
+            title={<span className="text-xs opacity-75">{copy("coupons2")}</span>}
+            valueStyle={{ color: "currentColor", fontSize: "1.5rem", fontWeight: 700 }}
           />
         </div>
       </div>

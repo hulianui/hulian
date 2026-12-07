@@ -73,19 +73,20 @@ export const softAuroraShowcase: ShowcaseSpec = {
     },
     {
       title: "壁纸级（叠加内容）",
-      description: "低速、关闭鼠标视差，配合 fallback 在极光之上覆盖标题文案，适合落地页主视觉。",
-      code: `<SoftAurora
-  speed={0.3}
-  bandHeight={0.35}
-  enableMouseInteraction={false}
-  className="absolute inset-0"
-  fallback={
-    <div className="flex h-full flex-col items-center justify-center gap-1">
-      <p className="text-lg font-semibold text-white">瑚琏组件库</p>
-      <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
-    </div>
-  }
-/>`,
+      description: "低速、关闭鼠标视差，在极光之上用 relative z-10 叠加标题文案，适合落地页主视觉。",
+      code: `<div className="relative h-56 overflow-hidden rounded-xl"
+     style={{ background: "oklch(0.14 0.02 255)" }}>
+  <SoftAurora
+    speed={0.3}
+    bandHeight={0.35}
+    enableMouseInteraction={false}
+    className="absolute inset-0"
+  />
+  <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+    <p className="text-lg font-semibold text-white">瑚琏组件库</p>
+    <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
+  </div>
+</div>`,
       render: () => (
         <Stage>
           <SoftAurora
@@ -93,13 +94,11 @@ export const softAuroraShowcase: ShowcaseSpec = {
             bandHeight={0.35}
             enableMouseInteraction={false}
             className="absolute inset-0"
-            fallback={
-              <div className="flex h-full flex-col items-center justify-center gap-1">
-                <p className="text-lg font-semibold text-white">瑚琏组件库</p>
-                <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
-              </div>
-            }
           />
+          <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+            <p className="text-lg font-semibold text-white">瑚琏组件库</p>
+            <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
+          </div>
         </Stage>
       ),
     },
@@ -166,13 +165,11 @@ export const softAuroraShowcase: ShowcaseSpec = {
             bandHeight={0.35}
             enableMouseInteraction={false}
             className="absolute inset-0"
-            fallback={
-              <div className="flex h-full flex-col items-center justify-center gap-1">
-                <p className="text-lg font-semibold text-white">瑚琏组件库</p>
-                <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
-              </div>
-            }
           />
+          <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+            <p className="text-lg font-semibold text-white">瑚琏组件库</p>
+            <p className="text-xs text-white/60">柔光极光 · WebGL · token 着色</p>
+          </div>
         </Stage>
       ),
     },

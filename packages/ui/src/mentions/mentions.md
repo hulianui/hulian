@@ -30,15 +30,25 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 | defaultValue | `string` | - | 非受控初始值（不传 value 时生效） |
 | prefix | `string` | `"@"` | 触发符，可配多字符如 `"@@"`/`"#"`；其前为行首或空白时唤起候选 |
 | filter | `false \| ((option, query) => boolean)` | 内置子串匹配 | `false`=关闭本地过滤交给 onSearch；函数=自定义；缺省=大小写不敏感子串（label/value） |
-| size | `"sm" \| "md" \| "lg"` | `"md"` | 文本域皮肤尺寸（复用 Textarea 的 size 变体） |
+| size | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | 文本域皮肤尺寸（复用 Textarea 的 size 变体） |
 | invalid | `boolean` | `false` | 独立使用时标红 |
 | placeholder | `string` | - | 占位符（透传 textarea） |
-| rows | `number` | - | 文本域行数（透传 textarea） |
+| rows | `number` | `3` | 文本域行数（透传 textarea） |
 | disabled | `boolean` | `false` | 禁用 |
 | className | `string` | - | 容器类名 |
 | popupClassName | `string` | - | 候选浮层额外类名 |
 
 > 还透传 `Textarea` 的原生属性（除被 Omit 的 `size`/`value`/`defaultValue`/`onChange`/`onSelect`/`prefix`）。
+
+### MentionText Props
+
+静态只读展示组件，按与 `Mentions` 相同的口径将纯文本中的提及片段渲染为高亮标签（无状态，可在 RSC 中直接使用）。
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| text* | `string` | - | 含提及片段的纯文本 |
+| prefix | `string` | `"@"` | 触发符，需与输入端口径一致 |
+| markClassName | `string` | - | 透传到每个提及高亮 `<mark>` 的额外类名 |
 
 ## Events
 
@@ -61,6 +71,13 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 自定义触发符 `#` 关联工单：
 ```tsx
 <Mentions prefix="#" options={tickets} placeholder="输入 # 关联工单…" />
+```
+
+只读展示高亮提及（`MentionText`）：
+```tsx
+<p>
+  <MentionText text="请 @林晓 和 @陈航 复核本条改动。" />
+</p>
 ```
 
 ## 禁忌 / 坑

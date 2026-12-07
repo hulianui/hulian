@@ -37,7 +37,7 @@ import { CardNav } from "@hulianui/ui"
 |------|------|------|------|
 | label * | `string` | - | 卡片大标题 |
 | links | `CardNavLink[]` | - | 卡片内的链接列表，每项 `{ label, href?, ariaLabel? }` |
-| bgColor | `string` | `bg-surface` 令牌 | 卡片底色，任意 CSS 颜色串。建议用 `var(--color-chart-1)`~`var(--color-chart-5)` 做品牌色块 |
+| bgColor | `string` | `bg-subtle` 令牌 | 卡片底色，任意 CSS 颜色串。建议用 `var(--color-chart-1)`~`var(--color-chart-5)` 做品牌色块 |
 | textColor | `string` | `text-foreground` 令牌 | 卡片文字色 |
 
 ## Events

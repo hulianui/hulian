@@ -53,8 +53,8 @@ const rows: PricingRow[] = [
 
 ## 禁忌 / 坑
 
-- `row.values` 的键必须与 `column.key` 一一对应，缺键的格子会空——新增列记得同步补全所有行的 values。
-- 高亮角标位由 `highlight: true` 撑出，`badge` 只在 highlight 列上有意义。
+- `row.values` 的键应与 `column.key` 一一对应，缺键的格子会自动回退渲染占位符 `"—"`——新增列时记得同步补全各行的 values。
+- `badge` 只要传值就会在列头渲染角标，不依赖 `highlight: true`；不过视觉上通常与 `highlight: true` 搭配使用以突出推荐列。
 
 ## 相关
 [Table](../table/table.md) · [Book3D](../book-3d/book-3d.md) · [ProTable](../pro-table/pro-table.md) · [JsonViewer](../json-viewer/json-viewer.md) · [EditableTable](../editable-table/editable-table.md) · [List](../list/list.md)

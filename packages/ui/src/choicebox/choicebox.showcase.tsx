@@ -113,6 +113,7 @@ export const choiceboxShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <ChoiceboxGroup
+      key={p.multiple ? "multi" : "single"}
       multiple={p.multiple as boolean}
       defaultValue={p.multiple ? ["a"] : "a"}
       columns={Number(p.columns) || 1}
@@ -124,5 +125,5 @@ export const choiceboxShowcase: ShowcaseSpec = {
     </ChoiceboxGroup>
   ),
   toCode: (p) =>
-    `<ChoiceboxGroup${p.multiple ? " multiple" : ""}${Number(p.columns) > 1 ? ` columns={${p.columns}}` : ""} defaultValue="a">\n  <Choicebox value="a" title="选项 A" description="…" />\n  <Choicebox value="b" title="选项 B" description="…" />\n</ChoiceboxGroup>`,
+    `<ChoiceboxGroup${p.multiple ? " multiple" : ""}${Number(p.columns) > 1 ? ` columns={${p.columns}}` : ""} ${p.multiple ? 'defaultValue={["a"]}' : 'defaultValue="a"'}>\n  <Choicebox value="a" title="选项 A" description="…" />\n  <Choicebox value="b" title="选项 B" description="…" />\n</ChoiceboxGroup>`,
 };

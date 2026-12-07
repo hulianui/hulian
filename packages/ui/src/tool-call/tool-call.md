@@ -44,7 +44,7 @@ import { ToolCall } from "@hulianui/ui"
 | icon | `ReactNode` | 工具图标槽（默认扳手 Wrench） |
 | input | `ReactNode` | 入参（建议传 `<CodeBlock/>` 或 JSON 文本） |
 | output | `ReactNode` | 结果（建议传 `<CodeBlock/>` / `<Prose/>` 或文本） |
-| children | `ReactNode` | 自定义面板内容（替代 input/output） |
+| children | `ReactNode` | 自定义面板内容（依次渲染在 `input`/`output` 之后，可单独使用或与二者并存） |
 
 状态及“参数/结果”标题会随 `ConfigProvider` 的 `locale` 自动切换；未提供 Provider 时保持中文默认值。
 
@@ -64,7 +64,7 @@ import { ToolCall } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - 受控/非受控二选一：传 `open` 须配 `onOpenChange`；只想给初值用 `defaultOpen`。
-- `children` 会替代 `input`/`output` 面板，二者择一传。
+- `children` 会依次渲染在 `input`/`output` 之后，不会替换二者；若只需完全自定义面板内容，省略 `input` 与 `output` 即可。
 
 ## 相关
 [ThinkingBlock](../thinking-block/thinking-block.md) · [AgentPlan](../agent-plan/agent-plan.md) · [Dossier](../dossier/dossier.md) · [Artifact](../artifact/artifact.md) · [ConfirmCard](../confirm-card/confirm-card.md) · [ThreadList](../thread-list/thread-list.md)

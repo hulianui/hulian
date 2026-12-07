@@ -81,12 +81,13 @@ import {
 | items * | `ComponentPickerItem[]` | - | 同上 |
 | open * | `boolean` | - | 受控开关 |
 | onOpenChange * | `(open: boolean) => void` | - | 开合回调 |
-| onSelect | `(slug: string) => void` | - | 选中某项 |
+| onSelect | `(slug: string, props: Record<string, unknown>) => void` | - | 选中某项（第二参同 `ComponentPicker`，由 `defaultPropsOf` 派生） |
 | placeholder | `string` | 取 locale | 搜索框占位 |
 | emptyMessage | `ReactNode` | 取 locale | 无匹配结果时的文案 |
 | maxResults | `number` | `30` | 最多渲染多少条（注意与 `ComponentPickerProps` 的 60 不同） |
 | groupByCategory | `boolean` | `true` | 按 category 分组，每组一个 heading |
 | shortcut | `boolean` | `false` | 内置 ⌘K / Ctrl+K 开合 |
+| className | `string` | - | 面板外层自定义类名 |
 | aria-label | `string` | 取 locale | 面板的无障碍名 |
 
 ## Events

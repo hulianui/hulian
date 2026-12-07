@@ -1,16 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { SocialButton, Input, Button, Heading, Text, Divider } from "@hulianui/ui";
-import { Cloud, Globe, ArrowRight } from "lucide-react";
+import { SocialButton, Input, Button, Heading, Text, Divider, toast } from "@hulianui/ui";
+import { Cloud, Globe, ArrowRight, Check } from "lucide-react";
 const columns = [
     {
         title: "Products",
-        links: ["Elastic deployment", "edge network", "Observability", "Compute marketplace", "Object storage"],
+        links: ["Elastic deployment", "Edge network", "Observability", "Compute marketplace", "Object storage"],
     },
     {
         title: "Resources",
-        links: ["Documentation", "Component library", "Changelog", "status page", "API reference"],
+        links: ["Documentation", "Component library", "Changelog", "Status page", "API reference"],
     },
     {
         title: "Company",
@@ -23,6 +23,18 @@ const columns = [
 ];
 export function FooterBlock() {
     const [email, setEmail] = useState("");
+    const [subscribed, setSubscribed] = useState(false);
+    function handleSubscribe(e: FormEvent<HTMLFormElement>) {
+        e.preventDefault();
+        const trimmed = email.trim();
+        if (!trimmed) {
+            toast({ title: "Please enter an email address", tone: "danger" });
+            return;
+        }
+        setSubscribed(true);
+        setEmail("");
+        toast({ title: "Subscribed", description: `Monthly product updates will be sent to ${trimmed}.`, tone: "success" });
+    }
     return (<footer className="border-t border-border bg-surface/40 text-foreground">
       <div className="mx-auto w-full max-w-7xl px-6 py-16">
 
@@ -39,10 +51,10 @@ export function FooterBlock() {
               Go from git push to a global release with deployment, elastic compute, and end-to-end observability on one platform.
             </Text>
             <div className="mt-5 flex items-center gap-2">
-              <SocialButton provider="github" shape="icon" variant="outline" aria-label="GitHub"/>
-              <SocialButton provider="x" shape="icon" variant="outline" aria-label="X"/>
-              <SocialButton provider="weibo" shape="icon" variant="outline" aria-label="Weibo"/>
-              <SocialButton provider="wechat" shape="icon" variant="outline" aria-label="WeChat"/>
+              <SocialButton provider="github" shape="icon" variant="outline" aria-label="GitHub" onClick={() => toast({ title: "Opening GitHub profile (demo)", tone: "info" })}/>
+              <SocialButton provider="x" shape="icon" variant="outline" aria-label="X" onClick={() => toast({ title: "Opening X profile (demo)", tone: "info" })}/>
+              <SocialButton provider="weibo" shape="icon" variant="outline" aria-label="Weibo" onClick={() => toast({ title: "Opening official Weibo (demo)", tone: "info" })}/>
+              <SocialButton provider="wechat" shape="icon" variant="outline" aria-label="WeChat" onClick={() => toast({ title: "Opening official WeChat account (demo)", tone: "info" })}/>
             </div>
           </div>
 
@@ -72,13 +84,16 @@ export function FooterBlock() {
               One email a month with new features, best practices, and platform news. No noise.
             </Text>
           </div>
-          <form className="flex w-full max-w-sm items-center gap-2" onSubmit={(e) => e.preventDefault()}>
-            <Input type="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address"/>
-            <Button type="submit" className="shrink-0">
-              Subscribe
-              <ArrowRight className="size-4" aria-hidden/>
-            </Button>
-          </form>
+          {subscribed ? (<div role="status" className="flex items-center gap-2 text-sm font-medium text-primary">
+              <Check className="size-4" aria-hidden/>
+              <span>Subscribed to the monthly product newsletter. Thank you!</span>
+            </div>) : (<form className="flex w-full max-w-sm items-center gap-2" onSubmit={handleSubscribe}>
+              <Input type="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Email address"/>
+              <Button type="submit" className="shrink-0">
+                Subscribe
+                <ArrowRight className="size-4" aria-hidden/>
+              </Button>
+            </form>)}
         </div>
 
 
@@ -88,10 +103,10 @@ export function FooterBlock() {
           <div className="flex flex-wrap items-center gap-4">
             <Link href="#" className="flex items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
               <Globe className="size-4" aria-hidden/>
-              Simplified Chinese
+              English
             </Link>
             <Link href="#" className="text-muted-foreground transition-colors hover:text-foreground">
-              Guangdong ICP No. 2026000000
+              All systems operational
             </Link>
           </div>
         </div>

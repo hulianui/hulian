@@ -16,9 +16,10 @@ const WarningIcon = (<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden>
 const DangerIcon = (<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden>
     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM10 5a1 1 0 011 1v4a1 1 0 11-2 0V6a1 1 0 011-1zm0 9a1 1 0 100-2 1 1 0 000 2z" clipRule="evenodd"/>
   </svg>);
-type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+type Tone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
 const iconByTone: Record<Tone, ReactNode> = {
     neutral: InfoIcon,
+    brand: InfoIcon,
     info: InfoIcon,
     success: SuccessIcon,
     warning: WarningIcon,
@@ -27,15 +28,23 @@ const iconByTone: Record<Tone, ReactNode> = {
 export const alertShowcase: ShowcaseSpec = {
     examples: [
         {
-            title: "Five tone",
-            description: "tone provides neutral / info / success / warning / danger with icon slot.",
+            title: "Six tone",
+            description: "tone supports neutral / brand / info / success / warning / danger, with an icon slot.",
             code: `<>
+  <Alert tone="neutral" icon={<InfoIcon />} title="Neutral Notice">This is a notice with a neutral background.</Alert>
+  <Alert tone="brand" icon={<InfoIcon />} title="Brand Notice">A notice related to the product or primary action.</Alert>
   <Alert tone="info" icon={<InfoIcon />} title="Information prompt">This is a general information prompt. </Alert>
   <Alert tone="success" icon={<SuccessIcon />} title="Operation successful">Personal information has been saved. </Alert>
   <Alert tone="warning" icon={<WarningIcon />} title="Planned Maintenance">The service will be maintained on Sunday. </Alert>
   <Alert tone="danger" icon={<DangerIcon />} title="Unable to connect to the server">Please try again later. </Alert>
 </>`,
             render: () => (<div className="flex w-96 flex-col gap-3">
+          <Alert tone="neutral" icon={InfoIcon} title="Neutral reminder">
+            This is a tip for a neutral background.
+          </Alert>
+          <Alert tone="brand" icon={InfoIcon} title="Brand Notice">
+            A notice related to the product or primary action.
+          </Alert>
           <Alert tone="info" icon={InfoIcon} title="Information prompt">
             This is a general information prompt.
           </Alert>
@@ -88,7 +97,7 @@ export const alertShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "tone", type: "select", options: ["neutral", "info", "success", "warning", "danger"], defaultValue: "info" },
+        { prop: "tone", type: "select", options: ["neutral", "brand", "info", "success", "warning", "danger"], defaultValue: "info" },
         { prop: "variant", type: "select", options: ["soft", "outline"], defaultValue: "soft" },
         { prop: "title", type: "text", defaultValue: "Prompt title", label: "Title" },
         { prop: "description", type: "text", defaultValue: "This is a prompt message.", label: "Text" },
@@ -98,10 +107,13 @@ export const alertShowcase: ShowcaseSpec = {
     ],
     states: [
         {
-            name: "List of five tones",
+            name: "All Six Tones",
             render: () => (<div className="flex w-96 flex-col gap-3">
           <Alert tone="neutral" icon={InfoIcon} title="Neutral reminder">
             This is a tip for a neutral background.
+          </Alert>
+          <Alert tone="brand" icon={InfoIcon} title="Brand Notice">
+            A notice related to the product or primary action.
           </Alert>
           <Alert tone="info" icon={InfoIcon} title="Information prompt">
             This is a general information prompt.

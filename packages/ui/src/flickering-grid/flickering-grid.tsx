@@ -14,6 +14,28 @@ import { cn } from "../lib/cn";
 import type { FlickeringGridProps } from "./flickering-grid.types";
 
 // -------------------------------------------------------------------
+// 辅助：在挂载节点上解析 CSS 变量 var(--name[, fallback])（支持嵌套，最多 5 层）。
+// 离屏 canvas 无法解析 var(--*)，须先通过 getComputedStyle(el) 展开。
+// -------------------------------------------------------------------
+function resolveCssVars(color: string, el: HTMLElement): string {
+  if (!color.includes("var(")) return color;
+  const style = getComputedStyle(el);
+  let resolved = color;
+  for (let depth = 0; depth < 5 && resolved.includes("var("); depth++) {
+    const next = resolved.replace(
+      /var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)/g,
+      (_match, name: string, fallback?: string) => {
+        const val = style.getPropertyValue(name).trim();
+        return val || fallback?.trim() || "";
+      },
+    );
+    if (next === resolved) break;
+    resolved = next;
+  }
+  return resolved.trim();
+}
+
+// -------------------------------------------------------------------
 // 辅助：把任意 CSS 颜色字符串解析为 "rgba(r, g, b," 前缀（不含透明度）。
 // 通过 1×1 离屏 canvas fillStyle → getImageData 精确拿到 r/g/b。
 // jsdom 下 getContext 返回 null 时回落 "rgba(0, 0, 0,"（安全兜底）。
@@ -80,10 +102,10 @@ export function FlickeringGrid({
   // 实际上 getComputedStyle 每次 effect 重跑都现取，保证正确。
   // -------------------------------------------------------------------
   const staticColorPrefix = useMemo(() => {
-    if (color && typeof window !== "undefined") {
+    if (color && !color.includes("var(") && typeof window !== "undefined") {
       return toRGBAPrefix(color);
     }
-    return null; // null = 运行时从容器解析
+    return null; // null = 运行时从容器解析（含 var(--*) 或未传 color）
   }, [color]);
 
   // -------------------------------------------------------------------
@@ -173,9 +195,15 @@ export function FlickeringGrid({
     let animationFrameId: number | null = null;
     let gridParams: ReturnType<typeof setupCanvas> | null = null;
 
-    // 获取当前颜色前缀：prop color 优先，否则从容器解析主题 token。
-    const getColorPrefix = () =>
-      staticColorPrefix !== null ? staticColorPrefix : resolveThemeColorPrefix(container);
+    // 获取当前颜色前缀：静态 color 走缓存，含 var(--*) 或未传 color 时从容器解析。
+    const getColorPrefix = () => {
+      if (staticColorPrefix !== null) return staticColorPrefix;
+      if (color) {
+        const resolved = resolveCssVars(color, container);
+        return resolved ? toRGBAPrefix(resolved) : resolveThemeColorPrefix(container);
+      }
+      return resolveThemeColorPrefix(container);
+    };
 
     const updateCanvasSize = () => {
       const newW = width ?? container.clientWidth;
@@ -259,6 +287,7 @@ export function FlickeringGrid({
     width,
     height,
     isInView,
+    color,
     staticColorPrefix,
   ]);
 

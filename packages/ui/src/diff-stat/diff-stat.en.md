@@ -48,8 +48,6 @@ Render only the block bar:
 
 The bar divides `blocks` according to the `additions:deletions` ratio through the pure `splitBlocks` helper. When both counts are zero, the bar remains empty.
 
-Status badge accessibility text remains Chinese at runtime: `"\u65b0\u589e"` ("Added"), `"\u4fee\u6539"` ("Modified"), `"\u5220\u9664"` ("Deleted"), and `"\u91cd\u547d\u540d"` ("Renamed").
-
 ## Related
 
 Status badges follow `ConfigProvider`. DiffStat is a client component; server components can still import and render it.

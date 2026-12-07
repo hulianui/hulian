@@ -32,6 +32,7 @@ import { useMockData, usePending } from "../../../lib/async";
 
 const PAGE_SIZE = 10;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DEMO_NOW = Date.parse("2026-04-15T10:00:00Z");
 
 const KIND_LABEL: Record<ReferenceKind, string> = {
   article: copy("kindArticle"),
@@ -150,7 +151,6 @@ export default function LibraryPage() {
   const [removed, setRemoved] = useState<ReadonlySet<string>>(() => new Set());
   const [filter, setFilter] = useState<Filter>(EMPTY_FILTER);
   const [page, setPage] = useState(1);
-  const [now] = useState(() => Date.now());
 
   const [importOpen, setImportOpen] = useState(false);
   const [bibtex, setBibtex] = useState("");
@@ -313,8 +313,8 @@ export default function LibraryPage() {
         header: copy("colAdded"),
         cell: ({ row }) => (
           <RelativeTime
-            value={now - row.original.addedDaysAgo * DAY_MS}
-            base={now}
+            value={DEMO_NOW - row.original.addedDaysAgo * DAY_MS}
+            base={DEMO_NOW}
             locale={DEMO_RELATIVE_TIME_LOCALE}
             className="text-xs text-muted-foreground"
           />
@@ -357,7 +357,7 @@ export default function LibraryPage() {
         },
       },
     ],
-    [now],
+    [],
   );
 
   return (

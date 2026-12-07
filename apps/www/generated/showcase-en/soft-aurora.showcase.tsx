@@ -50,24 +50,26 @@ export const softAuroraShowcase: ShowcaseSpec = {
         },
         {
             title: "Wallpaper level (overlay content)",
-            description: "Low speed, turn off mouse parallax, and use fallback to cover the title copy on the aurora, suitable for the main visual of landing pages.",
-            code: `<SoftAurora
-  speed={0.3}
-  bandHeight={0.35}
-  enableMouseInteraction={false}
-  className="absolute inset-0"
-  fallback={
-    <div className="flex h-full flex-col items-center justify-center gap-1">
-      <p className="text-lg font-semibold text-white">Hulian Component Library</p>
-      <p className="text-xs text-white/60">Soft light aurora \u00B7 WebGL \u00B7 token Coloring</p>
-    </div>
-  }
-/>`,
+            description: "Low speed with mouse parallax disabled; overlay heading text above the aurora using relative z-10, ideal for landing page hero sections.",
+            code: `<div className="relative h-56 overflow-hidden rounded-xl"
+     style={{ background: "oklch(0.14 0.02 255)" }}>
+  <SoftAurora
+    speed={0.3}
+    bandHeight={0.35}
+    enableMouseInteraction={false}
+    className="absolute inset-0"
+  />
+  <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+    <p className="text-lg font-semibold text-white">Hulian Component Library</p>
+    <p className="text-xs text-white/60">Soft light aurora \u00B7 WebGL \u00B7 token Coloring</p>
+  </div>
+</div>`,
             render: () => (<Stage>
-          <SoftAurora speed={0.3} bandHeight={0.35} enableMouseInteraction={false} className="absolute inset-0" fallback={<div className="flex h-full flex-col items-center justify-center gap-1">
-                <p className="text-lg font-semibold text-white">Hulian component library</p>
-                <p className="text-xs text-white/60">Soft Aurora · WebGL · token Coloring</p>
-              </div>}/>
+          <SoftAurora speed={0.3} bandHeight={0.35} enableMouseInteraction={false} className="absolute inset-0"/>
+          <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+            <p className="text-lg font-semibold text-white">Hulian component library</p>
+            <p className="text-xs text-white/60">Soft Aurora · WebGL · token Coloring</p>
+          </div>
         </Stage>),
         },
     ],
@@ -108,10 +110,11 @@ export const softAuroraShowcase: ShowcaseSpec = {
         {
             name: "Wallpaper level (low speed, off interaction, bottom)",
             render: () => (<Stage>
-          <SoftAurora speed={0.3} bandHeight={0.35} enableMouseInteraction={false} className="absolute inset-0" fallback={<div className="flex h-full flex-col items-center justify-center gap-1">
-                <p className="text-lg font-semibold text-white">Hulian component library</p>
-                <p className="text-xs text-white/60">Soft Aurora · WebGL · token Coloring</p>
-              </div>}/>
+          <SoftAurora speed={0.3} bandHeight={0.35} enableMouseInteraction={false} className="absolute inset-0"/>
+          <div className="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center gap-1">
+            <p className="text-lg font-semibold text-white">Hulian component library</p>
+            <p className="text-xs text-white/60">Soft Aurora · WebGL · token Coloring</p>
+          </div>
         </Stage>),
         },
     ],

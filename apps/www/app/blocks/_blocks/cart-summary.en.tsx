@@ -84,11 +84,16 @@ export function CartSummaryBlock() {
         }
         toast({ title: `Checkout: ${selectedItems.length} items, totaling ${formatPrice(total)}`, tone: "info" });
     }
+    function handleResetCart() {
+        setItems(INITIAL_CART);
+        setSelected(new Set(INITIAL_CART.map((i) => i.id)));
+        toast({ title: "Demo cart items restored", tone: "info" });
+    }
     return (<div className="mx-auto w-full max-w-4xl">
       <h2 className="mb-4 text-xl font-semibold text-foreground">Shopping cart</h2>
 
       {items.length === 0 ? (<Empty title="Shopping cart is empty" description="Browse the catalog to find something you'll love.">
-          <Button>Browse products</Button>
+          <Button onClick={handleResetCart}>Browse products</Button>
         </Empty>) : (<div className="flex flex-col gap-4 lg:flex-row lg:items-start">
 
           <div className="flex-1 overflow-hidden rounded-xl border border-border bg-surface">
@@ -105,7 +110,7 @@ export function CartSummaryBlock() {
                 <Checkbox checked={selected.has(item.id)} onCheckedChange={() => toggleItem(item.id)} aria-label={`Choose ${item.name}`}/>
 
 
-                <div className={`h-18 w-18 shrink-0 rounded-lg bg-gradient-to-br ${item.gradient} size-[72px]`} aria-hidden/>
+                <div className={`size-[72px] shrink-0 rounded-lg bg-gradient-to-br ${item.gradient}`} aria-hidden/>
 
 
                 <div className="min-w-0 flex-1">
@@ -118,7 +123,7 @@ export function CartSummaryBlock() {
 
 
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <span className="text-sm font-semibold text-brand">
+                  <span className="text-sm font-semibold text-primary">
                     {formatPrice(item.price * item.qty)}
                   </span>
                   <NumberField value={item.qty} min={1} max={99} aria-label={`${item.name} Quantity`} onValueChange={(v) => updateQty(item.id, v ?? 1)}/>

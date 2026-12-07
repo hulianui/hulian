@@ -30,8 +30,8 @@ import { Dossier } from "@hulianui/ui"
 | sections * | `DossierSection[]` | - | Domain list (data driven) |
 | bare | `boolean` | `false` | Remove the container border background and use it inline |
 | className | `string` | - | Container class name |
-| archivedLabel | `ReactNode` | From the locale | Prefix for the automatic progress readout. Pass localized copy explicitly when server rendering. |
-| optionalLabel | `ReactNode` | From the locale | Marker for optional domains. Pass localized copy explicitly when server rendering. |
+| archivedLabel | `ReactNode` | `"\u5df2\u5f52\u6863"` ("Archived") | Prefix for the automatic progress readout. Pass localized copy explicitly when server rendering. |
+| optionalLabel | `ReactNode` | `"\u53ef\u9009"` ("Optional") | Marker for optional domains. Pass localized copy explicitly when server rendering. |
 
 ## Slots
 
@@ -55,10 +55,10 @@ import { Dossier } from "@hulianui/ui"
 ```tsx
 <Dossier
   sections={[
-{ key: "basic", label: "Basic information", status: "done", summary: "Lin Wanqing · 138-0000-0000" },
-{ key: "education", label: "Education Background", status: "partial", active: true, summary: "Major reasons to be supplemented" },
-{ key: "experience", label: "work experience", status: "empty" },
-{ key: "extras", label: "optional supplement", status: "empty", optional: true },
+    { key: "basic", label: "Basic information", status: "done", summary: "Lin Wanqing · 138-0000-0000" },
+    { key: "education", label: "Education Background", status: "partial", active: true, summary: "Major reasons to be supplemented" },
+    { key: "experience", label: "Work experience", status: "empty" },
+    { key: "extras", label: "Optional supplement", status: "empty", optional: true },
   ]}
 />
 ```

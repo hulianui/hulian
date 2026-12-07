@@ -52,7 +52,7 @@ The remaining `<p>` native attributes are transparently transmitted; `onDrag/onD
 
 ## Usage guidelines
 
-- The effect depends on scroll progress. Leave scrollable space above and below the component to see the full word sequence; in a non-scrolling container it remains at rest.
+- The effect is driven by scroll progress. Leave scrollable space above and below the component to see word-by-word scrubbing; if neither an ancestor nor the page is scrollable, it automatically falls back to a one-time in-view rAF entrance animation so the text still resolves to full clarity.
 - `children` accepts plain strings only, not JSX.
 - Under `prefers-reduced-motion`, all text renders fully opaque and unblurred.
 

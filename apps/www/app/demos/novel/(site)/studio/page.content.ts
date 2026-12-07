@@ -19,7 +19,8 @@ export const content = {
     emptyLead: "写完的稿会出现在这里，和书库是同一份。",
     backToLibrary: "回到书库",
     unitChapters: "章",
-    unitWords: "字",
+    chaptersCount: "{0} 章",
+    wordsCount: "{0} 字",
   },
   en: {
     eyebrow: "Author studio",
@@ -39,7 +40,8 @@ export const content = {
     emptyLead: "Finished manuscripts show up here, the same ones as the library.",
     backToLibrary: "Back to the library",
     unitChapters: "chapters",
-    unitWords: "words",
+    chaptersCount: "{0} chapters",
+    wordsCount: "{0} words",
   },
 } as const;
 

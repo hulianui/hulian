@@ -25,7 +25,7 @@ export const gridPatternShowcase: ShowcaseSpec = {
     },
     {
       title: "虚线网格",
-      description: "strokeDasharray 传 \"4 2\" 即把实线换成虚线，配合更小单元得细密蓝图感。",
+      description: "strokeDasharray 传 \"3 2\" 即把实线换成虚线，配合更小单元得细密蓝图感。",
       code: `<div className="relative h-48 w-full overflow-hidden rounded-xl border border-border bg-surface">
   <GridPattern width={24} height={24} strokeDasharray="3 2" />
 </div>`,
@@ -92,5 +92,5 @@ export const gridPatternShowcase: ShowcaseSpec = {
     </Frame>
   ),
   toCode: (p) =>
-    `<div className="relative">\n  <GridPattern width={${p.width}}${p.dashed ? ' strokeDasharray="4 2"' : ""} />\n</div>`,
+    `<div className="relative">\n  <GridPattern width={${p.width}} height={${p.width}}${p.dashed ? ' strokeDasharray="4 2"' : ""} />\n</div>`,
 };

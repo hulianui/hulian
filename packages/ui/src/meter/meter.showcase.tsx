@@ -74,7 +74,7 @@ export const meterShowcase: ShowcaseSpec = {
   ],
   controls: [
     { prop: "value", type: "number", defaultValue: 64 },
-    { prop: "showValue", type: "boolean", defaultValue: true },
+    { prop: "showValue", type: "boolean", defaultValue: false },
   ],
   states: [
     { name: "default", render: () => <div className="w-64"><Meter value={64} /></div> },

@@ -81,7 +81,7 @@ An uncertain automatically extracted item:
 | `actions` | `ReactNode` | - | Upper-right actions. |
 | `compact` | `boolean` | `false` | Hides subparts and footer for long lists. |
 
-Type tag copy comes from the `question.types` locale table (Chinese by default; `enUS` ships English). The figure alt falls back to the locale's question figure label.
+Type tag copy comes from the `question.types` locale table (Chinese by default; `enUS` ships English). Because `QuestionCard` is RSC-safe and uses no hooks, the default figure alt is a hardcoded Chinese fallback rather than coming from the locale; pass `figure.alt` or `figureAlt` for English usage.
 
 ## Pitfalls
 

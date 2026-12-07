@@ -77,7 +77,7 @@ export const richTextEditorShowcase: ShowcaseSpec = {
     ],
     controls: [
         { prop: "placeholder", type: "text", defaultValue: "Write something\u2026" },
-        { prop: "minRows", type: "number", defaultValue: 6 },
+        { prop: "minRows", type: "number", defaultValue: 8 },
         { prop: "invalid", type: "boolean", defaultValue: false },
         { prop: "disabled", type: "boolean", defaultValue: false },
     ],

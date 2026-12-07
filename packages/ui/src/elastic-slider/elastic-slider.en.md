@@ -55,7 +55,7 @@ import { ElasticSlider } from "@hulianui/ui"
 ```tsx
 // Custom icons, range, and step snapping
 <ElasticSlider
-  defaultValue={65}
+  defaultValue={10}
   startingValue={-50}
   maxValue={50}
   isStepped

@@ -1,19 +1,22 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "../../../../packages/ui/src/tabs/tabs";
-import type { TabsTone } from "../../../../packages/ui/src/tabs/tabs.types";
+import type { TabsIndicator, TabsShape, TabsTone } from "../../../../packages/ui/src/tabs/tabs.types";
 import { useState } from "react";
 import { Blocks, Component, PanelsTopLeft } from "lucide-react";
 import { IconTile } from "../../../../packages/ui/src/icon-tile";
 import { Tag } from "../../../../packages/ui/src/tag";
 import { Text } from "../../../../packages/ui/src/text";
-function Demo({ variant, size, tone, }: {
-    variant: "underline" | "solid";
+type TabsVariant = "underline" | "solid" | "pill" | "card";
+function Demo({ variant, size, tone, shape, indicator, }: {
+    variant: TabsVariant;
     size?: "sm" | "md";
     tone?: TabsTone;
+    shape?: TabsShape;
+    indicator?: TabsIndicator;
 }) {
     return (<Tabs defaultValue="account" className="w-80">
-      <TabsList variant={variant} size={size} tone={tone}>
+      <TabsList variant={variant} size={size} tone={tone} shape={shape} indicator={indicator}>
         <TabsTab value="account">Account</TabsTab>
         <TabsTab value="password">Password</TabsTab>
         <TabsTab value="team" disabled>
@@ -101,9 +104,9 @@ export const tabsShowcase: ShowcaseSpec = {
         },
         {
             title: "Semantic tone",
-            description: "Adding tone to TabsList gives the selected state a semantic colour: solid keeps a white pill with a semantic label, and the underline indicator follows along. The neutral default keeps the existing neutral selected state, so passing nothing changes nothing.",
+            description: "Add tone to TabsList to switch active semantic colors: solid / pill uses a white background with semantic text, and underline updates its indicator color. Defaults to brand; pass tone=\"neutral\" explicitly for a neutral active state.",
             code: `<Tabs defaultValue="account" className="w-80">
-  <TabsList variant="solid" tone="brand">
+  <TabsList variant="solid" tone="success">
     <TabsTab value="account">Account</TabsTab>
     <TabsTab value="password">Password</TabsTab>
     <TabsTab value="team">Team</TabsTab>
@@ -114,7 +117,7 @@ export const tabsShowcase: ShowcaseSpec = {
 </Tabs>`,
             render: () => (<div className="flex flex-col gap-4">
           <Tabs defaultValue="account" className="w-80">
-            <TabsList variant="solid" tone="brand">
+            <TabsList variant="solid" tone="success">
               <TabsTab value="account">Account</TabsTab>
               <TabsTab value="password">Password</TabsTab>
               <TabsTab value="team">Team</TabsTab>
@@ -124,7 +127,7 @@ export const tabsShowcase: ShowcaseSpec = {
             <TabsPanel value="team">Team Panel.</TabsPanel>
           </Tabs>
           <Tabs defaultValue="account" className="w-80">
-            <TabsList tone="brand">
+            <TabsList tone="neutral">
               <TabsTab value="account">Account</TabsTab>
               <TabsTab value="password">Password</TabsTab>
               <TabsTab value="team">Team</TabsTab>
@@ -134,6 +137,66 @@ export const tabsShowcase: ShowcaseSpec = {
             <TabsPanel value="team">Team Panel.</TabsPanel>
           </Tabs>
         </div>),
+        },
+        {
+            title: "Floating pill variant and full-pill shape (variant=pill / shape=pill)",
+            description: "variant=\"pill\" removes the outer recessed track and floats the active tab as a white rounded pill; shape=\"pill\" makes the track, thumb, and tabs fully rounded (rounded-full).",
+            code: `<Tabs defaultValue="all" className="w-80">
+  <TabsList variant="pill" shape="pill">
+    <TabsTab value="all">All</TabsTab>
+    <TabsTab value="active">Active</TabsTab>
+    <TabsTab value="done">Completed</TabsTab>
+  </TabsList>
+  <TabsPanel value="all">All items.</TabsPanel>
+  <TabsPanel value="active">Active items.</TabsPanel>
+  <TabsPanel value="done">Completed items.</TabsPanel>
+</Tabs>`,
+            render: () => (<div className="flex flex-col gap-4">
+          <Tabs defaultValue="all" className="w-80">
+            <TabsList variant="pill" shape="pill">
+              <TabsTab value="all">All</TabsTab>
+              <TabsTab value="active">Ongoing</TabsTab>
+              <TabsTab value="done">Completed</TabsTab>
+            </TabsList>
+            <TabsPanel value="all">All items.</TabsPanel>
+            <TabsPanel value="active">Active items.</TabsPanel>
+            <TabsPanel value="done">Completed items.</TabsPanel>
+          </Tabs>
+          <Tabs defaultValue="all" className="w-80">
+            <TabsList variant="solid" shape="pill">
+              <TabsTab value="all">All</TabsTab>
+              <TabsTab value="active">Ongoing</TabsTab>
+              <TabsTab value="done">Completed</TabsTab>
+            </TabsList>
+            <TabsPanel value="all">All items.</TabsPanel>
+            <TabsPanel value="active">Active items.</TabsPanel>
+            <TabsPanel value="done">Completed items.</TabsPanel>
+          </Tabs>
+        </div>),
+        },
+        {
+            title: "Dot indicator (indicator=dot)",
+            description: "indicator=\"dot\" keeps active text high-contrast and renders a 6px dot linked to tone on its left, ideal for understated pill switches or category bars.",
+            code: `<Tabs defaultValue="featured" className="w-80">
+  <TabsList variant="pill" shape="pill" indicator="dot">
+    <TabsTab value="featured">Featured</TabsTab>
+    <TabsTab value="latest">Latest</TabsTab>
+    <TabsTab value="popular">Popular</TabsTab>
+  </TabsList>
+  <TabsPanel value="featured">Featured content.</TabsPanel>
+  <TabsPanel value="latest">Latest content.</TabsPanel>
+  <TabsPanel value="popular">Popular content.</TabsPanel>
+</Tabs>`,
+            render: () => (<Tabs defaultValue="featured" className="w-80">
+          <TabsList variant="pill" shape="pill" indicator="dot">
+            <TabsTab value="featured">Recommended</TabsTab>
+            <TabsTab value="latest">Latest</TabsTab>
+            <TabsTab value="popular">Popular</TabsTab>
+          </TabsList>
+          <TabsPanel value="featured">Featured content.</TabsPanel>
+          <TabsPanel value="latest">Latest content.</TabsPanel>
+          <TabsPanel value="popular">Popular content.</TabsPanel>
+        </Tabs>),
         },
         {
             title: "Inline switcher (size=sm)",
@@ -250,7 +313,7 @@ export const tabsShowcase: ShowcaseSpec = {
         {
             prop: "variant",
             type: "select",
-            options: ["underline", "solid"],
+            options: ["underline", "solid", "pill", "card"],
             defaultValue: "underline",
             label: "Skin",
         },
@@ -264,16 +327,32 @@ export const tabsShowcase: ShowcaseSpec = {
         {
             prop: "tone",
             type: "select",
-            options: ["neutral", "brand", "success", "warning", "danger"],
-            defaultValue: "neutral",
+            options: ["brand", "neutral", "success", "warning", "danger"],
+            defaultValue: "brand",
             label: "Semantic tones",
+        },
+        {
+            prop: "shape",
+            type: "select",
+            options: ["rounded", "pill"],
+            defaultValue: "rounded",
+            label: "Rounded corners",
+        },
+        {
+            prop: "indicator",
+            type: "select",
+            options: ["text", "dot"],
+            defaultValue: "text",
+            label: "Indicator mode",
         },
     ],
     states: [
         { name: "underline", render: () => <Demo variant="underline"/> },
         { name: "solid", render: () => <Demo variant="solid"/> },
+        { name: "pill \u00B7 shape=pill", render: () => <Demo variant="pill" shape="pill"/> },
+        { name: "pill \u00B7 indicator=dot", render: () => <Demo variant="pill" shape="pill" indicator="dot"/> },
         { name: "solid \u00B7 size=sm", render: () => <Demo variant="solid" size="sm"/> },
-        { name: "solid \u00B7 tone=brand", render: () => <Demo variant="solid" tone="brand"/> },
+        { name: "solid \u00B7 tone=neutral", render: () => <Demo variant="solid" tone="neutral"/> },
         { name: "underline \u00B7 tone=danger", render: () => <Demo variant="underline" tone="danger"/> },
         {
             name: "disabled tab",
@@ -291,13 +370,24 @@ export const tabsShowcase: ShowcaseSpec = {
         </Tabs>),
         },
     ],
-    renderWithProps: (p) => (<Demo variant={(p.variant as "underline" | "solid") ?? "underline"} size={(p.size as "sm" | "md") ?? "md"} tone={(p.tone as TabsTone) ?? "neutral"}/>),
-    toCode: (p) => `<Tabs defaultValue="account">
-  <TabsList variant="${p.variant ?? "underline"}" size="${p.size ?? "md"}"${p.tone && p.tone !== "neutral" ? ` tone="${p.tone}"` : ""}>
+    renderWithProps: (p) => (<Demo variant={(p.variant as TabsVariant) ?? "underline"} size={(p.size as "sm" | "md") ?? "md"} tone={(p.tone as TabsTone) ?? "brand"} shape={(p.shape as TabsShape) ?? "rounded"} indicator={(p.indicator as TabsIndicator) ?? "text"}/>),
+    toCode: (p) => {
+        const attrs = [
+            p.variant && p.variant !== "underline" ? `variant="${p.variant}"` : "",
+            p.size && p.size !== "md" ? `size="${p.size}"` : "",
+            p.tone && p.tone !== "brand" ? `tone="${p.tone}"` : "",
+            p.shape && p.shape !== "rounded" ? `shape="${p.shape}"` : "",
+            p.indicator && p.indicator !== "text" ? `indicator="${p.indicator}"` : "",
+        ]
+            .filter(Boolean)
+            .join(" ");
+        return `<Tabs defaultValue="account">
+  <TabsList${attrs ? ` ${attrs}` : ""}>
     <TabsTab value="account">Account</TabsTab>
     <TabsTab value="password">Password</TabsTab>
   </TabsList>
   <TabsPanel value="account">\u2026</TabsPanel>
   <TabsPanel value="password">\u2026</TabsPanel>
-</Tabs>`,
+</Tabs>`;
+    },
 };

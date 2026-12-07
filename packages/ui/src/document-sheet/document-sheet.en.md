@@ -71,7 +71,7 @@ DocumentSheet inherits `HTMLAttributes<HTMLDivElement>`:
 
 - Print isolation uses `print:hidden` and `data-document-sheet`. Add `print:hidden` to custom floating controls that should not appear on paper.
 - Dark mode uses near-black paper. Use foreground and muted tokens instead of hard-coded dark text.
-- The built-in action text is Chinese `"\u6253\u5370"`, meaning “Print.”
+- The built-in print button label follows `ConfigProvider locale` (`documentSheet.print`), providing `"Print"` with `enUS` and falling back to Chinese `"\u6253\u5370"` when no provider is present.
 
 ## Related
 [Table](../table/table.md) · [Book3D](../book-3d/book-3d.md) · [ProTable](../pro-table/pro-table.md) · [PricingTable](../pricing-table/pricing-table.md) · [JsonViewer](../json-viewer/json-viewer.md) · [EditableTable](../editable-table/editable-table.md)

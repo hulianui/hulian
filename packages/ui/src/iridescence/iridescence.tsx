@@ -93,6 +93,32 @@ function readChartToken(canvas: HTMLCanvasElement): [number, number, number] {
 }
 
 /**
+ * 在已挂载 DOM 节点上展开 CSS 变量 var(--name[, fallback])（最多 5 层嵌套）。
+ * 离屏 canvas 无法解析 var(--…)，须先通过 getComputedStyle(el) 读取。
+ */
+function resolveCssVars(css: string, el: HTMLElement): string {
+  if (!css.includes("var(")) return css;
+  try {
+    const style = getComputedStyle(el);
+    let resolved = css;
+    for (let depth = 0; depth < 5 && resolved.includes("var("); depth++) {
+      const next = resolved.replace(
+        /var\(\s*(--[^,\s)]+)\s*(?:,\s*([^)]+))?\)/g,
+        (_match, name: string, fallback?: string) => {
+          const val = style.getPropertyValue(name).trim();
+          return val || fallback?.trim() || "";
+        },
+      );
+      if (next === resolved) break;
+      resolved = next;
+    }
+    return resolved.trim();
+  } catch {
+    return css;
+  }
+}
+
+/**
  * 将 color prop（[r,g,b] 数组 或 CSS 字符串 或 undefined）
  * 规范化为 [r, g, b]（0..1）三元组。
  * color=undefined 时从 canvas 读 chart token（调用方传入 canvas 引用）。
@@ -103,7 +129,9 @@ function resolveColor(
 ): [number, number, number] {
   if (!color) return readChartToken(canvas);
   if (Array.isArray(color)) return color as [number, number, number];
-  return parseCssColor(color);
+  const resolved = resolveCssVars(color, canvas);
+  if (!resolved) return readChartToken(canvas);
+  return parseCssColor(resolved);
 }
 
 // ─── 组件 ──────────────────────────────────────────────────────────────────

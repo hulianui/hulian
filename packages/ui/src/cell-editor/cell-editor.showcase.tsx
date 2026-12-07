@@ -136,6 +136,45 @@ function AsyncDemo() {
   );
 }
 
+function ValidateDemo() {
+  const [value, setValue] = useState("13800138000");
+  const [log, setLog] = useState<string[]>([]);
+
+  return (
+    <div className="w-full max-w-md space-y-3">
+      <div className="rounded-[var(--radius)] border border-border bg-surface px-3 py-2">
+        <CellEditor
+          aria-label="手机号"
+          value={value}
+          placeholder="请输入 11 位手机号"
+          validate={(next) => (/^1\d{10}$/.test(next.trim()) ? undefined : "请输入 11 位有效手机号")}
+          onCommit={(next) => {
+            setValue(next.trim());
+            setLog((prev) => [...prev, `已保存：${next.trim()}`]);
+          }}
+        />
+      </div>
+      <CommitLog entries={log} />
+    </div>
+  );
+}
+
+function BorderedDemo() {
+  const [value, setValue] = useState("标准订单");
+  return (
+    <div className="w-64">
+      <CellEditor
+        aria-label="订单类型"
+        variant="default"
+        size="sm"
+        value={value}
+        placeholder="请输入"
+        onCommit={setValue}
+      />
+    </div>
+  );
+}
+
 function PlaygroundCell({
   initial,
   missing,
@@ -205,6 +244,30 @@ export const cellEditorShowcase: ShowcaseSpec = {
   }}
 />`,
       render: () => <AsyncDemo />,
+    },
+    {
+      title: "提交前校验",
+      description:
+        "validate 返回字符串时会拦住 onCommit 并原地显示错误消息，草稿不回滚方便直接修改；按 Esc 可回滚并清掉错误。",
+      code: `<CellEditor
+  value={value}
+  validate={(next) => (/^1\\d{10}$/.test(next.trim()) ? undefined : "请输入 11 位有效手机号")}
+  onCommit={(next) => setValue(next.trim())}
+/>`,
+      render: () => <ValidateDemo />,
+    },
+    {
+      title: "带边框模式（variant=default）",
+      description:
+        'variant="default" 保留普通输入框边框，适合同一行其余列也是带框表单控件的表格，同时保持失焦/Enter 提交与 Esc 回滚语义。',
+      code: `<CellEditor
+  variant="default"
+  size="sm"
+  value={value}
+  placeholder="请输入"
+  onCommit={setValue}
+/>`,
+      render: () => <BorderedDemo />,
     },
   ],
   controls: [

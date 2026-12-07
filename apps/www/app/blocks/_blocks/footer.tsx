@@ -1,10 +1,10 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { SocialButton, Input, Button, Heading, Text, Divider } from "@hulianui/ui";
-import { Cloud, Globe, ArrowRight } from "lucide-react";
+import { SocialButton, Input, Button, Heading, Text, Divider, toast } from "@hulianui/ui";
+import { Cloud, Globe, ArrowRight, Check } from "lucide-react";
 
 // 营销页脚区块 —— 自包含、可整段复制。深色克制风。
 // 顶部：品牌列（Logo + 简介 + 社交）+ 4 列链接 / 中部：newsletter 订阅 / 底部：版权 + 语言 + 备案。
@@ -31,6 +31,19 @@ const columns = [
 
 export function FooterBlock() {
   const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  function handleSubscribe(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed) {
+      toast({ title: "请输入邮箱地址", tone: "danger" });
+      return;
+    }
+    setSubscribed(true);
+    setEmail("");
+    toast({ title: "订阅成功", description: `产品月报将发送至 ${trimmed}。`, tone: "success" });
+  }
 
   return (
     <footer className="border-t border-border bg-surface/40 text-foreground">
@@ -49,10 +62,34 @@ export function FooterBlock() {
               从 git push 到全球上线，把部署、弹性算力与端到端可观测收进同一个平台。
             </Text>
             <div className="mt-5 flex items-center gap-2">
-              <SocialButton provider="github" shape="icon" variant="outline" aria-label="GitHub" />
-              <SocialButton provider="x" shape="icon" variant="outline" aria-label="X" />
-              <SocialButton provider="weibo" shape="icon" variant="outline" aria-label="微博" />
-              <SocialButton provider="wechat" shape="icon" variant="outline" aria-label="微信" />
+              <SocialButton
+                provider="github"
+                shape="icon"
+                variant="outline"
+                aria-label="GitHub"
+                onClick={() => toast({ title: "打开 GitHub 主页（演示）", tone: "info" })}
+              />
+              <SocialButton
+                provider="x"
+                shape="icon"
+                variant="outline"
+                aria-label="X"
+                onClick={() => toast({ title: "打开 X 主页（演示）", tone: "info" })}
+              />
+              <SocialButton
+                provider="weibo"
+                shape="icon"
+                variant="outline"
+                aria-label="微博"
+                onClick={() => toast({ title: "打开官方微博（演示）", tone: "info" })}
+              />
+              <SocialButton
+                provider="wechat"
+                shape="icon"
+                variant="outline"
+                aria-label="微信"
+                onClick={() => toast({ title: "打开官方微信公众号（演示）", tone: "info" })}
+              />
             </div>
           </div>
 
@@ -89,22 +126,32 @@ export function FooterBlock() {
               每月一封，了解新特性、最佳实践与平台动态。绝不打扰。
             </Text>
           </div>
-          <form
-            className="flex w-full max-w-sm items-center gap-2"
-            onSubmit={(e) => e.preventDefault()}
-          >
-            <Input
-              type="email"
-              placeholder="you@company.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-label="邮箱地址"
-            />
-            <Button type="submit" className="shrink-0">
-              订阅
-              <ArrowRight className="size-4" aria-hidden />
-            </Button>
-          </form>
+          {subscribed ? (
+            <div
+              role="status"
+              className="flex items-center gap-2 text-sm font-medium text-primary"
+            >
+              <Check className="size-4" aria-hidden />
+              <span>已订阅产品月报，感谢关注！</span>
+            </div>
+          ) : (
+            <form
+              className="flex w-full max-w-sm items-center gap-2"
+              onSubmit={handleSubscribe}
+            >
+              <Input
+                type="email"
+                placeholder="you@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-label="邮箱地址"
+              />
+              <Button type="submit" className="shrink-0">
+                订阅
+                <ArrowRight className="size-4" aria-hidden />
+              </Button>
+            </form>
+          )}
         </div>
 
         {/* 底部：版权 + 语言 + 备案 */}

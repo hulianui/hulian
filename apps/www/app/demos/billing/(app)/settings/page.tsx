@@ -25,11 +25,11 @@ import { planById, formatMoney } from "../../_data/plans";
 import { useBilling } from "../../_lib/billing-store";
 
 const team = [
-  { name: copy("shenYanzhi"), role: copy("owner"), email: "shen.yz@hanyun.io", active: "2026-06-05T08:12:00+08:00", avatar: copy("sink") },
-  { name: copy("luHeng"), role: copy("administrator"), email: "lu.h@hanyun.io", active: "2026-06-04T19:40:00+08:00", avatar: copy("land") },
-  { name: copy("zhouNan"), role: copy("member"), email: "zhou.n@hanyun.io", active: "2026-06-03T11:05:00+08:00", avatar: copy("week") },
-  { name: copy("hanXu"), role: copy("member2"), email: "han.x@hanyun.io", active: "2026-05-28T14:22:00+08:00", avatar: copy("korea") },
-  { name: copy("xuQing"), role: copy("readOnly"), email: "xu.q@hanyun.io", active: "2026-05-12T09:00:00+08:00", avatar: copy("xu") },
+  { name: copy("shenYanzhi"), roleKey: "owner", role: copy("owner"), email: "shen.yz@hanyun.io", active: "2026-06-05T08:12:00+08:00", avatar: copy("sink") },
+  { name: copy("luHeng"), roleKey: "admin", role: copy("administrator"), email: "lu.h@hanyun.io", active: "2026-06-04T19:40:00+08:00", avatar: copy("land") },
+  { name: copy("zhouNan"), roleKey: "member", role: copy("member"), email: "zhou.n@hanyun.io", active: "2026-06-03T11:05:00+08:00", avatar: copy("week") },
+  { name: copy("hanXu"), roleKey: "member", role: copy("member2"), email: "han.x@hanyun.io", active: "2026-05-28T14:22:00+08:00", avatar: copy("korea") },
+  { name: copy("xuQing"), roleKey: "readonly", role: copy("readOnly"), email: "xu.q@hanyun.io", active: "2026-05-12T09:00:00+08:00", avatar: copy("xu") },
 ];
 
 export default function SettingsPage() {
@@ -118,7 +118,7 @@ export default function SettingsPage() {
               </div>
               <span className="hidden text-xs text-muted-foreground sm:block">{copy("activeIn")}<RelativeTime value={m.active} locale={DEMO_RELATIVE_TIME_LOCALE} />
               </span>
-              <Tag tone={m.role === "拥有者" ? "brand" : "neutral"} size="sm">{m.role}</Tag>
+              <Tag tone={m.roleKey === "owner" ? "brand" : "neutral"} size="sm">{m.role}</Tag>
             </li>
           ))}
         </ul>

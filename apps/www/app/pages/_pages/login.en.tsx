@@ -1,6 +1,6 @@
 "use client";
 import { BarChart3, ShieldCheck, Workflow } from "lucide-react";
-import { Heading, Link, LoginForm, Spotlight, Text, toast } from "@hulianui/ui";
+import { Button, Heading, LoginForm, Spotlight, Text, toast } from "@hulianui/ui";
 const FEATURES = [
     { icon: Workflow, title: "End-to-end business operations", desc: "Track every key action from first contact to closed deal" },
     { icon: BarChart3, title: "Real-time data dashboard", desc: "See trends, funnels, and details on one screen" },
@@ -31,7 +31,7 @@ export function LoginPage() {
           <ul className="mt-10 flex flex-col gap-5">
             {FEATURES.map((f) => (<li key={f.title} className="flex items-start gap-3">
                 <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-[var(--radius)] bg-primary/12 text-primary">
-                  <f.icon className="size-[18px]"/>
+                  <f.icon className="size-[18px]" aria-hidden/>
                 </span>
                 <div>
                   <div className="font-medium">{f.title}</div>
@@ -60,8 +60,20 @@ export function LoginPage() {
             await new Promise((r) => setTimeout(r, 600));
             toast({ title: "Login successful", description: "Demo: sign in with any email and password.", tone: "success" });
         }} footer={<div className="flex justify-between text-sm">
-                <Link href="#">Forgot password</Link>
-                <Link href="#">Request a trial</Link>
+                <Button variant="link" size="sm" type="button" onClick={() => toast({
+                title: "Reset password",
+                description: "Demo: simulated sending a password reset link.",
+                tone: "info",
+            })}>
+                  Forgot password
+                </Button>
+                <Button variant="link" size="sm" type="button" onClick={() => toast({
+                title: "Request a trial",
+                description: "Demo: please contact the sales team to activate a trial account.",
+                tone: "info",
+            })}>
+                  Request a trial
+                </Button>
               </div>}/>
           <Text size="xs" tone="muted" className="text-center">
             Demo: enter any username and password to sign in

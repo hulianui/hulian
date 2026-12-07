@@ -2,7 +2,7 @@
 // KPI 指标卡横轨 —— 4 张卡，每张含指标名、大数字、环比 delta（涨绿跌红）、迷你 Sparkline 趋势。
 // 复制后改：KPIS 数组中的 label / value / delta / data 字段即可。
 // delta 正数=涨(text-primary)、负数=跌(text-danger)，符合 Stat 组件约定。
-// Stat 本身已含卡片边框/背景（border-border bg-surface p-5），此处用 relative 容器叠加 Sparkline 右上角。
+// Stat 本身已含卡片边框/背景（border-border bg-surface p-5），通过 chart 槽位流式内嵌 Sparkline。
 
 import { Sparkline, Stat } from "@hulianui/ui";
 
@@ -46,25 +46,24 @@ export function KpiRailBlock() {
     <div className="mx-auto w-full max-w-7xl">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {KPIS.map((kpi) => (
-          // Stat 自带卡片外壳（border + bg-surface + p-5），用相对定位容器叠加右上角趋势图
-          <div key={kpi.label} className="relative">
-            <Stat
-              label={kpi.label}
-              value={kpi.value}
-              delta={kpi.delta}
-              deltaLabel={kpi.deltaLabel}
-            />
-            <div className="pointer-events-none absolute right-4 top-4">
+          <Stat
+            key={kpi.label}
+            label={kpi.label}
+            value={kpi.value}
+            delta={kpi.delta}
+            deltaLabel={kpi.deltaLabel}
+            chart={
               <Sparkline
                 data={kpi.data}
                 variant="area"
-                width={72}
+                width={220}
                 height={36}
                 tone={kpi.tone}
                 highlightLast
+                className="w-full"
               />
-            </div>
-          </div>
+            }
+          />
         ))}
       </div>
     </div>

@@ -280,6 +280,18 @@ const groups = [
       surface={(p.surface as "solid" | "glass" | "none") ?? "solid"}
     />
   ),
-  toCode: (p) =>
-    `const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>打开命令面板</Button>\n<Command\n  open={open}\n  onOpenChange={setOpen}\n  placeholder="${(p.placeholder as string) ?? "输入命令或搜索…"}"\n  shortcut={${Boolean(p.shortcut)}}\n  groups={[\n    { heading: "常用", items: [{ value: "new", label: "新建文件", onSelect: (v) => {} }] },\n  ]}\n/>`,
+  toCode: (p) => {
+    const props = [
+      `open={open}`,
+      `onOpenChange={setOpen}`,
+      `placeholder="${(p.placeholder as string) ?? "输入命令或搜索…"}"`,
+    ];
+    if (p.surface && p.surface !== "solid") props.push(`surface="${p.surface}"`);
+    if (p.shortcut) props.push(`shortcut`);
+    if (p.closeOnSelect === false) props.push(`closeOnSelect={false}`);
+    props.push(
+      `groups={[\n    { heading: "常用", items: [{ value: "new", label: "新建文件", onSelect: (v) => {} }] },\n  ]}`,
+    );
+    return `const [open, setOpen] = useState(false);\n\n<Button onClick={() => setOpen(true)}>打开命令面板</Button>\n<Command\n  ${props.join("\n  ")}\n/>`;
+  },
 };

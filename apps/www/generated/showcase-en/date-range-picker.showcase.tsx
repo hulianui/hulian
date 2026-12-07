@@ -1,9 +1,13 @@
 "use client";
 import { useState } from "react";
+import type { CalendarPicker } from "../../../../packages/ui/src/calendar/calendar.types";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
-import { DateRangePicker } from "../../../../packages/ui/src/date-range-picker/date-range-picker";
+import { DateRangePicker, DateTimeRangePicker } from "../../../../packages/ui/src/date-range-picker/date-range-picker";
 import type { DateRangeValue } from "../../../../packages/ui/src/date-range-picker/date-range-picker.types";
-function Demo({ presets = true, size = "md", disabled, readOnly, initial = null, }: {
+function Demo({ picker = "date", showTime = false, withSeconds = false, presets = true, size = "md", disabled, readOnly, initial = null, }: {
+    picker?: CalendarPicker;
+    showTime?: boolean;
+    withSeconds?: boolean;
     presets?: boolean;
     size?: "sm" | "md" | "lg";
     disabled?: boolean;
@@ -11,7 +15,7 @@ function Demo({ presets = true, size = "md", disabled, readOnly, initial = null,
     initial?: DateRangeValue | null;
 }) {
     const [v, setV] = useState<DateRangeValue | null>(initial);
-    return (<DateRangePicker value={v} onValueChange={setV} presets={presets} size={size} disabled={disabled} readOnly={readOnly}/>);
+    return (<DateRangePicker picker={picker} showTime={picker === "date" ? showTime : false} withSeconds={withSeconds} value={v} onValueChange={setV} presets={presets} size={size} disabled={disabled} readOnly={readOnly}/>);
 }
 export const dateRangePickerShowcase: ShowcaseSpec = {
     examples: [
@@ -53,6 +57,26 @@ export const dateRangePickerShowcase: ShowcaseSpec = {
                 }}/>),
         },
         {
+            title: "Week Range",
+            description: "picker=\"week\" selects full weeks with values [\"YYYY-Www\", \"YYYY-Www\"]; starts on Monday by default, or pass weekStartsOn={0} to switch to Sunday.",
+            code: `<DateRangePicker picker="week" defaultValue={["2026-W20", "2026-W24"]} />
+<DateRangePicker picker="week" weekStartsOn={0} defaultValue={["2026-W20", "2026-W24"]} />`,
+            render: () => (<div className="flex flex-wrap items-center gap-3">
+          <DateRangePicker picker="week" defaultValue={["2026-W20", "2026-W24"]}/>
+          <DateRangePicker picker="week" weekStartsOn={0} defaultValue={["2026-W20", "2026-W24"]}/>
+        </div>),
+        },
+        {
+            title: "Date & Time Range",
+            description: "Enable showTime or use DateTimeRangePicker directly to adjust start/end hours and minutes at the bottom of the panel after picking dates (use withSeconds for second-level precision).",
+            code: `<DateTimeRangePicker defaultValue={["2026-06-08 09:00", "2026-06-20 18:00"]} />
+<DateTimeRangePicker withSeconds defaultValue={["2026-06-08 09:00:00", "2026-06-20 18:30:00"]} />`,
+            render: () => (<div className="flex flex-wrap items-center gap-3">
+          <DateTimeRangePicker defaultValue={["2026-06-08 09:00", "2026-06-20 18:00"]}/>
+          <DateTimeRangePicker withSeconds defaultValue={["2026-06-08 09:00:00", "2026-06-20 18:30:00"]}/>
+        </div>),
+        },
+        {
             title: "Month range and year range",
             description: "picker sets the granularity, with the same meaning as the prop of the same name on DatePicker (the equivalent of el-date-picker monthrange). Values become [\"YYYY-MM\"] or [\"YYYY\"] and the presets switch to the common options for that granularity. The component still orders the two ends itself, so a start later than the end cannot be produced.",
             code: `<DateRangePicker picker="month" defaultValue={["2026-03", "2026-06"]} />
@@ -88,6 +112,15 @@ export const dateRangePickerShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
+        {
+            prop: "picker",
+            type: "select",
+            options: ["date", "week", "month", "year"],
+            defaultValue: "date",
+            label: "Granularity",
+        },
+        { prop: "showTime", type: "boolean", defaultValue: false, label: "With Time (showTime)" },
+        { prop: "withSeconds", type: "boolean", defaultValue: false, label: "Include seconds" },
         { prop: "presets", type: "boolean", defaultValue: true, label: "Quick preset" },
         {
             prop: "size",
@@ -111,6 +144,14 @@ export const dateRangePickerShowcase: ShowcaseSpec = {
         },
         { name: "No preset", render: () => <Demo presets={false} initial={["2026-06-03", "2026-06-09"]}/> },
         {
+            name: "Week Range (picker=week)",
+            render: () => <DateRangePicker picker="week" defaultValue={["2026-W20", "2026-W24"]}/>,
+        },
+        {
+            name: "Date & Time Range (DateTimeRangePicker)",
+            render: () => <DateTimeRangePicker defaultValue={["2026-06-08 09:00", "2026-06-20 18:00"]}/>,
+        },
+        {
             name: "Month range (picker=month)",
             render: () => <DateRangePicker picker="month" defaultValue={["2026-03", "2026-06"]}/>,
         },
@@ -122,10 +163,21 @@ export const dateRangePickerShowcase: ShowcaseSpec = {
         { name: "Large size", render: () => <Demo size="lg" initial={["2026-06-08", "2026-06-20"]}/> },
         { name: "Disabled", render: () => <Demo disabled initial={["2026-06-01", "2026-06-15"]}/> },
     ],
-    renderWithProps: (p) => (<Demo presets={p.presets !== false} size={(p.size as "sm" | "md" | "lg") ?? "md"} disabled={p.disabled === true} readOnly={p.readOnly === true}/>),
-    toCode: (p) => `<DateRangePicker
+    renderWithProps: (p) => {
+        const picker = (p.picker as CalendarPicker) ?? "date";
+        const showTime = picker === "date" && p.showTime === true;
+        const withSeconds = showTime && p.withSeconds === true;
+        return (<Demo key={`${picker}-${showTime}-${withSeconds}`} picker={picker} showTime={showTime} withSeconds={withSeconds} presets={p.presets !== false} size={(p.size as "sm" | "md" | "lg") ?? "md"} disabled={p.disabled === true} readOnly={p.readOnly === true}/>);
+    },
+    toCode: (p) => {
+        const picker = (p.picker as string) ?? "date";
+        const showTime = picker === "date" && p.showTime === true;
+        const withSeconds = showTime && p.withSeconds === true;
+        return `<DateRangePicker
   value={range}
-  onValueChange={setRange}${p.presets === false ? "\n  presets={false}" : ""}${p.size && p.size !== "md" ? `
+  onValueChange={setRange}${picker !== "date" ? `
+  picker="${picker}"` : ""}${showTime ? "\n  showTime" : ""}${withSeconds ? "\n  withSeconds" : ""}${p.presets === false ? "\n  presets={false}" : ""}${p.size && p.size !== "md" ? `
   size="${p.size}"` : ""}${p.disabled ? "\n  disabled" : ""}${p.readOnly ? "\n  readOnly" : ""}
-/>`,
+/>`;
+    },
 };

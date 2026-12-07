@@ -85,5 +85,10 @@ export const statusDotShowcase: ShowcaseSpec = {
         { name: "Dots only", render: () => <StatusDot status="online"/> },
     ],
     renderWithProps: (p) => (<StatusDot status={p.status as ChannelStatus} size={p.size as "sm" | "md" | "lg"} pulse={p.pulse as boolean} label={labelOf[p.status as ChannelStatus]}/>),
-    toCode: (p) => `<StatusDot status="${p.status}" size="${p.size}"${p.pulse ? " pulse" : ""} label="${labelOf[p.status as ChannelStatus]}" />`,
+    toCode: (p) => {
+        const status = p.status as ChannelStatus;
+        const defaultPulse = status === "online";
+        const pulseAttr = p.pulse === defaultPulse ? "" : p.pulse ? " pulse" : " pulse={false}";
+        return `<StatusDot status="${status}" size="${p.size}"${pulseAttr} label="${labelOf[status]}" />`;
+    },
 };

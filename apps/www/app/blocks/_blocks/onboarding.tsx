@@ -29,8 +29,17 @@ const STEPS: StepsItem[] = [
 
 const STEP_ICONS = [UserPlus, GitBranch, Settings2, Cloud];
 
+const REPO_SOURCES = ["GitHub", "GitLab", "上传压缩包"] as const;
+
 export function OnboardingBlock() {
   const [current, setCurrent] = useState(0);
+  const [workspaceName, setWorkspaceName] = useState("瀚云电商团队");
+  const [teamEmail, setTeamEmail] = useState("");
+  const [repoSource, setRepoSource] = useState<(typeof REPO_SOURCES)[number]>("GitHub");
+  const [buildCommand, setBuildCommand] = useState("pnpm build");
+  const [outputDir, setOutputDir] = useState("dist");
+  const [envVars, setEnvVars] = useState("");
+  const [deployed, setDeployed] = useState(false);
 
   const total = STEPS.length;
   const isLast = current === total - 1;
@@ -38,6 +47,11 @@ export function OnboardingBlock() {
   const progress = Math.round((current / (total - 1)) * 100);
 
   const Icon = STEP_ICONS[current];
+
+  const handleStepChange = (step: number) => {
+    setDeployed(false);
+    setCurrent(step);
+  };
 
   return (
     <div className="mx-auto w-full max-w-3xl">
@@ -51,7 +65,7 @@ export function OnboardingBlock() {
       </div>
 
       {/* 步骤条 */}
-      <Steps items={STEPS} current={current} onChange={setCurrent} className="mb-8" />
+      <Steps items={STEPS} current={current} onChange={handleStepChange} className="mb-8" />
 
       {/* 当前步卡片 */}
       <div className="rounded-[var(--radius)] border border-border bg-surface p-6 sm:p-8">
@@ -76,10 +90,19 @@ export function OnboardingBlock() {
               先告诉我们一些基本信息，方便为你创建工作区。
             </Text>
             <Field label="工作区名称">
-              <Input placeholder="例如：瀚云电商团队" defaultValue="瀚云电商团队" />
+              <Input
+                placeholder="例如：瀚云电商团队"
+                value={workspaceName}
+                onChange={(e) => setWorkspaceName(e.target.value)}
+              />
             </Field>
             <Field label="团队邮箱" description="用于接收部署与告警通知">
-              <Input type="email" placeholder="team@company.com" />
+              <Input
+                type="email"
+                placeholder="team@company.com"
+                value={teamEmail}
+                onChange={(e) => setTeamEmail(e.target.value)}
+              />
             </Field>
           </div>
         )}
@@ -90,21 +113,26 @@ export function OnboardingBlock() {
               选择代码来源，瀚云将自动拉取并构建你的项目。
             </Text>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {["GitHub", "GitLab", "上传压缩包"].map((src, i) => (
-                <button
-                  key={src}
-                  type="button"
-                  className={[
-                    "rounded-[var(--radius)] border p-4 text-left text-sm font-medium transition-colors",
-                    i === 0
-                      ? "border-primary bg-primary/5 text-foreground"
-                      : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                  ].join(" ")}
-                >
-                  <GitBranch className="mb-2 size-5 text-primary" />
-                  {src}
-                </button>
-              ))}
+              {REPO_SOURCES.map((src) => {
+                const selected = repoSource === src;
+                return (
+                  <button
+                    key={src}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setRepoSource(src)}
+                    className={[
+                      "rounded-[var(--radius)] border p-4 text-left text-sm font-medium transition-colors",
+                      selected
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                    ].join(" ")}
+                  >
+                    <GitBranch className="mb-2 size-5 text-primary" aria-hidden />
+                    {src}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -115,13 +143,17 @@ export function OnboardingBlock() {
               配置运行环境与构建命令，留空将使用智能默认值。
             </Text>
             <Field label="构建命令">
-              <Input defaultValue="pnpm build" />
+              <Input value={buildCommand} onChange={(e) => setBuildCommand(e.target.value)} />
             </Field>
             <Field label="输出目录">
-              <Input defaultValue="dist" />
+              <Input value={outputDir} onChange={(e) => setOutputDir(e.target.value)} />
             </Field>
             <Field label="环境变量" description="格式 KEY=VALUE，每行一条">
-              <Input placeholder="NODE_ENV=production" />
+              <Input
+                placeholder="NODE_ENV=production"
+                value={envVars}
+                onChange={(e) => setEnvVars(e.target.value)}
+              />
             </Field>
           </div>
         )}
@@ -130,8 +162,12 @@ export function OnboardingBlock() {
           <Result
             status="success"
             icon={<Check className="size-7" />}
-            title="一切就绪，准备上线"
-            subTitle="配置已完成。点击下方按钮，瀚云将开始构建并把你的应用部署到全球边缘节点。"
+            title={deployed ? "部署任务已启动" : "一切就绪，准备上线"}
+            subTitle={
+              deployed
+                ? `正在从 ${repoSource} 拉取「${workspaceName || "未命名工作区"}」并执行 ${buildCommand || "默认构建"}。`
+                : "配置已完成。点击下方按钮，瀚云将开始构建并把你的应用部署到全球边缘节点。"
+            }
           />
         )}
 
@@ -149,18 +185,21 @@ export function OnboardingBlock() {
           <Button
             variant="outline"
             disabled={current === 0}
-            onClick={() => setCurrent((c) => Math.max(0, c - 1))}
+            onClick={() => handleStepChange(Math.max(0, current - 1))}
           >
             <ArrowLeft className="size-4" />
             上一步
           </Button>
           {isLast ? (
-            <Button>
+            <Button
+              disabled={deployed}
+              onClick={() => setDeployed(true)}
+            >
               <Cloud className="size-4" />
-              立即上线
+              {deployed ? "已开始部署" : "立即上线"}
             </Button>
           ) : (
-            <Button onClick={() => setCurrent((c) => Math.min(total - 1, c + 1))}>
+            <Button onClick={() => handleStepChange(Math.min(total - 1, current + 1))}>
               下一步
               <ArrowRight className="size-4" />
             </Button>

@@ -126,7 +126,7 @@ export const tiltShowcase: ShowcaseSpec = {
         { prop: "maxAngleY", type: "number", defaultValue: 12 },
         { prop: "scale", type: "number", defaultValue: 1 },
         { prop: "perspective", type: "number", defaultValue: 1000 },
-        { prop: "glare", type: "boolean", defaultValue: true },
+        { prop: "glare", type: "boolean", defaultValue: false },
         { prop: "reverse", type: "boolean", defaultValue: false },
     ],
     states: [
@@ -147,14 +147,14 @@ export const tiltShowcase: ShowcaseSpec = {
         { name: "Manual angle", render: () => <ManualDemo /> },
         { name: "Real-time angle reading", render: () => <ReadoutDemo /> },
     ],
-    renderWithProps: (p) => (<Tilt maxAngleX={Number(p.maxAngleX ?? 12)} maxAngleY={Number(p.maxAngleY ?? 12)} scale={Number(p.scale ?? 1)} perspective={Number(p.perspective ?? 1000)} glare={p.glare !== false} reverse={p.reverse === true} glareBorderRadius="calc(var(--radius) + 0.25rem)">
+    renderWithProps: (p) => (<Tilt maxAngleX={Number(p.maxAngleX ?? 12)} maxAngleY={Number(p.maxAngleY ?? 12)} scale={Number(p.scale ?? 1)} perspective={Number(p.perspective ?? 1000)} glare={p.glare === true} reverse={p.reverse === true} glareBorderRadius="calc(var(--radius) + 0.25rem)">
       <DarkCard>Playground</DarkCard>
     </Tilt>),
     toCode: (p) => `<Tilt
   maxAngleX={${p.maxAngleX ?? 12}}
   maxAngleY={${p.maxAngleY ?? 12}}${p.scale && Number(p.scale) !== 1 ? `
   scale={${p.scale}}` : ""}${p.perspective && Number(p.perspective) !== 1000 ? `
-  perspective={${p.perspective}}` : ""}${p.glare !== false ? "\n  glare" : ""}${p.reverse === true ? "\n  reverse" : ""}
+  perspective={${p.perspective}}` : ""}${p.glare === true ? "\n  glare" : ""}${p.reverse === true ? "\n  reverse" : ""}
 >
   <Card>\u2026</Card>
 </Tilt>`,

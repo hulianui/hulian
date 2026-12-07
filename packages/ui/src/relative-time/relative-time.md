@@ -28,7 +28,7 @@ import { RelativeTime, formatRelative, formatAbsolute } from "@hulianui/ui"
 | value* | `Date \| string \| number` | - | 目标时间：Date / ISO 字符串 / 毫秒时间戳。 |
 | base | `Date \| string \| number` | - | 参照的「现在」。传则固定不走实时 tick（SSR 确定性 / 测试 / 列表统一基准）；省略则取实时 `new Date()` 并按 updateInterval 刷新。 |
 | updateInterval | `number` | `60000` | 自动刷新间隔(ms)，每分钟。设 0 关闭刷新。 |
-| locale | `"zh" \| "en"` | `"zh"` | 语言。 |
+| locale | `"zh" \| "en"` | 跟随 `ConfigProvider`（兜底 `"zh"`） | 语言；省略时优先跟随 `ConfigProvider locale`，未配置时回退 `"zh"`。 |
 | withTitle | `boolean` | `true` | 悬停 title 显示绝对时间。 |
 | className | `string` | - | - |
 

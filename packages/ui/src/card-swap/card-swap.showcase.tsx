@@ -45,7 +45,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
   className="relative h-96 overflow-hidden rounded-xl"
   style={{ background: "oklch(0.16 0.02 255)" }}
 >
-  <CardSwap width={300} height={200} placement="center">
+  <CardSwap width={300} height={200} delay={3000} placement="center" pauseOnHover>
     <CardSwap.Card>实时同步</CardSwap.Card>
     <CardSwap.Card>可视编排</CardSwap.Card>
     <CardSwap.Card>权限内核</CardSwap.Card>
@@ -69,6 +69,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
   easing="smooth"
   skewAmount={4}
   delay={2600}
+  pauseOnHover
 >
   {cards}
 </CardSwap>`,
@@ -105,7 +106,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
   ],
 
   controls: [
-    { prop: "delay", type: "number", defaultValue: 3000, label: "轮换间隔 ms" },
+    { prop: "delay", type: "number", defaultValue: 5000, label: "轮换间隔 ms" },
     { prop: "cardDistance", type: "number", defaultValue: 56, label: "水平错位 px" },
     { prop: "verticalDistance", type: "number", defaultValue: 64, label: "垂直错位 px" },
     { prop: "skewAmount", type: "number", defaultValue: 5, label: "倾斜角 deg" },
@@ -116,7 +117,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
       defaultValue: "elastic",
       label: "缓动风格",
     },
-    { prop: "pauseOnHover", type: "boolean", defaultValue: true, label: "悬停暂停" },
+    { prop: "pauseOnHover", type: "boolean", defaultValue: false, label: "悬停暂停" },
   ],
 
   states: [

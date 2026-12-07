@@ -51,7 +51,7 @@ import { ScrollVelocity } from "@hulianui/ui"
 - Shorter text needs a larger `numCopies`; too few copies expose gaps wider than the viewport.
 - `className` styles each row's text, while `containerClassName` styles the root. Keep the two scopes distinct.
 - Window scrolling is monitored by default. Pass `scrollContainerRef` inside a custom scroll area or the velocity sensor will observe the wrong source.
-- Reduced-motion mode disables scroll acceleration but retains constant drift and the same readable DOM.
+- Reduced-motion mode freezes the entire animation loop (stopping both scroll acceleration and constant idle drift) while keeping the full DOM structure so the text remains readable.
 
 ## Related
 [Text](../text/text.md) · [Heading](../heading/heading.md) · [Prose](../prose/prose.md) · [Markdown](../markdown/markdown.md) · [AuroraText](../aurora-text/aurora-text.md) · [AnimatedShinyText](../animated-shiny-text/animated-shiny-text.md)

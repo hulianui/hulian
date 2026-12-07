@@ -10,13 +10,13 @@ const TESTIMONIALS: Testimonial[] = [
         quote: "After moving to HanCloud, we went from one release a week to more than ten a day, and our on-call engineers can roll back with confidence.",
         name: "Chen Hang",
         title: "Aurora Technology \u00B7 Engineering VP",
-        initial: "Chen",
+        initial: "C",
     },
     {
         quote: "Scaling elastic compute to zero when idle cut our staging bill by 70%.",
         name: "Lin Yue",
         title: "Yuntu Data \u00B7 Head of Infrastructure",
-        initial: "Lin",
+        initial: "L",
     },
     {
         quote: "Observability works out of the box, so new engineers can trace production issues on day one without building a telemetry stack first.",
@@ -28,13 +28,13 @@ const TESTIMONIALS: Testimonial[] = [
         quote: "Global edge nodes cut initial page load time for international users from 1.8 s to 0.4 s, with a clear lift in conversion.",
         name: "Su Qing",
         title: "FarSail Global \u00B7 CTO",
-        initial: "Su",
+        initial: "S",
     },
     {
         quote: "Compliance used to consume an engineer's entire quarter. HanCloud's audit trail and managed keys helped us pass the security assessment on the first attempt.",
         name: "Zhao Mingyuan",
         title: "Wenxin Financial \u00B7 Security Director",
-        initial: "Zhao",
+        initial: "Z",
     },
     {
         quote: "The same workflow took us from demo to production. HanCloud stays out of the way better than any platform we've used.",

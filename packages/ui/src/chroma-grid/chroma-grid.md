@@ -27,7 +27,7 @@ import { ChromaGrid } from "@hulianui/ui"
 |------|------|------|------|
 | items | `ChromaGridItem[]` | 内置占位 demo | 卡片数据数组，缺省回退占位便于空状态预览 |
 | radius | `number` | `300` | 聚光揭示半径（px），此半径内全彩、外侧渐隐为灰度 |
-| columns | `number` | `3` | 栅格列数（桌面端），窄屏自动回落单列 |
+| columns | `number` | `3` | 栅格列数 |
 | damping | `number` | `0.45` | 光标跟随阻尼（0~1，越大越黏/越慢）；reduced-motion 下忽略直接吸附 |
 | fadeOut | `number` | `0.6` | 光标移出后灰度遮罩恢复全覆盖的淡出秒数 |
 | className | `string` | - | 透传根容器类名 |
@@ -40,7 +40,7 @@ import { ChromaGrid } from "@hulianui/ui"
 | image | `string` | - | 卡片头图地址（人像 / 封面）。缺省时只渲染文字区 |
 | title | `string` | - | 主标题（姓名 / 名称） |
 | subtitle | `string` | - | 副标题（角色 / 描述行） |
-| handle | `string` | - | 句柄（如 `@name`），渲染在副标题同行左侧 |
+| handle | `string` | - | 句柄（如 `@name`），渲染在标题同行右侧 |
 | location | `string` | - | 补充行（如地点），渲染在副标题同行右侧 |
 | borderColor | `string` | - | 卡片描边色，hover 时亮起为此色。建议喂 `var(--color-chart-1)`~`var(--color-chart-5)` |
 | gradient | `string` | - | 卡片背景渐变，形如 `linear-gradient(145deg, var(--color-chart-1), transparent)`。⚠️ 卡面是**暗色上下文**：组件在这层渐变**下面**恒垫一层中性深色基底，所以 `transparent` 端露出的是深色而不是页面底色，亮色主题下也不会「白字压浅底」（#129） |

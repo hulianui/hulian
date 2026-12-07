@@ -10,15 +10,15 @@ status: enriched
 
 # DateRangePicker
 
-> Range picker · Dependency-free two-panel calendar in a Popover at day / month / year granularity, with presets, bounds, `disabledDate`, and controlled fixed-width string arrays · forms/datetime
+> Range picker · Dependency-free two-panel calendar in a Popover at day / week / month / year granularity plus date-time range mode (`showTime` / `DateTimeRangePicker`), with presets, bounds, `disabledDate`, and controlled fixed-width string arrays · forms/datetime
 
 ## When to use
 
-Use DateRangePicker to select a **start and end** with two panels shown side by side and quick presets. `picker` sets the granularity -- day (default), month, or year -- matching el-date-picker's `daterange`, `monthrange`, and `yearrange`. Use [DatePicker](../date-picker/date-picker.md) for one date, [DateTimePicker](../date-time-picker/date-time-picker.md) for date and time, or [Calendar](../calendar/calendar.md) for an always-visible month panel. The HulianUI date family has no external date-picker dependency and uses fixed-width string values.
+Use DateRangePicker to select a **start and end** with two panels shown side by side and quick presets. `picker` sets the granularity -- day (default), week, month, or year -- matching `daterange`, `weekrange`, `monthrange`, and `yearrange`; enable `showTime` or use `DateTimeRangePicker` for date-time ranges (`datetimerange`). Use [DatePicker](../date-picker/date-picker.md) for one date, [DateTimePicker](../date-time-picker/date-time-picker.md) for date and time, or [Calendar](../calendar/calendar.md) for an always-visible month panel. The HulianUI date family has no external date-picker dependency and uses fixed-width string values.
 
 ## Import
 ```ts
-import { DateRangePicker } from "@hulianui/ui"
+import { DateRangePicker, DateTimeRangePicker } from "@hulianui/ui"
 ```
 
 ## Props
@@ -37,9 +37,9 @@ import { DateRangePicker } from "@hulianui/ui"
 | minDate | `string` | - | The earliest selectable date. Always an ISO `YYYY-MM-DD` string, **regardless of `picker`**; at month and year granularity a cell is disabled only when the whole month or year is out of bounds. |
 | maxDate | `string` | - | The latest selectable date, same convention as `minDate` |
 | disabledDate | `(isoDate: string) => boolean` | - | Custom disabling. The argument is always an ISO `YYYY-MM-DD` string; at month and year granularity it is asked once per cell, with the **first day** of that month or year. |
-| presets | `boolean \| DateRangePreset[]` | `true` | `true` or omitted uses the defaults for that granularity (day: Today / Last 7 days / Last 30 days / This month; month: This month / Last 3 months / Last 6 months / This year; year: This year / Last 3 years / Last 5 years), all resolved through the active locale. Pass an array for custom presets or `false` to hide them. |
-| placeholder | `[string, string]` | follows `picker` | Placeholder pair `[start, end]`; defaults to the locale's "Start date" / "Start month" / "Start year" wording. |
-| displayFormat | `string` | follows `picker` | Display format (dayjs format), defaulting to `YYYY-MM-DD` / `YYYY-MM` / `YYYY`. It never changes the shape of the controlled value. |
+| presets | `boolean \| DateRangePreset[]` | `true` | `true` or omitted uses the defaults for that granularity (day: Today / Last 7 days / Last 30 days / This month; week: This week / Last 4 weeks / Last 12 weeks; month: This month / Last 3 months / Last 6 months / This year; year: This year / Last 3 years / Last 5 years), all resolved through the active locale. Pass an array for custom presets or `false` to hide them. |
+| placeholder | `[string, string]` | follows `picker` | Placeholder pair `[start, end]`; defaults to the locale's "Start date" / "Start week" / "Start month" / "Start year" wording. |
+| displayFormat | `string` | follows `picker` and `showTime` | Display format (dayjs format), defaulting to `YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`. It never changes the shape of the controlled value. |
 | disabled | `boolean` | `false` | Disable |
 | readOnly | `boolean` | `false` | Read only: can be opened for viewing, no endpoint selection/no preset/no clearing |
 | className | `string` | - | Container class name |
@@ -83,12 +83,19 @@ function Demo() {
 
 // Year range: 12 years per page, and the two pages never overlap
 <DateRangePicker picker="year" defaultValue={["2024", "2026"]} />
+
+// Week range: values use ["YYYY-Www", "YYYY-Www"] and weeks start on Monday by default
+<DateRangePicker picker="week" defaultValue={["2026-W20", "2026-W24"]} />
+
+// Date-time range: equivalent to <DateRangePicker showTime />, with optional seconds
+<DateTimeRangePicker defaultValue={["2026-06-08 09:00", "2026-06-20 18:00"]} />
+<DateTimeRangePicker withSeconds defaultValue={["2026-06-08 09:00:00", "2026-06-20 18:30:00"]} />
 ```
 
 ## Usage guidelines
 
 - Choose controlled or uncontrolled usage. Pair `value` with `onValueChange`; use `defaultValue` only for an uncontrolled initial range, and do not pass both.
-- The external value is always an array of **fixed-width strings**, not Date objects, and its shape follows `picker`: `YYYY-MM-DD` / `YYYY-MM` / `YYYY`. `displayFormat` changes the trigger text only.
+- The external value is always an array of **fixed-width strings**, not Date objects, and its shape follows `picker` and `showTime`: `YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`. `displayFormat` changes the trigger text only.
 - **`minDate`, `maxDate`, and `disabledDate` always speak in ISO dates**, regardless of `picker`. At month and year granularity a cell is disabled only when the whole segment is out of bounds: with `maxDate="2026-06-15"`, `2026-06` is still selectable and `2026-07` is the first one greyed out. To exclude the current month as well, set `maxDate` to the end of the previous segment (`2026-05-31`).
 - At month and year granularity `disabledDate` is asked once per cell with the **first day** of that segment (`2026-09-01` stands for all of September). Do not put per-day logic such as "disable weekends" there; it has no meaning at those granularities.
 - The year page shows a **full 12-year block**, not a decade. With two pages side by side, a decade's leading and trailing filler years would make the same year appear on both pages.

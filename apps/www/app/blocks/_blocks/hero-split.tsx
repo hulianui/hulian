@@ -54,7 +54,7 @@ export function HeroSplitBlock({
         {/* 右：Safari 外壳 + 渐变界面占位 */}
         <div className="relative">
           <Safari url="console.hulian.cloud" className="shadow-xl">
-            <div className="aspect-[16/10] w-full bg-gradient-to-br from-primary/15 via-bg to-brand/10 p-5">
+            <div className="aspect-[16/10] w-full bg-gradient-to-br from-primary/15 via-bg to-primary/10 p-5">
               {/* 模拟控制台界面骨架 */}
               <div className="flex h-full gap-3">
                 <div className="flex w-28 shrink-0 flex-col gap-2">
@@ -75,7 +75,7 @@ export function HeroSplitBlock({
                       <div className="h-10 w-full rounded bg-primary/30" />
                       <div className="h-16 w-full rounded bg-primary/40" />
                       <div className="h-8 w-full rounded bg-primary/25" />
-                      <div className="h-20 w-full rounded bg-brand/40" />
+                      <div className="h-20 w-full rounded bg-primary/50" />
                       <div className="h-12 w-full rounded bg-primary/30" />
                       <div className="h-14 w-full rounded bg-primary/35" />
                     </div>

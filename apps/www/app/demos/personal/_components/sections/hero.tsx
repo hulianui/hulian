@@ -32,20 +32,21 @@ export function Hero() {
       id="hero"
       className="relative isolate flex min-h-dvh scroll-mt-0 items-center justify-center overflow-hidden"
     >
-      {/* 全屏极光背景：深色底 + chart token 极光，营造 premium maker 氛围 */}
-      <Aurora
-        speed={26}
-        blur={48}
-        className="absolute inset-0 bg-[#070710]"
-      />
-      {/* 顶/底渐隐遮罩，让极光与上方导航、下方 about 平滑衔接 */}
+      <div data-theme="dark" aria-hidden className="pointer-events-none absolute inset-0">
+        {/* 全屏极光背景：深色底 + chart token 极光，营造 premium maker 氛围 */}
+        <Aurora
+          speed={26}
+          blur={48}
+          className="absolute inset-0 bg-bg"
+        />
+        {/* 顶/底渐隐遮罩，让极光与上方导航、下方 about 平滑衔接 */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_50%_-10%,transparent_40%,color-mix(in_oklab,var(--color-bg)_40%,transparent)_100%)]"
+        />
+      </div>
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_50%_-10%,transparent_40%,rgba(7,7,16,0.4)_100%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-background"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg"
       />
 
       <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-6 py-32 text-center">

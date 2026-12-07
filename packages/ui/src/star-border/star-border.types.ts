@@ -1,11 +1,16 @@
-import type { CSSProperties, ElementType, ReactNode } from "react";
+import type {
+  ComponentPropsWithoutRef,
+  CSSProperties,
+  ElementType,
+  ReactNode,
+} from "react";
 
-export interface StarBorderProps {
+export type StarBorderProps<T extends ElementType = "button"> = {
   /**
    * 渲染的根标签，默认 "button"。
    * 多态：可传 "a" / "div" / 任意组件，DOM 属性会透传到该元素。
    */
-  as?: ElementType;
+  as?: T;
   /**
    * 流星光带颜色，默认取瑚琏 token `var(--color-primary)`（自动吃明暗主题）。
    * 可传任意 CSS 颜色字符串（hex / oklch / var(--…) 均可），会喂进 radial-gradient。
@@ -32,4 +37,7 @@ export interface StarBorderProps {
    * 按钮 / 容器内的内容。
    */
   children?: ReactNode;
-}
+} & Omit<
+  ComponentPropsWithoutRef<T>,
+  "as" | "color" | "speed" | "thickness" | "className" | "style" | "children"
+>;

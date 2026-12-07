@@ -1,10 +1,12 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
+"use client";
+
 // 错误页区块 —— 404 页面级反馈。Result 组件呈现：大号 404 + 标题 + 说明 + 双按钮。
 // 点缀 DotPattern 特效背景（径向遮罩淡出，不抢主体内容）。
 // 复制后改：Result 的 status / title / subTitle、按钮 onClick、巨型数字文案。
 // status 可换 "403"(无权限) / "500"(服务异常)，Result 会自动切换语义图标色。
 
-import { Button, DotPattern, Result } from "@hulianui/ui";
+import { Button, DotPattern, Result, toast } from "@hulianui/ui";
 import { ArrowLeft, LifeBuoy } from "lucide-react";
 
 export function ErrorPageBlock() {
@@ -38,12 +40,19 @@ export function ErrorPageBlock() {
           title="页面走丢了"
           subTitle="你访问的页面不存在或已被迁移。检查一下网址，或回到首页继续探索瀚云控制台。"
         >
-          <Button>
-            <ArrowLeft className="size-4" />
+          <Button
+            type="button"
+            onClick={() => toast({ title: "正在返回首页（演示）", tone: "info" })}
+          >
+            <ArrowLeft className="size-4" aria-hidden />
             返回首页
           </Button>
-          <Button variant="outline">
-            <LifeBuoy className="size-4" />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => toast({ title: "正在打开技术支持（演示）", tone: "info" })}
+          >
+            <LifeBuoy className="size-4" aria-hidden />
             联系支持
           </Button>
         </Result>

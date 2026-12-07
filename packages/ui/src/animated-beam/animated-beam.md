@@ -30,15 +30,15 @@ import { AnimatedBeam } from "@hulianui/ui"
 | toRef* | `RefObject<HTMLElement \| null>` | - | 终点元素 ref |
 | curvature | `number` | `0` | 曲率（>0 上凸） |
 | reverse | `boolean` | `false` | 光束反向流动 |
-| duration | `number` | - | 一趟时长(s) |
-| delay | `number` | - | 起始延迟 |
-| pathColor | `string` | border token | 底线颜色 |
-| pathWidth | `number` | - | 底线宽度 |
-| pathOpacity | `number` | - | 底线不透明度 |
-| gradientStartColor | `string` | chart token | 流光渐变起色 |
-| gradientStopColor | `string` | chart token | 流光渐变止色 |
-| startXOffset / startYOffset | `number` | - | 起点偏移 |
-| endXOffset / endYOffset | `number` | - | 终点偏移 |
+| duration | `number` | `4` | 一趟时长(s) |
+| delay | `number` | `0` | 起始延迟 |
+| pathColor | `string` | `var(--color-border)` | 底线颜色 |
+| pathWidth | `number` | `2` | 底线宽度 |
+| pathOpacity | `number` | `0.2` | 底线不透明度 |
+| gradientStartColor | `string` | `var(--color-chart-1)` | 流光渐变起色 |
+| gradientStopColor | `string` | `var(--color-chart-2)` | 流光渐变止色 |
+| startXOffset / startYOffset | `number` | `0` | 起点偏移 |
+| endXOffset / endYOffset | `number` | `0` | 终点偏移 |
 | className | `string` | - | 透传 className |
 
 ## 示例

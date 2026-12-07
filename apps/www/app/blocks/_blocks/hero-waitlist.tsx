@@ -64,6 +64,7 @@ export function HeroWaitlistBlock() {
         >
           <Input
             type="email"
+            size="lg"
             required
             placeholder="you@example.com"
             value={email}

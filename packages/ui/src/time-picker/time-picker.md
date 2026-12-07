@@ -4,7 +4,7 @@ name: TimePicker
 category: forms
 group: datetime
 tags: []
-exports: [TimePicker]
+exports: [TimePicker, buildOptions, clampTime, formatTimeParts, isHourDisabled, isMinuteDisabled, isSecondDisabled, parseTime, snapToStep]
 status: enriched
 ---
 
@@ -23,7 +23,17 @@ status: enriched
 
 ## 导入
 ```ts
-import { TimePicker } from "@hulianui/ui"
+import {
+  TimePicker,
+  buildOptions,
+  clampTime,
+  formatTimeParts,
+  isHourDisabled,
+  isMinuteDisabled,
+  isSecondDisabled,
+  parseTime,
+  snapToStep,
+} from "@hulianui/ui"
 ```
 
 ## Props

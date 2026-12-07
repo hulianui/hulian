@@ -153,6 +153,9 @@ export const navigationMenuShowcase: ShowcaseSpec = {
     { name: "零延迟（hover 即开）", render: () => <Demo delay={0} /> },
   ],
   renderWithProps: (p) => <Demo delay={Number(p.delay) || 0} />,
-  toCode: () =>
-    `<NavigationMenu>\n  <NavigationMenuList>\n    <NavigationMenuItem value="products">\n      <NavigationMenuTrigger>产品</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <div className="grid grid-cols-2 gap-1">{/* NavigationMenuLink 列表 */}</div>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem value="pricing">\n      <NavigationMenuLink href="/pricing">价格</NavigationMenuLink>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`,
+  toCode: (p) => {
+    const delay = Number(p.delay);
+    const delayAttr = !Number.isNaN(delay) && delay !== 100 ? ` delay={${delay}}` : "";
+    return `<NavigationMenu${delayAttr}>\n  <NavigationMenuList>\n    <NavigationMenuItem value="products">\n      <NavigationMenuTrigger>产品</NavigationMenuTrigger>\n      <NavigationMenuContent>\n        <div className="grid grid-cols-2 gap-1">{/* NavigationMenuLink 列表 */}</div>\n      </NavigationMenuContent>\n    </NavigationMenuItem>\n    <NavigationMenuItem value="pricing">\n      <NavigationMenuLink href="/pricing">价格</NavigationMenuLink>\n    </NavigationMenuItem>\n  </NavigationMenuList>\n</NavigationMenu>`;
+  },
 };

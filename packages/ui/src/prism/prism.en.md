@@ -34,11 +34,11 @@ import { Prism } from "@hulianui/ui"
 | transparent | `boolean` | `true` | Preserve canvas alpha so the parent background shows through; this mode also raises saturation internally |
 | scale | `number` | `3.6` | Overall prism scale; higher values occupy more of the viewport |
 | hueShift | `number` | Derived from `--color-chart-1` | Hue rotation in radians; an explicit value replaces the theme-derived hue |
-| colorFrequency | `number` | `1` | Spectral-band frequency; higher values create denser bands and lower positive values create wider bands. The current runtime normalizes 0 to 1. |
-| hoverStrength | `number` | `2` | Maximum pointer-driven tilt in `hover` mode. The current runtime normalizes 0 to 1. |
-| inertia | `number` | `0.05` | Pointer interpolation factor from 0 to 1; lower positive values ease for longer and higher values track more directly. The current runtime normalizes 0 to 0.12. |
-| bloom | `number` | `1` | Brightness multiplier applied together with `glow`. The current runtime normalizes 0 to 1. |
-| timeScale | `number` | `0.5` | Overall animation-speed multiplier. The current runtime normalizes 0 to 1 rather than freezing the frame. |
+| colorFrequency | `number` | `1` | Spectral-band frequency; higher values create denser bands and lower values create wider bands |
+| hoverStrength | `number` | `2` | Maximum pointer-driven tilt in `hover` mode |
+| inertia | `number` | `0.05` | Pointer interpolation factor from 0 to 1; lower values ease for longer and higher values track more directly |
+| bloom | `number` | `1` | Brightness multiplier applied together with `glow` |
+| timeScale | `number` | `0.5` | Overall animation-speed multiplier; 0 freezes the frame in its initial pose |
 | className | `string` | - | Class name forwarded to the root container or reduced-motion fallback |
 
 ## Slots

@@ -127,8 +127,15 @@ export const danmakuShowcase: ShowcaseSpec = {
         { name: "High Density \u00B7 Fast", render: () => <DanmakuDemo density="high" speed={160} tracks={6}/> },
     ],
     renderWithProps: (p) => (<DanmakuDemo tracks={p.tracks as number} speed={p.speed as number} density={p.density as "low" | "normal" | "high"} paused={p.paused as boolean}/>),
-    toCode: () => `<div className="relative aspect-video">
+    toCode: (p) => {
+        const tracks = p.tracks ?? 4;
+        const speed = p.speed ?? 100;
+        const density = (p.density as string) ?? "normal";
+        const paused = Boolean(p.paused);
+        const pausedAttr = paused ? " paused" : "";
+        return `<div className="relative aspect-video">
   <video ... />
-  <Danmaku items={items} tracks={4} speed={100} density="normal" />
-</div>`,
+  <Danmaku items={items} tracks={${tracks}} speed={${speed}} density="${density}"${pausedAttr} />
+</div>`;
+    },
 };

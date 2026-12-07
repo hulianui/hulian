@@ -30,7 +30,7 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 | defaultValue | `string` | - | Initial text when uncontrolled. |
 | prefix | `string` | `"@"` | Trigger, including multi-character values such as `"@@"` or `"#"`. Suggestions open only at the start of a line or after whitespace. |
 | filter | `false \| ((option, query) => boolean)` | Built-in substring match | Pass `false` to disable local filtering and use `onSearch`, or pass a function for custom filtering. The default matches `label` and `value` case-insensitively. |
-| size | `"sm" \| "md" \| "lg"` | `"md"` | Textarea visual size. |
+| size | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | Textarea visual size. |
 | invalid | `boolean` | `false` | Applies invalid styling when used outside Field. |
 | placeholder | `string` | - | Placeholder passed to the textarea. |
 | rows | `number` | `3` | Row count passed to the textarea. |
@@ -39,6 +39,16 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 | popupClassName | `string` | - | Additional class name for the suggestion popup. |
 
 > Also accepts native Textarea attributes except `size`, `value`, `defaultValue`, `onChange`, `onSelect`, and `prefix`, which use the component-specific contracts above.
+
+### MentionText Props
+
+Read-only display component that highlights mention tokens in plain text using the same parsing rules as `Mentions` (stateless and safe to use in React Server Components).
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| text* | `string` | - | Plain text containing mention tokens. |
+| prefix | `string` | `"@"` | Trigger prefix; should match the input configuration. |
+| markClassName | `string` | - | Additional class name applied to each highlighted `<mark>` token. |
 
 ## Events
 
@@ -61,6 +71,13 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 Use `#` to reference a ticket:
 ```tsx
 <Mentions prefix="#" options={tickets} placeholder="Type # to link a ticket…" />
+```
+
+Render read-only highlighted mentions with `MentionText`:
+```tsx
+<p>
+  <MentionText text="Please ask @Alice and @Bob to review this change." />
+</p>
 ```
 
 ## Usage guidelines

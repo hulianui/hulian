@@ -45,7 +45,7 @@ export const gridShowcase: ShowcaseSpec = {
         },
         {
             title: "Responsive columns",
-            description: "cols passes {base, sm, md, lg}, and press the breakpoint to switch the column number (static Tailwind class).",
+            description: "Pass {base,sm,md,lg,xl,2xl} to cols to switch column counts across breakpoints (using static Tailwind classes).",
             code: `<Grid cols={{ base: 1, sm: 2, md: 3 }} gap={3}>
   {items.map((it) => <Card key={it.id} {...it} />)}
 </Grid>`,

@@ -37,6 +37,32 @@ export const imageShowcase: ShowcaseSpec = {
       render: () => <Image src={DEMO} alt="风景" width={200} height={130} isZoomed />,
     },
     {
+      title: "点击预览（preview）",
+      description: "传 preview 或配置对象即可点击唤起内置 ImageViewer 大图查看器，支持说明文案与放大镜。",
+      code: `<>
+  <Image src="/photo.jpg" alt="风景" width={160} height={110} preview />
+  <Image
+    src="/photo.jpg"
+    alt="风景"
+    width={160}
+    height={110}
+    preview={{ caption: "点击查看原图并开启放大镜", lens: true }}
+  />
+</>`,
+      render: () => (
+        <div className="flex items-center gap-3">
+          <Image src={DEMO} alt="风景" width={160} height={110} preview />
+          <Image
+            src={DEMO}
+            alt="风景"
+            width={160}
+            height={110}
+            preview={{ caption: "点击查看原图并开启放大镜", lens: true }}
+          />
+        </div>
+      ),
+    },
+    {
       title: "加载失败回退",
       description: "原图加载失败时切到 fallbackSrc；回退也失败则显示占位底。",
       code: `<Image
@@ -54,6 +80,7 @@ export const imageShowcase: ShowcaseSpec = {
   controls: [
     { prop: "radius", type: "select", options: ["none", "sm", "md", "lg", "full"], defaultValue: "md" },
     { prop: "isZoomed", type: "boolean", defaultValue: false },
+    { prop: "preview", type: "boolean", defaultValue: false, label: "点击预览" },
   ],
   states: [
     { name: "default", render: () => <Image src={DEMO} alt="风景" width={200} height={130} /> },
@@ -74,10 +101,11 @@ export const imageShowcase: ShowcaseSpec = {
       height={140}
       radius={(p.radius as Radius) ?? "md"}
       isZoomed={Boolean(p.isZoomed)}
+      preview={Boolean(p.preview)}
     />
   ),
   toCode: (p) =>
     `<Image\n  src="/photo.jpg"\n  alt="风景"\n  width={220}\n  height={140}${
       p.radius && p.radius !== "md" ? `\n  radius="${p.radius}"` : ""
-    }${p.isZoomed ? "\n  isZoomed" : ""}\n/>`,
+    }${p.isZoomed ? "\n  isZoomed" : ""}${p.preview ? "\n  preview" : ""}\n/>`,
 };

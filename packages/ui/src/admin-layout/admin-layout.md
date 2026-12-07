@@ -31,7 +31,7 @@ import { AdminLayout } from "@hulianui/ui"
 | openKeys | `string[]` | - | 受控展开的子菜单 key。 |
 | defaultOpenKeys | `string[]` | - | 非受控初始展开。 |
 | collapsed | `boolean` | - | 受控侧栏折叠态。 |
-| defaultCollapsed | `boolean` | - | 非受控初始折叠态。 |
+| defaultCollapsed | `boolean` | `false` | 非受控初始折叠态。 |
 | breakpoint | `"sm"｜"md"｜"lg"｜"xl"｜"2xl"｜number` | - | 响应式断点（与 LayoutSider 同语义）：视口 ≤ 该宽度自动收起侧栏、> 时展开。非受控直接改内部态；受控（传了 `collapsed`）时只触发 `onCollapsedChange` 由上层决定是否跟随。不设则不自动收起。 |
 | showTabs | `boolean` | `true` | 是否显示多页签条。 |
 | tabs | `AdminTab[]` | - | 受控页签列表；不传则由菜单点击自动维护（非受控）。 |
@@ -88,7 +88,7 @@ const [active, setActive] = useState("dashboard");
 
 ## 禁忌 / 坑
 
-- **`collapsible` 可用时 `logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。
+- **侧栏始终可折叠，`logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。
 - **品牌区直接放 [Brand](../brand/brand.md)**：`logo={<Brand mark={…} name="…" />}`、`logoCollapsed={<Brand mark={…} />}`。动图 / 视频 logo 也走 Brand 的 `mark`（GIF、`<picture>` 减弱动效回退、静音 `<video>` 都已给铺满规则），AdminLayout 的 `logo` 槽只负责摆位与对齐、不给媒体尺寸——裸传一张大图会按原尺寸被 `overflow-hidden` 裁掉。
 - 顶栏与侧栏品牌区共用 `--hl-layout-header-h`，折叠态下品牌区自动切 `justify-center`，与下方 `NavMenu mode="collapsed"` 的图标轨共用同一条中轴。改这块时别只切内容不切对齐。
 

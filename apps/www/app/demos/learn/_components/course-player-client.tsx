@@ -324,7 +324,7 @@ export function CoursePlayerClient({ course }: { course: Course }) {
                 {totalMinutes(course)} {copy("minutes")}
               </p>
               <div className="mt-2 flex items-center gap-1.5">
-                <span className="text-sm font-semibold text-amber-500">
+                <span className="text-sm font-semibold text-warning">
                   {course.rating.toFixed(1)}
                 </span>
                 <Rating value={course.rating} readOnly size="sm" />

@@ -25,7 +25,7 @@ import { Watch, WATCH_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| `model` | `"ultra-49" \| "series-45" \| "se-44" \| "series-41"` | `"se-44"`（无 width 且无 model 时按 184px） | 预设机型，决定默认表壳宽度 |
+| `model` | `"ultra-49" \| "series-45" \| "se-44" \| "series-41"` | - | 预设机型，决定默认表壳宽度；组件本身无默认 model，无 width 且无 model 时按 184px |
 | `width` | `number` | model 预设宽度，否则 184 | 表壳宽度 px；显式传入时优先于 model |
 | `imageSrc` | `string` | - | 表盘内容图片地址，优先于 children |
 

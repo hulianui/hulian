@@ -29,7 +29,7 @@ import { Tooltip, TooltipTrigger, TooltipProvider, TooltipContent } from "@hulia
 |------|------|------|------|
 | side | `"top"｜"right"｜"bottom"｜"left"` | `"top"` | 浮层方位 |
 | align | `"start"｜"center"｜"end"` | `"center"` | 对齐 |
-| sideOffset | `number` | - | 与触发器的间距 |
+| sideOffset | `number` | `8` | 与触发器的间距 |
 | className | `string` | - | 额外类名 |
 
 `TooltipProvider` 接 `delay` / `closeDelay`（ms）控制开合延迟。

@@ -57,6 +57,10 @@ const [v, setV] = useState<string | string[]>("");
 const [v, setV] = useState<string | string[]>(["fe-web", "fe-mini"]);
 <TreeSelect nodes={NODES} multiple value={v} onChange={setV} placeholder="Check visible departments" />
 
+// Select an intermediate level (e.g. a department or category instead of only leaves)
+const [cat, setCat] = useState<string | string[]>("");
+<TreeSelect nodes={NODES} expandTrigger="icon" value={cat} onChange={setCat} placeholder="Select a department or team" />
+
 // Clearable optional filter: an empty value means no restriction
 const [dept, setDept] = useState<string | string[]>("");
 <TreeSelect nodes={NODES} clearable value={dept} onChange={setDept} placeholder="All departments" />

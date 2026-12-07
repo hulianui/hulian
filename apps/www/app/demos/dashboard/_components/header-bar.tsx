@@ -99,9 +99,9 @@ export function HeaderBar({
           <Satellite className="size-5" />
         </span>
         <div className="leading-tight">
-          <div className="text-lg font-semibold tracking-tight text-foreground">
+          <h1 className="text-lg font-semibold tracking-tight text-foreground">
             {copy("hanyunGlobalDispatchCommandCenter")}
-          </div>
+          </h1>
           <div className="text-xs text-muted-foreground">HanCloud Global CDN · Real-time Orchestration</div>
         </div>
       </div>

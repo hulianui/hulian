@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { SearchForm } from "../../../../packages/ui/src/search-form/search-form";
-import type { SearchField } from "../../../../packages/ui/src/search-form/search-form.types";
+import type { SearchField, SearchFormVariant } from "../../../../packages/ui/src/search-form/search-form.types";
 const fields: SearchField[] = [
     { name: "keyword", label: "Keywords", placeholder: "Order number/Customer name" },
     {
@@ -50,13 +50,14 @@ const pathFields: SearchField[] = [
     { name: "store", label: "Store", type: "cascader", options: orgTree, changeOnSelect: true },
     { name: "area", label: "Region", type: "region" },
 ];
-function Demo({ collapsible = true }: {
+function Demo({ collapsible = true, variant = "card", }: {
     collapsible?: boolean;
+    variant?: SearchFormVariant;
 }) {
     const [values, setValues] = useState<Record<string, unknown>>({});
     const [searched, setSearched] = useState<string | null>(null);
     return (<div className="w-[44rem] max-w-full space-y-3">
-      <SearchForm fields={collapsible ? fields : fields.slice(0, 3)} values={values} onChange={setValues} onSearch={(v) => setSearched(JSON.stringify(v))} onReset={() => setSearched(null)} collapsible={collapsible}/>
+      <SearchForm fields={collapsible ? fields : fields.slice(0, 3)} variant={variant} values={values} onChange={setValues} onSearch={(v) => setSearched(JSON.stringify(v))} onReset={() => setSearched(null)} collapsible={collapsible}/>
       {searched && <p className="text-xs text-muted-foreground">Query parameters:{searched}</p>}
     </div>);
 }
@@ -124,18 +125,43 @@ export const searchFormShowcase: ShowcaseSpec = {
           <SearchForm fields={pathFields} columns={2} onSearch={() => { }} onReset={() => { }}/>
         </div>),
         },
+        {
+            title: "Embedded Variant (embedded)",
+            description: "variant=\"embedded\" renders a shadowless, subtle-surface panel with concentric radii, ideal inside Card or ProTable to avoid nested card shadows.",
+            code: `<div className="rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm">
+  <SearchForm
+    variant="embedded"
+    fields={fields.slice(0, 3)}
+    onSearch={(v) => console.log(v)}
+  />
+</div>`,
+            render: () => (<div className="w-[44rem] max-w-full rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm">
+          <SearchForm variant="embedded" fields={fields.slice(0, 3)} onSearch={() => { }} onReset={() => { }}/>
+        </div>),
+        },
     ],
-    controls: [{ prop: "collapsible", type: "boolean", defaultValue: true }],
+    controls: [
+        {
+            prop: "variant",
+            type: "select",
+            options: ["card", "embedded"],
+            defaultValue: "card",
+            label: "Appearance Variants",
+        },
+        { prop: "collapsible", type: "boolean", defaultValue: true },
+    ],
     states: [
         { name: "Folded by default", render: () => <Demo /> },
         { name: "Few fields (cannot be folded)", render: () => <Demo collapsible={false}/> },
+        { name: "Embedded Variant (embedded)", render: () => <Demo variant="embedded"/> },
     ],
-    renderWithProps: (p) => <Demo collapsible={Boolean(p.collapsible)}/>,
-    toCode: () => `<SearchForm
-  fields={fields}
+    renderWithProps: (p) => (<Demo collapsible={Boolean(p.collapsible)} variant={(p.variant as SearchFormVariant) ?? "card"}/>),
+    toCode: (p) => `<SearchForm
+  fields={fields}${p.variant === "embedded" ? `
+  variant="embedded"` : ""}${p.collapsible === false ? "\n  collapsible={false}" : ""}
   values={values}
   onChange={setValues}
   onSearch={(v) => console.log(v)}
-  onReset={() => {}}
+  onReset={(v) => console.log(v)}
 />`,
 };

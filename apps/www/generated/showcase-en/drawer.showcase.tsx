@@ -1,14 +1,17 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Drawer, DrawerTrigger, DrawerClose, DrawerContent } from "../../../../packages/ui/src/drawer/drawer";
-import type { DrawerSide } from "../../../../packages/ui/src/drawer/drawer.types";
+import type { DrawerSide, DrawerSize } from "../../../../packages/ui/src/drawer/drawer.types";
 import { Button } from "../../../../packages/ui/src/button/button";
-function Demo({ side }: {
+function Demo({ side, size = "md" }: {
     side: DrawerSide;
+    size?: DrawerSize;
 }) {
     return (<Drawer>
-      <DrawerTrigger render={<Button variant="outline">{`Open ${side} Drawer`}</Button>}/>
-      <DrawerContent side={side} title="Settings panel" description="Esc / Point mask / Close button can be retracted; focus is locked in the drawer." footer={<>
+      <DrawerTrigger render={<Button variant="outline">
+            {size === "md" ? `Open ${side} Drawer` : `Open ${side} / ${size} Drawer`}
+          </Button>}/>
+      <DrawerContent side={side} size={size} title="Settings panel" description="Esc / Point mask / Close button can be retracted; focus is locked in the drawer." footer={<>
             <DrawerClose render={<Button variant="outline">Cancel</Button>}/>
             <DrawerClose render={<Button>Save</Button>}/>
           </>}>
@@ -103,6 +106,28 @@ export const drawerShowcase: ShowcaseSpec = {
 </DrawerContent>`,
             render: () => <ExtraDemo />,
         },
+        {
+            title: "Size Presets",
+            description: "size controls the main-axis preset: sm / md (default) / lg / xl / full. Maps to width for left/right drawers and height for top/bottom drawers; all except full are capped by the viewport.",
+            code: `<>
+  {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (
+    <Drawer key={size}>
+      <DrawerTrigger render={<Button variant="outline">{size}</Button>} />
+      <DrawerContent side="right" size={size} title={\`Size: \${size}\`}>
+        <p className="text-sm text-muted-foreground">Current drawer size preset is {size}.</p>
+      </DrawerContent>
+    </Drawer>
+  ))}
+</>`,
+            render: () => (<div className="flex flex-wrap gap-2">
+          {(["sm", "md", "lg", "xl", "full"] as const).map((size) => (<Drawer key={size}>
+              <DrawerTrigger render={<Button variant="outline">{size}</Button>}/>
+              <DrawerContent side="right" size={size} title={`Size: ${size}`} footer={<DrawerClose render={<Button>Close</Button>}/>}>
+                <p className="text-sm text-muted-foreground">Current drawer size preset is {size}.</p>
+              </DrawerContent>
+            </Drawer>))}
+        </div>),
+        },
     ],
     controls: [
         {
@@ -112,6 +137,13 @@ export const drawerShowcase: ShowcaseSpec = {
             defaultValue: "right",
             label: "side",
         },
+        {
+            prop: "size",
+            type: "select",
+            options: ["sm", "md", "lg", "xl", "full"],
+            defaultValue: "md",
+            label: "size",
+        },
     ],
     states: [
         { name: "right (default)", render: () => <Demo side="right"/> },
@@ -120,11 +152,12 @@ export const drawerShowcase: ShowcaseSpec = {
         { name: "bottom", render: () => <Demo side="bottom"/> },
         { name: "Title-row actions (extra)", render: () => <ExtraDemo /> },
     ],
-    renderWithProps: (p) => <Demo side={(p.side as DrawerSide) ?? "right"}/>,
+    renderWithProps: (p) => (<Demo side={(p.side as DrawerSide) ?? "right"} size={(p.size as DrawerSize) ?? "md"}/>),
     toCode: (p) => `<Drawer>
   <DrawerTrigger render={<Button>Open</Button>} />
   <DrawerContent
     side="${p.side}"
+    size="${p.size}"
     title="Settings Panel"
     footer={<>
       <DrawerClose render={<Button variant="outline">Cancel</Button>} />

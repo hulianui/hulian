@@ -2,16 +2,17 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Calendar } from "../../../../packages/ui/src/calendar/calendar";
-import type { CalendarPicker } from "../../../../packages/ui/src/calendar/calendar.types";
-function Demo({ picker = "date", disabled, readOnly, showToday = true, initial = null, }: {
+import type { CalendarPicker, CalendarWeekStartsOn } from "../../../../packages/ui/src/calendar/calendar.types";
+function Demo({ picker = "date", weekStartsOn, disabled, readOnly, showToday = true, initial = null, }: {
     picker?: CalendarPicker;
+    weekStartsOn?: CalendarWeekStartsOn;
     disabled?: boolean;
     readOnly?: boolean;
     showToday?: boolean;
     initial?: string | null;
 }) {
     const [v, setV] = useState<string | null>(initial);
-    return (<Calendar value={v} onValueChange={setV} picker={picker} disabled={disabled} readOnly={readOnly} showToday={showToday}/>);
+    return (<Calendar value={v} onValueChange={setV} picker={picker} weekStartsOn={weekStartsOn} disabled={disabled} readOnly={readOnly} showToday={showToday}/>);
 }
 export const calendarShowcase: ShowcaseSpec = {
     examples: [
@@ -20,6 +21,16 @@ export const calendarShowcase: ShowcaseSpec = {
             description: "Resident calendar panel, without trigger or floating layer - if you want \"input box + pop-up layer\", use DatePicker, which is the panel inside. The external value is ISO date string YYYY-MM-DD.",
             code: `<Calendar defaultValue="2026-06-08" />`,
             render: () => <Calendar defaultValue="2026-06-08"/>,
+        },
+        {
+            title: "Week Picker / Start of Week",
+            description: "picker=\"week\" selects a full week and submits an ISO week string YYYY-Www (starts on Monday by default); you can also set weekStartsOn={1} on day-level panels to start weeks on Monday.",
+            code: `<Calendar picker="week" defaultValue="2026-W24" />
+<Calendar weekStartsOn={1} defaultValue="2026-06-08" />`,
+            render: () => (<div className="flex flex-wrap gap-6">
+          <Calendar picker="week" defaultValue="2026-W24"/>
+          <Calendar weekStartsOn={1} defaultValue="2026-06-08"/>
+        </div>),
         },
         {
             title: "Select month / select year",
@@ -69,7 +80,7 @@ export const calendarShowcase: ShowcaseSpec = {
         {
             prop: "picker",
             type: "select",
-            options: ["date", "month", "year"],
+            options: ["date", "week", "month", "year"],
             defaultValue: "date",
             label: "Granularity",
         },
@@ -80,6 +91,8 @@ export const calendarShowcase: ShowcaseSpec = {
     states: [
         { name: "default", render: () => <Demo /> },
         { name: "With default value", render: () => <Demo initial="2026-06-08"/> },
+        { name: "Week Picker", render: () => <Demo picker="week" initial="2026-W24"/> },
+        { name: "Monday Start", render: () => <Demo weekStartsOn={1} initial="2026-06-08"/> },
         { name: "Select month", render: () => <Demo picker="month" initial="2026-06"/> },
         { name: "Select year", render: () => <Demo picker="year" initial="2026"/> },
         {

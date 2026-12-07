@@ -23,13 +23,35 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 
 ## Props
 
+### Skeleton
+
 `Skeleton` 继承 `div` 原生属性（`style` 除外），并带 CVA 变体：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | shape | `"text" \| "circle" \| "rect"` | `"text"` | 占位形状 |
 
-预设组件 `ListSkeleton` / `CardSkeleton` 用各自的计数 prop（`rows` / `count`）控制数量，尺寸靠外层 `className` 约束。三个预设都支持可选 `label` 覆盖无障碍加载文案；未传时跟随 `ConfigProvider`，默认中文。
+### TableSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| rows | `number` | `6` | 表格占位行数 |
+| cols | `number` | `4` | 每行列数 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
+
+### CardSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| count | `number` | `3` | 卡片占位数量 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
+
+### ListSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| rows | `number` | `5` | 列表占位行数 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
 
 ## 示例
 ```tsx
@@ -38,9 +60,10 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 <Skeleton shape="circle" className="size-10" />
 <Skeleton shape="rect" className="h-16 w-32" />
 
-// 组合预设
+// 组合预设（尺寸靠外层容器约束）
 <div className="w-72"><ListSkeleton rows={3} /></div>
 <div className="w-full max-w-md"><CardSkeleton count={2} /></div>
+<div className="w-full max-w-md"><TableSkeleton rows={4} cols={4} /></div>
 ```
 
 ## 禁忌 / 坑

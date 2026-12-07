@@ -3,7 +3,7 @@ import { copy } from "./page.content";
 
 import { useRouter } from "next/navigation";
 import { BookMarked, Printer, Workflow } from "lucide-react";
-import { DotPattern, Heading, Link, LoginForm, Text } from "@hulianui/ui";
+import { DotPattern, Heading, LoginForm, Text, toast } from "@hulianui/ui";
 
 const FEATURES = [
   { icon: Workflow, title: copy("featureFlowTitle"), desc: copy("featureFlowBody") },
@@ -33,27 +33,27 @@ export default function HanPaperLoginPage() {
 
   return (
     <main className="flex h-dvh bg-bg">
-      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-neutral-950 p-12 text-white lg:flex">
-        <DotPattern className="absolute inset-0 text-white/10" />
+      <aside className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-e border-border bg-subtle p-12 text-foreground lg:flex">
+        <DotPattern className="absolute inset-0 text-foreground/10" />
         <div className="relative z-10">
           <BrandMark size="md" />
         </div>
 
         <div className="relative z-10 max-w-md">
-          <Heading level={1} size="3xl" balance className="font-serif text-white">
+          <Heading level={1} size="3xl" balance className="font-serif">
             {copy("headline")}
           </Heading>
-          <Text className="mt-4 text-white/70">{copy("subheadline")}</Text>
+          <Text tone="muted" className="mt-4">{copy("subheadline")}</Text>
 
           <ul className="mt-10 flex flex-col gap-5">
             {FEATURES.map((f) => (
               <li key={f.title} className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-[var(--radius)] bg-white/10 text-primary-foreground">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-[var(--radius)] bg-primary/10 text-primary">
                   <f.icon className="size-[18px]" />
                 </span>
                 <div>
-                  <div className="font-medium text-white">{f.title}</div>
-                  <Text size="sm" className="text-white/60">
+                  <div className="font-medium text-foreground">{f.title}</div>
+                  <Text size="sm" tone="muted">
                     {f.desc}
                   </Text>
                 </div>
@@ -62,7 +62,7 @@ export default function HanPaperLoginPage() {
           </ul>
         </div>
 
-        <Text size="sm" className="relative z-10 text-white/50">
+        <Text size="sm" tone="muted" className="relative z-10">
           {copy("footnote")}
         </Text>
       </aside>
@@ -81,8 +81,20 @@ export default function HanPaperLoginPage() {
             }}
             footer={
               <div className="flex justify-between text-sm">
-                <Link href="#">{copy("forgotPassword")}</Link>
-                <Link href="#">{copy("signInWithOrcid")}</Link>
+                <button
+                  type="button"
+                  className="text-primary hover:underline"
+                  onClick={() => toast({ tone: "info", title: copy("forgotPassword"), description: copy("demoHint") })}
+                >
+                  {copy("forgotPassword")}
+                </button>
+                <button
+                  type="button"
+                  className="text-primary hover:underline"
+                  onClick={() => toast({ tone: "info", title: copy("signInWithOrcid"), description: copy("demoHint") })}
+                >
+                  {copy("signInWithOrcid")}
+                </button>
               </div>
             }
           />

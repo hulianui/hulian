@@ -97,7 +97,7 @@ function FlowNodeCard({ node }: { node: FlowNode<NodeData> }) {
   const { kind, title, subtitle, tier } = node.data;
   const accent =
     kind === "router"
-      ? "border-brand/50 bg-brand/5"
+      ? "border-primary/50 bg-primary/5"
       : kind === "model"
         ? "border-border bg-surface"
         : "border-border bg-surface";
@@ -205,16 +205,16 @@ export default function RoutingPage() {
                   </div>
 
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
-                    <span>{copy("input")}<span className="tabular-nums font-medium text-foreground">${m.inPrice}</span>
+                    <span>{copy("input")} <span className="tabular-nums font-medium text-foreground">${m.inPrice}</span>
                     </span>
-                    <span>{copy("output")}<span className="tabular-nums font-medium text-foreground">${m.outPrice}</span>
+                    <span>{copy("output")} <span className="tabular-nums font-medium text-foreground">${m.outPrice}</span>
                     </span>
                   </div>
 
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>{copy("thisMonthSCallProportion")}</span>
-                      <span className="tabular-nums">{calls}{copy("times")}</span>
+                      <span className="tabular-nums">{copy("times", calls)}</span>
                     </div>
                     <Meter value={calls} max={totalCalls} />
                   </div>
@@ -299,7 +299,7 @@ export default function RoutingPage() {
                         <td className="py-2 pr-3">
                           <span className="truncate font-mono text-xs text-foreground">{f.path}</span>
                         </td>
-                        <td className="py-2 pr-3 tabular-nums text-muted-foreground">{lines}{copy("alright")}</td>
+                        <td className="py-2 pr-3 tabular-nums text-muted-foreground">{copy("alright", lines)}</td>
                         <td className="py-2 pr-3 text-muted-foreground">{f.routeReason}</td>
                         <td className="py-2 pr-3">
                           <Tag size="sm" tone="brand" variant="soft">

@@ -90,7 +90,7 @@ const stageData = [
   { stage: "LLM首句", p50: 890 },
   { stage: "TTS首音", p50: 760 },
 ];
-const TYPES = ["area", "bar", "line", "pie", "donut", "radar", "radial"] as const;
+const TYPES = ["area", "bar", "line", "composed", "pie", "donut", "radar", "radial"] as const;
 
 function renderType(type: string) {
   switch (type) {
@@ -98,6 +98,18 @@ function renderType(type: string) {
       return <BarChart data={data} series={series} xKey="month" className={W} />;
     case "line":
       return <LineChart data={data} series={series} xKey="month" className={W} />;
+    case "composed":
+      return (
+        <ComposedChart
+          data={data}
+          series={composedSeries}
+          xKey="month"
+          leftAxisLabel="营收(千元)"
+          rightAxisLabel="订单"
+          legend
+          className={W}
+        />
+      );
     case "pie":
       return <PieChart data={pieData} className={W} />;
     case "donut":
@@ -112,9 +124,20 @@ function renderType(type: string) {
 }
 
 const CODE: Record<string, string> = {
-  area: `<AreaChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
-  bar: `<BarChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
-  line: `<LineChart data={series} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+  area: `<AreaChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+  bar: `<BarChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+  line: `<LineChart data={data} series={[{ key: "revenue" }, { key: "orders" }]} xKey="month" />`,
+  composed: `<ComposedChart
+  data={data}
+  xKey="month"
+  series={[
+    { key: "revenue", label: "营收(千元)", type: "bar" },
+    { key: "orders", label: "订单", type: "line", axis: "right" },
+  ]}
+  leftAxisLabel="营收(千元)"
+  rightAxisLabel="订单"
+  legend
+/>`,
   pie: `<PieChart data={[{ name: "搜索", value: 420 }, { name: "直接", value: 280 }]} />`,
   donut: `<PieChart donut data={[{ name: "搜索", value: 420 }, { name: "直接", value: 280 }]} />`,
   radar: `<RadarChart data={radarData} series={[{ key: "当前" }, { key: "基准" }]} xKey="dim" />`,
@@ -161,7 +184,7 @@ export const chartShowcase: ShowcaseSpec = {
     },
     {
       title: "堆叠",
-      description: "stacked 让多序列堆叠（Area/Bar 生效）。",
+      description: "stacked 让多序列堆叠（AreaChart / BarChart / ComposedChart 生效）。",
       code: `<BarChart data={data} series={series} xKey="month" stacked />`,
       render: () => <BarChart data={data} series={series} xKey="month" stacked className={W} />,
     },
@@ -191,6 +214,38 @@ export const chartShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "逐柱着色与数据标签",
+      description:
+        "getBarColor 按数据项着色；关闭 showGrid / showValueAxis 并开启 showDataLabels、dataLabelFormatter、barRadius={0} 可画极简排行条形图。",
+      code: `<BarChart
+  horizontal
+  data={stageData}
+  xKey="stage"
+  series={[{ key: "p50", label: "P50 耗时(ms)" }]}
+  getBarColor={(d) => (d.p50 >= 800 ? "danger" : d.p50 >= 600 ? "warning" : "primary")}
+  showGrid={false}
+  showValueAxis={false}
+  showDataLabels
+  dataLabelFormatter={(v) => \`\${v}ms\`}
+  barRadius={0}
+/>`,
+      render: () => (
+        <BarChart
+          horizontal
+          data={stageData}
+          xKey="stage"
+          series={[{ key: "p50", label: "P50 耗时(ms)" }]}
+          getBarColor={(d) => (d.p50 >= 800 ? "danger" : d.p50 >= 600 ? "warning" : "primary")}
+          showGrid={false}
+          showValueAxis={false}
+          showDataLabels
+          dataLabelFormatter={(v) => `${v}ms`}
+          barRadius={0}
+          className={W}
+        />
+      ),
+    },
+    {
       title: "饼图 / 环形",
       description: "扁平 {name,value} 数据；donut 中心挖空。",
       code: `<>
@@ -203,6 +258,57 @@ export const chartShowcase: ShowcaseSpec = {
           <PieChart data={pieData} donut className="w-64 max-w-full" />
         </div>
       ),
+    },
+    {
+      title: "饼图标签与几何定制",
+      description:
+        "showLabels 支持 inside / outside（搭配 labelFormatter / labelLine）；innerRadius / outerRadius / startAngle / endAngle / paddingAngle / strokeWidth 精控环宽、方向与缝隙。",
+      code: `<>
+  <PieChart
+    data={pieData}
+    showLabels="outside"
+    labelLine
+    labelFormatter={({ name, percent }) => \`\${name} \${Math.round(percent * 100)}%\`}
+  />
+  <PieChart
+    data={pieData}
+    innerRadius="62%"
+    outerRadius="86%"
+    startAngle={90}
+    endAngle={-270}
+    paddingAngle={0}
+    strokeWidth={0}
+    showLabels="inside"
+  />
+</>`,
+      render: () => (
+        <div className="flex flex-wrap gap-4">
+          <PieChart
+            data={pieData}
+            showLabels="outside"
+            labelLine
+            labelFormatter={({ name, percent }) => `${name} ${Math.round(percent * 100)}%`}
+            className="w-72 max-w-full"
+          />
+          <PieChart
+            data={pieData}
+            innerRadius="62%"
+            outerRadius="86%"
+            startAngle={90}
+            endAngle={-270}
+            paddingAngle={0}
+            strokeWidth={0}
+            showLabels="inside"
+            className="w-64 max-w-full"
+          />
+        </div>
+      ),
+    },
+    {
+      title: "径向进度图",
+      description: "RadialChart 用同心圆环展示多组扁平 {name,value} 占比。",
+      code: `<RadialChart data={pieData} />`,
+      render: () => <RadialChart data={pieData} className="w-72 max-w-full" />,
     },
     {
       title: "双 Y 轴组合图",

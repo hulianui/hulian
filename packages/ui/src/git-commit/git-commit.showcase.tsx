@@ -1,14 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
+import { Avatar } from "../avatar";
 import { GitCommit } from "./git-commit";
-
-function Avatar({ children }: { children: string }) {
-  return (
-    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
-      {children}
-    </span>
-  );
-}
 
 function Row({ children }: { children: React.ReactNode }) {
   return <div className="border-b border-border py-2.5 last:border-0">{children}</div>;
@@ -39,7 +32,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
   sha="36e347faaa"
   message="feat(www): 全局路由进度条"
   author="瑚琏"
-  avatar={<Avatar>瑚</Avatar>}
+  avatar={<Avatar fallback="瑚" />}
 />`,
       render: () => (
         <div className="w-[26rem] max-w-full">
@@ -49,7 +42,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
             branch="master"
             message="feat(www): 全局路由进度条"
             author="瑚琏"
-            avatar={<Avatar>瑚</Avatar>}
+            avatar={<Avatar tone="brand" fallback="瑚" className="size-5 text-[10px]" />}
           />
         </div>
       ),
@@ -77,7 +70,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
       title: "小尺寸 · 仅引用",
       description: 'size="sm" 紧凑化；省略 message 只渲分支 + 哈希引用。',
       code: `<>
-  <GitCommit size="sm" branch="master" sha="10577b9000" author="瑚琏" avatar={<Avatar>瑚</Avatar>} />
+  <GitCommit size="sm" branch="master" sha="10577b9000" author="瑚琏" avatar={<Avatar fallback="瑚" />} />
   <GitCommit size="sm" branch="feat/x" sha="abcdef0123" />
 </>`,
       render: () => (
@@ -87,7 +80,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
             sha="10577b9000"
             branch="master"
             author="瑚琏"
-            avatar={<Avatar>瑚</Avatar>}
+            avatar={<Avatar tone="brand" fallback="瑚" className="size-5 text-[10px]" />}
           />
           <GitCommit size="sm" sha="abcdef0123" branch="feat/x" />
         </div>
@@ -131,7 +124,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
               branch="master"
               message="feat(www): 全局路由进度条，修复 App Router 导航零反馈"
               author="瑚琏"
-              avatar={<Avatar>瑚</Avatar>}
+              avatar={<Avatar tone="brand" fallback="瑚" className="size-5 text-[10px]" />}
             />
           </Row>
           <Row>
@@ -141,7 +134,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
               branch="docs/readme"
               message="docs(readme): 加「发版（维护者）」章节"
               author="林屿"
-              avatar={<Avatar>林</Avatar>}
+              avatar={<Avatar tone="brand" fallback="林" className="size-5 text-[10px]" />}
             />
           </Row>
         </div>
@@ -170,7 +163,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
             sha="10577b9000"
             branch="master"
             author="瑚琏"
-            avatar={<Avatar>瑚</Avatar>}
+            avatar={<Avatar tone="brand" fallback="瑚" className="size-5 text-[10px]" />}
           />
           <GitCommit size="sm" sha="abcdef0123" branch="feat/x" />
         </div>
@@ -184,7 +177,7 @@ export const gitCommitShowcase: ShowcaseSpec = {
         branch="master"
         message="fix(www): ai-chat 部署站无响应"
         author="瑚琏"
-        avatar={<Avatar>瑚</Avatar>}
+        avatar={<Avatar tone="brand" fallback="瑚" className="size-5 text-[10px]" />}
         layout={(p.layout as "inline" | "stacked") ?? "inline"}
         size={(p.size as "md" | "sm") ?? "md"}
       />

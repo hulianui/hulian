@@ -14,7 +14,7 @@ status: enriched
 
 ## When to Use
 
-Use it to circulate avatars, icons, or logos along a shaped track in an ecosystem, partner, or technology-stack display. For simple concentric circular orbits, use [OrbitingCircles](../orbiting-circles/orbiting-circles.md). OrbitImages supports richer `offset-path` shapes, arbitrary React nodes, and server rendering without JavaScript dependencies.
+Use it to circulate avatars, icons, or logos along a shaped track in an ecosystem, partner, or technology-stack display. For simple concentric circular orbits, use [OrbitingCircles](../orbiting-circles/orbiting-circles.md). OrbitImages supports richer `offset-path` shapes, arbitrary ReactNode children, and zero external dependencies.
 
 ## Import
 ```ts
@@ -30,7 +30,7 @@ import { OrbitImages } from "@hulianui/ui"
 | baseWidth | `number` | `1400` | Design canvas side length (px·square viewBox), only affects path geometric proportions |
 | radiusX | `number` | `560` | Horizontal radius of ellipse/rectangle/infinity/wave (px·based on baseWidth) |
 | radiusY | `number` | `170` | Vertical radius of ellipse/rectangle/infinity/wave |
-| radius | `number` | `300` | Radius of circle/square/triangle/star/center |
+| radius | `number` | `300` | Radius of circle/square/triangle/star/heart |
 | starPoints | `number` | `5` | Number of points in the star track |
 | starInnerRatio | `number` | `0.5` | Star inner-to-outer radius ratio (0-1); lower values create sharper points |
 | rotation | `number` | `-8` | Orbital inclination angle (deg), the child rotates in the opposite direction to maintain uprightness |

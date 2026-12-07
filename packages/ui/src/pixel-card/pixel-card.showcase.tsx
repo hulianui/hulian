@@ -40,13 +40,24 @@ export const pixelCardShowcase: ShowcaseSpec = {
     {
       title: "预设变体",
       description: "variant 一键切换 gap / speed / 配色组合：blue / pink / amber。",
-      code: `<PixelCard variant="blue" className="h-48 w-64">
-  …
-</PixelCard>`,
+      code: `<div className="flex flex-wrap gap-4">
+  <PixelCard variant="blue" className="h-40 w-52">
+    …
+  </PixelCard>
+  <PixelCard variant="pink" className="h-40 w-52">
+    …
+  </PixelCard>
+  <PixelCard variant="amber" className="h-40 w-52">
+    …
+  </PixelCard>
+</div>`,
       render: () => (
         <div className="flex flex-wrap gap-4">
           <PixelCard variant="blue" className="h-40 w-52">
             <CardBody title="blue" subtitle="chart-2 蓝调" />
+          </PixelCard>
+          <PixelCard variant="pink" className="h-40 w-52">
+            <CardBody title="pink" subtitle="chart-5 粉调 · 无焦点" />
           </PixelCard>
           <PixelCard variant="amber" className="h-40 w-52">
             <CardBody title="amber" subtitle="gap=3 更密更细腻" />
@@ -103,10 +114,10 @@ export const pixelCardShowcase: ShowcaseSpec = {
       prop: "variant",
       type: "select",
       options: [...variantOptions],
-      defaultValue: "blue",
+      defaultValue: "default",
       label: "变体",
     },
-    { prop: "gap", type: "number", defaultValue: 6, label: "像素间距 px" },
+    { prop: "gap", type: "number", defaultValue: 5, label: "像素间距 px" },
     { prop: "speed", type: "number", defaultValue: 35, label: "速度 0–100" },
     { prop: "noFocus", type: "boolean", defaultValue: false, label: "禁用焦点触发" },
   ],

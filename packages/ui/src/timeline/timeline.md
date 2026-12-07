@@ -35,8 +35,8 @@ import { Timeline, TimelineItem } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | 默认圆点的语气色；自定义 dot 时忽略 |
-| pending | `boolean` | - | 标记进行中：默认圆点变加载态（旋转环）；连入此项的竖线由 Timeline 自动转虚线 |
+| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | 节点语气色；默认圆点用其背景色，自定义 dot 容器会挂对应文字色（使用 `currentColor` 的 SVG 图标可自动继承） |
+| pending | `boolean` | `false` | 标记进行中：默认圆点变加载态（旋转环）；连入此项的竖线由 Timeline 自动转虚线 |
 | className | `string` | - | 透传类名 |
 
 ## Slots
@@ -75,7 +75,7 @@ const approval = [
 ## 禁忌 / 坑
 - `items` 与 `children` 二选一，不要同时传。
 - `label` 是次要元信息（时间戳），渲染在主内容**下方**且圆点对齐主内容首行——不要把正文塞 label。
-- `dot` 自定义节点会覆盖 `color`，二者同传时 color 被忽略。
+- 自定义 `dot` 会替换默认圆点，但 `color` 仍会作为节点容器文字色生效（使用 `currentColor` 的 SVG 图标会自动继承该色）。
 
 ## 相关
 [Stat](../stat/stat.md) · [Statistic](../statistic/statistic.md) · [Chart](../chart/chart.md) · [Meter](../meter/meter.md) · [NumberTicker](../number-ticker/number-ticker.md) · [WorldMap](../world-map/world-map.md)

@@ -1,6 +1,9 @@
 "use client";
+import { useRef, useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
+import { Button } from "../../../../packages/ui/src/button";
 import { FitScreen } from "../../../../packages/ui/src/fit-screen/fit-screen";
+import type { FitScale, FitScreenApi } from "../../../../packages/ui/src/fit-screen/fit-screen.types";
 function DesignBoard({ label }: {
     label: string;
 }) {
@@ -14,6 +17,40 @@ function Viewport({ children }: {
 }) {
     return (<div className="h-56 w-full max-w-2xl overflow-hidden rounded-lg border border-border bg-[var(--color-surface)]">
       {children}
+    </div>);
+}
+function InteractiveFalseDemo() {
+    return (<Viewport>
+      <FitScreen interactive={false} background="#0f172a">
+        <div className="flex h-full w-full flex-col items-center justify-center gap-8 bg-[var(--color-surface-hover)] text-center">
+          <div className="text-[96px] font-bold leading-none text-[var(--color-primary)]">
+            Silent Thumbnail Preview
+          </div>
+          <button type="button" className="rounded-2xl bg-[var(--color-primary)] px-12 py-6 text-[40px] text-white">
+            Does not receive clicks or focus (inert)
+          </button>
+        </div>
+      </FitScreen>
+    </Viewport>);
+}
+function ApiAndScaleDemo() {
+    const apiRef = useRef<FitScreenApi | null>(null);
+    const [scale, setScale] = useState<FitScale>({ scaleX: 1, scaleY: 1 });
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    return (<div className="w-full max-w-2xl space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Button size="sm" variant="outline" onClick={() => void apiRef.current?.toggleFullscreen()}>
+          {isFullscreen ? "Exit Fullscreen" : "Toggle Fullscreen"}
+        </Button>
+        <span className="text-xs text-muted-foreground">
+          Current zoom: {scale.scaleX.toFixed(3)} × {scale.scaleY.toFixed(3)}
+        </span>
+      </div>
+      <Viewport>
+        <FitScreen apiRef={apiRef} background="#0b1220" onScaleChange={setScale} onFullscreenChange={setIsFullscreen}>
+          <DesignBoard label="apiRef + onScaleChange + background"/>
+        </FitScreen>
+      </Viewport>
     </div>);
 }
 export const fitScreenShowcase: ShowcaseSpec = {
@@ -67,6 +104,26 @@ export const fitScreenShowcase: ShowcaseSpec = {
             <DesignBoard label="mode = stretch"/>
           </FitScreen>
         </Viewport>),
+        },
+        {
+            title: "Silent Thumbnail Preview",
+            description: "interactive={false} automatically applies inert and disables pointer events to prevent accidental clicks or focus capture inside thumbnails; background sets the letterbox fill color.",
+            code: `<FitScreen interactive={false} background="#0f172a">
+  {/* Static thumbnail content */}
+</FitScreen>`,
+            render: () => <InteractiveFalseDemo />,
+        },
+        {
+            title: "Scale Callback & Fullscreen Control",
+            description: "Sync the current scale via onScaleChange, and combine apiRef (toggleFullscreen / getScale) with background for fullscreen presentation.",
+            code: `const apiRef = useRef<FitScreenApi | null>(null);
+const [scale, setScale] = useState<FitScale>({ scaleX: 1, scaleY: 1 });
+
+<Button onClick={() => void apiRef.current?.toggleFullscreen()}>Toggle Fullscreen</Button>
+<FitScreen apiRef={apiRef} background="#0b1220" onScaleChange={setScale}>
+  {/* Large screen content */}
+</FitScreen>`,
+            render: () => <ApiAndScaleDemo />,
         },
     ],
     controls: [{ prop: "mode", type: "select", options: ["fit", "cover", "stretch"], defaultValue: "fit" }],

@@ -460,8 +460,8 @@ export function PresentationDiagram() {
 export const diagramShowcase: ShowcaseSpec = {
   controls: [
     { prop: "skin", type: "select", options: ["editorial", "light", "dark", "terminal"], defaultValue: "editorial", label: "皮肤" },
-    { prop: "variant", type: "select", options: ["clean", "dots", "sketchy"], defaultValue: "dots", label: "画布质感" },
-    { prop: "motion", type: "select", options: ["none", "reveal", "step", "loop"], defaultValue: "step", label: "步进模式" },
+    { prop: "variant", type: "select", options: ["clean", "dots", "sketchy"], defaultValue: "clean", label: "画布质感" },
+    { prop: "motion", type: "select", options: ["none", "reveal", "step", "loop"], defaultValue: "none", label: "步进模式" },
     { prop: "showHeader", type: "boolean", defaultValue: true, label: "显示标题栏" },
   ],
   states: [
@@ -505,8 +505,8 @@ export const diagramShowcase: ShowcaseSpec = {
       title="Payment Core Topology"
       eyebrow="ARCHITECTURE · HULIAN"
       skin={(props.skin as DiagramSkin) ?? "editorial"}
-      variant={(props.variant as DiagramVariant) ?? "dots"}
-      motion={(props.motion as DiagramMotion) ?? "step"}
+      variant={(props.variant as DiagramVariant) ?? "clean"}
+      motion={(props.motion as DiagramMotion) ?? "none"}
       showHeader={props.showHeader !== false}
       nodes={[
         { id: "client", label: "Web Client", sublabel: "HTTPS", tag: "UI", step: 0, icon: "desktop" },

@@ -12,9 +12,10 @@ const basic: RowActionItem[] = [
     { key: "edit", label: "Edit" },
     { key: "del", label: "Delete", tone: "danger", confirm: { title: "Delete this record?" } },
 ];
-function Table({ actionsOf, variant, }: {
+function Table({ actionsOf, variant, revealOnHover, }: {
     actionsOf: (row: (typeof ROWS)[number]) => RowActionItem[];
     variant?: "text" | "button" | "icon";
+    revealOnHover?: boolean;
 }) {
     return (<table className="w-full text-sm">
       <thead className="text-muted-foreground">
@@ -26,12 +27,13 @@ function Table({ actionsOf, variant, }: {
         </tr>
       </thead>
       <tbody>
-        {ROWS.map((row) => (<tr key={row.id} className="border-b border-hairline">
+        {ROWS.map((row) => (<tr key={row.id} className={revealOnHover
+                ? "group/row border-b border-hairline transition-colors hover:bg-surface-hover/50" : "border-b border-hairline"}>
             <td className="py-2 pe-4">{row.id}</td>
             <td className="py-2 pe-4">{row.customer}</td>
             <td className="py-2 pe-8 text-right tabular-nums">{row.amount}</td>
             <td className="py-2">
-              <RowActions actions={actionsOf(row)} variant={variant}/>
+              <RowActions actions={actionsOf(row)} variant={variant} revealOnHover={revealOnHover}/>
             </td>
           </tr>))}
       </tbody>
@@ -150,7 +152,7 @@ export const rowActionsShowcase: ShowcaseSpec = {
   ]}
 />`,
             render: () => (<div className="w-full max-w-2xl">
-          <Table actionsOf={() => [
+          <Table variant="icon" actionsOf={() => [
                     { key: "view", label: "View", icon: <Eye className="size-4" aria-hidden/> },
                     { key: "edit", label: "Edit", icon: <Pencil className="size-4" aria-hidden/> },
                     {
@@ -184,6 +186,46 @@ export const rowActionsShowcase: ShowcaseSpec = {
                         confirm: { title: "Delete this record?" },
                     },
                 ]}/>
+        </div>),
+        },
+        {
+            title: "Badges & Tones (badge / badgeTone)",
+            description: "badge supports a dot (true), numeric count (99+ above 99), or short text; badgeTone sets the semantic color. Overflowed items with badges automatically show a dot at the top-right of the \"...\" button.",
+            code: `<RowActions
+  max={3}
+  actions={[
+    { key: "review", label: "Pending", tone: "brand", badge: 5, badgeTone: "danger" },
+    { key: "note", label: "Note", badge: true, badgeTone: "brand" },
+    { key: "log", label: "Logs", badge: "NEW", badgeTone: "success" },
+    { key: "del", label: "Delete", tone: "danger", confirm: { title: "Confirm delete?" } },
+  ]}
+/>`,
+            render: () => (<div className="w-full max-w-2xl">
+          <Table actionsOf={(row) => [
+                    {
+                        key: "review",
+                        label: "Pending",
+                        tone: "brand",
+                        badge: row.status === "Pending invoice" ? 5 : 0,
+                        badgeTone: "danger",
+                    },
+                    { key: "note", label: "Remarks", badge: true, badgeTone: "brand" },
+                    { key: "log", label: "Log", badge: "NEW", badgeTone: "success" },
+                    { key: "del", label: "Delete", tone: "danger", confirm: { title: "Delete this record?" } },
+                ]}/>
+        </div>),
+        },
+        {
+            title: "Reveal on Hover (revealOnHover)",
+            description: "revealOnHover hides actions by default and fades them in on row hover (requires group/row on the parent row); also reveals on keyboard focus and stays visible on touch devices.",
+            code: `<tr className="group/row">
+  {/* ...other columns */}
+  <td>
+    <RowActions revealOnHover actions={actions} />
+  </td>
+</tr>`,
+            render: () => (<div className="w-full max-w-2xl">
+          <Table revealOnHover actionsOf={() => basic}/>
         </div>),
         },
     ],

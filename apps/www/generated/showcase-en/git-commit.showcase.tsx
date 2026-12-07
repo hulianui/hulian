@@ -1,13 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
+import { Avatar } from "../../../../packages/ui/src/avatar";
 import { GitCommit } from "../../../../packages/ui/src/git-commit/git-commit";
-function Avatar({ children }: {
-    children: string;
-}) {
-    return (<span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary">
-      {children}
-    </span>);
-}
 function Row({ children }: {
     children: React.ReactNode;
 }) {
@@ -36,10 +30,10 @@ export const gitCommitShowcase: ShowcaseSpec = {
   sha="36e347faaa"
   message="feat(www): Global routing progress bar"
   author="Hulian"
-  avatar={<Avatar>Hu</Avatar>}
+  avatar={<Avatar fallback="Hu" />}
 />`,
             render: () => (<div className="w-[26rem] max-w-full">
-          <GitCommit layout="stacked" sha="36e347faaa" branch="master" message="feat(www): Global routing progress bar" author="Hulian" avatar={<Avatar>Hu</Avatar>}/>
+          <GitCommit layout="stacked" sha="36e347faaa" branch="master" message="feat(www): Global routing progress bar" author="Hulian" avatar={<Avatar tone="brand" fallback="Hu" className="size-5 text-[10px]"/>}/>
         </div>),
         },
         {
@@ -58,11 +52,11 @@ export const gitCommitShowcase: ShowcaseSpec = {
             title: "Small size \u00B7 Quote only",
             description: "size=\"sm\" Compact; omitting message only renders the branch + hash reference.",
             code: `<>
-  <GitCommit size="sm" branch="master" sha="10577b9000" author="Hulian" avatar={<Avatar>Hu</Avatar>} />
+  <GitCommit size="sm" branch="master" sha="10577b9000" author="Hulian" avatar={<Avatar fallback="Hu" />} />
   <GitCommit size="sm" branch="feat/x" sha="abcdef0123" />
 </>`,
             render: () => (<div className="flex flex-col gap-2">
-          <GitCommit size="sm" sha="10577b9000" branch="master" author="Hulian" avatar={<Avatar>Hu</Avatar>}/>
+          <GitCommit size="sm" sha="10577b9000" branch="master" author="Hulian" avatar={<Avatar tone="brand" fallback="Hu" className="size-5 text-[10px]"/>}/>
           <GitCommit size="sm" sha="abcdef0123" branch="feat/x"/>
         </div>),
         },
@@ -87,10 +81,10 @@ export const gitCommitShowcase: ShowcaseSpec = {
             name: "stacked Two rows (table/list cells)",
             render: () => (<div className="w-[26rem] max-w-full">
           <Row>
-            <GitCommit layout="stacked" sha="36e347faaa" branch="master" message="feat(www): Global routing progress bar, fix App Router navigation zero feedback" author="Hulian" avatar={<Avatar>Hu</Avatar>}/>
+            <GitCommit layout="stacked" sha="36e347faaa" branch="master" message="feat(www): Global routing progress bar, fix App Router navigation zero feedback" author="Hulian" avatar={<Avatar tone="brand" fallback="Hu" className="size-5 text-[10px]"/>}/>
           </Row>
           <Row>
-            <GitCommit layout="stacked" sha="24fa7bbccc" branch="docs/readme" message="docs (readme): Add &quot;Release (Maintainer)&quot; chapter" author="Lin Yu" avatar={<Avatar>Lin</Avatar>}/>
+            <GitCommit layout="stacked" sha="24fa7bbccc" branch="docs/readme" message="docs (readme): Add &quot;Release (Maintainer)&quot; chapter" author="Lin Yu" avatar={<Avatar tone="brand" fallback="Lin" className="size-5 text-[10px]"/>}/>
           </Row>
         </div>),
         },
@@ -104,13 +98,13 @@ export const gitCommitShowcase: ShowcaseSpec = {
         {
             name: "Small size \u00B7 Quote only (no message)",
             render: () => (<div className="flex flex-col gap-2">
-          <GitCommit size="sm" sha="10577b9000" branch="master" author="Hulian" avatar={<Avatar>Hu</Avatar>}/>
+          <GitCommit size="sm" sha="10577b9000" branch="master" author="Hulian" avatar={<Avatar tone="brand" fallback="Hu" className="size-5 text-[10px]"/>}/>
           <GitCommit size="sm" sha="abcdef0123" branch="feat/x"/>
         </div>),
         },
     ],
     renderWithProps: (p) => (<div className="w-80 max-w-full">
-      <GitCommit sha="10577b9aaaa" branch="master" message="fix(www): ai-chat deployment station does not respond" author="Hulian" avatar={<Avatar>Hu</Avatar>} layout={(p.layout as "inline" | "stacked") ?? "inline"} size={(p.size as "md" | "sm") ?? "md"}/>
+      <GitCommit sha="10577b9aaaa" branch="master" message="fix(www): ai-chat deployment station does not respond" author="Hulian" avatar={<Avatar tone="brand" fallback="Hu" className="size-5 text-[10px]"/>} layout={(p.layout as "inline" | "stacked") ?? "inline"} size={(p.size as "md" | "sm") ?? "md"}/>
     </div>),
     toCode: (p) => `<GitCommit
   branch="master"

@@ -81,8 +81,8 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   },
   integrations: {
     name: "Integrations",
-    description: "Icon grid presenting supported third-party services and connections.",
-    tags: ["integrations", "icon grid"],
+    description: "Dual-ring OrbitingCircles integration showcase with copy and service tags.",
+    tags: ["integrations", "OrbitingCircles", "orbit"],
   },
   testimonials: {
     name: "Testimonials",
@@ -132,13 +132,13 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   "cta-banner": {
     name: "Full-width CTA Banner",
     description:
-      "Compact full-width call to action with copy on the left and an action on the right.",
+      "Compact full-width call to action with copy on the left and actions on the right.",
     tags: ["banner", "split CTA", "compact"],
   },
   "contact-form": {
     name: "Contact Form",
     description: "Validated contact form with asynchronous submission states.",
-    tags: ["validation", "async submit", "Form"],
+    tags: ["validation", "async submit", "Field"],
   },
   "feature-split": {
     name: "Alternating Features",
@@ -147,7 +147,7 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   },
   "team-grid": {
     name: "Team Grid",
-    description: "Responsive member-card grid with avatars, roles, and profile links.",
+    description: "Responsive member-card grid with avatars, names, roles, and bios.",
     tags: ["team", "member cards", "Avatar"],
   },
   "blog-list": {
@@ -177,7 +177,7 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   },
   about: {
     name: "About Us",
-    description: "Company introduction covering purpose, values, and team identity.",
+    description: "Company introduction covering mission, values, and milestone metrics.",
     tags: ["about", "values", "AuroraText"],
   },
   login: {
@@ -272,7 +272,7 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   },
   "review-section": {
     name: "Product Reviews",
-    description: "Rating distribution, review filters, and customer review cards.",
+    description: "Rating distribution and customer review cards.",
     tags: ["reviews", "rating distribution", "Rating"],
   },
   "user-profile": {
@@ -287,7 +287,8 @@ export const blockMetaEn: Record<string, LocalizedBlockMeta> = {
   },
   "prompt-input": {
     name: "Prompt Input",
-    description: "Prompt composer with suggestions, attachments, and submission controls.",
+    description:
+      "Multi-line prompt input with suggestion chips, attachment action, model switcher, and character count.",
     tags: ["prompt", "suggestions", "PromptInput"],
   },
   "agent-card": {

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   Button,
   Card,
+  CardBody,
   Drawer,
   DrawerContent,
   Empty,
@@ -117,32 +118,34 @@ export function QuestionBankClient() {
       ) : (
         <Stack gap={4}>
           {rows.map((row) => (
-            <Card key={row.id} className="p-4">
-              <QuestionCard
-                type={row.question.type}
-                stem={row.question.stem}
-                options={row.question.options ?? undefined}
-                answer={row.question.answer}
-                analysis={row.question.analysis}
-                showAnswer
-              />
-              <div className="mt-3 flex justify-end gap-2">
-                <Button size="sm" variant="outline" onClick={() => openEdit(row)}>
-                  {copy("edit")}
-                </Button>
-                <Popconfirm
-                  title={copy("deleteConfirm")}
-                  danger
-                  onConfirm={() => {
-                    bank.remove(row.id);
-                    toast({ title: copy("deleted"), tone: "info" });
-                  }}
-                >
-                  <Button size="sm" variant="ghost" tone="danger">
-                    {copy("delete")}
+            <Card key={row.id}>
+              <CardBody className="p-4">
+                <QuestionCard
+                  type={row.question.type}
+                  stem={row.question.stem}
+                  options={row.question.options ?? undefined}
+                  answer={row.question.answer}
+                  analysis={row.question.analysis}
+                  showAnswer
+                />
+                <div className="mt-3 flex justify-end gap-2">
+                  <Button size="sm" variant="outline" onClick={() => openEdit(row)}>
+                    {copy("edit")}
                   </Button>
-                </Popconfirm>
-              </div>
+                  <Popconfirm
+                    title={copy("deleteConfirm")}
+                    danger
+                    onConfirm={() => {
+                      bank.remove(row.id);
+                      toast({ title: copy("deleted"), tone: "info" });
+                    }}
+                  >
+                    <Button size="sm" variant="ghost" tone="danger">
+                      {copy("delete")}
+                    </Button>
+                  </Popconfirm>
+                </div>
+              </CardBody>
             </Card>
           ))}
         </Stack>

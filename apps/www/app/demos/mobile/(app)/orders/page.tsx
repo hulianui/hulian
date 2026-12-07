@@ -98,7 +98,10 @@ function OrderCard({ order, onDelete }: { order: Order; onDelete: (id: string) =
                 )}
                 {/* ActionSheet 更多操作 */}
                 <ActionSheet open={moreOpen} onOpenChange={setMoreOpen}>
-                  <ActionSheetTrigger className="flex items-center justify-center rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-surface-hover">
+                  <ActionSheetTrigger
+                    aria-label={copy("moreActions")}
+                    className="flex items-center justify-center rounded-lg border border-border p-1.5 text-muted-foreground hover:bg-surface-hover"
+                  >
                     <MoreHorizontal className="size-[18px]" aria-hidden />
                   </ActionSheetTrigger>
                   <ActionSheetContent

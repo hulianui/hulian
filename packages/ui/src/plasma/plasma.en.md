@@ -25,7 +25,7 @@ import { Plasma } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| color | `string` | `--color-chart-1` | Plasma main color, CSS color string; chart token is taken by default; pass `null`/parse failure and return to shader native color (not dyed) |
+| color | `string \| null` | `--color-chart-1` | Plasma main color (any CSS color); defaults to `--color-chart-1`; passing `null` or an unparseable value falls back to the untinted native shader rainbow colors |
 | speed | `number` | `1` | Flow speed factor (internally multiplied by 0.4 to feed the shader to align with the original); the larger, the faster |
 | direction | `"forward" \| "reverse" \| "pingpong"` | `"forward"` | Flow direction: upward surge / reverse sinking / forward and reverse smooth reciprocation (smoothstep) |
 | scale | `number` | `1` | Field of view zoom; the larger the screen, the closer the texture is, and the smaller the texture is, the denser it is |

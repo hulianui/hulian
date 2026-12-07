@@ -87,20 +87,20 @@ export default function ProfilePage() {
       {/* 功能菜单 */}
       <div className="mx-4 mt-4 overflow-hidden rounded-2xl border border-border bg-surface">
         <List split>
-          <SettingRow icon={<Ticket className="size-4 text-amber-600" />} tint="bg-amber-500/12" label={copy("coupons")} value={copy("text3Available")} />
-          <SettingRow icon={<MapPin className="size-4 text-rose-600" />} tint="bg-rose-500/12" label={copy("shippingAddress")} />
-          <SettingRow icon={<CreditCard className="size-4 text-blue-600" />} tint="bg-blue-500/12" label={copy("paymentMethods")} />
-          <SettingRow icon={<Star className="size-4 text-yellow-600" />} tint="bg-yellow-500/12" label={copy("myFavorites")} />
-          <SettingRow icon={<ClipboardList className="size-4 text-emerald-600" />} tint="bg-emerald-500/12" label={copy("serviceHistory")} />
+          <SettingRow icon={<Ticket className="size-4 text-warning" />} tint="bg-warning-subtle" label={copy("coupons")} value={copy("text3Available")} />
+          <SettingRow icon={<MapPin className="size-4 text-danger" />} tint="bg-danger-subtle" label={copy("shippingAddress")} />
+          <SettingRow icon={<CreditCard className="size-4 text-primary" />} tint="bg-primary-subtle" label={copy("paymentMethods")} />
+          <SettingRow icon={<Star className="size-4 text-chart-4" />} tint="bg-chart-4/12" label={copy("myFavorites")} />
+          <SettingRow icon={<ClipboardList className="size-4 text-success" />} tint="bg-success-subtle" label={copy("serviceHistory")} />
         </List>
       </div>
 
       <div className="mx-4 mt-3 overflow-hidden rounded-2xl border border-border bg-surface">
         <List split>
-          <SettingRow icon={<Bell className="size-4 text-violet-600" />} tint="bg-violet-500/12" label={copy("notifications")} />
-          <SettingRow icon={<ShieldCheck className="size-4 text-teal-600" />} tint="bg-teal-500/12" label={copy("privacySettings")} />
-          <SettingRow icon={<HelpCircle className="size-4 text-sky-600" />} tint="bg-sky-500/12" label={copy("helpAndFeedback")} />
-          <SettingRow icon={<Info className="size-4 text-muted-foreground" />} tint="bg-foreground/8" label={copy("aboutUs")} value="v2.6.1" />
+          <SettingRow icon={<Bell className="size-4 text-chart-5" />} tint="bg-chart-5/12" label={copy("notifications")} />
+          <SettingRow icon={<ShieldCheck className="size-4 text-chart-2" />} tint="bg-chart-2/12" label={copy("privacySettings")} />
+          <SettingRow icon={<HelpCircle className="size-4 text-info" />} tint="bg-info-subtle" label={copy("helpAndFeedback")} />
+          <SettingRow icon={<Info className="size-4 text-muted-foreground" />} tint="bg-subtle" label={copy("aboutUs")} value="v2.6.1" />
         </List>
       </div>
 

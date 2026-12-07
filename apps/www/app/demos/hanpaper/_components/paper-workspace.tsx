@@ -37,6 +37,8 @@ import { ROOT } from "./nav-config";
 import { FigureExportButton } from "./figure-export";
 import { Tip } from "./tip";
 
+const DEMO_NOW = Date.parse("2026-04-15T10:00:00Z");
+
 /** Nearest scrolling ancestor: AdminLayout scrolls its content area, not the window. */
 export function scrollParentOf(el: HTMLElement | null): HTMLElement | null {
   let node = el?.parentElement ?? null;
@@ -71,7 +73,7 @@ function Toolbar({ paper }: { paper: PaperSummary }) {
       <div className="flex flex-wrap items-center gap-2">
         <StageTag stage={paper.stage} />
         <Text size="sm" tone="muted" className="inline-flex items-center gap-1">
-          {copy("savedAgo")} · <RelativeTime value={Date.now() - paper.updatedMinutesAgo * 60_000} locale={DOCS_LOCALE === "en" ? "en" : "zh"} />
+          {copy("savedAgo")} · <RelativeTime value={DEMO_NOW - paper.updatedMinutesAgo * 60_000} base={DEMO_NOW} locale={DOCS_LOCALE === "en" ? "en" : "zh"} />
         </Text>
         <div className="ms-auto flex flex-wrap items-center gap-2">
           <ModeSwitch />

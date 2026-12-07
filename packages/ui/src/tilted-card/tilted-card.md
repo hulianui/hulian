@@ -26,7 +26,7 @@ import { TiltedCard } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | imageSrc | `string` | - | 卡面图片地址，传了即渲染铺满的 `<img>`；也可只用 children 自定义卡面 |
-| altText | `string` | - | 图片 alt 文案（无障碍） |
+| altText | `string` | `"Tilted card"` | 图片 alt 文案（无障碍） |
 | containerHeight | `CSSProperties["height"]` | `"300px"` | 外层透视容器高度 |
 | containerWidth | `CSSProperties["width"]` | `"100%"` | 外层透视容器宽度 |
 | cardHeight | `CSSProperties["height"]` | `"300px"` | 倾斜卡面高度 |

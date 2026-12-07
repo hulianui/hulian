@@ -64,9 +64,9 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | Name | Type | Default | Description |
 |------|------|------|------|
 | searchPlaceholder | `string` | - | Adds a search field to the popup when used with `ComboboxTrigger`. Omit it when `ComboboxInput` already provides inline search. |
-| side | `"top"\|"bottom"` | - | Preferred side of the trigger on which to place the popup. |
-| align | `"start"\|"center"\|"end"` | - | Popup alignment relative to the trigger. |
-| sideOffset | `number` | - | Distance from the trigger in pixels. |
+| side | `"top"\|"bottom"` | `"bottom"` | Preferred side of the trigger on which to place the popup. |
+| align | `"start"\|"center"\|"end"` | `"start"` | Popup alignment relative to the trigger. |
+| sideOffset | `number` | `6` | Distance from the trigger in pixels. |
 | onListScroll | `UIEventHandler<HTMLDivElement>` | - | Called when the option list scrolls. `e.currentTarget` is the scroll container, which can be inspected to implement load-on-scroll pagination; see [RemoteSelect](../remote-select/remote-select.md). |
 | header | `ReactNode` | - | Fixed content **above** the scrolling list, such as a usage hint, group note, or bulk action. Unlike `emptyMessage`, which only appears when there are no results. |
 | footer | `ReactNode` | - | Fixed content below the scrolling list, such as loading, count, or end-of-results feedback. |
@@ -110,7 +110,7 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | Slot | Type | Description |
 |------|------|------|
 | children * | `(item, index) => ReactNode` | Render function invoked once for each filtered option. |
-| emptyMessage | `ReactNode` | Content shown when no option matches the query. |
+| emptyMessage | `ReactNode` | Content shown when no option matches the query (defaults to the built-in empty message). |
 
 `ComboboxItem`
 

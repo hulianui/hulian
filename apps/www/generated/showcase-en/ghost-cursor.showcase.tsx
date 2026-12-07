@@ -87,7 +87,7 @@ export const ghostCursorShowcase: ShowcaseSpec = {
         </Stage>),
         },
         {
-            name: "Gather small smoke groups (low scale\u00B7no particles)",
+            name: "Clustered smoke puff (high scale \u00B7 grain-free)",
             render: () => (<Stage hint="The smoke balls are gathering more">
           <GhostCursor scale={1.6} grainIntensity={0} brightness={1.5} trailLength={20}/>
         </Stage>),

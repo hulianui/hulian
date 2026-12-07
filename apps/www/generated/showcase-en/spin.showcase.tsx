@@ -9,6 +9,17 @@ function SampleBox() {
       <p className="mt-1 text-muted-foreground">Data is being calculated, please wait. Here is the content area covered by the mask.</p>
     </div>);
 }
+function DelayDemo() {
+    const [loading, setLoading] = useState(false);
+    return (<div className="flex flex-col items-start gap-3">
+      <Button variant="outline" size="sm" onClick={() => setLoading((v) => !v)}>
+        {loading ? "Stop loading" : "Trigger loading (500ms delay)"}
+      </Button>
+      <Spin spinning={loading} delay={500} tip="Loading...">
+        <SampleBox />
+      </Spin>
+    </div>);
+}
 function FullscreenDemo() {
     const [on, setOn] = useState(false);
     useEffect(() => {
@@ -65,6 +76,20 @@ export const spinShowcase: ShowcaseSpec = {
           <Spin spinning size="md"/>
           <Spin spinning size="lg"/>
         </div>),
+        },
+        {
+            title: "Delayed display (anti-flicker)",
+            description: "delay sets the duration in milliseconds; the overlay only appears if spinning persists past this threshold, preventing flicker on fast requests.",
+            code: `<Spin spinning={loading} delay={500} tip="Loading...">
+  <YourContent />
+</Spin>`,
+            render: () => <DelayDemo />,
+        },
+        {
+            title: "Full page mask",
+            description: "fullscreen covers the entire viewport with fixed positioning and ignores children, ideal for blocking global loading.",
+            code: `{busy && <Spin fullscreen tip="Loading..." />}`,
+            render: () => <FullscreenDemo />,
         },
     ],
     controls: [

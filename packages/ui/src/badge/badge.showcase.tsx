@@ -3,7 +3,7 @@ import type { ShowcaseSpec } from "../showcase/types";
 import { Avatar } from "../avatar";
 import { Check } from "../_icons";
 import { Badge } from "./badge";
-import type { BadgePlacement, BadgeTone } from "./badge.types";
+import type { BadgePlacement, BadgeTone, BadgeVariant } from "./badge.types";
 
 // 演示用宿主：一个圆角方块，代表 App 图标 / 头像。
 function Host() {
@@ -86,6 +86,24 @@ export const badgeShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "配色口径",
+      description: "variant=\"signal\"（默认）在明暗主题下保持实心白字；\"themed\" 随主题语义面配色。",
+      code: `<>
+  <Badge count={8} tone="danger" variant="signal" />
+  <Badge count={8} tone="danger" variant="themed" />
+  <Badge count={8} tone="warning" variant="signal" />
+  <Badge count={8} tone="warning" variant="themed" />
+</>`,
+      render: () => (
+        <div className="flex items-center gap-3">
+          <Badge count={8} tone="danger" variant="signal" />
+          <Badge count={8} tone="danger" variant="themed" />
+          <Badge count={8} tone="warning" variant="signal" />
+          <Badge count={8} tone="warning" variant="themed" />
+        </div>
+      ),
+    },
   ],
   controls: [
     { prop: "count", type: "number", defaultValue: 5, label: "计数" },
@@ -98,6 +116,7 @@ export const badgeShowcase: ShowcaseSpec = {
       options: ["danger", "brand", "success", "warning", "neutral"],
       defaultValue: "danger",
     },
+    { prop: "variant", type: "select", options: ["signal", "themed"], defaultValue: "signal" },
     { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md" },
     {
       prop: "placement",
@@ -142,6 +161,7 @@ export const badgeShowcase: ShowcaseSpec = {
       dot={p.dot as boolean}
       showZero={p.showZero as boolean}
       tone={p.tone as BadgeTone}
+      variant={p.variant as BadgeVariant}
       size={p.size as "sm" | "md"}
       placement={p.placement as BadgePlacement}
     >
@@ -149,5 +169,5 @@ export const badgeShowcase: ShowcaseSpec = {
     </Badge>
   ),
   toCode: (p) =>
-    `<Badge count={${p.count}} max={${p.max}} tone="${p.tone}" placement="${p.placement}">\n  <Icon />\n</Badge>`,
+    `<Badge count={${p.count}} max={${p.max}}${p.dot ? " dot" : ""}${p.showZero ? " showZero" : ""} tone="${p.tone}" variant="${p.variant}" size="${p.size}" placement="${p.placement}">\n  <Icon />\n</Badge>`,
 };

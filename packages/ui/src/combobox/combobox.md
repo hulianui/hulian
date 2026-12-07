@@ -64,9 +64,9 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | searchPlaceholder | `string` | - | 设置后在浮层顶部渲染搜索框（图4 范式，配合 Trigger）；不设则为内联补全态 |
-| side | `"top"｜"bottom"` | - | 浮层方位 |
-| align | `"start"｜"center"｜"end"` | - | 浮层对齐 |
-| sideOffset | `number` | - | 偏移 |
+| side | `"top"｜"bottom"` | `"bottom"` | 浮层方位 |
+| align | `"start"｜"center"｜"end"` | `"start"` | 浮层对齐 |
+| sideOffset | `number` | `6` | 偏移 |
 | onListScroll | `UIEventHandler<HTMLDivElement>` | - | 列表滚动回调，`e.currentTarget` 即滚动容器（远程分页「滚到底加载更多」用，见 [RemoteSelect](../remote-select/remote-select.md)） |
 | header | `ReactNode` | - | 列表**上方**常驻表头（用法提示、分组说明、批量操作），不随列表滚动。与 `emptyMessage` 不同：后者只在零结果时出现 |
 | footer | `ReactNode` | - | 列表下方常驻页脚（加载中 / 计数 / 到底提示），不随列表滚动 |
@@ -110,7 +110,7 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | 插槽 | 类型 | 说明 |
 |------|------|------|
 | children * | `(item, index) => ReactNode` | 渲染函数，List 自动遍历已过滤项调用 |
-| emptyMessage | `ReactNode` | 无匹配时文案 |
+| emptyMessage | `ReactNode` | 无匹配时文案（默认 `"无匹配项"`） |
 
 `ComboboxItem`
 

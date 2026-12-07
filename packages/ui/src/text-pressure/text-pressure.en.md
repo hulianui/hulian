@@ -26,11 +26,11 @@ import { TextPressure } from "@hulianui/ui"
 | Name | Type | Default | Description |
 |------|------|------|------|
 | text | `string` | `"Compressa"` | Text to render as individually responsive characters. |
-| fontFamily | `string` | System sans serif stack | Font family. System fonts simulate the effect with `scaleX`, `font-weight`, and opacity; a true variable font enables `font-variation-settings`. |
+| fontFamily | `string` | System sans serif stack | Font family. System fonts simulate the effect with `scaleX`, `skewX`, `font-weight`, and opacity; a true variable font enables `font-variation-settings`. |
 | fontUrl | `string` | - | URL for a custom `@font-face`. Omitting it or passing an empty string loads no external font; any nonempty URL is injected without origin validation. Project policy requires callers to use a local or self-hosted asset. |
 | width | `boolean` | `true` | Whether to animate the `wdth` axis and use `scaleX` as a fallback. |
 | weight | `boolean` | `true` | Whether to animate the `wght` axis or `font-weight` based on proximity. |
-| italic | `boolean` | `true` | Whether to animate the `ital` axis; effective only with a compatible variable font. |
+| italic | `boolean` | `true` | Whether to animate the `ital` axis; falls back to `skewX` slant simulation on system fonts. |
 | alpha | `boolean` | `false` | Whether characters become more opaque as the pointer approaches. |
 | flex | `boolean` | `true` | Whether to distribute characters across the available width with flexbox. |
 | stroke | `boolean` | `false` | Whether to render a hollow outline with transparent fill and the configured stroke color. |
@@ -56,7 +56,7 @@ import { TextPressure } from "@hulianui/ui"
 
 ## Usage guidelines
 
-- Full `width` and `italic` behavior requires a variable font with `wght`, `wdth`, and `ital` axes. With a system font, width falls back to `scaleX` and italic may have no effect; this is a font limitation.
+- Full `width` and `italic` behavior requires a variable font with `wght`, `wdth`, and `ital` axes. With a system font, `width` falls back to `scaleX` with tracked box width and `italic` falls back to `skewX` slant simulation; this is a font limitation.
 - Tokens passed to `strokeColor` or `textColor` must use the `--color-` prefix, such as `var(--color-primary)`; bare `var(--primary)` is not resolved. See [[hulian-token-color-var-needs-color-prefix]].
 - With no `fontUrl`, TextPressure does not load an external font. Any nonempty `fontUrl` injects an `@font-face` rule; the component does not validate whether the URL is local or remote. Project policy requires callers to provide a local or self-hosted asset, but runtime code does not enforce that policy.
 - Reduced-motion mode disables pointer-driven deformation.

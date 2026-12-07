@@ -92,14 +92,17 @@ export function SignupBlock() {
         </Heading>
         <Text tone="muted" size="sm" className="mt-1">
           Already have an account?{" "}
-          <Link href="#" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link href="#" onClick={(e) => {
+            e.preventDefault();
+            toast({ title: "Navigating to sign-in page (demo)", tone: "info" });
+        }} className="font-medium text-primary underline-offset-4 hover:underline">
             Log in directly
           </Link>
         </Text>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
-          <Field label="name" error={errors.name} name="name">
-            <Input autoComplete="name" placeholder="your name" value={values.name} invalid={Boolean(errors.name)} onChange={(e) => set("name", e.target.value)}/>
+          <Field label="Name" error={errors.name} name="name">
+            <Input autoComplete="name" placeholder="Your name" value={values.name} invalid={Boolean(errors.name)} onChange={(e) => set("name", e.target.value)}/>
           </Field>
 
           <Field label="Email" error={errors.email} name="email">
@@ -116,7 +119,7 @@ export function SignupBlock() {
                 {[0, 1, 2, 3].map((i) => (<span key={i} className="h-1.5 flex-1 rounded-full bg-surface-hover" style={i < strength ? { background: strengthMeta[strength].tone } : undefined}/>))}
               </div>
               <Text size="xs" tone="muted" className="mt-1.5">
-                Password strength:{strengthMeta[strength].label}
+                Password strength: {strengthMeta[strength].label}
               </Text>
             </div>)}
 
@@ -127,11 +130,17 @@ export function SignupBlock() {
                 setErrors((e) => (e.agree ? { ...e, agree: undefined } : e));
         }} label={<span className="text-sm text-foreground">
                   I have read and agree to the{" "}
-                  <Link href="#" className="text-primary underline-offset-4 hover:underline">
+                  <Link href="#" onClick={(e) => {
+                e.preventDefault();
+                toast({ title: "Viewing terms of service (demo)", tone: "info" });
+            }} className="text-primary underline-offset-4 hover:underline">
                     Terms of Service
                   </Link>{" "}
                   and{" "}
-                  <Link href="#" className="text-primary underline-offset-4 hover:underline">
+                  <Link href="#" onClick={(e) => {
+                e.preventDefault();
+                toast({ title: "Viewing privacy policy (demo)", tone: "info" });
+            }} className="text-primary underline-offset-4 hover:underline">
                     Privacy Policy
                   </Link>
                 </span>}/>
@@ -151,10 +160,10 @@ export function SignupBlock() {
         </Divider>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <SocialButton provider="github" className="w-full justify-center">
+          <SocialButton provider="github" className="w-full justify-center" onClick={() => toast({ title: "Redirecting to GitHub sign-up (demo)", tone: "info" })}>
             GitHub
           </SocialButton>
-          <SocialButton provider="google" className="w-full justify-center">
+          <SocialButton provider="google" className="w-full justify-center" onClick={() => toast({ title: "Redirecting to Google sign-up (demo)", tone: "info" })}>
             Google
           </SocialButton>
         </div>

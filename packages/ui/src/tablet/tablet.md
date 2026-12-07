@@ -27,7 +27,7 @@ import { Tablet, TABLET_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | `"ipad-pro-11"`(showcase) | 预设机型，决定默认宽度与机身比例。 |
+| model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | -（showcase 用 `"ipad-pro-11"`） | 预设机型，决定默认宽度与机身比例；组件本身无默认 model。 |
 | width | `number` | model 预设，无 model 则 `320` | 设备宽度(px)，显式传入时优先覆盖宽度。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高（或翻转 `model` 比例）并将前置摄像头旋转至左侧边框居中（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |

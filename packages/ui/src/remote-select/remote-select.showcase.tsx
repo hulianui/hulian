@@ -221,6 +221,18 @@ export const remoteSelectShowcase: ShowcaseSpec = {
       invalid={p.invalid as boolean}
     />
   ),
-  toCode: (p) =>
-    `<RemoteSelect\n  valueKey="store_id"\n  labelKey="store_name"\n  size="${p.size}"\n  placeholder="${p.placeholder}"\n  clearable={${p.clearable}}\n  fetcher={fetchStores}\n  resolveValue={resolveStores}\n/>`,
+  toCode: (p) => {
+    const lines = [
+      `  valueKey="store_id"`,
+      `  labelKey="store_name"`,
+      p.size !== "md" ? `  size="${p.size}"` : null,
+      `  placeholder="${p.placeholder}"`,
+      p.clearable === false ? `  clearable={false}` : null,
+      p.disabled ? `  disabled` : null,
+      p.invalid ? `  invalid` : null,
+      `  fetcher={fetchStores}`,
+      `  resolveValue={resolveStores}`,
+    ].filter(Boolean);
+    return `<RemoteSelect\n${lines.join("\n")}\n/>`;
+  },
 };

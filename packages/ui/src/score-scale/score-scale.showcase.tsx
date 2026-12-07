@@ -74,7 +74,7 @@ export const scoreScaleShowcase: ShowcaseSpec = {
     },
     {
       title: "段间留缝",
-      description: "默认四段紧邻只靠色相切分；相邻档同色时（默认 A-F 里 A/B 同绿）开 segmentGap 才分得出档。",
+      description: "默认各段紧邻只靠色相切分；默认 A-F 五档只用三种色（A/B 同绿、C/D 同黄），开 segmentGap 才分得出档。",
       code: `<ScoreScale value={73} label="质量分" segmentGap />`,
       render: () => (
         <div className="flex w-80 flex-col gap-4">

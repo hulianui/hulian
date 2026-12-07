@@ -126,7 +126,14 @@ export function SignupBlock() {
         </Heading>
         <Text tone="muted" size="sm" className="mt-1">
           已有账号？{" "}
-          <Link href="#" className="font-medium text-primary underline-offset-4 hover:underline">
+          <Link
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              toast({ title: "前往登录页（演示）", tone: "info" });
+            }}
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
             直接登录
           </Link>
         </Text>
@@ -198,11 +205,25 @@ export function SignupBlock() {
               label={
                 <span className="text-sm text-foreground">
                   我已阅读并同意{" "}
-                  <Link href="#" className="text-primary underline-offset-4 hover:underline">
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toast({ title: "查看服务条款（演示）", tone: "info" });
+                    }}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
                     服务条款
                   </Link>{" "}
                   与{" "}
-                  <Link href="#" className="text-primary underline-offset-4 hover:underline">
+                  <Link
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      toast({ title: "查看隐私政策（演示）", tone: "info" });
+                    }}
+                    className="text-primary underline-offset-4 hover:underline"
+                  >
                     隐私政策
                   </Link>
                 </span>
@@ -230,10 +251,18 @@ export function SignupBlock() {
         </Divider>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <SocialButton provider="github" className="w-full justify-center">
+          <SocialButton
+            provider="github"
+            className="w-full justify-center"
+            onClick={() => toast({ title: "正在跳转 GitHub 注册（演示）", tone: "info" })}
+          >
             GitHub
           </SocialButton>
-          <SocialButton provider="google" className="w-full justify-center">
+          <SocialButton
+            provider="google"
+            className="w-full justify-center"
+            onClick={() => toast({ title: "正在跳转 Google 注册（演示）", tone: "info" })}
+          >
             Google
           </SocialButton>
         </div>

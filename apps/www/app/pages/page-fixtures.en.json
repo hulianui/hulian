@@ -19,7 +19,7 @@
   "欢迎回来，登录你的工作台": "Welcome back. Sign in to your workspace.",
   "集成生态": "Integrations",
   "家居生活": "Home and living",
-  "精选好物，品质保障 · 共 128 件商品": "Curated products, quality guaranteed · 128 items",
+  "精选好物，品质保障 · 共 8 件商品": "Curated products, quality guaranteed · 8 items",
   "来自瀚云团队的一手经验与长期主义思考。": "Practical lessons and long-term thinking from the HanCloud team.",
   "连接你已经在用的工具": "Connect the tools you already use",
   "联系支持": "Contact support",
@@ -56,5 +56,16 @@
   "为开发者而生": "Built for developers",
   "模版": "Templates",
   "官网": "Website",
-  "默认安全": "Secure by default"
+  "默认安全": "Secure by default",
+  "联系我们": "Contact us",
+  "与瀚云团队聊一聊你的需求": "Talk to the HanCloud team about your needs",
+  "无论是方案选型、产品演示还是迁移评估，我们都在一个工作日内回复。": "Whether you need architecture guidance, a product demo, or a migration review, we respond within one business day.",
+  "帮助中心": "Help center",
+  "常见问题与使用帮助": "Frequently asked questions and support",
+  "快速查阅迁移、计费与合规等高频问题，也可以直接联系我们的支持团队。": "Find quick answers on migration, billing, and compliance, or reach out directly to our support team.",
+  "重置密码": "Reset password",
+  "演示环境：已模拟发送密码重置链接。": "Demo: simulated sending a password reset link.",
+  "演示环境：请联系销售团队开通试用账号。": "Demo: please contact the sales team to activate a trial account.",
+  "商品分类筛选": "Product category filter",
+  "演示环境：已切换分类筛选。": "Demo: category filter updated."
 }

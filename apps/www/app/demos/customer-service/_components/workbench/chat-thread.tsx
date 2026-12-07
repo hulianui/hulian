@@ -1,6 +1,6 @@
 "use client";
 import { copy } from "./chat-thread.content";
-import { channelLabel } from "../../_data/labels";
+import { channelLabel, customerLevelLabel } from "../../_data/labels";
 
 import { useState } from "react";
 import { Phone, MoreHorizontal, UserPlus, X } from "lucide-react";
@@ -109,7 +109,7 @@ export function ChatThread({ conversation, customer, typing, onSend, onTransfer,
                         <div>
                           <div className="text-sm font-semibold">{customer.name}</div>
                           <Tag tone={LEVEL_TONE[customer.level] ?? "neutral"} size="sm" variant="soft">
-                            {customer.level}
+                            {customerLevelLabel[customer.level]}
                           </Tag>
                         </div>
                       </div>
@@ -202,7 +202,13 @@ export function ChatThread({ conversation, customer, typing, onSend, onTransfer,
           <Tooltip>
             <TooltipTrigger
               render={
-                <Button variant="ghost" size="sm" aria-label={copy("more")} className="size-9 px-0">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={copy("more")}
+                  className="size-9 px-0"
+                  onClick={() => toast({ title: copy("moreActions"), description: copy("moreActionsHint"), tone: "neutral" })}
+                >
                   <MoreHorizontal className="size-[18px]" />
                 </Button>
               }

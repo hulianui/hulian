@@ -11,7 +11,7 @@ import {
 } from "./select";
 
 type Side = "top" | "bottom";
-type Size = "sm" | "md" | "lg";
+type Size = "xs" | "sm" | "md" | "lg";
 
 const FONTS = [
   { value: "sans", label: "无衬线 Sans" },
@@ -292,12 +292,33 @@ export const selectShowcase: ShowcaseSpec = {
     },
     {
       title: "尺寸",
-      description: "SelectTrigger 的 size 提供 sm / md / lg。",
-      code: `<Select items={fonts} defaultValue="mono">
-  <SelectTrigger size="sm" />
-  <SelectContent>{/* SelectItem… */}</SelectContent>
-</Select>`,
-      render: () => <Demo size="sm" defaultValue="mono" />,
+      description: "SelectTrigger 的 size 提供 xs / sm / md（默认）/ lg 四档。",
+      code: `<div className="flex flex-col gap-3">
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="xs" />
+    <SelectContent>{/* SelectItem… */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="sm" />
+    <SelectContent>{/* SelectItem… */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="md" />
+    <SelectContent>{/* SelectItem… */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="lg" />
+    <SelectContent>{/* SelectItem… */}</SelectContent>
+  </Select>
+</div>`,
+      render: () => (
+        <div className="flex flex-col gap-3">
+          <Demo size="xs" defaultValue="mono" />
+          <Demo size="sm" defaultValue="mono" />
+          <Demo size="md" defaultValue="mono" />
+          <Demo size="lg" defaultValue="mono" />
+        </div>
+      ),
     },
     {
       title: "无效态",

@@ -315,7 +315,7 @@
       "id": "component/admin-layout/pitfall/1",
       "scope": "admin-layout",
       "title": "AdminLayout",
-      "rule": "**`collapsible` 可用时 `logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。",
+      "rule": "**侧栏始终可折叠，`logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。",
       "source": "packages/ui/src/admin-layout/admin-layout.md"
     },
     {
@@ -763,7 +763,7 @@
       "id": "component/aspect-ratio/pitfall/2",
       "scope": "aspect-ratio",
       "title": "AspectRatio",
-      "rule": "**宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。子元素无需自己写 `w-full h-full`，组件已让其铺满。",
+      "rule": "**宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。直接子元素为 `<img>` 或 `<video>` 时无需自己写 `w-full h-full`，组件已自动让其铺满并 `object-cover`；若放入其他自定义元素（如 `<div>`、卡片），需自行设置 `w-full h-full`。",
       "source": "packages/ui/src/aspect-ratio/aspect-ratio.md"
     },
     {
@@ -861,7 +861,7 @@
       "id": "component/avatar/pitfall/2",
       "scope": "avatar",
       "title": "Avatar",
-      "rule": "`size` 是受限档位（sm/md/lg），自定义尺寸用 `className` 覆盖。",
+      "rule": "`size` 是受限档位（sm/md/lg/xl/2xl），自定义尺寸用 `className` 覆盖。",
       "source": "packages/ui/src/avatar/avatar.md"
     },
     {
@@ -919,6 +919,34 @@
       "title": "BackTop",
       "rule": "已内置 `prefers-reduced-motion` 降级（smooth → auto），无需消费侧处理。",
       "source": "packages/ui/src/back-top/back-top.md"
+    },
+    {
+      "id": "component/badge/pitfall/1",
+      "scope": "badge",
+      "title": "Badge",
+      "rule": "优先级链记牢：`content` > `dot` > `count`——同时传只生效最高者。`count=0` 默认隐藏整个角标，要显示「0」须显式 `showZero`。圆形宿主（头像）四角贴边常需 `offset` 外推几像素。候选坑 `workflow-badge-denominator-numerator-alignment` 讲的是工作流进度「分子/分母」对齐，与本计数角标无关，不适用。",
+      "source": "packages/ui/src/badge/badge.md"
+    },
+    {
+      "id": "component/badge/pitfall/2",
+      "scope": "badge",
+      "title": "Badge",
+      "rule": "**`signal` 那档需要 `@hulianui/tokens` ≥ 0.10.0**（`--color-signal-*` 是那一版加的）。旧版本下组件已写好兜底链，会退化成 `themed` 的配色而不是变透明；升级 tokens 即自动生效。",
+      "source": "packages/ui/src/badge/badge.md"
+    },
+    {
+      "id": "component/badge/pitfall/3",
+      "scope": "badge",
+      "title": "Badge",
+      "rule": "**别为了「暗色下角标是红底黑字」去覆盖颜色**。那不是 bug 而是 `themed` 那档的必然结果：暗色下 `--color-danger` 抬亮到 400 档（#fc5855），配套前景色只能翻成近黑才够对比（白字仅 3.15，达不到 AA）。要红底白字请用默认的 `signal`，它选的是明暗两头都成立的档位（danger-600 #d40924：白字 5.43、色块 vs 暗底 3.66、vs 亮底 5.21）。",
+      "source": "packages/ui/src/badge/badge.md"
+    },
+    {
+      "id": "component/badge/pitfall/4",
+      "scope": "badge",
+      "title": "Badge",
+      "rule": "`signal` 的四个色不是同一个数字档（danger/brand 取 600，success/warning 取 700）：绿与琥珀在同档天然更亮，600 档配白字只有 3.97 / 3.76，够不到 AA 4.5。档位是按对比度选的，不是按数字对齐。",
+      "source": "packages/ui/src/badge/badge.md"
     },
     {
       "id": "component/balatro/pitfall/1",
@@ -1302,7 +1330,7 @@
       "id": "component/button/pitfall/1",
       "scope": "button",
       "title": "Button",
-      "rule": "`render` 模式为降低风险**不套 motion**，故无 press 缩放动效（颜色/hover 过渡仍在）；文案优先取 Button 的 children。",
+      "rule": "`render` 模式与原生 `<button>` 分支共用 `BUTTON_BASE_CLASS`（含 `pressableClass`），因此具备相同的按压缩放与颜色过渡反馈；文案优先取 Button 的 `children`，禁用时自动补 `aria-disabled` / `data-disabled` 与禁用态样式。",
       "source": "packages/ui/src/button/button.md"
     },
     {
@@ -2877,7 +2905,7 @@
       "id": "component/date-range-picker/pitfall/2",
       "scope": "date-range-picker",
       "title": "DateRangePicker",
-      "rule": "对外受控值恒为**定宽字符串**数组（不是 Date），形状由 `picker` 决定：`YYYY-MM-DD` / `YYYY-MM` / `YYYY`。`displayFormat` 只改触发器上的展示，回传值不变。",
+      "rule": "对外受控值恒为**定宽字符串**数组（不是 Date），形状由 `picker` 与 `showTime` 决定：`YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`。`displayFormat` 只改触发器上的展示，回传值不变。",
       "source": "packages/ui/src/date-range-picker/date-range-picker.md"
     },
     {
@@ -3388,25 +3416,18 @@
       "id": "component/editable-table/pitfall/1",
       "scope": "editable-table",
       "title": "EditableTable",
-      "rule": "**`columns` 必须 memo**（与 [Table](../table/table.md) 同源）：cell 函数经 TanStack 的 `flexRender` 被当作**组件类型**渲染，identity 一变整格卸载重挂。格子里有输入框时直接坏功能 —— 受控输入框每敲一个字失焦 + 光标跳末尾，挂了 `onBlur` 提交的还会被重挂时的 blur 触发误提交。`useMemo` 的依赖里不要放逐键变化的输入值（那等于没 memo），行内编辑优先让输入框非受控。",
+      "rule": "数据源**受控**：必须把 `onChange` 回传的 `next` 写回 state，否则保存/增删后界面不更新。",
       "source": "packages/ui/src/editable-table/editable-table.md"
     },
     {
       "id": "component/editable-table/pitfall/2",
       "scope": "editable-table",
       "title": "EditableTable",
-      "rule": "数据源**受控**：必须把 `onChange` 回传的 `next` 写回 state，否则保存/增删后界面不更新。",
-      "source": "packages/ui/src/editable-table/editable-table.md"
-    },
-    {
-      "id": "component/editable-table/pitfall/3",
-      "scope": "editable-table",
-      "title": "EditableTable",
       "rule": "`validateRow` 只负责\"阻断保存\"，不渲染错误提示——行内报错文案要消费者自己在 `editor` 里处理。",
       "source": "packages/ui/src/editable-table/editable-table.md"
     },
     {
-      "id": "component/editable-table/pitfall/4",
+      "id": "component/editable-table/pitfall/3",
       "scope": "editable-table",
       "title": "EditableTable",
       "rule": "`summary` 不自动管对齐：内容是 raw tfoot，跨列对齐(`colSpan`/列宽)由消费者自己掌控。",
@@ -4998,7 +5019,7 @@
       "id": "component/inspector-panel/pitfall/13",
       "scope": "inspector-panel",
       "title": "InspectorPanel",
-      "rule": "**内置预设的字段 `label` 仍是中文**，不在 locale 覆盖范围内——它们属于 `sections` 数据而不是面板本身。要整屏英文请自带 `sections`。",
+      "rule": "内置预设的分组名、字段 `label` 与枚举选项文案同样跟随 `ConfigProvider` 的 locale（通过 `localeLabels.presets` 注入）；只有通过 `sections` 自定义传入的 schema 由调用方自行提供对应语言。",
       "source": "packages/ui/src/inspector-panel/inspector-panel.md"
     },
     {
@@ -5124,7 +5145,7 @@
       "id": "component/issue-reporter/pitfall/7",
       "scope": "issue-reporter",
       "title": "IssueReporter",
-      "rule": "**界面文案默认跟随 locale。** 不传 `text` 时全部文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理。优先级是 `text` prop > locale > 内置兜底。注意**模板自带的字段 `label` / `placeholder` 不在 locale 覆盖范围内**——它们属于 `templates` 数据，要英文界面请连模板一起替换。",
+      "rule": "**界面文案与内置模板默认跟随 locale。** 不传 `text` 时全部界面文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理，优先级是 `text` prop > locale > 内置兜底。不传 `templates` 时，内置三套模板的选项名、字段 `label` / `placeholder` 与产出的 Markdown 章节标题也会随 `ConfigProvider` locale 自动切换；只有通过 `templates` 自定义传入的模板由调用方自行提供对应语言。",
       "source": "packages/ui/src/issue-reporter/issue-reporter.md"
     },
     {
@@ -5149,21 +5170,35 @@
       "source": "packages/ui/src/json-viewer/json-viewer.md"
     },
     {
+      "id": "component/json-viewer/pitfall/3",
+      "scope": "json-viewer",
+      "title": "JsonViewer",
+      "rule": "复制按钮的无障碍文案读取 `ConfigProvider`（`useComponentLocale().jsonViewer`），未配置 locale 时默认回退中文「复制」/「已复制」。",
+      "source": "packages/ui/src/json-viewer/json-viewer.md"
+    },
+    {
       "id": "component/kanban/pitfall/1",
       "scope": "kanban",
       "title": "Kanban",
-      "rule": "受控且组件**不替你改卡片**：`onMove` 只回吐事件，你要在回调里改卡片的列字段并按 `toIndex` 插回（可用导出的 `resolveKanbanMove` 辅助）。这是有意为之——避免组件越界写你的业务字段。",
+      "rule": "受控且组件**不替你改卡片**：`onMove` 只回吐 `KanbanMoveEvent`，你要在回调里自行更新卡片的列字段并按 `toIndex` 插回目标列。这是有意为之——避免组件越界写你的业务字段。",
       "source": "packages/ui/src/kanban/kanban.md"
     },
     {
       "id": "component/kanban/pitfall/2",
       "scope": "kanban",
       "title": "Kanban",
-      "rule": "`toIndex` 是「剔除被拖卡片后」目标列的插入下标，落库逻辑要照此剔除再插入，否则跨列同列重排会算偏。",
+      "rule": "导出的 `resolveKanbanMove(activeId, overId, columns, items, getId, getColumnId)` 是纯函数辅助工具，用于把 dnd-kit 的拖拽 `activeId`/`overId` 解析为 `KanbanMoveEvent | null`（便于单测或自定义 dnd 集成），**不会**直接修改或重排 `items`。",
       "source": "packages/ui/src/kanban/kanban.md"
     },
     {
       "id": "component/kanban/pitfall/3",
+      "scope": "kanban",
+      "title": "Kanban",
+      "rule": "`toIndex` 是「剔除被拖卡片后」目标列的插入下标，落库逻辑要照此剔除再插入，否则跨列同列重排会算偏。",
+      "source": "packages/ui/src/kanban/kanban.md"
+    },
+    {
+      "id": "component/kanban/pitfall/4",
       "scope": "kanban",
       "title": "Kanban",
       "rule": "`getId` 须全局唯一且稳定（不仅列内唯一）；卡片含交互子元素时同样要防拖拽拦截点击（dnd-kit-draggable-container-guard-interactive-children）。",
@@ -6293,7 +6328,7 @@
       "id": "component/message-actions/pitfall/1",
       "scope": "message-actions",
       "title": "MessageActions",
-      "rule": "每个按钮按需渲染：复制键看 `content`，其余看对应回调是否传入——不传就不显示，无需额外开关。",
+      "rule": "每个按钮按需渲染：复制键看 `content` 或 `onCopy`，其余看对应回调是否传入——不传就不显示，无需额外开关。",
       "source": "packages/ui/src/message-actions/message-actions.md"
     },
     {
@@ -6979,7 +7014,7 @@
       "id": "component/particles/pitfall/1",
       "scope": "particles",
       "title": "Particles",
-      "rule": "canvas 颜色 prop 只接受 `#rrggbb`/`#rgb`/`rgb()` 解析格式，**不能直接传 `var(--token)` 或 oklch 字符串**——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先解析成 rgb 再传（参见 oklch-css-var-color-must-parse-via-offscreen-canvas）。",
+      "rule": "`color` 通过离屏 1×1 canvas 解析，支持 hex / `rgb()` / `hsl()` / `oklch()` 等 CSS 颜色字符串，但**不能直接传 `var(--token)`**（离屏 canvas 无法解析 CSS 变量）——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先 `getComputedStyle` 解析后再传（参见 oklch-css-var-color-must-parse-via-offscreen-canvas）。",
       "source": "packages/ui/src/particles/particles.md"
     },
     {
@@ -7392,14 +7427,14 @@
       "id": "component/pricing-table/pitfall/1",
       "scope": "pricing-table",
       "title": "PricingTable",
-      "rule": "`row.values` 的键必须与 `column.key` 一一对应，缺键的格子会空——新增列记得同步补全所有行的 values。",
+      "rule": "`row.values` 的键应与 `column.key` 一一对应，缺键的格子会自动回退渲染占位符 `\"—\"`——新增列时记得同步补全各行的 values。",
       "source": "packages/ui/src/pricing-table/pricing-table.md"
     },
     {
       "id": "component/pricing-table/pitfall/2",
       "scope": "pricing-table",
       "title": "PricingTable",
-      "rule": "高亮角标位由 `highlight: true` 撑出，`badge` 只在 highlight 列上有意义。",
+      "rule": "`badge` 只要传值就会在列头渲染角标，不依赖 `highlight: true`；不过视觉上通常与 `highlight: true` 搭配使用以突出推荐列。",
       "source": "packages/ui/src/pricing-table/pricing-table.md"
     },
     {
@@ -8869,7 +8904,7 @@
       "id": "component/scroll-reveal/pitfall/1",
       "scope": "scroll-reveal",
       "title": "ScrollReveal",
-      "rule": "效果由滚动进度驱动：组件必须处在可滚动上下文里、上下留出滚动空间才能看到逐词显影；放在不滚动的容器里只会停在静息态。",
+      "rule": "效果由滚动进度驱动：组件处在可滚动上下文里、上下留出滚动空间才能看到随滚动逐词显影；若既无可滚祖先、页面也不可滚，进入视口后会自动降级为一次性的 rAF 入场动画，确保文字仍解析到完全清晰。",
       "source": "packages/ui/src/scroll-reveal/scroll-reveal.md"
     },
     {
@@ -8932,7 +8967,7 @@
       "id": "component/scroll-velocity/pitfall/4",
       "scope": "scroll-velocity",
       "title": "ScrollVelocity",
-      "rule": "reduced-motion 下冻结跟滚加速、保留匀速自走帧与 DOM，文本仍可读。",
+      "rule": "reduced-motion 下冻结整个动画循环（同时停止跟滚加速与匀速自走帧），保留全部 DOM 结构，文本仍完整可读。",
       "source": "packages/ui/src/scroll-velocity/scroll-velocity.md"
     },
     {
@@ -10591,7 +10626,7 @@
       "id": "component/text-pressure/pitfall/1",
       "scope": "text-pressure",
       "title": "TextPressure",
-      "rule": "`width`/`italic` 轴需真正的可变字体（含 wght/wdth/ital 轴）才有完整效果；系统字体下 width 退化为 scaleX 模拟、italic 基本无效。这是字体能力限制，不是 bug。",
+      "rule": "`width`/`italic` 轴需真正的可变字体（含 wght/wdth/ital 轴）才有原生字形变化；系统字体下 `width` 退化为 `scaleX` 盒宽跟随模拟，`italic` 退化为 `skewX` 倾斜模拟。这是字体能力限制，不是 bug。",
       "source": "packages/ui/src/text-pressure/text-pressure.md"
     },
     {
@@ -10955,7 +10990,7 @@
       "id": "component/timeline/pitfall/3",
       "scope": "timeline",
       "title": "Timeline",
-      "rule": "`dot` 自定义节点会覆盖 `color`，二者同传时 color 被忽略。",
+      "rule": "自定义 `dot` 会替换默认圆点，但 `color` 仍会作为节点容器文字色生效（使用 `currentColor` 的 SVG 图标会自动继承该色）。",
       "source": "packages/ui/src/timeline/timeline.md"
     },
     {
@@ -11060,7 +11095,7 @@
       "id": "component/tool-call/pitfall/2",
       "scope": "tool-call",
       "title": "ToolCall",
-      "rule": "`children` 会替代 `input`/`output` 面板，二者择一传。",
+      "rule": "`children` 会依次渲染在 `input`/`output` 之后，不会替换二者；若只需完全自定义面板内容，省略 `input` 与 `output` 即可。",
       "source": "packages/ui/src/tool-call/tool-call.md"
     },
     {
@@ -11677,7 +11712,7 @@
   ],
   "stats": {
     "componentDocs": 417,
-    "componentAdvisories": 1629,
-    "totalAdvisories": 1639
+    "componentAdvisories": 1634,
+    "totalAdvisories": 1644
   }
 }

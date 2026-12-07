@@ -205,6 +205,21 @@ export const stepsFormShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "单步导航控制",
+      description:
+        "每步可单独配置 nextDisabled（条件门禁）、nextText（覆盖前进按钮文案）与 showNav={false}（末步自带操作、隐藏内置导航）。",
+      code: `<StepsForm
+  current={current}
+  onCurrentChange={setCurrent}
+  steps={[
+    { title: "确认协议", nextDisabled: !agreed, content: <AgreementCheckbox /> },
+    { title: "执行导入", nextText: "开始导入", content: <ImportNotice /> },
+    { title: "完成", showNav: false, content: <ResultWithRestart /> },
+  ]}
+/>`,
+      render: () => <NavControlDemo />,
+    },
+    {
       title: "竖向步骤",
       description: "direction=vertical 让步骤指示器纵向排列，适合窄侧栏。",
       code: `<StepsForm direction="vertical" steps={steps} />`,

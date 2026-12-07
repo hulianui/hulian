@@ -29,14 +29,14 @@ import { TreeSelect } from "@hulianui/ui"
 | value | `string \| string[]` | - | 受控值；单选为 string，多选为 string[] |
 | defaultValue | `string \| string[]` | - | 非受控初值 |
 | multiple | `boolean` | `false` | 多选（checkable，父子级联勾选） |
-| placeholder | `string` | - | 触发器占位文案 |
+| placeholder | `string` | `"请选择"` | 触发器占位文案 |
 | disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 无效态（外壳变 danger） |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | clearable | `boolean` | `false` | 可清除：有值且未禁用时触发器右侧 hover/聚焦浮出清除按钮，点击回到未选态（单选回传 `""`，多选回传 `[]`）。与 [Select](../select/select.md) 的 `clearable` 语义一致 |
 | searchable | `boolean` | `false` | 浮层内树搜索框，多层命中跳转 |
 | expandTrigger | `"row" \| "icon"` | `"row"` | 什么东西触发展开/收起，透传给内部 [Tree](../tree/tree.md)。**默认 `"row"` 下单选只有叶子选得中**；要「选到中间层」（某个部门 / 某个大类 / 某一册）传 `"icon"`：箭头管展开、行管选中 |
-| showLine | `boolean` | - | 显示树连接线 |
+| showLine | `boolean` | `false` | 显示树连接线 |
 | virtual | `boolean \| { height?, itemHeight?, overscan? }` | `false` | 虚拟滚动，透传给内部 [Tree](../tree/tree.md)。上万节点的教材目录 / 组织树在收拢式选择器里比在常驻树里更常见，不开的话它们全在 DOM 里。开启后 Tree 自带定高滚动容器（`height` 默认 320px），与 `showLine` 互斥 |
 | className | `string` | - | 透传到触发器 |
 | popupClassName | `string` | - | 浮层类名。宽高上限组件已给足，这里是留给「这一处特殊」的逃生口 |

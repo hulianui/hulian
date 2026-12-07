@@ -142,6 +142,8 @@ export const cardNavShowcase: ShowcaseSpec = {
         `  brand="Hulian UI"`,
         `  ctaLabel=${p.ctaLabel ? `"${p.ctaLabel}"` : "{null}"}`,
         `  duration={${p.duration}}`,
+        `  open={${Boolean(p.open)}}`,
+        `  onOpenChange={setOpen}`,
         `  items={[`,
         `    { label: "Product", bgColor: "var(--color-chart-1)", links: [{ label: "Overview", href: "#" }] },`,
         `    { label: "Company", bgColor: "var(--color-chart-2)", links: [{ label: "About", href: "#" }] },`,

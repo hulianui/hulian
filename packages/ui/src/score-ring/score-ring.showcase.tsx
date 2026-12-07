@@ -43,6 +43,22 @@ export const scoreRingShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "数值格式化",
+      description: "decimals 控小数位、suffix 追加后缀；formatValue 接管环心数值渲染（优先级最高）。",
+      code: `<>
+  <ScoreRing value={92.5} decimals={1} suffix="%" label="通过率" />
+  <ScoreRing value={85} suffix="/100" showGrade={false} />
+  <ScoreRing value={78} formatValue={(v) => \`\${v}分\`} label="自定义" />
+</>`,
+      render: () => (
+        <div className="flex flex-wrap items-center gap-4">
+          <ScoreRing value={92.5} decimals={1} suffix="%" label="通过率" />
+          <ScoreRing value={85} suffix="/100" showGrade={false} />
+          <ScoreRing value={78} formatValue={(v) => `${v}分`} label="自定义" />
+        </div>
+      ),
+    },
   ],
   controls: [
     { prop: "value", type: "number", defaultValue: 82, label: "分值" },

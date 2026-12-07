@@ -15,6 +15,7 @@ export const content = {
     toDeleteAConversation: "删除对话：{0}",
     coralAssistants: "瑚琏助手",
     searchConversations: "搜索对话",
+    searchConversationsPlaceholder: "搜索历史对话…",
     collapseSidebar: "收起侧栏",
     newConversation: "新建对话",
     account: "账户",
@@ -54,6 +55,7 @@ export const content = {
     deepThinking: "深度思考",
     smartSearch: "智能搜索",
     addAttachment: "添加附件",
+    attachmentDemoTip: "demo 演示暂不支持上传本地文件",
     hualianAssistantMayMakeErrorsThisDemoIsAPure:
       "瑚琏助手可能会出错 · 本 demo 为纯前端交互演示，未接入真实模型",
     send: "发送",
@@ -72,6 +74,7 @@ export const content = {
     toDeleteAConversation: "Delete conversation: {0}",
     coralAssistants: "Hulian Assistant",
     searchConversations: "Search conversations",
+    searchConversationsPlaceholder: "Filter conversations...",
     collapseSidebar: "Collapse sidebar",
     newConversation: "New conversation",
     account: "Account",
@@ -112,6 +115,7 @@ export const content = {
     deepThinking: "Deep thinking",
     smartSearch: "Web search",
     addAttachment: "Add attachment",
+    attachmentDemoTip: "File uploads are not enabled in this front-end demo.",
     hualianAssistantMayMakeErrorsThisDemoIsAPure:
       "Hulian Assistant can make mistakes · This front-end demo is not connected to a live model",
     send: "Send",

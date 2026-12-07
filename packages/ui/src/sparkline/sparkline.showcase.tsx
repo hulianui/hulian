@@ -103,6 +103,33 @@ export const sparklineShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "基准线（目标值 / 均值参照）",
+      description:
+        "baseline 绘制横向虚线作为目标或均值参照，自动纳入归一化域；配合 baselineTone 与 baselineLabel 自定义配色与原生 tooltip。",
+      code: `<Sparkline
+  data={[4, 6, 5, 8, 7, 10, 9, 12, 11, 14]}
+  variant="area"
+  highlightLast
+  baseline={9}
+  baselineTone="warning"
+  baselineLabel="目标均值：9"
+  width={140}
+  height={36}
+/>`,
+      render: () => (
+        <Sparkline
+          data={series}
+          variant="area"
+          highlightLast
+          baseline={9}
+          baselineTone="warning"
+          baselineLabel="目标均值：9"
+          width={140}
+          height={36}
+        />
+      ),
+    },
+    {
       title: "表格内联",
       description:
         "每行一条趋势，配 renderTooltip（原生 <title>，零 JS、RSC 安全）做逐点说明。",
@@ -126,9 +153,9 @@ export const sparklineShowcase: ShowcaseSpec = {
       defaultValue: "line",
       label: "形态",
     },
-    { prop: "highlightLast", type: "boolean", defaultValue: true, label: "强调末点" },
-    { prop: "width", type: "number", defaultValue: 120, label: "宽" },
-    { prop: "height", type: "number", defaultValue: 32, label: "高" },
+    { prop: "highlightLast", type: "boolean", defaultValue: false, label: "强调末点" },
+    { prop: "width", type: "number", defaultValue: 80, label: "宽" },
+    { prop: "height", type: "number", defaultValue: 24, label: "高" },
   ],
   states: [
     {
@@ -165,9 +192,9 @@ export const sparklineShowcase: ShowcaseSpec = {
   ),
   toCode: (p) =>
     `<Sparkline
-  data={[4, 6, 5, 8, 7, 10, 9, 12]}
+  data={[4, 6, 5, 8, 7, 10, 9, 12, 11, 14]}
   variant="${(p.variant as string) ?? "line"}"${p.highlightLast ? "\n  highlightLast" : ""}
-  width={${p.width ?? 120}}
-  height={${p.height ?? 32}}
+  width={${p.width ?? 80}}
+  height={${p.height ?? 24}}
 />`,
 };

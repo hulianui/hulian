@@ -108,10 +108,10 @@ export const stickerPeelShowcase: ShowcaseSpec = {
   ],
 
   controls: [
-    { prop: "width", type: "number", defaultValue: 160, label: "宽度 px" },
-    { prop: "rotate", type: "number", defaultValue: 16, label: "图案旋转 deg" },
+    { prop: "width", type: "number", defaultValue: 200, label: "宽度 px" },
+    { prop: "rotate", type: "number", defaultValue: 30, label: "图案旋转 deg" },
     { prop: "peelBackHoverPct", type: "number", defaultValue: 30, label: "hover 揭开 %" },
-    { prop: "peelBackActivePct", type: "number", defaultValue: 42, label: "按住揭开 %" },
+    { prop: "peelBackActivePct", type: "number", defaultValue: 40, label: "按住揭开 %" },
     { prop: "lightingIntensity", type: "number", defaultValue: 0.4, label: "高光强度 0~1" },
     { prop: "draggable", type: "boolean", defaultValue: true, label: "可拖拽" },
   ],

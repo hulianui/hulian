@@ -254,7 +254,7 @@ export default function ProjectsOverviewPage() {
               <SelectContent>
                 {FRAMEWORKS.map((f) => (
                   <SelectItem key={f} value={f}>
-                    {f}
+                    {frameworkLabel(f)}
                   </SelectItem>
                 ))}
               </SelectContent>

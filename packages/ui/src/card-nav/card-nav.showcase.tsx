@@ -188,6 +188,8 @@ export const cardNavShowcase: ShowcaseSpec = {
       `  brand="瑚琏 UI"`,
       `  ctaLabel=${p.ctaLabel ? `"${p.ctaLabel}"` : "{null}"}`,
       `  duration={${p.duration}}`,
+      `  open={${Boolean(p.open)}}`,
+      `  onOpenChange={setOpen}`,
       `  items={[`,
       `    { label: "产品", bgColor: "var(--color-chart-1)", links: [{ label: "概览", href: "#" }] },`,
       `    { label: "公司", bgColor: "var(--color-chart-2)", links: [{ label: "关于", href: "#" }] },`,

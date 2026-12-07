@@ -84,18 +84,26 @@ export const navbarShowcase: ShowcaseSpec = {
     },
     {
       title: "响应式菜单",
-      description: "窄屏用 NavbarMenuToggle 受控展开折叠菜单（缩小窗口查看）。",
+      description: "窄屏用 NavbarMenuToggle 受控展开 NavbarMenu 折叠菜单（缩小窗口查看）。",
       code: `function App() {
   const [open, setOpen] = useState(false);
   return (
-    <Navbar bordered>
-      <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
-      <NavbarBrand>瑚琏</NavbarBrand>
-      <NavbarContent justify="end" className="hidden sm:flex">
+    <>
+      <Navbar bordered>
+        <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
+        <NavbarBrand>瑚琏</NavbarBrand>
+        <NavbarContent justify="end" className="hidden sm:flex">
+          <NavbarItem isActive>组件</NavbarItem>
+          <NavbarItem>文档</NavbarItem>
+          <NavbarItem>主题</NavbarItem>
+        </NavbarContent>
+      </Navbar>
+      <NavbarMenu isOpen={open}>
         <NavbarItem isActive>组件</NavbarItem>
         <NavbarItem>文档</NavbarItem>
-      </NavbarContent>
-    </Navbar>
+        <NavbarItem>主题</NavbarItem>
+      </NavbarMenu>
+    </>
   );
 }`,
       render: () => <NavbarDemo justify="end" />,

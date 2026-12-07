@@ -27,15 +27,15 @@ import { Cascader, flattenLeafPaths, filterLeafPaths, type CascaderLeafPath } fr
 |------|------|------|------|
 | nodes* | `TreeNode[]` | - | 层级数据（复用 tree-core 的 `TreeNode`，含 `key`/`label`/`children`/`disabled`） |
 | value | `string[]` | - | 受控路径（从根到所选节点的 key 数组） |
-| defaultValue | `string[]` | - | 非受控初始路径 |
+| defaultValue | `string[]` | `[]` | 非受控初始路径 |
 | expandTrigger | `"click" \| "hover"` | `"click"` | 逐级展开触发方式 |
 | changeOnSelect | `boolean` | `false` | 任意层节点都可提交（非仅叶子） |
-| showSearch | `boolean` | - | 浮层顶部出搜索框：扁平成叶子路径模糊匹配，命中行选中即提交全路径 |
-| searchPlaceholder | `string` | - | 搜索框占位符 |
-| placeholder | `string` | - | 触发器占位符 |
+| showSearch | `boolean` | `false` | 浮层顶部出搜索框：扁平成叶子路径模糊匹配，命中行选中即提交全路径 |
+| searchPlaceholder | `string` | `"搜索…"` | 搜索框占位符 |
+| placeholder | `string` | `"请选择"` | 触发器占位符 |
 | disabled | `boolean` | - | 禁用 |
 | invalid | `boolean` | - | 校验失败态 |
-| size | `"sm" \| "md" \| "lg"` | - | 触发器尺寸 |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | className | `string` | - | 容器类名 |
 
 ## Events

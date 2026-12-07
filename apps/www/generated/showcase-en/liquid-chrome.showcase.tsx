@@ -23,7 +23,7 @@ export const liquidChromeShowcase: ShowcaseSpec = {
         {
             title: "Custom metallic color",
             description: "baseColor can pass [r, g, b] (0\u20131) array or CSS color string to bring out metallic textures such as dark blue/dark copper.",
-            code: `<LiquidChrome baseColor={[0.18, 0.1, 0.03]} speed={0.25} amplitude={0.7} />`,
+            code: `<LiquidChrome baseColor={[0.18, 0.1, 0.03]} speed={0.25} amplitude={0.7} frequencyX={3.0} frequencyY={2.0} />`,
             render: () => (<Frame>
           <LiquidChrome baseColor={[0.18, 0.1, 0.03]} speed={0.25} amplitude={0.7} frequencyX={3.0} frequencyY={2.0}/>
         </Frame>),

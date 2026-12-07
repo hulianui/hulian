@@ -27,7 +27,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 |------|------|------|------|
 | open* | `boolean` | - | 受控开合。 |
 | groups* | `CommandGroupData[]` | - | 命令分组（每组可带 heading）。 |
-| placeholder | `string` | - | 搜索框占位符。 |
+| placeholder | `string` | `"输入命令或搜索…"` | 搜索框占位符。 |
 | filter | `(item: CommandItemData, query: string) => boolean` | 默认子串匹配 | 自定义过滤，返回 true 保留。默认大小写不敏感匹配 `keywords` + 字符串型 `label` + `value`。 |
 | closeOnSelect | `boolean` | `true` | 执行项后是否自动关闭面板。 |
 | autoHighlight | `boolean` | `true` | 打开面板与每次过滤后自动高亮首个可用项（跳过禁用项），于是「打字 → 回车」直接命中。关掉则必须先按方向键点亮某项，回车才有动作。 |
@@ -36,7 +36,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 | className | `string` | - | 追加到面板外壳 |
 | backdropClassName | `string` | - | 追加到遮罩层（默认 `bg-black/40 backdrop-blur-sm`），走 twMerge，可调浓度/模糊 |
 | triggerRef | `RefObject<HTMLElement \| null>` | - | 可选触发器元素 ref（如 `<CommandTrigger ref={...} />`）：打开时面板从触发器矩形框平滑展开。 |
-| aria-label | `string` | - | - |
+| aria-label | `string` | `"命令面板"` | 无障碍标签。 |
 
 ## Events
 

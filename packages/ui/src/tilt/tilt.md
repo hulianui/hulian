@@ -46,7 +46,7 @@ import { Tilt } from "@hulianui/ui"
 | glareMaxOpacity | `number` | `0.35` | 反光最大不透明度 |
 | glareColor | `string` | `"#ffffff"` | 反光颜色 |
 | glareReverse | `boolean` | `false` | 反光方向取反 |
-| glareBorderRadius | `string` | - | 反光层圆角 |
+| glareBorderRadius | `string \| number` | - | 反光层圆角 |
 | onTiltMove / onTiltEnter / onTiltLeave | `fn` | - | 每帧角度与反光 / 进入 / 离开 |
 
 ### 纯函数（已导出）

@@ -115,6 +115,7 @@ export const fieldShowcase: ShowcaseSpec = {
     { prop: "description", type: "text", defaultValue: "我们不会公开你的邮箱", label: "help" },
     { prop: "error", type: "text", defaultValue: "", label: "error（非空即标红+显错）" },
     { prop: "invalid", type: "boolean", defaultValue: false, label: "invalid" },
+    { prop: "required", type: "boolean", defaultValue: false, label: "required" },
     { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
     {
       prop: "orientation",
@@ -176,7 +177,8 @@ export const fieldShowcase: ShowcaseSpec = {
       label={p.label as string}
       description={(p.description as string) || undefined}
       error={(p.error as string) || undefined}
-      invalid={p.invalid as boolean}
+      invalid={(p.invalid as boolean) || undefined}
+      required={p.required as boolean}
       disabled={p.disabled as boolean}
       orientation={p.orientation as "vertical" | "horizontal"}
       className={p.orientation === "horizontal" ? "w-96" : "w-72"}
@@ -187,7 +189,7 @@ export const fieldShowcase: ShowcaseSpec = {
   toCode: (p) =>
     `<Field label="${p.label}"${p.description ? ` description="${p.description}"` : ""}${
       p.error ? ` error="${p.error}"` : ""
-    }${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""}${
+    }${p.invalid ? " invalid" : ""}${p.required ? " required" : ""}${p.disabled ? " disabled" : ""}${
       p.orientation === "horizontal" ? ` orientation="horizontal"` : ""
     }>\n  <Input placeholder="you@work.com" />\n</Field>`,
 };

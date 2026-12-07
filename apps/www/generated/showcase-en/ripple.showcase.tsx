@@ -18,7 +18,7 @@ export const rippleShowcase: ShowcaseSpec = {
   <span className="z-10 text-sm font-medium">Ripple</span>
 </div>`,
             render: () => (<Frame>
-          <Ripple mainCircleSize={160}/>
+          <Ripple />
         </Frame>),
         },
         {
@@ -43,7 +43,7 @@ export const rippleShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "mainCircleSize", type: "number", defaultValue: 180 },
+        { prop: "mainCircleSize", type: "number", defaultValue: 210 },
         { prop: "numCircles", type: "number", defaultValue: 8 },
         { prop: "mainCircleOpacity", type: "number", defaultValue: 0.24 },
     ],
@@ -51,7 +51,7 @@ export const rippleShowcase: ShowcaseSpec = {
         {
             name: "default (8 pulses)",
             render: () => (<Frame>
-          <Ripple mainCircleSize={160}/>
+          <Ripple />
         </Frame>),
         },
         {
@@ -65,6 +65,6 @@ export const rippleShowcase: ShowcaseSpec = {
       <Ripple mainCircleSize={p.mainCircleSize as number} numCircles={p.numCircles as number} mainCircleOpacity={p.mainCircleOpacity as number}/>
     </Frame>),
     toCode: (p) => `<div className="relative grid place-items-center">
-  <Ripple mainCircleSize={${p.mainCircleSize}} numCircles={${p.numCircles}} />
+  <Ripple mainCircleSize={${p.mainCircleSize}} numCircles={${p.numCircles}} mainCircleOpacity={${p.mainCircleOpacity}} />
 </div>`,
 };

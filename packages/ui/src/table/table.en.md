@@ -4,7 +4,7 @@ name: Table
 category: data-display
 group: collection
 tags: []
-exports: [Table]
+exports: [Table, TableRoot, TableHeader, TableBody, TableFooter, TableRow, TableHead, TableCell]
 status: enriched
 ---
 

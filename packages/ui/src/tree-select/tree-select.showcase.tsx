@@ -148,6 +148,26 @@ export const treeSelectShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "选到中间层（expandTrigger=\"icon\"）",
+      description: "单选默认只能选叶子；传 expandTrigger=\"icon\" 后箭头管展开、行其余区域管选中，可直接选中部门或中心等非叶节点。",
+      code: `<TreeSelect
+  nodes={nodes}
+  expandTrigger="icon"
+  defaultValue="frontend"
+  placeholder="选择任意层级部门"
+/>`,
+      render: () => (
+        <div className="w-72">
+          <TreeSelect
+            nodes={NODES}
+            expandTrigger="icon"
+            defaultValue="frontend"
+            placeholder="选择任意层级部门"
+          />
+        </div>
+      ),
+    },
+    {
       title: "禁用态",
       code: `<TreeSelect nodes={nodes} disabled defaultValue="fe-web" />`,
       render: () => (
@@ -160,7 +180,7 @@ export const treeSelectShowcase: ShowcaseSpec = {
   controls: [
     { prop: "multiple", type: "boolean", defaultValue: false, label: "multiple（多选）" },
     { prop: "clearable", type: "boolean", defaultValue: false, label: "clearable（可清除）" },
-    { prop: "searchable", type: "boolean", defaultValue: true, label: "searchable" },
+    { prop: "searchable", type: "boolean", defaultValue: false, label: "searchable" },
   ],
   states: [
     { name: "单选 + 搜索", render: () => <Single /> },

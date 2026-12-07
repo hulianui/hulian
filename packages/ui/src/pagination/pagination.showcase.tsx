@@ -9,12 +9,14 @@ function Demo({
   initial = 1,
   siblingCount,
   showFirstLast,
+  showQuickJumper,
   disabled,
 }: {
   total: number;
   initial?: number;
   siblingCount?: number;
   showFirstLast?: boolean;
+  showQuickJumper?: boolean;
   disabled?: boolean;
 }) {
   const [page, setPage] = useState(initial);
@@ -25,6 +27,7 @@ function Demo({
       onPageChange={setPage}
       siblingCount={siblingCount}
       showFirstLast={showFirstLast}
+      showQuickJumper={showQuickJumper}
       disabled={disabled}
     />
   );
@@ -76,6 +79,12 @@ export const paginationShowcase: ShowcaseSpec = {
       render: () => <Demo total={20} initial={10} siblingCount={2} />,
     },
     {
+      title: "快速跳转",
+      description: "showQuickJumper 在右侧渲染「跳至 __ 页」输入框，回车或失焦后自动夹紧到合法页码并跳转。",
+      code: `<Pagination page={page} total={20} onPageChange={setPage} showQuickJumper />`,
+      render: () => <Demo total={20} initial={1} showQuickJumper />,
+    },
+    {
       title: "每页条数",
       description:
         "pageSizeOptions 与 onPageSizeChange 同传才渲染切换器。切档后当前页若越界，组件会补发一次 onPageChange 夹到新末页。",
@@ -104,6 +113,7 @@ const [pageSize, setPageSize] = useState(20);
     { prop: "total", type: "number", defaultValue: 10, label: "总页数" },
     { prop: "siblingCount", type: "number", defaultValue: 1, label: "当前页两侧页码数" },
     { prop: "showFirstLast", type: "boolean", defaultValue: false, label: "首末页跳转" },
+    { prop: "showQuickJumper", type: "boolean", defaultValue: false, label: "快速跳转" },
   ],
   states: [
     {
@@ -149,14 +159,16 @@ const [pageSize, setPageSize] = useState(20);
       initial={1}
       siblingCount={Number(p.siblingCount) || 0}
       showFirstLast={Boolean(p.showFirstLast)}
+      showQuickJumper={Boolean(p.showQuickJumper)}
     />
   ),
   toCode: (p) => {
     const sib = Number(p.siblingCount);
     const sibAttr = sib !== 1 ? ` siblingCount={${sib}}` : "";
     const flAttr = p.showFirstLast ? " showFirstLast" : "";
+    const qjAttr = p.showQuickJumper ? " showQuickJumper" : "";
     return `<Pagination page={page} total={${
       Math.max(1, Number(p.total) || 1)
-    }} onPageChange={setPage}${sibAttr}${flAttr} />`;
+    }} onPageChange={setPage}${sibAttr}${flAttr}${qjAttr} />`;
   },
 };

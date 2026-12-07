@@ -4,7 +4,7 @@ name: Funnel
 category: data-display
 group: viz
 tags: []
-exports: [Funnel, computeFunnel]
+exports: [Funnel, computeFunnel, trapezoidClipPath]
 status: enriched
 ---
 
@@ -18,7 +18,7 @@ status: enriched
 
 ## 导入
 ```ts
-import { Funnel, computeFunnel } from "@hulianui/ui"
+import { Funnel, computeFunnel, trapezoidClipPath } from "@hulianui/ui"
 ```
 
 ## Props

@@ -90,7 +90,7 @@ export function FeatureTabsBlock() {
             Three foundations for the complete delivery path
           </Heading>
           <Text tone="muted" size="lg" className="max-w-2xl">
-            Click on the tags below to learn how deployment, observability, and security work together.
+            Click on the tabs below to learn how deployment, observability, and security work together.
           </Text>
         </div>
 

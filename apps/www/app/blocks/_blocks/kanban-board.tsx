@@ -43,10 +43,10 @@ const COLUMNS: KanbanColumn[] = [
 ];
 
 const COLUMN_ACCENT: Record<Column, string> = {
-  待处理: "bg-neutral/30",
-  进行中: "bg-brand/20",
-  已完成: "bg-success/20",
-  已归档: "bg-muted-foreground/20",
+  待处理: "bg-muted-foreground/50",
+  进行中: "bg-primary",
+  已完成: "bg-success",
+  已归档: "bg-muted-foreground/30",
 };
 
 const SEED_TASKS: Task[] = [
@@ -101,13 +101,13 @@ export function KanbanBoardBlock() {
   const [tasks, setTasks] = useState<Task[]>(SEED_TASKS);
 
   const handleMove = (e: KanbanMoveEvent) => {
-    setTasks((prev) => {
-      if (e.fromColumn !== e.toColumn) {
-        const t = prev.find((x) => x.id === e.id);
-        if (t) toast({ title: "任务已移动", description: `${t.title} → ${e.toColumn}`, tone: "info" });
+    if (e.fromColumn !== e.toColumn) {
+      const moved = tasks.find((x) => x.id === e.id);
+      if (moved) {
+        toast({ title: "任务已移动", description: `${moved.title} → ${e.toColumn}`, tone: "info" });
       }
-      return applyMove(prev, prev, e);
-    });
+    }
+    setTasks((prev) => applyMove(prev, prev, e));
   };
 
   return (

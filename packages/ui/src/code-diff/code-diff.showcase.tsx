@@ -61,6 +61,44 @@ export const codeDiffShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "行级批注（annotations）",
+      description: "按 side 与 1-based 行号锚定批注：在行号旁渲染 gutter 标记，unified 模式下于该行下方插入整宽 content 槽。",
+      code: `<CodeDiff
+  filename="greet.ts"
+  oldText={oldText}
+  newText={newText}
+  annotations={[
+    {
+      side: "new",
+      line: 2,
+      gutter: <span className="size-2 rounded-full bg-warning" />,
+      content: <div className="text-xs text-muted-foreground">建议把默认语言前缀抽到 i18n 字典中。</div>,
+    },
+  ]}
+/>`,
+      render: () => (
+        <div className="w-full max-w-xl">
+          <CodeDiff
+            filename="greet.ts"
+            oldText={OLD}
+            newText={NEW}
+            annotations={[
+              {
+                side: "new",
+                line: 2,
+                gutter: <span className="size-2 rounded-full bg-warning" />,
+                content: (
+                  <div className="text-xs text-muted-foreground">
+                    建议把默认语言前缀抽到 i18n 字典中。
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </div>
+      ),
+    },
   ],
   controls: [
     {
@@ -110,5 +148,5 @@ export const codeDiffShowcase: ShowcaseSpec = {
     </div>
   ),
   toCode: (p) =>
-    `<CodeDiff${p.mode === "split" ? ' mode="split"' : ""} filename="greet.ts" oldText={old} newText={next} />`,
+    `<CodeDiff${p.mode === "split" ? ' mode="split"' : ""}${p.showLineNumbers === false ? " showLineNumbers={false}" : ""} filename="greet.ts" oldText={old} newText={next} />`,
 };

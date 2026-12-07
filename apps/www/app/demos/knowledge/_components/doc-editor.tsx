@@ -18,15 +18,20 @@ export function DocEditor({ nodeId }: { nodeId: string }) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [count, setCount] = useState(() => wordCount(node?.content ?? ""));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const vRef = useRef(v);
+  vRef.current = v;
 
-  // 切换文档时重置保存态与字数。
+  // 切换文档时重置保存态与字数（不依赖 v，避免自动保存或标签/协作者更新重置状态与取消定时器）。
   useEffect(() => {
     setSaveState("idle");
-    setCount(wordCount(v.get(nodeId)?.content ?? ""));
+    setCount(wordCount(vRef.current.get(nodeId)?.content ?? ""));
     return () => {
-      if (timer.current) clearTimeout(timer.current);
+      if (timer.current) {
+        clearTimeout(timer.current);
+        timer.current = null;
+      }
     };
-  }, [nodeId, v]);
+  }, [nodeId]);
 
   if (!node) return null;
 

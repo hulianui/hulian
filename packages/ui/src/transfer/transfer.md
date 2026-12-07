@@ -27,7 +27,7 @@ import { Transfer } from "@hulianui/ui"
 |------|------|------|------|
 | dataSource* | `TransferItem[]` | - | 全量数据源；每项 `key`/`label`，可带 `description`/`disabled` |
 | targetKeys | `string[]` | - | 受控：右侧（目标）面板的键集合 |
-| defaultTargetKeys | `string[]` | - | 非受控初始目标键 |
+| defaultTargetKeys | `string[]` | `[]` | 非受控初始目标键 |
 | searchable | `boolean` | `false` | 每个面板顶部显示搜索框 |
 | searchPlaceholder | `string` | `"搜索"` | 搜索框占位符 |
 | filterOption | `(input: string, item: TransferItem) => boolean` | label 包含匹配 | 自定义过滤（默认大小写不敏感子串） |

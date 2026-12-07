@@ -4,7 +4,7 @@ import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { demoImage } from "../../../../packages/ui/src/lib/demo-image";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../../../packages/ui/src/select/select";
 import { Table } from "../../../../packages/ui/src/table/table";
-import type { ColumnDef } from "../../../../packages/ui/src/table/table.types";
+import type { ColumnDef, TableDensity } from "../../../../packages/ui/src/table/table.types";
 export interface DemoUser {
     id: string;
     name: string;
@@ -174,8 +174,13 @@ const orgColumns: ColumnDef<OrgNode, any>[] = [
     { accessorKey: "name", header: "Name" },
     { accessorKey: "title", header: "Position", cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() as string}</span> },
 ];
-function TreeDemo() {
-    return <Table columns={orgColumns} data={org} getSubRows={(r) => r.reports}/>;
+function TreeDemo({ treeLine = false }: {
+    treeLine?: boolean;
+}) {
+    return <Table columns={orgColumns} data={org} getSubRows={(r) => r.reports} treeLine={treeLine}/>;
+}
+function LoadingSkeletonDemo() {
+    return <Table columns={columns} data={[]} loading loadingRows={4}/>;
 }
 function RowClickDemo() {
     const [last, setLast] = useState<string | null>(null);
@@ -216,11 +221,13 @@ function DragSortLockedDemo() {
 function VirtualDemo() {
     return <Table columns={columns} data={manyUsers} virtual={{ enabled: true, height: 360, rowHeight: 44 }}/>;
 }
-function Demo({ enableSorting = true, striped = true }: {
+function Demo({ enableSorting = true, striped = true, density = "default", bordered = true, }: {
     enableSorting?: boolean;
     striped?: boolean;
+    density?: TableDensity;
+    bordered?: boolean;
 }) {
-    return <Table columns={columns} data={users} enableSorting={enableSorting} striped={striped}/>;
+    return (<Table columns={columns} data={users} enableSorting={enableSorting} striped={striped} density={density} bordered={bordered}/>);
 }
 interface FunnelRow {
     store: string;
@@ -500,6 +507,23 @@ export const tableShowcase: ShowcaseSpec = {
             render: () => <GroupedHeaderDemo />,
         },
         {
+            title: "Tree structure and guide lines (getSubRows / treeLine)",
+            description: "Pass getSubRows to enable pure tree mode with expanders and depth-based indentation inline in the first column; add treeLine to render continuous vertical/branch connectors and leaf dots.",
+            code: `<Table
+  columns={orgColumns}
+  data={org}
+  getSubRows={(r) => r.reports}
+  treeLine
+/>`,
+            render: () => <TreeDemo treeLine/>,
+        },
+        {
+            title: "Initial loading skeleton rows (loading / loadingRows)",
+            description: "Renders skeleton rows and suppresses the empty state when data is empty and loading is true, preventing a flash of \"No data\"; loadingRows controls placeholder row count.",
+            code: `<Table columns={columns} data={[]} loading loadingRows={4} />`,
+            render: () => <LoadingSkeletonDemo />,
+        },
+        {
             title: "Always-visible horizontal scrollbar (scrollbar=\"always\")",
             description: "macOS overlay scrollbars are invisible until you scroll, so nothing tells the user a wide table has more columns to the right; scrollbar=\"always\" keeps a classic scrollbar on the shell, and the browser draws none when nothing overflows. The shell also reports its real scroll state as data-overflow-left / data-overflow-right, and pinned-column shadows appear only while there is more content on that side.",
             code: `<Table columns={stickyColumns} data={users.slice(0, 3)} layout="fixed" scrollbar="always" />`,
@@ -509,6 +533,14 @@ export const tableShowcase: ShowcaseSpec = {
     controls: [
         { prop: "enableSorting", type: "boolean", defaultValue: true, label: "Sortable" },
         { prop: "striped", type: "boolean", defaultValue: true, label: "Zebra print" },
+        {
+            prop: "density",
+            type: "select",
+            options: ["default", "middle", "compact"],
+            defaultValue: "default",
+            label: "Row density",
+        },
+        { prop: "bordered", type: "boolean", defaultValue: true, label: "Outer Border" },
     ],
     states: [
         { name: "Sortable (click header to switch)", render: () => <Demo /> },
@@ -531,11 +563,17 @@ export const tableShowcase: ShowcaseSpec = {
         { name: "Not sortable", render: () => <Demo enableSorting={false}/> },
         { name: "Empty data", render: () => <Table columns={columns} data={[]}/> },
     ],
-    renderWithProps: (p) => (<Demo enableSorting={p.enableSorting !== false} striped={p.striped !== false}/>),
-    toCode: (p) => `<Table
-  columns={columns}
-  data={users}
-  enableSorting={${p.enableSorting !== false}}
-  striped={${p.striped !== false}}
-/>`,
+    renderWithProps: (p) => (<Demo enableSorting={p.enableSorting !== false} striped={p.striped !== false} density={(p.density as TableDensity) ?? "default"} bordered={p.bordered !== false}/>),
+    toCode: (p) => [
+        "<Table",
+        "  columns={columns}",
+        "  data={users}",
+        `  enableSorting={${p.enableSorting !== false}}`,
+        `  striped={${p.striped !== false}}`,
+        p.density && p.density !== "default" ? `  density="${p.density}"` : null,
+        p.bordered === false ? "  bordered={false}" : null,
+        "/>",
+    ]
+        .filter(Boolean)
+        .join("\n"),
 };

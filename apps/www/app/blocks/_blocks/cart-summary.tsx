@@ -100,13 +100,19 @@ export function CartSummaryBlock() {
     toast({ title: `去结算 ${selectedItems.length} 件商品，共 ${formatPrice(total)}`, tone: "info" });
   }
 
+  function handleResetCart() {
+    setItems(INITIAL_CART);
+    setSelected(new Set(INITIAL_CART.map((i) => i.id)));
+    toast({ title: "已重新挑选演示商品", tone: "info" });
+  }
+
   return (
     <div className="mx-auto w-full max-w-4xl">
       <h2 className="mb-4 text-xl font-semibold text-foreground">购物车</h2>
 
       {items.length === 0 ? (
         <Empty title="购物车是空的" description="去逛逛挑点好物吧">
-          <Button>去购物</Button>
+          <Button onClick={handleResetCart}>去购物</Button>
         </Empty>
       ) : (
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
@@ -139,7 +145,7 @@ export function CartSummaryBlock() {
 
                 {/* 缩略图（CSS 渐变占位） */}
                 <div
-                  className={`h-18 w-18 shrink-0 rounded-lg bg-gradient-to-br ${item.gradient} size-[72px]`}
+                  className={`size-[72px] shrink-0 rounded-lg bg-gradient-to-br ${item.gradient}`}
                   aria-hidden
                 />
 
@@ -154,7 +160,7 @@ export function CartSummaryBlock() {
 
                 {/* 数量 + 小计 + 删除 */}
                 <div className="flex shrink-0 flex-col items-end gap-2">
-                  <span className="text-sm font-semibold text-brand">
+                  <span className="text-sm font-semibold text-primary">
                     {formatPrice(item.price * item.qty)}
                   </span>
                   <NumberField

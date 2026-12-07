@@ -15,16 +15,20 @@ const initialFields: Field[] = [
     { id: "owner", label: "Person in charge", hint: "Current follower" },
     { id: "created-at", label: "Creation time", hint: "Sortable" },
 ];
-function ColumnSettingDemo({ handle = true }: {
+function ColumnSettingDemo({ handle = false, orientation = "vertical", }: {
     handle?: boolean;
+    orientation?: "vertical" | "horizontal";
 }) {
     const [fields, setFields] = useState(initialFields);
-    return (<div className="w-80">
-      <p className="mb-2 text-xs text-muted-foreground">Drag to adjust column order (grab Space after handle dragging/focus on the handle·Move with direction keys·Put down Space)</p>
-      <Sortable items={fields} onChange={setFields} handle={handle} renderItem={(f) => (<div className="flex items-center justify-between gap-3">
-            <span className="font-medium text-foreground">{f.label}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{f.hint}</span>
-          </div>)}/>
+    return (<div className={orientation === "horizontal" ? "max-w-lg" : "w-80"}>
+      <p className="mb-2 text-xs text-muted-foreground">
+        {handle
+            ? "Drag to adjust column order (grab Space after handle dragging/focus on the handle\u00B7Move with direction keys\u00B7Put down Space)" : "Drag to Reorder Columns (Drag whole item / Focus item then Space to grab, Arrow keys to move, Space to drop)"}
+      </p>
+      <Sortable items={fields} onChange={setFields} handle={handle} orientation={orientation} renderItem={(f) => orientation === "horizontal" ? (<span className="font-medium text-foreground">{f.label}</span>) : (<div className="flex items-center justify-between gap-3">
+              <span className="font-medium text-foreground">{f.label}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{f.hint}</span>
+            </div>)}/>
       <p className="mt-2 truncate text-xs text-muted-foreground">Current order:{fields.map((f) => f.label).join(" \u2192 ")}</p>
     </div>);
 }
@@ -91,7 +95,7 @@ export const sortableShowcase: ShowcaseSpec = {
         },
         {
             title: "The entire item can be dragged (no handle)",
-            description: "When handle={false}, the entire row can be dragged, which is suitable for simple lists with no interactive elements in the row.",
+            description: "Defaults to handle={false} so the entire row is draggable; built-in sensor guards automatically allow interactive inline elements without forcing a drag handle.",
             code: `const [fields, setFields] = useState(initialFields);
 
 <Sortable
@@ -133,21 +137,31 @@ export const sortableShowcase: ShowcaseSpec = {
             render: () => <TagSortDemo />,
         },
     ],
-    controls: [{ prop: "handle", type: "boolean", defaultValue: true, label: "Only the handle can be dragged" }],
+    controls: [
+        { prop: "handle", type: "boolean", defaultValue: false, label: "Only the handle can be dragged" },
+        {
+            prop: "orientation",
+            type: "select",
+            options: ["vertical", "horizontal"],
+            defaultValue: "vertical",
+            label: "Direction",
+        },
+    ],
     states: [
         { name: "Column settings \u00B7 Handle drag (vertical \u00B7 Keyboard reachable)", render: () => <ColumnSettingDemo handle/> },
         { name: "The entire item can be dragged (no handle)", render: () => <ColumnSettingDemo handle={false}/> },
         { name: "Inline interactive elements do not hijack drag + sequence number (state.index)", render: () => <QuestionSortDemo /> },
         { name: "Horizontal sorting (kanban column/label)", render: () => <TagSortDemo /> },
     ],
-    renderWithProps: (p) => <ColumnSettingDemo handle={Boolean(p.handle)}/>,
+    renderWithProps: (p) => (<ColumnSettingDemo handle={Boolean(p.handle)} orientation={(p.orientation as "vertical" | "horizontal") ?? "vertical"}/>),
     toCode: (p) => [
         "const [items, setItems] = useState(fields);",
         "",
         "<Sortable",
         "  items={items}",
         "  onChange={setItems}",
-        `  handle={${Boolean(p.handle)}}`,
+        ...(p.handle ? ["  handle"] : []),
+        ...(p.orientation === "horizontal" ? ["  orientation=\"horizontal\""] : []),
         "  renderItem={(f) => <span>{f.label}</span>}",
         "/>",
     ].join("\n"),

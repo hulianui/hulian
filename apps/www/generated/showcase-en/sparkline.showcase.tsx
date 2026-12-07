@@ -70,6 +70,21 @@ export const sparklineShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Baseline (Target / Average Reference)",
+            description: "baseline draws a horizontal dashed line as a target or average reference and is automatically included in the normalized domain; pair with baselineTone and baselineLabel to customize color and native tooltip.",
+            code: `<Sparkline
+  data={[4, 6, 5, 8, 7, 10, 9, 12, 11, 14]}
+  variant="area"
+  highlightLast
+  baseline={9}
+  baselineTone="warning"
+  baselineLabel="Target avg: 9"
+  width={140}
+  height={36}
+/>`,
+            render: () => (<Sparkline data={series} variant="area" highlightLast baseline={9} baselineTone="warning" baselineLabel="Target avg: 9" width={140} height={36}/>),
+        },
+        {
             title: "Inline in table",
             description: "One trend per line, with renderTooltip (native <title>, zero JS, RSC safe) for point-by-point explanation.",
             code: `<Sparkline
@@ -92,9 +107,9 @@ export const sparklineShowcase: ShowcaseSpec = {
             defaultValue: "line",
             label: "Form",
         },
-        { prop: "highlightLast", type: "boolean", defaultValue: true, label: "Emphasize the last point" },
-        { prop: "width", type: "number", defaultValue: 120, label: "Wide" },
-        { prop: "height", type: "number", defaultValue: 32, label: "High" },
+        { prop: "highlightLast", type: "boolean", defaultValue: false, label: "Emphasize the last point" },
+        { prop: "width", type: "number", defaultValue: 80, label: "Wide" },
+        { prop: "height", type: "number", defaultValue: 24, label: "High" },
     ],
     states: [
         {
@@ -116,9 +131,9 @@ export const sparklineShowcase: ShowcaseSpec = {
     ],
     renderWithProps: (p) => (<Sparkline data={series} variant={(p.variant as SparklineVariant) ?? "line"} highlightLast={p.highlightLast as boolean} width={p.width as number} height={p.height as number}/>),
     toCode: (p) => `<Sparkline
-  data={[4, 6, 5, 8, 7, 10, 9, 12]}
+  data={[4, 6, 5, 8, 7, 10, 9, 12, 11, 14]}
   variant="${(p.variant as string) ?? "line"}"${p.highlightLast ? "\n  highlightLast" : ""}
-  width={${p.width ?? 120}}
-  height={${p.height ?? 32}}
+  width={${p.width ?? 80}}
+  height={${p.height ?? 24}}
 />`,
 };

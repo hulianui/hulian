@@ -2,7 +2,7 @@
 "use client";
 
 import { BarChart3, ShieldCheck, Workflow } from "lucide-react";
-import { Heading, Link, LoginForm, Spotlight, Text, toast } from "../../../lib/fixture-ui";
+import { Button, Heading, LoginForm, Spotlight, Text, toast } from "../../../lib/fixture-ui";
 
 // 登录页 —— 左品牌叙事面板（Spotlight 光晕 + 卖点列表）+ 右 LoginForm 表单的经典分屏范式。
 // 复制后改 FEATURES 文案与 onFinish 真实登录逻辑即可。演示用 min-h 固定高度（避免整页 h-dvh）。
@@ -40,7 +40,7 @@ export function LoginPage() {
             {FEATURES.map((f) => (
               <li key={f.title} className="flex items-start gap-3">
                 <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-[var(--radius)] bg-primary/12 text-primary">
-                  <f.icon className="size-[18px]" />
+                  <f.icon className="size-[18px]" aria-hidden />
                 </span>
                 <div>
                   <div className="font-medium">{f.title}</div>
@@ -77,8 +77,34 @@ export function LoginPage() {
             }}
             footer={
               <div className="flex justify-between text-sm">
-                <Link href="#">忘记密码</Link>
-                <Link href="#">申请试用</Link>
+                <Button
+                  variant="link"
+                  size="sm"
+                  type="button"
+                  onClick={() =>
+                    toast({
+                      title: "重置密码",
+                      description: "演示环境：已模拟发送密码重置链接。",
+                      tone: "info",
+                    })
+                  }
+                >
+                  忘记密码
+                </Button>
+                <Button
+                  variant="link"
+                  size="sm"
+                  type="button"
+                  onClick={() =>
+                    toast({
+                      title: "申请试用",
+                      description: "演示环境：请联系销售团队开通试用账号。",
+                      tone: "info",
+                    })
+                  }
+                >
+                  申请试用
+                </Button>
               </div>
             }
           />

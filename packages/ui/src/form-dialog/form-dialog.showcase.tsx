@@ -118,6 +118,44 @@ export const formDialogShowcase: ShowcaseSpec = {
       render: () => <DismissGuardDemo />,
     },
     {
+      title: "宽弹窗与可拖动",
+      description: 'ModalForm 支持 size（默认 "md"，双列表单推荐 "lg"）与 draggable（按住标题栏拖动）。',
+      code: `<ModalForm
+  title="批量配置"
+  size="lg"
+  draggable
+  trigger={<Button variant="outline">宽弹窗 · 可拖动</Button>}
+  onFinish={() => {}}
+>
+  <div className="grid grid-cols-2 gap-4">
+    <Field label="名称">
+      <Input placeholder="输入名称" />
+    </Field>
+    <Field label="编码">
+      <Input placeholder="输入编码" />
+    </Field>
+  </div>
+</ModalForm>`,
+      render: () => (
+        <ModalForm
+          title="批量配置"
+          size="lg"
+          draggable
+          trigger={<Button variant="outline">宽弹窗 · 可拖动</Button>}
+          onFinish={() => {}}
+        >
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="名称">
+              <Input placeholder="输入名称" />
+            </Field>
+            <Field label="编码">
+              <Input placeholder="输入编码" />
+            </Field>
+          </div>
+        </ModalForm>
+      ),
+    },
+    {
       title: "抽屉表单",
       description: "DrawerForm 复用同一编排，从右侧贴边滑出，适合字段较多的编辑场景。",
       code: `<DrawerForm
@@ -145,7 +183,7 @@ export const formDialogShowcase: ShowcaseSpec = {
     },
     {
       title: "抽屉贴边方向",
-      description: "DrawerForm 通过 side 控制贴边方向（left / right）。",
+      description: "DrawerForm 通过 side 控制贴边方向（left / right / top / bottom），默认 right。",
       code: `<DrawerForm title="筛选" side="left" trigger={<Button variant="outline">左侧抽屉</Button>}>
   <Field label="关键词">
     <Input />

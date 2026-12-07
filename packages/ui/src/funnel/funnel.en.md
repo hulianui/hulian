@@ -4,7 +4,7 @@ name: Funnel
 category: data-display
 group: viz
 tags: []
-exports: [Funnel, computeFunnel]
+exports: [Funnel, computeFunnel, trapezoidClipPath]
 status: enriched
 ---
 
@@ -18,7 +18,7 @@ Use Funnel for attrition in one linear process, such as visit to registration to
 
 ## Import
 ```ts
-import { Funnel, computeFunnel } from "@hulianui/ui"
+import { Funnel, computeFunnel, trapezoidClipPath } from "@hulianui/ui"
 ```
 
 ## Props
@@ -32,8 +32,8 @@ import { Funnel, computeFunnel } from "@hulianui/ui"
 | minSize | `number` | - | Minimum visual width/height ratio (`0`–`1`) so tiny stages keep readable labels; defaults to `0.36` in `"uniform"` mode. |
 | conversionBase | `"previous" \| "first"` | `"previous"` | Conversion denominator: adjacent previous stage (`"previous"`) or the top first stage (`"first"`). |
 | showConversion | `boolean` | `true` | Shows conversion between adjacent stages. |
-| ariaLabel | `string` | `"Funnel chart"` with `enUS` | Accessible chart name. Pass a localized value for other interfaces. |
-| conversionLabel | `string` | `"Conversion"` with `enUS` | Conversion badge prefix. Pass a localized value for other interfaces. |
+| ariaLabel | `string` | `"\u6f0f\u6597\u56fe"` | Accessible chart name; defaults to built-in Chinese ("Funnel chart"). Pass a localized value for non-Chinese interfaces. |
+| conversionLabel | `string` | `"\u8f6c\u5316"` | Conversion badge prefix; defaults to built-in Chinese ("Conversion"). Pass a localized value for non-Chinese interfaces. |
 | className | `string` | - | Root class name. |
 
 `FunnelStage.tone` is `"neutral" | "brand" | "success" | "warning" | "danger"`, defaulting to brand.

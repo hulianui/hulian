@@ -47,8 +47,14 @@ function HeaderExtra() {
 
         {copy("live021408")}
       </span>
-      <Button variant="outline" size="sm" render={<Link href={`${LIVE_ROOT}/room`} />} className="gap-1.5">
-        <Smartphone className="size-4" />
+      <Button
+        variant="outline"
+        size="sm"
+        render={<Link href={`${LIVE_ROOT}/room`} />}
+        aria-label={copy("audienceRoom")}
+        className="gap-1.5"
+      >
+        <Smartphone className="size-4" aria-hidden />
         <span className="hidden sm:inline">{copy("audienceRoom")}</span>
       </Button>
       <Button

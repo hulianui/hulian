@@ -2,6 +2,7 @@
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Card, CardBody } from "../../../../packages/ui/src/card";
 import { Avatar } from "../../../../packages/ui/src/avatar/avatar";
+import type { AvatarProps } from "../../../../packages/ui/src/avatar/avatar.types";
 import { demoAsset } from "../../../../packages/ui/src/lib/demo-asset";
 const IMG = demoAsset("/demo/avatar-12.jpg");
 export const avatarShowcase: ShowcaseSpec = {
@@ -55,7 +56,7 @@ export const avatarShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+        { prop: "size", type: "select", options: ["sm", "md", "lg", "xl", "2xl"], defaultValue: "md" },
         { prop: "src", type: "text", defaultValue: IMG, label: "Picture URL" },
         { prop: "fallback", type: "text", defaultValue: "ZS", label: "fallback" },
     ],
@@ -65,6 +66,6 @@ export const avatarShowcase: ShowcaseSpec = {
         { name: "sm", render: () => <Avatar size="sm" fallback="S"/> },
         { name: "lg", render: () => <Avatar size="lg" fallback="L"/> },
     ],
-    renderWithProps: (p) => (<Avatar size={p.size as "sm" | "md" | "lg"} src={(p.src as string) || undefined} alt="demo" fallback={p.fallback as string}/>),
+    renderWithProps: (p) => (<Avatar size={p.size as AvatarProps["size"]} src={(p.src as string) || undefined} alt="demo" fallback={p.fallback as string}/>),
     toCode: (p) => `<Avatar size="${p.size}" src="${p.src}" fallback="${p.fallback}" />`,
 };

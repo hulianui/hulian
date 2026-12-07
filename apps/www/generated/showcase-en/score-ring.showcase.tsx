@@ -38,6 +38,20 @@ export const scoreRingShowcase: ShowcaseSpec = {
           <ScoreRing value={88} size={128} thickness={12} label="Quality points"/>
         </div>),
         },
+        {
+            title: "Value Formatting",
+            description: "decimals controls decimal places, suffix appends a unit, and formatValue overrides the center value rendering (highest priority).",
+            code: `<>
+  <ScoreRing value={92.5} decimals={1} suffix="%" label="Pass Rate" />
+  <ScoreRing value={85} suffix="/100" showGrade={false} />
+  <ScoreRing value={78} formatValue={(v) => \`\${v} pts\`} label="Custom" />
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-4">
+          <ScoreRing value={92.5} decimals={1} suffix="%" label="Pass Rate"/>
+          <ScoreRing value={85} suffix="/100" showGrade={false}/>
+          <ScoreRing value={78} formatValue={(v) => `${v}pts`} label="Custom"/>
+        </div>),
+        },
     ],
     controls: [
         { prop: "value", type: "number", defaultValue: 82, label: "Score" },

@@ -37,11 +37,11 @@ import { LiveChat } from "@hulianui/ui"
 | Name | Type | Default | Description |
 |------|------|------|------|
 | id * | `string` | - | Deduplication key. |
-| type * | `"message" \| "gift" \| "system" \| "enter"` | - | Entry type, which decides how the row renders. |
+| type * | `"message" \| "enter" \| "gift" \| "follow" \| "system"` | - | Entry type, which decides how the row renders. |
 | user | `LiveChatUser` | - | Sender `{ name, avatar?, badge?, level? }`; the `system` type may omit it. |
 | text | `ReactNode` | - | Body of a `message` entry. |
 | gift | `{ name: string; icon?: ReactNode; combo?: number }` | - | Gift details for a `gift` entry. |
-| at | `string` | - | Timestamp text, shown as-is without formatting. |
+| at | `string` | - | Timestamp text (not rendered by the default row; available to custom `renderItem`). |
 
 ## Slots
 

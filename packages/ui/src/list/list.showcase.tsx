@@ -154,6 +154,43 @@ export const listShowcase: ShowcaseSpec = {
       render: () => <GridDemo />,
     },
     {
+      title: "加载更多",
+      description: "loadMore 在底部渲染加载按钮，支持 loading 态与 hasMore 自动收起。",
+      code: `const [count, setCount] = useState(2);
+const [loading, setLoading] = useState(false);
+
+<List
+  bordered
+  items={people.slice(0, count)}
+  renderItem={(p) => <PersonItem p={p} />}
+  loadMore={{
+    loading,
+    hasMore: count < people.length,
+    onLoadMore: () => {
+      setLoading(true);
+      setTimeout(() => {
+        setCount((c) => Math.min(c + 2, people.length));
+        setLoading(false);
+      }, 600);
+    },
+  }}
+/>`,
+      render: () => <LoadMoreDemo />,
+    },
+    {
+      title: "分页",
+      description: "pagination 插槽在列表右下角挂载分页器（复用 Pagination）。",
+      code: `const [page, setPage] = useState(1);
+
+<List
+  bordered
+  items={people.slice((page - 1) * 2, page * 2)}
+  renderItem={(p) => <PersonItem p={p} />}
+  pagination={<Pagination page={page} total={2} onPageChange={setPage} />}
+/>`,
+      render: () => <PaginationDemo />,
+    },
+    {
       title: "空态",
       description: "items 为空数组时内置 <Empty> 占位。",
       code: `<List bordered items={[]} header={<span>团队成员</span>} renderItem={(p) => ...} />`,
@@ -166,7 +203,7 @@ export const listShowcase: ShowcaseSpec = {
   ],
   controls: [
     { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md", label: "尺寸" },
-    { prop: "bordered", type: "boolean", defaultValue: true, label: "边框" },
+    { prop: "bordered", type: "boolean", defaultValue: false, label: "边框" },
     { prop: "split", type: "boolean", defaultValue: true, label: "分隔线" },
   ],
   states: [
@@ -200,10 +237,10 @@ export const listShowcase: ShowcaseSpec = {
   renderWithProps: (p) => (
     <BasicDemo
       size={(p.size as ListSize) ?? "md"}
-      bordered={(p.bordered as boolean) ?? true}
+      bordered={(p.bordered as boolean) ?? false}
       split={(p.split as boolean) ?? true}
     />
   ),
   toCode: (p) =>
-    `<List\n  size="${p.size ?? "md"}"\n  bordered={${p.bordered ?? true}}\n  split={${p.split ?? true}}\n  items={people}\n  renderItem={(p) => (\n    <ListItem actions={[<Button variant="ghost" size="sm">编辑</Button>]}>\n      <ListItem.Meta avatar={<Avatar fallback={p.initials} />} title={p.name} description={p.role} />\n    </ListItem>\n  )}\n/>`,
+    `<List\n  size="${p.size ?? "md"}"\n  bordered={${p.bordered ?? false}}\n  split={${p.split ?? true}}\n  items={people}\n  renderItem={(p) => (\n    <ListItem actions={[<Button variant="ghost" size="sm">编辑</Button>]}>\n      <ListItem.Meta avatar={<Avatar fallback={p.initials} />} title={p.name} description={p.role} />\n    </ListItem>\n  )}\n/>`,
 };

@@ -146,9 +146,9 @@ export function DetailDrawerBlock() {
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent
           side="right"
+          size="lg"
           title={`工单详情 · ${ticket.id}`}
           description={ticket.title}
-          className="w-[min(520px,92vw)]"
         >
           <div className="flex flex-col gap-6">
             {/* 字段概要 */}
@@ -157,12 +157,9 @@ export function DetailDrawerBlock() {
                 <span className="font-mono text-sm">{ticket.id}</span>
               </DescriptionsItem>
               <DescriptionsItem label="状态">
-                <span className="inline-flex items-center gap-2">
-                  <StatusDot status={dotMeta.dot} label={dotMeta.label} />
-                  <Tag tone={STATUS_TAG_TONE[ticket.status]} size="sm" variant="soft">
-                    {dotMeta.label}
-                  </Tag>
-                </span>
+                <Tag tone={STATUS_TAG_TONE[ticket.status]} size="sm" variant="soft" dot>
+                  {dotMeta.label}
+                </Tag>
               </DescriptionsItem>
               <DescriptionsItem label="优先级">
                 <Tag tone={PRIORITY_TONE[ticket.priority]} size="sm">

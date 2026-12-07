@@ -2,16 +2,18 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Calendar } from "./calendar";
-import type { CalendarPicker } from "./calendar.types";
+import type { CalendarPicker, CalendarWeekStartsOn } from "./calendar.types";
 
 function Demo({
   picker = "date",
+  weekStartsOn,
   disabled,
   readOnly,
   showToday = true,
   initial = null,
 }: {
   picker?: CalendarPicker;
+  weekStartsOn?: CalendarWeekStartsOn;
   disabled?: boolean;
   readOnly?: boolean;
   showToday?: boolean;
@@ -23,6 +25,7 @@ function Demo({
       value={v}
       onValueChange={setV}
       picker={picker}
+      weekStartsOn={weekStartsOn}
       disabled={disabled}
       readOnly={readOnly}
       showToday={showToday}
@@ -38,6 +41,19 @@ export const calendarShowcase: ShowcaseSpec = {
         "常驻月历面板，不带触发器也不带浮层 —— 要「输入框 + 弹层」用 DatePicker，它内部就是这个面板。对外值是 ISO 日期串 YYYY-MM-DD。",
       code: `<Calendar defaultValue="2026-06-08" />`,
       render: () => <Calendar defaultValue="2026-06-08" />,
+    },
+    {
+      title: "选周 / 周起始日",
+      description:
+        "picker=\"week\" 选中整周并提交 ISO 周串 YYYY-Www（默认周一起始）；也可通过 weekStartsOn={1} 将日粒度面板设为周一起始。",
+      code: `<Calendar picker="week" defaultValue="2026-W24" />
+<Calendar weekStartsOn={1} defaultValue="2026-06-08" />`,
+      render: () => (
+        <div className="flex flex-wrap gap-6">
+          <Calendar picker="week" defaultValue="2026-W24" />
+          <Calendar weekStartsOn={1} defaultValue="2026-06-08" />
+        </div>
+      ),
     },
     {
       title: "选月份 / 选年份",
@@ -99,7 +115,7 @@ export const calendarShowcase: ShowcaseSpec = {
     {
       prop: "picker",
       type: "select",
-      options: ["date", "month", "year"],
+      options: ["date", "week", "month", "year"],
       defaultValue: "date",
       label: "粒度",
     },
@@ -110,6 +126,8 @@ export const calendarShowcase: ShowcaseSpec = {
   states: [
     { name: "default", render: () => <Demo /> },
     { name: "带默认值", render: () => <Demo initial="2026-06-08" /> },
+    { name: "选周", render: () => <Demo picker="week" initial="2026-W24" /> },
+    { name: "周一起始", render: () => <Demo weekStartsOn={1} initial="2026-06-08" /> },
     { name: "选月份", render: () => <Demo picker="month" initial="2026-06" /> },
     { name: "选年份", render: () => <Demo picker="year" initial="2026" /> },
     {

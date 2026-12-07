@@ -73,6 +73,29 @@ toast({ tone: "danger", title: "保存失败", description: "网络异常，请�
       ),
     },
     {
+      title: "加载态与手动关闭",
+      description: "loading=true 渲染转圈图标且默认不自动消失（timeout=0），完成后用 toast.close(id) 关掉再弹结果。",
+      code: `const id = toast({ title: "正在上传图片…", loading: true });
+setTimeout(() => {
+  toast.close(id);
+  toast({ tone: "success", title: "上传成功" });
+}, 1500);`,
+      render: () => (
+        <Button
+          variant="outline"
+          onClick={() => {
+            const id = toast({ title: "正在上传图片…", loading: true });
+            window.setTimeout(() => {
+              toast.close(id);
+              toast({ tone: "success", title: "上传成功" });
+            }, 1500);
+          }}
+        >
+          模拟上传
+        </Button>
+      ),
+    },
+    {
       title: "堆叠",
       description: "连续调用堆叠展示（Provider 默认限 3 条）。",
       code: `toast({ tone: "info", title: "第 1 条" });
@@ -103,6 +126,7 @@ toast({ tone: "danger", title: "第 3 条" });`,
     { prop: "title", type: "text", defaultValue: "已保存", label: "标题" },
     { prop: "description", type: "text", defaultValue: "更改已成功同步。", label: "描述" },
     { prop: "timeout", type: "number", defaultValue: 5000, label: "消失(ms,0=常驻)" },
+    { prop: "loading", type: "boolean", defaultValue: false, label: "加载态" },
   ],
   states: [
     {
@@ -154,6 +178,23 @@ toast({ tone: "danger", title: "第 3 条" });`,
       ),
     },
     {
+      name: "加载态(loading)",
+      render: () => (
+        <Button
+          variant="outline"
+          onClick={() => {
+            const id = toast({ title: "正在上传图片…", loading: true });
+            window.setTimeout(() => {
+              toast.close(id);
+              toast({ tone: "success", title: "上传成功" });
+            }, 1500);
+          }}
+        >
+          模拟上传
+        </Button>
+      ),
+    },
+    {
       name: "堆叠(limit 3)",
       render: () => (
         <Button
@@ -177,12 +218,15 @@ toast({ tone: "danger", title: "第 3 条" });`,
           title: p.title as string,
           description: p.description as string,
           timeout: p.timeout as number,
+          loading: Boolean(p.loading),
         })
       }
     >
       弹出 toast
     </Button>
   ),
-  toCode: (p) =>
-    `toast({\n  tone: "${p.tone}",\n  title: "${p.title}",\n  description: "${p.description}",\n  timeout: ${p.timeout},\n})`,
+  toCode: (p) => {
+    const loadingLine = p.loading ? `\n  loading: true,` : "";
+    return `toast({\n  tone: "${p.tone}",\n  title: "${p.title}",\n  description: "${p.description}",\n  timeout: ${p.timeout},${loadingLine}\n})`;
+  },
 };

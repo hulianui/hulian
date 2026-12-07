@@ -63,8 +63,8 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectGroup, SelectGr
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | side | `"top" ｜ "bottom"` | `"bottom"` | 弹出方向 |
-| align | `"start" ｜ "center" ｜ "end"` | - | 对齐 |
-| sideOffset | `number` | - | 偏移量 |
+| align | `"start" ｜ "center" ｜ "end"` | `"start"` | 对齐 |
+| sideOffset | `number` | `6` | 偏移量 |
 
 ### SelectItem
 | 名称 | 类型 | 默认 | 说明 |

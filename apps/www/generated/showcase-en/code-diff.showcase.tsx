@@ -45,6 +45,35 @@ export const codeDiffShowcase: ShowcaseSpec = {
           <CodeDiff filename="greet.ts" oldText={OLD} newText={NEW} showLineNumbers={false}/>
         </div>),
         },
+        {
+            title: "Line Annotations (annotations)",
+            description: "Anchors annotations by side and 1-based line number: renders a gutter marker next to the line number and inserts a full-width content slot below the line in unified mode.",
+            code: `<CodeDiff
+  filename="greet.ts"
+  oldText={oldText}
+  newText={newText}
+  annotations={[
+    {
+      side: "new",
+      line: 2,
+      gutter: <span className="size-2 rounded-full bg-warning" />,
+      content: <div className="text-xs text-muted-foreground">Consider extracting the default locale prefix into the i18n dictionary.</div>,
+    },
+  ]}
+/>`,
+            render: () => (<div className="w-full max-w-xl">
+          <CodeDiff filename="greet.ts" oldText={OLD} newText={NEW} annotations={[
+                    {
+                        side: "new",
+                        line: 2,
+                        gutter: <span className="size-2 rounded-full bg-warning"/>,
+                        content: (<div className="text-xs text-muted-foreground">
+                    Consider extracting the default locale prefix into the i18n dictionary.
+                  </div>),
+                    },
+                ]}/>
+        </div>),
+        },
     ],
     controls: [
         {
@@ -79,5 +108,5 @@ export const codeDiffShowcase: ShowcaseSpec = {
     renderWithProps: (p) => (<div className="w-full max-w-xl">
       <CodeDiff filename="greet.ts" oldText={OLD} newText={NEW} mode={p.mode as "unified" | "split"} showLineNumbers={p.showLineNumbers as boolean}/>
     </div>),
-    toCode: (p) => `<CodeDiff${p.mode === "split" ? " mode=\"split\"" : ""} filename="greet.ts" oldText={old} newText={next} />`,
+    toCode: (p) => `<CodeDiff${p.mode === "split" ? " mode=\"split\"" : ""}${p.showLineNumbers === false ? " showLineNumbers={false}" : ""} filename="greet.ts" oldText={old} newText={next} />`,
 };

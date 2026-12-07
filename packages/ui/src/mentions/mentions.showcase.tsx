@@ -1,6 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Mentions } from "./mentions";
+import { MentionText } from "./mention-text";
 import type { MentionOption } from "./mentions.types";
 
 // 行首头像圆（首字母）——纯 token 皮肤，零依赖。
@@ -73,10 +74,27 @@ export const mentionsShowcase: ShowcaseSpec = {
         <Mentions options={PEOPLE} disabled defaultValue="禁用态 @林晓 " className="w-72" />
       ),
     },
+    {
+      title: "只读高亮（MentionText）",
+      description: "MentionText 用同口径解析纯文本中的提及并高亮渲染，可直接用于评论或动态正文。",
+      code: `<p className="text-sm text-foreground">
+  <MentionText text="请 @林晓 和 @陈航 复核本条改动。" />
+</p>`,
+      render: () => (
+        <div className="flex flex-col gap-1.5 text-sm text-foreground">
+          <p>
+            <MentionText text="请 @林晓 和 @陈航 复核本条改动。" />
+          </p>
+          <p>
+            <MentionText prefix="#" text="已关联 #工单-1024 与 #工单-1031。" />
+          </p>
+        </div>
+      ),
+    },
   ],
   controls: [
     { prop: "prefix", type: "text", defaultValue: "@", label: "触发符" },
-    { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+    { prop: "size", type: "select", options: ["xs", "sm", "md", "lg"], defaultValue: "md" },
     { prop: "placeholder", type: "text", defaultValue: "输入 @ 提及同事…", label: "占位符" },
     { prop: "rows", type: "number", defaultValue: 3, label: "rows" },
     { prop: "invalid", type: "boolean", defaultValue: false, label: "invalid" },
@@ -127,7 +145,7 @@ export const mentionsShowcase: ShowcaseSpec = {
     <Mentions
       options={PEOPLE}
       prefix={(p.prefix as string) || "@"}
-      size={p.size as "sm" | "md" | "lg"}
+      size={p.size as "xs" | "sm" | "md" | "lg"}
       placeholder={p.placeholder as string}
       rows={p.rows as number}
       invalid={p.invalid as boolean}

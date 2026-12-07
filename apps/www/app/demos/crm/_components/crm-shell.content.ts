@@ -16,9 +16,9 @@ export const content = {
     "forest": "林",
   },
   en: {
-    "coral": "coral",
+    "coral": "H",
     "hulianCrm": "Hulian CRM",
-    "coral2": "coral",
+    "coral2": "H",
     "switchToBrightColors": "switch to bright colors",
     "switchToDark": "switch to dark",
     "notification": "Notification",
@@ -26,7 +26,7 @@ export const content = {
     "remindersSuchAsNewBusinessOpportunitiesAnd": "Reminders such as new business opportunities and follow-up due dates will be summarized here.",
     "linWanqing": "Lin Wanqing",
     "salesDirector": "Sales Director",
-    "forest": "forest",
+    "forest": "L",
   },
 } as const;
 

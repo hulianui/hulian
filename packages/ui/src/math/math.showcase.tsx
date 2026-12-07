@@ -208,6 +208,8 @@ export const mathShowcase: ShowcaseSpec = {
       {String(p.children ?? "")}
     </Formula>
   ),
-  toCode: (p) =>
-    `<Formula${p.mode === "math" ? ' mode="math"' : ""}${p.display && p.mode === "math" ? " display" : ""}>{${JSON.stringify(String(p.children ?? ""))}}</Formula>`,
+  toCode: (p) => {
+    const bw = p.blankWidth !== undefined && Number(p.blankWidth) !== 2.5 ? ` blankWidth={${Number(p.blankWidth)}}` : "";
+    return `<Formula${p.mode === "math" ? ' mode="math"' : ""}${p.display && p.mode === "math" ? " display" : ""}${bw}>{${JSON.stringify(String(p.children ?? ""))}}</Formula>`;
+  },
 };

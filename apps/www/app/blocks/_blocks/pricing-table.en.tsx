@@ -39,7 +39,7 @@ const PLANS: Plan[] = [
         highlight: true,
     },
     {
-        name: "enterprise",
+        name: "Enterprise",
         tagline: "Compliance, private deployment, and dedicated support",
         monthly: 0,
         yearly: 0,
@@ -93,7 +93,7 @@ function PlanCard({ plan, period, ctaHref, }: {
               {plan.name}
             </Heading>
             {plan.highlight && (<Tag variant="solid" tone="brand" size="sm">
-                most popular
+                Most popular
               </Tag>)}
           </Stack>
           <Text tone="muted" size="sm" className="mt-1">

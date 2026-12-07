@@ -48,6 +48,24 @@ toast({ tone: "danger", title: "Save failed", description: "Network abnormality,
         </Button>),
         },
         {
+            title: "Loading state and manual dismiss",
+            description: "loading=true renders a spinner and disables auto-dismiss by default (timeout=0); call toast.close(id) when done before showing the result.",
+            code: `const id = toast({ title: "Uploading image...", loading: true });
+setTimeout(() => {
+  toast.close(id);
+  toast({ tone: "success", title: "Upload succeeded" });
+}, 1500);`,
+            render: () => (<Button variant="outline" onClick={() => {
+                    const id = toast({ title: "Uploading image...", loading: true });
+                    window.setTimeout(() => {
+                        toast.close(id);
+                        toast({ tone: "success", title: "Upload succeeded" });
+                    }, 1500);
+                }}>
+          Simulate upload
+        </Button>),
+        },
+        {
             title: "Stacking",
             description: "Continuously call stack display (limited to 3 by default for Provider).",
             code: `toast({ tone: "info", title: "Article 1" });
@@ -73,6 +91,7 @@ toast({ tone: "danger", title: "Article 3" });`,
         { prop: "title", type: "text", defaultValue: "Saved", label: "Title" },
         { prop: "description", type: "text", defaultValue: "Changes synchronized successfully.", label: "Description" },
         { prop: "timeout", type: "number", defaultValue: 5000, label: "disappears (ms,0=resident)" },
+        { prop: "loading", type: "boolean", defaultValue: false, label: "Loading state" },
     ],
     states: [
         {
@@ -112,6 +131,18 @@ toast({ tone: "danger", title: "Article 3" });`,
         </Button>),
         },
         {
+            name: "Loading state (loading)",
+            render: () => (<Button variant="outline" onClick={() => {
+                    const id = toast({ title: "Uploading image...", loading: true });
+                    window.setTimeout(() => {
+                        toast.close(id);
+                        toast({ tone: "success", title: "Upload succeeded" });
+                    }, 1500);
+                }}>
+          Simulate upload
+        </Button>),
+        },
+        {
             name: "Stacking (limit 3)",
             render: () => (<Button variant="outline" onClick={() => {
                     toast({ tone: "info", title: "Article 1" });
@@ -127,13 +158,18 @@ toast({ tone: "danger", title: "Article 3" });`,
             title: p.title as string,
             description: p.description as string,
             timeout: p.timeout as number,
+            loading: Boolean(p.loading),
         })}>
       Pop-up toast
     </Button>),
-    toCode: (p) => `toast({
+    toCode: (p) => {
+        const loadingLine = p.loading ? `
+  loading: true,` : "";
+        return `toast({
   tone: "${p.tone}",
   title: "${p.title}",
   description: "${p.description}",
-  timeout: ${p.timeout},
-})`,
+  timeout: ${p.timeout},${loadingLine}
+})`;
+    },
 };

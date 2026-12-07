@@ -356,8 +356,8 @@ export function PresentationDiagram() {
 export const diagramShowcase: ShowcaseSpec = {
     controls: [
         { prop: "skin", type: "select", options: ["editorial", "light", "dark", "terminal"], defaultValue: "editorial", label: "Skin" },
-        { prop: "variant", type: "select", options: ["clean", "dots", "sketchy"], defaultValue: "dots", label: "Surface" },
-        { prop: "motion", type: "select", options: ["none", "reveal", "step", "loop"], defaultValue: "step", label: "Motion" },
+        { prop: "variant", type: "select", options: ["clean", "dots", "sketchy"], defaultValue: "clean", label: "Surface" },
+        { prop: "motion", type: "select", options: ["none", "reveal", "step", "loop"], defaultValue: "none", label: "Motion" },
         { prop: "showHeader", type: "boolean", defaultValue: true, label: "Show Header" },
     ],
     states: [
@@ -396,7 +396,7 @@ export const diagramShowcase: ShowcaseSpec = {
             render: () => <DiagramWithStageDrawDemo />,
         },
     ],
-    renderWithProps: (props) => (<ArchitectureDiagram title="Payment Core Topology" eyebrow="ARCHITECTURE · HULIAN" skin={(props.skin as DiagramSkin) ?? "editorial"} variant={(props.variant as DiagramVariant) ?? "dots"} motion={(props.motion as DiagramMotion) ?? "step"} showHeader={props.showHeader !== false} nodes={[
+    renderWithProps: (props) => (<ArchitectureDiagram title="Payment Core Topology" eyebrow="ARCHITECTURE · HULIAN" skin={(props.skin as DiagramSkin) ?? "editorial"} variant={(props.variant as DiagramVariant) ?? "clean"} motion={(props.motion as DiagramMotion) ?? "none"} showHeader={props.showHeader !== false} nodes={[
             { id: "client", label: "Web Client", sublabel: "HTTPS", tag: "UI", step: 0, icon: "desktop" },
             { id: "gw", label: "API Gateway", sublabel: "TLS 1.3", tag: "EDGE", step: 1, icon: "gateway" },
             { id: "core", label: "Ledger Core", sublabel: "gRPC", tag: "CORE", treatment: "focal", step: 2, icon: "cpu" },

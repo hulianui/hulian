@@ -35,7 +35,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
   className="relative h-96 overflow-hidden rounded-xl"
   style={{ background: "oklch(0.16 0.02 255)" }}
 >
-  <CardSwap width={300} height={200} placement="center">
+  <CardSwap width={300} height={200} delay={3000} placement="center" pauseOnHover>
     <CardSwap.Card>Real-time synchronization</CardSwap.Card>
     <CardSwap.Card>Visual Arrangement</CardSwap.Card>
     <CardSwap.Card>Permission Kernel</CardSwap.Card>
@@ -57,6 +57,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
   easing="smooth"
   skewAmount={4}
   delay={2600}
+  pauseOnHover
 >
   {cards}
 </CardSwap>`,
@@ -88,7 +89,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "delay", type: "number", defaultValue: 3000, label: "Rotation interval ms" },
+        { prop: "delay", type: "number", defaultValue: 5000, label: "Rotation interval ms" },
         { prop: "cardDistance", type: "number", defaultValue: 56, label: "Horizontal misalignment px" },
         { prop: "verticalDistance", type: "number", defaultValue: 64, label: "Vertical misalignment px" },
         { prop: "skewAmount", type: "number", defaultValue: 5, label: "Tilt angle deg" },
@@ -99,7 +100,7 @@ export const cardSwapShowcase: ShowcaseSpec = {
             defaultValue: "elastic",
             label: "Easing style",
         },
-        { prop: "pauseOnHover", type: "boolean", defaultValue: true, label: "Hover Pause" },
+        { prop: "pauseOnHover", type: "boolean", defaultValue: false, label: "Hover Pause" },
     ],
     states: [
         {

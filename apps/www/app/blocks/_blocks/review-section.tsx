@@ -87,6 +87,7 @@ const STAR_DIST = [
 ];
 
 const TOTAL_REVIEWS = STAR_DIST.reduce((s, d) => s + d.count, 0);
+const MAX_STAR_COUNT = Math.max(...STAR_DIST.map((d) => d.count));
 const AVG_RATING =
   STAR_DIST.reduce((s, d) => s + d.star * d.count, 0) / TOTAL_REVIEWS;
 
@@ -116,15 +117,16 @@ export function ReviewSectionBlock() {
           </div>
 
           {/* 右：各星级 Meter 条 */}
-          <div className="flex-1 space-y-2">
+          <div className="flex-1 space-y-2.5">
             {STAR_DIST.map(({ star, count }) => (
-              <div key={star} className="flex items-center gap-3">
-                <span className="w-8 shrink-0 text-right text-sm text-muted-foreground">{star} 星</span>
-                <div className="flex-1">
-                  <Meter value={count} max={Math.max(...STAR_DIST.map((d) => d.count))} />
-                </div>
-                <span className="w-6 shrink-0 text-xs text-muted-foreground">{count}</span>
-              </div>
+              <Meter
+                key={star}
+                value={count}
+                max={MAX_STAR_COUNT}
+                label={`${star} 星`}
+                showValue
+                formatValue={({ value }) => String(value)}
+              />
             ))}
           </div>
         </CardBody>
@@ -158,6 +160,7 @@ export function ReviewSectionBlock() {
                   <button
                     type="button"
                     onClick={() => toggleLike(r.id)}
+                    aria-pressed={liked}
                     className={`flex items-center gap-1 text-xs transition-colors ${
                       liked ? "text-primary" : "text-muted-foreground hover:text-foreground"
                     }`}

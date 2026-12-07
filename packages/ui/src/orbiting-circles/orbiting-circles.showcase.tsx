@@ -78,6 +78,6 @@ export const orbitingCirclesShowcase: ShowcaseSpec = {
     { name: "reverse", render: () => <Demo reverse /> },
   ],
   renderWithProps: (p) => <Demo reverse={Boolean(p.reverse)} />,
-  toCode: () =>
-    `<div className="relative flex size-[340px] items-center justify-center">\n  <OrbitingCircles radius={140} duration={20}>\n    <Icon /><Icon /><Icon />\n  </OrbitingCircles>\n</div>`,
+  toCode: (p) =>
+    `<div className="relative flex size-[340px] items-center justify-center">\n  <OrbitingCircles radius={140} duration={20}${p.reverse ? " reverse" : ""}>\n    <Icon /><Icon /><Icon />\n  </OrbitingCircles>\n</div>`,
 };

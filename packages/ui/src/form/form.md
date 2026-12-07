@@ -4,7 +4,7 @@ name: Form
 category: forms
 group: framework
 tags: []
-exports: [Form, useForm, validateValue, FormList]
+exports: [Form, useForm, validateValue, FormList, FormSection]
 status: enriched
 ---
 
@@ -14,11 +14,11 @@ status: enriched
 
 ## 何时用
 
-页面内布置一组字段、自己管提交与校验时用。`Form` 是结构化提交容器（按原生 name 收集 values）；`useForm` 是更强的校验/联动控制器（规则引擎 + 字段依赖 + register/submit）；`FormList` 管动态增删行。需要弹窗/抽屉里提交用 [ModalForm / DrawerForm](../form-dialog/form-dialog.md)；要自带 footer + 栅格的内联表单用 [ProForm](../pro-form/pro-form.md)；纯查询条件用 [SearchForm](../search-form/search-form.md)。
+页面内布置一组字段、自己管提交与校验时用。`Form` 是结构化提交容器（按原生 name 收集 values）；`useForm` 是更强的校验/联动控制器（规则引擎 + 字段依赖 + register/submit）；`FormList` 管动态增删行；`FormSection` 给长表单/弹窗表单提供带标题、说明与可选顶部分隔线的视觉分段。需要弹窗/抽屉里提交用 [ModalForm / DrawerForm](../form-dialog/form-dialog.md)；要自带 footer + 栅格的内联表单用 [ProForm](../pro-form/pro-form.md)；纯查询条件用 [SearchForm](../search-form/search-form.md)。
 
 ## 导入
 ```ts
-import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
+import { Form, useForm, validateValue, FormList, FormSection } from "@hulianui/ui"
 ```
 
 ## Props
@@ -29,6 +29,17 @@ import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
 |------|------|------|------|
 | validationMode | `"onSubmit" \| "onBlur" \| "onChange"` | `"onSubmit"` | 校验时机 |
 | errors | `Record<string, string \| string[]>` | - | 外部/服务端校验错误，按 `<Field name>` 映射（展示需 Field 内有 Field.Error） |
+| className | `string` | - | 容器类名 |
+
+`FormSection`（继承原生 `<fieldset>` 属性，不含 `title`）：
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| title | `ReactNode` | - | 分段小标题 |
+| description | `ReactNode` | - | 分段说明文案 |
+| extra | `ReactNode` | - | 标题右侧扩展区（如状态标签、快捷操作） |
+| divided | `boolean` | `false` | 是否在段首渲染顶部分隔线 |
+| children | `ReactNode` | - | 分段内字段内容 |
 | className | `string` | - | 容器类名 |
 
 ## Events
@@ -116,6 +127,21 @@ const confirm = form.register("confirm", {
     <Input type="password" value={confirm.value as string} onChange={confirm.onChange} onBlur={confirm.onBlur} />
   </Field>
 </form>
+```
+```tsx
+// FormSection：表单分段
+<Form className="w-80" onFormSubmit={(v) => console.log(v)}>
+  <FormSection title="基本信息" description="对外展示的账号信息">
+    <Field label="名称" name="name">
+      <Input name="name" placeholder="瑚琏团队" />
+    </Field>
+  </FormSection>
+  <FormSection title="通知设置" divided extra={<span className="text-xs text-muted-foreground">可选</span>}>
+    <Field label="接收邮箱" name="notifyEmail">
+      <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+    </Field>
+  </FormSection>
+</Form>
 ```
 
 ## 禁忌 / 坑

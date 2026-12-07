@@ -80,7 +80,7 @@ export function BookingClient({ service }: { service: ServiceWithCover }) {
           <div>
             <h1 className="text-base font-bold text-white">{service.title}</h1>
             <div className="mt-0.5 flex items-center gap-1.5">
-              <Rating value={service.rating} readOnly size="sm" className="[--rating-color:hsl(var(--color-warning))]" />
+              <Rating value={service.rating} readOnly size="sm" color="var(--color-warning)" />
               <span className="text-xs text-white/85">{service.rating} · {service.reviewCount}  {copy("reviews")}</span>
             </div>
           </div>
@@ -97,6 +97,7 @@ export function BookingClient({ service }: { service: ServiceWithCover }) {
         </div>
         <button
           type="button"
+          aria-label={copy("callProfessional", service.workerName)}
           onClick={() => toast({ title: `${copy("calling")}${service.workerName}${copy("calling2")}`, tone: "info" })}
           className="flex size-9 items-center justify-center rounded-full border border-border hover:bg-surface-hover"
         >

@@ -49,7 +49,7 @@ Content injection slot for `ActionSheetContent`:
 |------|------|------|
 | `title` | `ReactNode` | Top title |
 | `description` | `ReactNode` | Supporting text below the title |
-| `cancelText` | `ReactNode \| null` | Cancel-button content; defaults to `"\u53d6\u6d88"` (Cancel); pass `null` to hide the cancel block |
+| `cancelText` | `ReactNode \| null` | Cancel-button content; defaults to the built-in Chinese "Cancel" label; pass `null` to hide the cancel block |
 
 ## Examples
 ```tsx

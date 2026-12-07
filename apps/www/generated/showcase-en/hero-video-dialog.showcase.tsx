@@ -49,8 +49,12 @@ export const heroVideoDialogShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => (<HeroVideoDialog thumbnailSrc={THUMB} thumbnailAlt="Preview" videoSrc={VIDEO} videoType={(p.videoType as "auto" | "embed" | "video") ?? "auto"} className="w-80"/>),
-    toCode: () => `<HeroVideoDialog
+    toCode: (p) => {
+        const typeLine = p.videoType && p.videoType !== "auto" ? `
+  videoType="${p.videoType}"` : "";
+        return `<HeroVideoDialog
   thumbnailSrc="/cover.jpg"
-  videoSrc="/hero.mp4"
-/>`,
+  videoSrc="/hero.mp4"${typeLine}
+/>`;
+    },
 };

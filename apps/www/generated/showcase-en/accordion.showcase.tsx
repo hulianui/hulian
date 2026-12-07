@@ -118,6 +118,9 @@ export const accordionShowcase: ShowcaseSpec = {
     <AccordionTrigger> How to publish the version of Hulian? </AccordionTrigger>
     <AccordionPanel>Local master Direct commit...</AccordionPanel>
   </AccordionItem>
-  {/* ...more item */}
+  <AccordionItem value="token"${p.disabledItem ? " disabled" : ""}>
+    <AccordionTrigger>How to adapt colors to light and dark? </AccordionTrigger>
+    <AccordionPanel>Consumes only semantic token styles...</AccordionPanel>
+  </AccordionItem>
 </Accordion>`,
 };

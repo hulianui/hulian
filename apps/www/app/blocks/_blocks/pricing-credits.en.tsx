@@ -17,8 +17,8 @@ const PACKS: CreditPack[] = [
     { value: "p3", credits: 12000, bonus: 2000, price: 999, badge: "Best deal" },
     { value: "p4", credits: 30000, bonus: 6000, price: 2299 },
 ];
-function unitPriceFen(pack: CreditPack) {
-    return ((pack.price / (pack.credits + pack.bonus)) * 100).toFixed(2);
+function unitPriceYuan(pack: CreditPack) {
+    return (pack.price / (pack.credits + pack.bonus)).toFixed(3);
 }
 export function PricingCreditsBlock({ ctaHref = "#" }: {
     ctaHref?: string;
@@ -45,7 +45,7 @@ export function PricingCreditsBlock({ ctaHref = "#" }: {
                   {pack.badge && (<Tag variant={pack.highlight ? "solid" : "soft"} tone="brand" size="sm">
                       {pack.badge}
                     </Tag>)}
-                </span>} description={`About \u00A5${unitPriceFen(pack)} per credit`}>
+                </span>} description={`About \u00A5${unitPriceYuan(pack)} per credit`}>
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-2xl font-bold tracking-tight text-foreground">
                   ¥{pack.price.toLocaleString()}

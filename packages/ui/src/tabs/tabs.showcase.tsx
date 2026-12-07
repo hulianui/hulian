@@ -1,25 +1,31 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "./tabs";
-import type { TabsTone } from "./tabs.types";
+import type { TabsIndicator, TabsShape, TabsTone } from "./tabs.types";
 import { useState } from "react";
 import { Blocks, Component, PanelsTopLeft } from "lucide-react";
 import { IconTile } from "../icon-tile";
 import { Tag } from "../tag";
 import { Text } from "../text";
 
+type TabsVariant = "underline" | "solid" | "pill" | "card";
+
 function Demo({
   variant,
   size,
   tone,
+  shape,
+  indicator,
 }: {
-  variant: "underline" | "solid";
+  variant: TabsVariant;
   size?: "sm" | "md";
   tone?: TabsTone;
+  shape?: TabsShape;
+  indicator?: TabsIndicator;
 }) {
   return (
     <Tabs defaultValue="account" className="w-80">
-      <TabsList variant={variant} size={size} tone={tone}>
+      <TabsList variant={variant} size={size} tone={tone} shape={shape} indicator={indicator}>
         <TabsTab value="account">账户</TabsTab>
         <TabsTab value="password">密码</TabsTab>
         <TabsTab value="team" disabled>
@@ -129,9 +135,9 @@ export const tabsShowcase: ShowcaseSpec = {
     {
       title: "语义色档（tone）",
       description:
-        "TabsList 加 tone，选中态就带上语义色：solid 是白药丸配语义文字，underline 的下划线也跟着换。默认 neutral 保持库既有的中性选中态，不传就不变。",
+        "TabsList 加 tone 切换选中态语义色：solid / pill 为白底配语义文字，underline 下划线同步变色。默认 brand（品牌色）；需要中性选中态时显式传 tone=\"neutral\"。",
       code: `<Tabs defaultValue="account" className="w-80">
-  <TabsList variant="solid" tone="brand">
+  <TabsList variant="solid" tone="success">
     <TabsTab value="account">账户</TabsTab>
     <TabsTab value="password">密码</TabsTab>
     <TabsTab value="team">团队</TabsTab>
@@ -143,7 +149,7 @@ export const tabsShowcase: ShowcaseSpec = {
       render: () => (
         <div className="flex flex-col gap-4">
           <Tabs defaultValue="account" className="w-80">
-            <TabsList variant="solid" tone="brand">
+            <TabsList variant="solid" tone="success">
               <TabsTab value="account">账户</TabsTab>
               <TabsTab value="password">密码</TabsTab>
               <TabsTab value="team">团队</TabsTab>
@@ -153,7 +159,7 @@ export const tabsShowcase: ShowcaseSpec = {
             <TabsPanel value="team">团队面板。</TabsPanel>
           </Tabs>
           <Tabs defaultValue="account" className="w-80">
-            <TabsList tone="brand">
+            <TabsList tone="neutral">
               <TabsTab value="account">账户</TabsTab>
               <TabsTab value="password">密码</TabsTab>
               <TabsTab value="team">团队</TabsTab>
@@ -163,6 +169,72 @@ export const tabsShowcase: ShowcaseSpec = {
             <TabsPanel value="team">团队面板。</TabsPanel>
           </Tabs>
         </div>
+      ),
+    },
+    {
+      title: "浮块皮肤与全圆胶囊（variant=pill / shape=pill）",
+      description:
+        "variant=\"pill\" 去掉外层凹槽底，选中项浮起纯白圆角块；shape=\"pill\" 让轨道、滑块与 tab 均为全圆胶囊（rounded-full）。",
+      code: `<Tabs defaultValue="all" className="w-80">
+  <TabsList variant="pill" shape="pill">
+    <TabsTab value="all">全部</TabsTab>
+    <TabsTab value="active">进行中</TabsTab>
+    <TabsTab value="done">已完成</TabsTab>
+  </TabsList>
+  <TabsPanel value="all">全部条目。</TabsPanel>
+  <TabsPanel value="active">进行中的条目。</TabsPanel>
+  <TabsPanel value="done">已完成的条目。</TabsPanel>
+</Tabs>`,
+      render: () => (
+        <div className="flex flex-col gap-4">
+          <Tabs defaultValue="all" className="w-80">
+            <TabsList variant="pill" shape="pill">
+              <TabsTab value="all">全部</TabsTab>
+              <TabsTab value="active">进行中</TabsTab>
+              <TabsTab value="done">已完成</TabsTab>
+            </TabsList>
+            <TabsPanel value="all">全部条目。</TabsPanel>
+            <TabsPanel value="active">进行中的条目。</TabsPanel>
+            <TabsPanel value="done">已完成的条目。</TabsPanel>
+          </Tabs>
+          <Tabs defaultValue="all" className="w-80">
+            <TabsList variant="solid" shape="pill">
+              <TabsTab value="all">全部</TabsTab>
+              <TabsTab value="active">进行中</TabsTab>
+              <TabsTab value="done">已完成</TabsTab>
+            </TabsList>
+            <TabsPanel value="all">全部条目。</TabsPanel>
+            <TabsPanel value="active">进行中的条目。</TabsPanel>
+            <TabsPanel value="done">已完成的条目。</TabsPanel>
+          </Tabs>
+        </div>
+      ),
+    },
+    {
+      title: "圆点指示（indicator=dot）",
+      description:
+        "indicator=\"dot\" 保持选中文字高对比，在文字左侧渲染随 tone 联动的 6px 圆点，适合克制的胶囊切换或分类栏。",
+      code: `<Tabs defaultValue="featured" className="w-80">
+  <TabsList variant="pill" shape="pill" indicator="dot">
+    <TabsTab value="featured">推荐</TabsTab>
+    <TabsTab value="latest">最新</TabsTab>
+    <TabsTab value="popular">热门</TabsTab>
+  </TabsList>
+  <TabsPanel value="featured">推荐内容。</TabsPanel>
+  <TabsPanel value="latest">最新内容。</TabsPanel>
+  <TabsPanel value="popular">热门内容。</TabsPanel>
+</Tabs>`,
+      render: () => (
+        <Tabs defaultValue="featured" className="w-80">
+          <TabsList variant="pill" shape="pill" indicator="dot">
+            <TabsTab value="featured">推荐</TabsTab>
+            <TabsTab value="latest">最新</TabsTab>
+            <TabsTab value="popular">热门</TabsTab>
+          </TabsList>
+          <TabsPanel value="featured">推荐内容。</TabsPanel>
+          <TabsPanel value="latest">最新内容。</TabsPanel>
+          <TabsPanel value="popular">热门内容。</TabsPanel>
+        </Tabs>
       ),
     },
     {
@@ -288,7 +360,7 @@ export const tabsShowcase: ShowcaseSpec = {
     {
       prop: "variant",
       type: "select",
-      options: ["underline", "solid"],
+      options: ["underline", "solid", "pill", "card"],
       defaultValue: "underline",
       label: "皮肤",
     },
@@ -302,16 +374,32 @@ export const tabsShowcase: ShowcaseSpec = {
     {
       prop: "tone",
       type: "select",
-      options: ["neutral", "brand", "success", "warning", "danger"],
-      defaultValue: "neutral",
+      options: ["brand", "neutral", "success", "warning", "danger"],
+      defaultValue: "brand",
       label: "语义档",
+    },
+    {
+      prop: "shape",
+      type: "select",
+      options: ["rounded", "pill"],
+      defaultValue: "rounded",
+      label: "圆角",
+    },
+    {
+      prop: "indicator",
+      type: "select",
+      options: ["text", "dot"],
+      defaultValue: "text",
+      label: "指示模式",
     },
   ],
   states: [
     { name: "underline", render: () => <Demo variant="underline" /> },
     { name: "solid", render: () => <Demo variant="solid" /> },
+    { name: "pill · shape=pill", render: () => <Demo variant="pill" shape="pill" /> },
+    { name: "pill · indicator=dot", render: () => <Demo variant="pill" shape="pill" indicator="dot" /> },
     { name: "solid · size=sm", render: () => <Demo variant="solid" size="sm" /> },
-    { name: "solid · tone=brand", render: () => <Demo variant="solid" tone="brand" /> },
+    { name: "solid · tone=neutral", render: () => <Demo variant="solid" tone="neutral" /> },
     { name: "underline · tone=danger", render: () => <Demo variant="underline" tone="danger" /> },
     {
       name: "disabled tab",
@@ -333,13 +421,23 @@ export const tabsShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Demo
-      variant={(p.variant as "underline" | "solid") ?? "underline"}
+      variant={(p.variant as TabsVariant) ?? "underline"}
       size={(p.size as "sm" | "md") ?? "md"}
-      tone={(p.tone as TabsTone) ?? "neutral"}
+      tone={(p.tone as TabsTone) ?? "brand"}
+      shape={(p.shape as TabsShape) ?? "rounded"}
+      indicator={(p.indicator as TabsIndicator) ?? "text"}
     />
   ),
-  toCode: (p) =>
-    `<Tabs defaultValue="account">\n  <TabsList variant="${p.variant ?? "underline"}" size="${p.size ?? "md"}"${
-      p.tone && p.tone !== "neutral" ? ` tone="${p.tone}"` : ""
-    }>\n    <TabsTab value="account">账户</TabsTab>\n    <TabsTab value="password">密码</TabsTab>\n  </TabsList>\n  <TabsPanel value="account">…</TabsPanel>\n  <TabsPanel value="password">…</TabsPanel>\n</Tabs>`,
+  toCode: (p) => {
+    const attrs = [
+      p.variant && p.variant !== "underline" ? `variant="${p.variant}"` : "",
+      p.size && p.size !== "md" ? `size="${p.size}"` : "",
+      p.tone && p.tone !== "brand" ? `tone="${p.tone}"` : "",
+      p.shape && p.shape !== "rounded" ? `shape="${p.shape}"` : "",
+      p.indicator && p.indicator !== "text" ? `indicator="${p.indicator}"` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<Tabs defaultValue="account">\n  <TabsList${attrs ? ` ${attrs}` : ""}>\n    <TabsTab value="account">账户</TabsTab>\n    <TabsTab value="password">密码</TabsTab>\n  </TabsList>\n  <TabsPanel value="account">…</TabsPanel>\n  <TabsPanel value="password">…</TabsPanel>\n</Tabs>`;
+  },
 };

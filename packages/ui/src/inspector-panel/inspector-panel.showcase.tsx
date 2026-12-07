@@ -138,6 +138,49 @@ function MixedDemo() {
   );
 }
 
+const transformSchema: InspectorSection[] = [
+  {
+    id: "position",
+    label: "变换",
+    columns: 3,
+    fields: [
+      { key: "x", label: "X", kind: "number", unit: "px" },
+      { key: "y", label: "Y", kind: "number", unit: "px" },
+      { key: "rotate", label: "R", kind: "number", min: -360, max: 360, unit: "deg" },
+    ],
+  },
+  {
+    id: "size",
+    label: "尺寸",
+    columns: 2,
+    fields: [
+      { key: "width", label: "W", kind: "number", min: 0, unit: "px" },
+      { key: "height", label: "H", kind: "number", min: 0, unit: "px" },
+    ],
+  },
+];
+
+function CompactMultiColumnDemo() {
+  const [values, setValues] = useState<Record<string, unknown>>({
+    x: "120px",
+    y: "48px",
+    rotate: "0deg",
+    width: "320px",
+    height: "180px",
+  });
+  return (
+    <div className="w-full max-w-xs">
+      <InspectorPanel
+        title="图层变换"
+        density="compact"
+        sections={transformSchema}
+        props={values}
+        onChange={(path, value) => setValues((previous) => ({ ...previous, [path]: value }))}
+      />
+    </div>
+  );
+}
+
 export const inspectorPanelShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -187,6 +230,39 @@ export const inspectorPanelShowcase: ShowcaseSpec = {
       render: () => <MixedDemo />,
     },
     {
+      title: "紧凑密度 + 多列内联拖拽",
+      description:
+        'density="compact" 收紧行高，sections[].columns 启用多列网格并自动将 number 字段标签内联进输入框（按住标签横向拖动可调值，按住 Shift 走 10 倍步进）。',
+      code: `<InspectorPanel
+  title="图层变换"
+  density="compact"
+  sections={[
+    {
+      id: "position",
+      label: "变换",
+      columns: 3,
+      fields: [
+        { key: "x", label: "X", kind: "number", unit: "px" },
+        { key: "y", label: "Y", kind: "number", unit: "px" },
+        { key: "rotate", label: "R", kind: "number", min: -360, max: 360, unit: "deg" },
+      ],
+    },
+    {
+      id: "size",
+      label: "尺寸",
+      columns: 2,
+      fields: [
+        { key: "width", label: "W", kind: "number", min: 0, unit: "px" },
+        { key: "height", label: "H", kind: "number", min: 0, unit: "px" },
+      ],
+    },
+  ]}
+  props={values}
+  onChange={(path, value) => setValues((prev) => ({ ...prev, [path]: value }))}
+/>`,
+      render: () => <CompactMultiColumnDemo />,
+    },
+    {
       title: "只取部分分类",
       description: "categories 决定内置预设的取用与顺序，未知 id 忽略。",
       code: `<InspectorPanel categories={["layout", "border"]} props={style} onChange={onChange} />`,
@@ -197,6 +273,7 @@ export const inspectorPanelShowcase: ShowcaseSpec = {
   states: [
     { name: "样式检查器（含 token 色板）", render: () => <LiveDemo /> },
     { name: "业务属性 schema", render: () => <BusinessDemo /> },
+    { name: "紧凑密度 + 多列内联拖拽", render: () => <CompactMultiColumnDemo /> },
     { name: "混合值 + commit 模式", render: () => <MixedDemo /> },
     {
       name: "空态（未选中元素）",

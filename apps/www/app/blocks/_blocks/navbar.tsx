@@ -48,6 +48,7 @@ export function NavbarBlock() {
     <Navbar sticky bordered>
       {/* 移动端汉堡 */}
       <NavbarMenuToggle
+        breakpoint="md"
         isOpen={open}
         onToggle={() => setOpen((v) => !v)}
         aria-label={open ? "关闭菜单" : "打开菜单"}
@@ -65,28 +66,30 @@ export function NavbarBlock() {
 
       {/* 中：桌面主菜单（含「产品」下拉分组） */}
       <NavbarContent justify="center" className="hidden md:flex">
-        <NavigationMenu>
-          <NavigationMenuList>
-            <NavigationMenuItem value="products">
-              <NavigationMenuTrigger>产品</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <div className="grid w-[30rem] grid-cols-2 gap-1">
-                  {products.map((p) => (
-                    <NavigationMenuLink key={p.title} href="#" className="block px-3 py-2">
-                      <div className="font-medium text-foreground">{p.title}</div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">{p.desc}</div>
-                    </NavigationMenuLink>
-                  ))}
-                </div>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-            {navItems.map((it) => (
-              <NavigationMenuItem key={it.label} value={it.label}>
-                <NavigationMenuLink href={it.href}>{it.label}</NavigationMenuLink>
+        <li>
+          <NavigationMenu>
+            <NavigationMenuList>
+              <NavigationMenuItem value="products">
+                <NavigationMenuTrigger>产品</NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <div className="grid w-[30rem] grid-cols-2 gap-1">
+                    {products.map((p) => (
+                      <NavigationMenuLink key={p.title} href="#" className="block px-3 py-2">
+                        <div className="font-medium text-foreground">{p.title}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{p.desc}</div>
+                      </NavigationMenuLink>
+                    ))}
+                  </div>
+                </NavigationMenuContent>
               </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+              {navItems.map((it) => (
+                <NavigationMenuItem key={it.label} value={it.label}>
+                  <NavigationMenuLink href={it.href}>{it.label}</NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
+            </NavigationMenuList>
+          </NavigationMenu>
+        </li>
       </NavbarContent>
 
       {/* 右：登录 + 免费开始 */}

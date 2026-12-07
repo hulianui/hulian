@@ -54,8 +54,21 @@ const rows = [
           <PricingTable columns={columns} rows={rows}/>
         </div>),
         },
+        {
+            title: "Borderless (bordered={false})",
+            description: "Disable the outer border when embedding inside a bordered container to avoid double borders; the table retains its surface background.",
+            code: `<div className="overflow-hidden rounded-[var(--radius)] border border-border">
+  <PricingTable columns={columns} rows={rows} bordered={false} />
+</div>`,
+            render: () => (<div className="w-full max-w-2xl overflow-hidden rounded-[var(--radius)] border border-border">
+          <PricingTable columns={columns} rows={rows} bordered={false}/>
+        </div>),
+        },
     ],
-    controls: [{ prop: "stickyHeader", type: "boolean", defaultValue: true, label: "Meter head ceiling" }],
+    controls: [
+        { prop: "stickyHeader", type: "boolean", defaultValue: true, label: "Meter head ceiling" },
+        { prop: "bordered", type: "boolean", defaultValue: true, label: "Outer Border" },
+    ],
     states: [
         {
             name: "Model pricing comparison",
@@ -65,7 +78,15 @@ const rows = [
         },
     ],
     renderWithProps: (p) => (<div className="w-full max-w-2xl">
-      <PricingTable columns={columns} rows={rows} stickyHeader={p.stickyHeader as boolean}/>
+      <PricingTable columns={columns} rows={rows} stickyHeader={p.stickyHeader !== false} bordered={p.bordered !== false}/>
     </div>),
-    toCode: () => `<PricingTable columns={columns} rows={rows} />`,
+    toCode: (p) => {
+        const extra = [
+            p.stickyHeader === false ? "stickyHeader={false}" : null,
+            p.bordered === false ? "bordered={false}" : null,
+        ]
+            .filter(Boolean)
+            .join(" ");
+        return `<PricingTable columns={columns} rows={rows}${extra ? ` ${extra}` : ""} />`;
+    },
 };

@@ -26,6 +26,8 @@ import { Stat } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | delta | `number` | - | 环比百分比，>=0 升(text-primary) / <0 降(text-danger)；不传则不渲染趋势 |
+| deltaPlacement | `"below" \| "inline"` | `"below"` | 趋势放在哪：`"below"` 数值下方（默认），`"inline"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `"inline"` |
+| hintPlacement | `"below" \| "inline"` | `"below"` | 注脚放在哪：`"below"` 卡片底部（默认），`"inline"` 数值（与 inline 趋势）同一行右侧基线对齐 |
 | tone | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"` | 语气色，**只作用于 `icon` 底座**（浅底 + 语义色文字），不改 `value` / `delta` 的颜色；不传 `icon` 时无落点 |
 | …HTMLAttributes | `HTMLAttributes<HTMLDivElement>` | - | 透传 div 原生属性（含 className） |
 
@@ -36,9 +38,7 @@ import { Stat } from "@hulianui/ui"
 | label* | `ReactNode` | 指标标签 |
 | value* | `ReactNode` | 指标数值（自行格式化好的字符串/节点） |
 | deltaLabel | `ReactNode` | 趋势旁说明文案（如「较上月」）。**依附于 delta**，不传 delta 则不渲染 |
-| deltaPlacement | `"below" \| "inline"` | 趋势放在哪：`"below"` 数值下方（默认），`"inline"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `"inline"` |
 | hint | `ReactNode` | 与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，默认位于趋势行下方 |
-| hintPlacement | `"below" \| "inline"` | 注脚放在哪：`"below"` 卡片底部（默认），`"inline"` 数值（与 inline 趋势）同一行右侧基线对齐 |
 | icon | `ReactNode` | 角标图标 |
 | chart | `ReactNode` | 图表插槽（如 KPI 趋势 sparkline），渲染在数值行下方、delta 上方 |
 

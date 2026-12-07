@@ -44,7 +44,7 @@ export const starBorderShowcase: ShowcaseSpec = {
   View document \u2192
 </StarBorder>`,
             render: () => (<Stage>
-          <StarBorder as="a" color="var(--color-chart-2)" className="cursor-pointer">
+          <StarBorder as="a" href="/docs" color="var(--color-chart-2)">
             View document →
           </StarBorder>
         </Stage>),
@@ -79,7 +79,7 @@ export const starBorderShowcase: ShowcaseSpec = {
         {
             name: "Polymorphic: link (as=a)",
             render: () => (<Stage>
-          <StarBorder as="a" color="var(--color-chart-2)" className="cursor-pointer">
+          <StarBorder as="a" href="/docs" color="var(--color-chart-2)">
             View document →
           </StarBorder>
         </Stage>),

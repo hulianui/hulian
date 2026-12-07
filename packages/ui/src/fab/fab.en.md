@@ -27,10 +27,10 @@ import { Fab } from "@hulianui/ui"
 |------|------|------|------|
 | `label` | `string` | - | Main button text (extended capsule state); provides the rear main button to change to "icon + text" adaptive capsule, and defaults to aria-label |
 | `actions` | `FabAction[]` | - | speed-dial sub-action; if provided, click the main button to expand/collapse, otherwise directly trigger onClick |
-| `position` | `"bottom-right" \| "bottom-left" \| "bottom-center"` | `"bottom-right"` | Welt position |
+| `position` | `"bottom-right" \| "bottom-left" \| "bottom-center"` | `"bottom-right"` | Edge/corner placement |
 | `size` | `"sm" \| "md"` | `"md"` | md=56px main button, sm=48px (compact scene) |
 | `draggable` | `boolean` | `false` | Press and drag to reposition (displacement >3px is regarded as dragging, onClick will not be triggered this time) |
-| `aria-label` | `string` | `"\u64cd\u4f5c"` ("Action") | Main Button Accessibility Label |
+| `aria-label` | `string` | `label` ?? locale `fab.action` | Main button accessible label; falls back to `label`, then `ConfigProvider` locale `fab.action` (`"Action"` in `enUS`, Chinese fallback when no provider is set) |
 | `className` | `string` | - | - |
 
 **FabAction**: `key: string` · `icon: ReactNode` · `label?: string` (displayed on the side of the icon as aria-label when expanded) · `onClick?: () => void`.

@@ -71,6 +71,7 @@ export const codeReviewThreadShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <CodeReviewThread
+      key={String(p.defaultCollapsed)}
       comments={aiCritical}
       replyable={p.replyable as boolean}
       defaultCollapsed={p.defaultCollapsed as boolean}

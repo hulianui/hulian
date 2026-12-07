@@ -7,7 +7,7 @@ export const spinnerShowcase: ShowcaseSpec = {
     examples: [
         {
             title: "Basic usage",
-            description: "Default md size, primary color rotation indicator, pure CSS animation, can be RSC.",
+            description: "Default md size spinner in primary color with pure CSS animation and built-in localized screen-reader text.",
             code: `<Spinner />`,
             render: () => <Spinner />,
         },

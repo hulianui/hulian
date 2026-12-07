@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useState } from "react";
-import { Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, Button, Heading, Text, Spinner, Alert, toast, } from "@hulianui/ui";
+import { useCallback, useRef, useState } from "react";
+import { Field, Input, Textarea, Select, SelectTrigger, SelectContent, SelectItem, Button, Heading, Text, Alert, toast, } from "@hulianui/ui";
 import { Send, AlertCircle } from "lucide-react";
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const jitter = (min = 300, max = 600) => min + Math.floor(Math.random() * (max - min));
@@ -48,12 +48,12 @@ function validate(values: FormState): Errors {
         errors.message = "Briefly describe what you need";
     return errors;
 }
-let _submitCount = 0;
 export function ContactFormBlock() {
     const [values, setValues] = useState<FormState>(empty);
     const [errors, setErrors] = useState<Errors>({});
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [pending, run] = usePending();
+    const submitCountRef = useRef(0);
     const set = <K extends keyof FormState>(key: K, value: FormState[K]) => {
         setValues((v) => ({ ...v, [key]: value }));
         setErrors((e) => (e[key] ? { ...e, [key]: undefined } : e));
@@ -68,8 +68,8 @@ export function ContactFormBlock() {
         }
         setSubmitError(null);
         void run(async () => {
-            _submitCount += 1;
-            if (_submitCount === 1) {
+            submitCountRef.current += 1;
+            if (submitCountRef.current === 1) {
                 setSubmitError("The server is busy. Try again shortly (simulated demo failure).");
                 return;
             }
@@ -121,11 +121,11 @@ export function ContactFormBlock() {
       </Field>
 
       {submitError && (<Alert tone="danger" variant="soft" icon={<AlertCircle />} title="Submission failed" onClose={() => setSubmitError(null)}>
-          {submitError}Try again; the demo will simulate a successful submission.
+          {submitError} Try again; the demo will simulate a successful submission.
         </Alert>)}
 
-      <Button type="submit" size="lg" disabled={pending} className="w-full sm:w-auto">
-        {pending ? (<Spinner size="sm" tone="current" className="mr-2"/>) : (<Send className="mr-2 size-4" aria-hidden/>)}
+      <Button type="submit" size="lg" loading={pending} className="w-full sm:w-auto">
+        {!pending && <Send className="size-4" aria-hidden/>}
         {pending ? "Submitting..." : "Submit inquiry"}
       </Button>
     </form>);

@@ -1,7 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Link } from "../../../../packages/ui/src/link/link";
-type Tone = "primary" | "foreground" | "danger";
+type Tone = "primary" | "foreground" | "danger" | "muted";
 type Underline = "always" | "hover" | "none";
 export const linkShowcase: ShowcaseSpec = {
     examples: [
@@ -13,16 +13,18 @@ export const linkShowcase: ShowcaseSpec = {
         },
         {
             title: "Tone",
-            description: "tone Switch foreground color: primary / foreground / danger.",
+            description: "tone switches the foreground color: primary / foreground / danger / muted.",
             code: `<>
   <Link href="#" tone="primary">Main color link</Link>
   <Link href="#" tone="foreground">Foreground color link</Link>
   <Link href="#" tone="danger">Dangerous link</Link>
+  <Link href="#" tone="muted">Secondary link</Link>
 </>`,
             render: () => (<div className="flex gap-4">
           <Link href="#" tone="primary">Main color link</Link>
           <Link href="#" tone="foreground">Foreground color link</Link>
           <Link href="#" tone="danger">Dangerous link</Link>
+          <Link href="#" tone="muted">Secondary link</Link>
         </div>),
         },
         {

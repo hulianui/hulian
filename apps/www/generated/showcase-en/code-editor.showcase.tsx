@@ -97,12 +97,18 @@ export const codeEditorShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "language", type: "select", options: ["tsx", "json", "css", "bash"], defaultValue: "tsx", label: "Language" },
+        {
+            prop: "language",
+            type: "select",
+            options: ["tsx", "typescript", "javascript", "jsx", "json", "css", "bash"],
+            defaultValue: "tsx",
+            label: "Language",
+        },
         { prop: "lineNumbers", type: "boolean", defaultValue: true, label: "Line number" },
         { prop: "highlightActiveLine", type: "boolean", defaultValue: true, label: "Highlight active line" },
         { prop: "readOnly", type: "boolean", defaultValue: false, label: "Read only" },
         { prop: "tabSize", type: "number", defaultValue: 2, label: "Indent width" },
-        { prop: "rows", type: "number", defaultValue: 10, label: "Number of visible lines" },
+        { prop: "rows", type: "number", defaultValue: 12, label: "Number of visible lines" },
     ],
     states: [
         { name: "TSX editing", render: () => <Live initial={TSX_SAMPLE} language="tsx" rows={10}/> },
@@ -118,5 +124,22 @@ export const codeEditorShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (props) => (<Live initial={props.language === "json" ? JSON_SAMPLE : props.language === "css" ? CSS_SAMPLE : TSX_SAMPLE} {...(props as Partial<CodeEditorProps>)}/>),
-    toCode: (props) => `<CodeEditor value={code} onChange={setCode} language="${String(props.language ?? "tsx")}" />`,
+    toCode: (props) => {
+        const attrs: string[] = [
+            "value={code}",
+            "onChange={setCode}",
+            `language="${String(props.language ?? "tsx")}"`,
+        ];
+        if (props.lineNumbers === false)
+            attrs.push("lineNumbers={false}");
+        if (props.highlightActiveLine === false)
+            attrs.push("highlightActiveLine={false}");
+        if (props.readOnly)
+            attrs.push("readOnly");
+        if (props.tabSize != null && Number(props.tabSize) !== 2)
+            attrs.push(`tabSize={${props.tabSize}}`);
+        if (props.rows != null && Number(props.rows) !== 12)
+            attrs.push(`rows={${props.rows}}`);
+        return `<CodeEditor ${attrs.join(" ")} />`;
+    },
 };

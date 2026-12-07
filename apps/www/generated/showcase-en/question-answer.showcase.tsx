@@ -128,13 +128,13 @@ export const questionAnswerShowcase: ShowcaseSpec = {
         {
             title: "Review",
             description: "Already answered: pass value and result together; controls lock and the button reads Submitted.",
-            code: `<QuestionAnswer question={question} value="B" result={{ correct: false, correctAnswer: "A", analysis }} onSubmit={submit} />`,
+            code: `<QuestionAnswer question={question} value="B" onChange={() => {}} result={{ correct: false, correctAnswer: "A", analysis }} onSubmit={submit} />`,
             render: () => (<QuestionAnswer question={{ type: SINGLE.type, stem: SINGLE.stem, options: SINGLE.options, difficulty: SINGLE.difficulty }} value="B" onChange={() => { }} onSubmit={() => { }} result={{ correct: false, correctAnswer: SINGLE.answer, analysis: SINGLE.analysis }}/>),
         },
         {
             title: "Source line and header",
             description: "reason is the recommendation line above the stem; header holds the number or a timer.",
-            code: `<QuestionAnswer question={question} reason="You missed this kind last time" header={<span>Question 3</span>} />`,
+            code: `<QuestionAnswer question={question} value={value} onChange={setValue} onSubmit={submit} reason="Missed this type last time" header={<span>Question 3</span>} />`,
             render: () => (<Demo question={SINGLE} reason="You missed this kind last time" header={<span className="text-xs text-muted-foreground">Question 3</span>}/>),
         },
         {

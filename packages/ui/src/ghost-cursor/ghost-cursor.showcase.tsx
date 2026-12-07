@@ -128,7 +128,7 @@ export const ghostCursorShowcase: ShowcaseSpec = {
       ),
     },
     {
-      name: "聚拢小烟团（低尺度·无颗粒）",
+      name: "聚拢小烟团（高尺度·无颗粒）",
       render: () => (
         <Stage hint="烟团更聚拢">
           <GhostCursor scale={1.6} grainIntensity={0} brightness={1.5} trailLength={20} />

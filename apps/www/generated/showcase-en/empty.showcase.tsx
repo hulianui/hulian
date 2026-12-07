@@ -32,11 +32,18 @@ export const emptyShowcase: ShowcaseSpec = {
             code: `<Empty icon={null} title="No notification yet" description="New messages will appear here" />`,
             render: () => <Empty icon={null} title="No notification yet" description="New news will appear here when it is available"/>,
         },
+        {
+            title: "Loading",
+            description: "loading switches the icon area to a Spinner and sets aria-busy; copy should update to a loading state accordingly.",
+            code: `<Empty loading title="Loading projects" description="First load may take a moment" />`,
+            render: () => <Empty loading title="Loading projects" description="First load may take a moment"/>,
+        },
     ],
     controls: [
         { prop: "title", type: "text", defaultValue: "No data yet" },
         { prop: "description", type: "text", defaultValue: "There is currently no content in the list" },
         { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md" },
+        { prop: "loading", type: "boolean", defaultValue: false },
     ],
     states: [
         {
@@ -53,11 +60,15 @@ export const emptyShowcase: ShowcaseSpec = {
             name: "small",
             render: () => <Empty size="sm" title="No results" description="Try other keywords"/>,
         },
+        {
+            name: "Loading",
+            render: () => <Empty loading title="Loading projects" description="First load may take a moment"/>,
+        },
     ],
-    renderWithProps: (p) => (<Empty title={(p.title as string) || undefined} description={(p.description as string) || undefined} size={(p.size as "sm" | "md") ?? "md"}/>),
+    renderWithProps: (p) => (<Empty title={(p.title as string) || undefined} description={(p.description as string) || undefined} size={(p.size as "sm" | "md") ?? "md"} loading={Boolean(p.loading)}/>),
     toCode: (p) => `<Empty
   title="${(p.title as string) ?? "No data yet"}"
   description="${(p.description as string) ?? ""}"
-  size="${(p.size as string) ?? "md"}"
+  size="${(p.size as string) ?? "md"}"${p.loading ? "\n  loading" : ""}
 />`,
 };

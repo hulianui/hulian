@@ -52,8 +52,8 @@ const rows: PricingRow[] = [
 
 ## Usage notes
 
-- Every `row.values` key must match a `column.key`; missing keys produce empty cells.
-- Badge space is created only by `highlight: true`, so `badge` is meaningful only on highlighted columns.
+- Every `row.values` key should match a `column.key`; missing keys fall back to rendering `"—"` as a placeholder, so update every row when adding a new column.
+- `badge` renders in the column header whenever provided, regardless of `highlight`, though it is commonly paired with `highlight: true` to emphasize a recommended column.
 
 ## Related
 [Table](../table/table.md) · [Book3D](../book-3d/book-3d.md) · [ProTable](../pro-table/pro-table.md) · [JsonViewer](../json-viewer/json-viewer.md) · [EditableTable](../editable-table/editable-table.md) · [List](../list/list.md)

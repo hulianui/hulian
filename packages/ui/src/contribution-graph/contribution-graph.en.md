@@ -40,8 +40,8 @@ import { ContributionGraph, buildContributionCalendar } from "@hulianui/ui"
 | showMonthLabels | `boolean` | `true` | Shows month labels in calendar layout. |
 | showWeekdayLabels | `boolean` | `false` | Shows alternate weekday labels in calendar layout. |
 | showLegend | `boolean` | `false` | Shows the low-to-high color legend. |
-| formatMonth | `(isoDate: string) => string` | `` `${month}\u6708` `` ("Month") | Formats month labels. |
-| formatTooltip | `(cell: ContributionCell) => string` | Date and count | Formats each native hover title. |
+| formatMonth | `(isoDate: string) => string` | Follows `ConfigProvider` locale | Formats month labels. |
+| formatTooltip | `(cell: ContributionCell) => string` | Follows `ConfigProvider` locale | Formats each native hover title. |
 | onDayClick | `(cell: ContributionCell) => void` | - | Enables focusable day buttons and drill-down. |
 
 ### buildContributionCalendar(data, options?)
@@ -71,7 +71,7 @@ This pure date-geometry helper returns `{ days, weeks, monthLabels, total, max }
 - Dates align to local calendar days through `dayjs.startOf("day")`; normalize server dates to the intended local day first.
 - A 365-day graph is about 53 columns. Built-in horizontal scrolling handles narrow cards; an outer `overflow-hidden` can clip it.
 - Cell radius derives from `cellSize / 4`, avoiding oversized design-token radii on tiny squares.
-- Default runtime copy is Chinese: month labels append `"\u6708"` ("month"), tooltips use `` `${cell.date} \u00b7 ${cell.count} \u6b21` `` ("date, N times") or `` `${cell.date} \u00b7 \u65e0\u8d21\u732e` `` ("date, no contributions"), the summary uses `` `\u8fc7\u53bb ${calendar.days.length} \u5929\u5171 ${calendar.total} \u6b21\u8d21\u732e` `` ("N contributions over N days"), and legend endpoints are `"\u5c11"` ("Less") and `"\u591a"` ("More"). Override the formatters when English UI copy is required.
+- Built-in month labels, weekday labels, tooltips, `aria-label` summary text, and legend endpoints follow `ConfigProvider locale` (falling back to Chinese defaults when no locale is configured). Pass `formatMonth` or `formatTooltip` to customize individual labels.
 
 ## Related
 [Heatmap](../heatmap/heatmap.md) · [Legend](../legend/legend.md) · [Sparkline](../sparkline/sparkline.md) · [Calendar](../calendar/calendar.md) · [Stat](../stat/stat.md) · [GitCommit](../git-commit/git-commit.md)

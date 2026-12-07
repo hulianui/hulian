@@ -27,6 +27,7 @@ export const content = {
     noBookingsYet: "暂无订单",
     youHaveNotBookedAnyServicesYetExploreServicesOnTheHomePage: "您还没有预约任何服务，去首页看看吧",
     bookAService: "去下单",
+    moreActions: "更多操作",
   },
   en: {
     contactProfessional: "Contact professional",
@@ -53,6 +54,7 @@ export const content = {
     noBookingsYet: "No bookings yet",
     youHaveNotBookedAnyServicesYetExploreServicesOnTheHomePage: "You have not booked any services yet. Explore services on the home page.",
     bookAService: "Book a service",
+    moreActions: "More actions",
   },
 } as const;
 

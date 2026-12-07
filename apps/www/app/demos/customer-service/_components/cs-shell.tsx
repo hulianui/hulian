@@ -91,16 +91,15 @@ export function CsShell({ children }: { children: ReactNode }) {
   };
 
   const closeTab = (key: string) => {
-    setTabs((prev) => {
-      if (prev.length <= 1) return prev; // 末个不可关
-      const idx = prev.findIndex((t) => t.key === key);
-      const next = prev.filter((t) => t.key !== key);
-      if (key === selected && next.length) {
-        const neighbor = next[Math.min(idx, next.length - 1)];
-        router.push(neighbor.key);
-      }
-      return next;
-    });
+    if (tabs.length <= 1) return; // 末个不可关
+    const idx = tabs.findIndex((t) => t.key === key);
+    if (idx === -1) return;
+    const next = tabs.filter((t) => t.key !== key);
+    setTabs(next);
+    if (key === selected && next.length) {
+      const neighbor = next[Math.min(idx, next.length - 1)];
+      router.push(neighbor.key);
+    }
   };
 
   return (

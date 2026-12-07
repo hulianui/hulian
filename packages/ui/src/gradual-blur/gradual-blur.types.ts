@@ -61,7 +61,7 @@ export interface GradualBlurProps {
    */
   revealOnScroll?: boolean;
   /**
-   * 淡入过渡时长（CSS 时间，如 "0.3s"），默认 "0.3s"。仅在 `revealOnScroll` 时生效。
+   * 过渡时长（CSS 时间，如 "0.3s"），默认 "0.3s"。作用于 `revealOnScroll` 淡入与 `hoverIntensity` 悬停模糊过渡。
    */
   duration?: string;
   /**

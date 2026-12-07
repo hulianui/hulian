@@ -29,12 +29,23 @@ export const pixelCardShowcase: ShowcaseSpec = {
         {
             title: "Default variant",
             description: "variant One-click switch gap / speed / Color combination: blue / pink / amber.",
-            code: `<PixelCard variant="blue" className="h-48 w-64">
-  \u2026
-</PixelCard>`,
+            code: `<div className="flex flex-wrap gap-4">
+  <PixelCard variant="blue" className="h-40 w-52">
+    \u2026
+  </PixelCard>
+  <PixelCard variant="pink" className="h-40 w-52">
+    \u2026
+  </PixelCard>
+  <PixelCard variant="amber" className="h-40 w-52">
+    \u2026
+  </PixelCard>
+</div>`,
             render: () => (<div className="flex flex-wrap gap-4">
           <PixelCard variant="blue" className="h-40 w-52">
             <CardBody title="blue" subtitle="chart-2 Blues"/>
+          </PixelCard>
+          <PixelCard variant="pink" className="h-40 w-52">
+            <CardBody title="pink" subtitle="chart-5 Pink · Unfocused"/>
           </PixelCard>
           <PixelCard variant="amber" className="h-40 w-52">
             <CardBody title="amber" subtitle="gap=3 Denser and more delicate"/>
@@ -80,10 +91,10 @@ export const pixelCardShowcase: ShowcaseSpec = {
             prop: "variant",
             type: "select",
             options: [...variantOptions],
-            defaultValue: "blue",
+            defaultValue: "default",
             label: "Variants",
         },
-        { prop: "gap", type: "number", defaultValue: 6, label: "Pixel pitch px" },
+        { prop: "gap", type: "number", defaultValue: 5, label: "Pixel pitch px" },
         { prop: "speed", type: "number", defaultValue: 35, label: "Speed 0\u2013100" },
         { prop: "noFocus", type: "boolean", defaultValue: false, label: "Disable focus triggering" },
     ],

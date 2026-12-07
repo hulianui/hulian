@@ -37,7 +37,7 @@ import { FaultyTerminal } from "@hulianui/ui"
 | chromaticAberration | `number` | `0` | Dispersion (RGB separation) pixel amount, recommended 0-6 |
 | dither | `number \| boolean` | `0` | Jitter particle intensity, boolean true=1/false=0 |
 | curvature | `number` | `0.2` | Barrel distortion (CRT spherical curvature), 0=planar |
-| tint | `string` | `--color-chart-2` | Character coloring, any CSS color, no theme token |
+| tint | `string` | `--color-chart-2` | Character tint color (any CSS color); defaults to the `--color-chart-2` theme token when omitted |
 | mouseReact | `boolean` | `true` | Whether to respond to pointer movement with character highlights and ripples |
 | mouseStrength | `number` | `0.2` | Pointer influence intensity, only effective when `mouseReact=true` |
 | pageLoadAnimation | `boolean` | `true` | Fade in animation frame by frame when loading |

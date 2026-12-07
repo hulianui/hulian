@@ -2,15 +2,16 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Pagination } from "../../../../packages/ui/src/pagination/pagination";
-function Demo({ total, initial = 1, siblingCount, showFirstLast, disabled, }: {
+function Demo({ total, initial = 1, siblingCount, showFirstLast, showQuickJumper, disabled, }: {
     total: number;
     initial?: number;
     siblingCount?: number;
     showFirstLast?: boolean;
+    showQuickJumper?: boolean;
     disabled?: boolean;
 }) {
     const [page, setPage] = useState(initial);
-    return (<Pagination page={page} total={total} onPageChange={setPage} siblingCount={siblingCount} showFirstLast={showFirstLast} disabled={disabled}/>);
+    return (<Pagination page={page} total={total} onPageChange={setPage} siblingCount={siblingCount} showFirstLast={showFirstLast} showQuickJumper={showQuickJumper} disabled={disabled}/>);
 }
 function SizeDemo({ totalItems = 5151 }: {
     totalItems?: number;
@@ -48,6 +49,12 @@ export const paginationShowcase: ShowcaseSpec = {
             render: () => <Demo total={20} initial={10} siblingCount={2}/>,
         },
         {
+            title: "Quick jump",
+            description: "showQuickJumper renders a \"Go to page __\" input on the right, clamping to a valid page number and navigating on Enter or blur.",
+            code: `<Pagination page={page} total={20} onPageChange={setPage} showQuickJumper />`,
+            render: () => <Demo total={20} initial={1} showQuickJumper/>,
+        },
+        {
             title: "Items per page",
             description: "The switcher renders only when pageSizeOptions and onPageSizeChange are both supplied. If the current page falls outside the new page count after a switch, the component fires onPageChange as well, clamping to the new last page.",
             code: `const [page, setPage] = useState(1);
@@ -75,6 +82,7 @@ const [pageSize, setPageSize] = useState(20);
         { prop: "total", type: "number", defaultValue: 10, label: "Total pages" },
         { prop: "siblingCount", type: "number", defaultValue: 1, label: "Number of pages on both sides of the current page" },
         { prop: "showFirstLast", type: "boolean", defaultValue: false, label: "Jump to the first and last pages" },
+        { prop: "showQuickJumper", type: "boolean", defaultValue: false, label: "Quick jump" },
     ],
     states: [
         {
@@ -114,11 +122,12 @@ const [pageSize, setPageSize] = useState(20);
             render: () => <Demo total={10} initial={3} disabled/>,
         },
     ],
-    renderWithProps: (p) => (<Demo total={Math.max(1, Number(p.total) || 1)} initial={1} siblingCount={Number(p.siblingCount) || 0} showFirstLast={Boolean(p.showFirstLast)}/>),
+    renderWithProps: (p) => (<Demo total={Math.max(1, Number(p.total) || 1)} initial={1} siblingCount={Number(p.siblingCount) || 0} showFirstLast={Boolean(p.showFirstLast)} showQuickJumper={Boolean(p.showQuickJumper)}/>),
     toCode: (p) => {
         const sib = Number(p.siblingCount);
         const sibAttr = sib !== 1 ? ` siblingCount={${sib}}` : "";
         const flAttr = p.showFirstLast ? " showFirstLast" : "";
-        return `<Pagination page={page} total={${Math.max(1, Number(p.total) || 1)}} onPageChange={setPage}${sibAttr}${flAttr} />`;
+        const qjAttr = p.showQuickJumper ? " showQuickJumper" : "";
+        return `<Pagination page={page} total={${Math.max(1, Number(p.total) || 1)}} onPageChange={setPage}${sibAttr}${flAttr}${qjAttr} />`;
     },
 };

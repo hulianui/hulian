@@ -30,7 +30,7 @@ import { GhostCursor } from "@hulianui/ui"
 | grainIntensity | `number` | `0.05` | 胶片颗粒强度 0-0.3，叠加噪点；0 = 关闭 |
 | brightness | `number` | `1.2` | 整体亮度增益，补偿去掉 Bloom 后的亮度损失，建议 0.8-2.0 |
 | color | `string` | `var(--color-chart-1)` | 烟雾主色，吃明暗主题；任意 CSS 颜色串均可 |
-| scale | `number` | `1` | 噪声活动半径系数 >0，越大烟团越弥散，越小越聚拢 |
+| scale | `number` | `1` | 烟团尺度系数 >0，越大烟团越聚拢，越小越弥散 |
 | mixBlendMode | `CSSProperties["mixBlendMode"]` | `"screen"` | canvas 混合模式，深色底用 screen 叠加发光；浅色底可改 multiply/normal |
 | className | `string` | - | 透传根容器（absolute inset-0）额外 className |
 | style | `CSSProperties` | - | 透传根容器内联样式（如 zIndex） |

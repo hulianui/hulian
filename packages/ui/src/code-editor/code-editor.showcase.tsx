@@ -114,12 +114,18 @@ export const codeEditorShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "language", type: "select", options: ["tsx", "json", "css", "bash"], defaultValue: "tsx", label: "语言" },
+    {
+      prop: "language",
+      type: "select",
+      options: ["tsx", "typescript", "javascript", "jsx", "json", "css", "bash"],
+      defaultValue: "tsx",
+      label: "语言",
+    },
     { prop: "lineNumbers", type: "boolean", defaultValue: true, label: "行号" },
     { prop: "highlightActiveLine", type: "boolean", defaultValue: true, label: "当前行高亮" },
     { prop: "readOnly", type: "boolean", defaultValue: false, label: "只读" },
     { prop: "tabSize", type: "number", defaultValue: 2, label: "缩进宽度" },
-    { prop: "rows", type: "number", defaultValue: 10, label: "可见行数" },
+    { prop: "rows", type: "number", defaultValue: 12, label: "可见行数" },
   ],
   states: [
     { name: "TSX 编辑", render: () => <Live initial={TSX_SAMPLE} language="tsx" rows={10} /> },
@@ -151,6 +157,17 @@ export const codeEditorShowcase: ShowcaseSpec = {
       {...(props as Partial<CodeEditorProps>)}
     />
   ),
-  toCode: (props) =>
-    `<CodeEditor value={code} onChange={setCode} language="${String(props.language ?? "tsx")}" />`,
+  toCode: (props) => {
+    const attrs: string[] = [
+      "value={code}",
+      "onChange={setCode}",
+      `language="${String(props.language ?? "tsx")}"`,
+    ];
+    if (props.lineNumbers === false) attrs.push("lineNumbers={false}");
+    if (props.highlightActiveLine === false) attrs.push("highlightActiveLine={false}");
+    if (props.readOnly) attrs.push("readOnly");
+    if (props.tabSize != null && Number(props.tabSize) !== 2) attrs.push(`tabSize={${props.tabSize}}`);
+    if (props.rows != null && Number(props.rows) !== 12) attrs.push(`rows={${props.rows}}`);
+    return `<CodeEditor ${attrs.join(" ")} />`;
+  },
 };

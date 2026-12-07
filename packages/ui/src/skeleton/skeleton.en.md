@@ -23,13 +23,35 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 
 ## Props
 
+### Skeleton
+
 `Skeleton` inherits native `div` attributes except `style` and provides a CVA shape variant:
 
 | Name | Type | Default | Description |
 |------|------|------|------|
 | shape | `"text" \| "circle" \| "rect"` | `"text"` | Placeholder shape. |
 
-ListSkeleton and CardSkeleton use `rows` and `count`, respectively; constrain preset dimensions with an outer `className`. All three presets accept an optional `label` override for the accessible loading message. Without one, they follow `ConfigProvider` and default to Chinese.
+### TableSkeleton
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| rows | `number` | `6` | Number of placeholder rows. |
+| cols | `number` | `4` | Number of placeholder columns per row. |
+| label | `string` | Follows `ConfigProvider` | Accessible loading message (`aria-label`); defaults to Chinese when omitted. |
+
+### CardSkeleton
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| count | `number` | `3` | Number of placeholder cards. |
+| label | `string` | Follows `ConfigProvider` | Accessible loading message (`aria-label`); defaults to Chinese when omitted. |
+
+### ListSkeleton
+
+| Name | Type | Default | Description |
+|------|------|------|------|
+| rows | `number` | `5` | Number of placeholder list rows. |
+| label | `string` | Follows `ConfigProvider` | Accessible loading message (`aria-label`); defaults to Chinese when omitted. |
 
 ## Examples
 ```tsx
@@ -38,9 +60,10 @@ ListSkeleton and CardSkeleton use `rows` and `count`, respectively; constrain pr
 <Skeleton shape="circle" className="size-10" />
 <Skeleton shape="rect" className="h-16 w-32" />
 
-// Composed presets
+// Composed presets (constrain dimensions with an outer wrapper)
 <div className="w-72"><ListSkeleton rows={3} /></div>
 <div className="w-full max-w-md"><CardSkeleton count={2} /></div>
+<div className="w-full max-w-md"><TableSkeleton rows={4} cols={4} /></div>
 ```
 
 ## Pitfalls

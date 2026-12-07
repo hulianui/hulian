@@ -58,7 +58,7 @@ export const elasticSliderShowcase: ShowcaseSpec = {
         { prop: "startingValue", type: "number", defaultValue: 0, label: "Nether" },
         { prop: "maxValue", type: "number", defaultValue: 100, label: "Upper bound" },
         { prop: "isStepped", type: "boolean", defaultValue: false, label: "Step size adsorption" },
-        { prop: "stepSize", type: "number", defaultValue: 10, label: "Step size" },
+        { prop: "stepSize", type: "number", defaultValue: 1, label: "Step size" },
         { prop: "showValue", type: "boolean", defaultValue: true, label: "Display value" },
     ],
     states: [

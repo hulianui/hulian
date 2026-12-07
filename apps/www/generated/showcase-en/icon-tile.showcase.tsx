@@ -18,7 +18,7 @@ export const iconTileShowcase: ShowcaseSpec = {
         {
             title: "Basic usage",
             description: "The leftmost cell of \"icon + text\" rows in feature lists and feeds, with a subtle accent background by default; the icon is sized for you.",
-            code: `<IconTile><Plug /></IconTile>
+            code: `<IconTile size="lg"><Plug /></IconTile>
 <div>
   <Text weight="semibold">MCP server</Text>
   <Text size="sm" tone="muted">One command and your assistant looks up props instead of guessing props.</Text>

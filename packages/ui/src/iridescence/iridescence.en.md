@@ -14,7 +14,7 @@ status: enriched
 
 ## When to Use
 
-Use it when you need a continuous spectrum/oil film-like iridescent glossy background, and want pointer optical flow disturbance interaction. Based on WebGL/ogl, it has GPU overhead and does not come with WebGL fallback; it is a WebGL texture background like [Silk](../silk/silk.md), Silk is more silky flowing, and this component is more iridescent spectrum interference; if you don’t want to introduce WebGL, use pure CSS [Aurora](../aurora/aurora.md).
+Use it when you need a continuous spectrum/oil film-like iridescent glossy background, and want pointer optical flow disturbance interaction. Based on WebGL/ogl, it has GPU overhead and comes with a built-in fallback when WebGL is unavailable; it is a WebGL texture background like [Silk](../silk/silk.md), Silk is more silky flowing, and this component is more iridescent spectrum interference; if you don’t want to introduce WebGL, use pure CSS [Aurora](../aurora/aurora.md).
 
 ## Import
 ```ts
@@ -28,7 +28,7 @@ import { Iridescence } from "@hulianui/ui"
 | color | `[number, number, number] \| string` | `--color-chart-3` | Base tint as a 0-1 RGB tuple or CSS color. When omitted, the component reads the theme chart token |
 | speed | number | 1.0 | Animation speed magnification, recommended 0.1-5 |
 | amplitude | number | 0.1 | Pointer offset amplitude (disturbance intensity), recommended 0.01-0.5 |
-| mouseReact | boolean | true | Responds to pointer and touch through `uPointer`; when false, the coordinate stays at (0.5, 0.5) |
+| mouseReact | boolean | true | Responds to pointer and touch through `uMouse`; when false, the coordinate stays at (0.5, 0.5) |
 | className | string | - | Forwarded to canvas or fallback container |
 
 ## Slots

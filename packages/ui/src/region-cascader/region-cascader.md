@@ -29,8 +29,8 @@ import { RegionCascader, sliceLevel, cnDivisions } from "@hulianui/ui"
 | defaultValue | `string[]` | - | 非受控初值 |
 | level | `2 \| 3` | `3` | 联动层级：3=省/市/区县；2=省/市 |
 | showSearch | `boolean` | `true` | 浮层内搜索框，输"浦东"直达 |
-| changeOnSelect | `boolean` | - | 允许选到中间级即提交（不必到末级） |
-| placeholder | `string` | - | 触发器占位文案 |
+| changeOnSelect | `boolean` | `false` | 允许选到中间级即提交（不必到末级） |
+| placeholder | `string` | 随 `level` 变化 | 触发器占位文案（3 级默认 `"请选择省/市/区"`，2 级默认 `"请选择省/市"`） |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 无效态 |
@@ -52,7 +52,7 @@ const [names, setNames] = useState<string[]>([]);
   showSearch
 />
 
-// 默认值回显（北京/东城区）+ 两级
+// 默认值回显（广东省/广州市）+ 两级
 <RegionCascader level={2} defaultValue={["44", "4401"]} />
 ```
 

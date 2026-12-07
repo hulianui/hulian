@@ -41,7 +41,7 @@ export function HeroWaitlistBlock() {
             if (email.trim())
                 setSubmitted(true);
         }}>
-          <Input type="email" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} prefix={<Mail className="size-4"/>} disabled={submitted} className="flex-1" aria-label="Email address"/>
+          <Input type="email" size="lg" required placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} prefix={<Mail className="size-4"/>} disabled={submitted} className="flex-1" aria-label="Email address"/>
           <Button type="submit" size="lg" disabled={submitted}>
             {submitted ? (<>
                 <Check className="mr-1.5 size-4" aria-hidden/>
@@ -58,7 +58,7 @@ export function HeroWaitlistBlock() {
         <div className="mt-4 flex flex-col items-center gap-3">
           <AvatarCircles avatars={AVATARS} extraCount={99} size="md"/>
           <Text tone="muted" size="sm">
-            Already have <span className="font-medium text-foreground">8,200+</span> people added to waiting list
+            Over <span className="font-medium text-foreground">8,200+</span> people have joined the waitlist
           </Text>
         </div>
       </div>

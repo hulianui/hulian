@@ -7,6 +7,7 @@ import {
   Divider,
   SocialButton,
   Link as UILink,
+  toast,
 } from "@hulianui/ui";
 
 // 登录 Block —— 自包含、可整段复制。
@@ -37,11 +38,20 @@ export function LoginBlock() {
           subtitle="登录你的瀚云账号，继续管理你的项目"
           onFinish={async () => {
             await sleep(700);
+            toast({ title: "登录成功", description: "欢迎回到瀚云控制台。", tone: "success" });
           }}
           footer={
             <div className="flex flex-col gap-0">
               <div className="flex justify-end text-sm">
-                <UILink href="#">忘记密码？</UILink>
+                <UILink
+                  href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toast({ title: "重置密码链接已发送（演示）", tone: "info" });
+                  }}
+                >
+                  忘记密码？
+                </UILink>
               </div>
 
               <Divider plain className="my-6 text-muted-foreground">
@@ -49,10 +59,18 @@ export function LoginBlock() {
               </Divider>
 
               <div className="grid gap-3">
-                <SocialButton provider="github" className="w-full justify-center">
+                <SocialButton
+                  provider="github"
+                  className="w-full justify-center"
+                  onClick={() => toast({ title: "正在跳转 GitHub 登录（演示）", tone: "info" })}
+                >
                   使用 GitHub 登录
                 </SocialButton>
-                <SocialButton provider="google" className="w-full justify-center">
+                <SocialButton
+                  provider="google"
+                  className="w-full justify-center"
+                  onClick={() => toast({ title: "正在跳转 Google 登录（演示）", tone: "info" })}
+                >
                   使用 Google 登录
                 </SocialButton>
               </div>
@@ -61,6 +79,10 @@ export function LoginBlock() {
                 还没有账号？{" "}
                 <Link
                   href="#"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    toast({ title: "前往注册页（演示）", tone: "info" });
+                  }}
                   className="font-medium text-primary underline-offset-4 hover:underline"
                 >
                   去注册

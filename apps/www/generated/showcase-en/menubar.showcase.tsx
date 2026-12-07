@@ -1,6 +1,6 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
-import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarSeparator, MenubarGroupLabel, } from "../../../../packages/ui/src/menubar/menubar";
+import { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarSeparator, MenubarGroup, MenubarGroupLabel, } from "../../../../packages/ui/src/menubar/menubar";
 type Orientation = "horizontal" | "vertical";
 function Demo({ orientation = "horizontal" as Orientation }: {
     orientation?: Orientation;
@@ -21,9 +21,11 @@ function Demo({ orientation = "horizontal" as Orientation }: {
           <MenubarItem>Withdrawal</MenubarItem>
           <MenubarItem>Redo</MenubarItem>
           <MenubarSeparator />
-          <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
-          <MenubarItem>Copy</MenubarItem>
-          <MenubarItem>Paste</MenubarItem>
+          <MenubarGroup>
+            <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
+            <MenubarItem>Copy</MenubarItem>
+            <MenubarItem>Paste</MenubarItem>
+          </MenubarGroup>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>
@@ -80,16 +82,18 @@ export const menubarShowcase: ShowcaseSpec = {
         },
         {
             title: "Group title",
-            description: "Use MenubarGroupLabel to add a subtitle to a group of items in the drop-down content.",
+            description: "Wrap MenubarGroupLabel and menu items with MenubarGroup inside the dropdown to add a subheading to a group of actions.",
             code: `<Menubar>
   <MenubarMenu>
     <MenubarTrigger>Edit</MenubarTrigger>
     <MenubarContent>
       <MenubarItem>Cancel</MenubarItem>
       <MenubarSeparator />
-      <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
-      <MenubarItem>Copy</MenubarItem>
-      <MenubarItem>Paste</MenubarItem>
+      <MenubarGroup>
+        <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
+        <MenubarItem>Copy</MenubarItem>
+        <MenubarItem>Paste</MenubarItem>
+      </MenubarGroup>
     </MenubarContent>
   </MenubarMenu>
 </Menubar>`,
@@ -99,9 +103,11 @@ export const menubarShowcase: ShowcaseSpec = {
             <MenubarContent>
               <MenubarItem>Withdrawal</MenubarItem>
               <MenubarSeparator />
-              <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
-              <MenubarItem>Copy</MenubarItem>
-              <MenubarItem>Paste</MenubarItem>
+              <MenubarGroup>
+                <MenubarGroupLabel>Clipboard</MenubarGroupLabel>
+                <MenubarItem>Copy</MenubarItem>
+                <MenubarItem>Paste</MenubarItem>
+              </MenubarGroup>
             </MenubarContent>
           </MenubarMenu>
         </Menubar>),
@@ -141,7 +147,9 @@ export const menubarShowcase: ShowcaseSpec = {
         { name: "Vertical menu bar", render: () => <Demo orientation="vertical"/> },
     ],
     renderWithProps: (p) => <Demo orientation={(p.orientation as Orientation) ?? "horizontal"}/>,
-    toCode: () => `<Menubar>
+    toCode: (p) => {
+        const orientAttr = p.orientation && p.orientation !== "horizontal" ? ` orientation="${p.orientation}"` : "";
+        return `<Menubar${orientAttr}>
   <MenubarMenu>
     <MenubarTrigger>File</MenubarTrigger>
     <MenubarContent>
@@ -151,5 +159,6 @@ export const menubarShowcase: ShowcaseSpec = {
     </MenubarContent>
   </MenubarMenu>
   {/* More top-level menus... */}
-</Menubar>`,
+</Menubar>`;
+    },
 };

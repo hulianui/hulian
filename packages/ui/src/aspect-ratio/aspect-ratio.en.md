@@ -33,7 +33,7 @@ Inherits `HTMLAttributes<HTMLDivElement>`.
 
 | Slot | Type | Description |
 |------|------|------|
-| children | `ReactNode` | Child content, usually an image or video, that automatically fills the container. |
+| children | `ReactNode` | Child content. Direct `<img>` and `<video>` children automatically fill the container with `object-cover`; other custom children should set their own dimensions. |
 
 ## Examples
 ```tsx
@@ -57,7 +57,7 @@ Inherits `HTMLAttributes<HTMLDivElement>`.
 ## Usage guidelines
 
 - **`ratio` is a number, not a string.** Pass an expression such as `16 / 9` or a numeric value such as `1.7778`; do not pass `"16/9"`.
-- **The parent determines the width.** AspectRatio fills the available width and derives its height from `ratio`. If the parent does not constrain the width, the component expands to the full available width. Child elements do not need their own `w-full h-full`; the component already stretches them to fill the container.
+- **The parent determines the width.** AspectRatio fills the available width and derives its height from `ratio`. If the parent does not constrain the width, the component expands to the full available width. Direct `<img>` and `<video>` children do not need their own `w-full h-full`—the component stretches them to fill the container with `object-cover`. Other custom children (such as a `<div>` or card) need to set `w-full h-full` themselves if they should fill the box.
 
 ## Related
 [Layout](../layout/layout.md) · [AdminLayout](../admin-layout/admin-layout.md) · [ScrollArea](../scroll-area/scroll-area.md) · [Viewport](../viewport/viewport.md) · [Resizable](../resizable/resizable.md) · [FitScreen](../fit-screen/fit-screen.md)

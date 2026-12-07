@@ -98,6 +98,39 @@ function MixedDemo() {
       </ul>
     </div>);
 }
+const transformSchema: InspectorSection[] = [
+    {
+        id: "position",
+        label: "Transform",
+        columns: 3,
+        fields: [
+            { key: "x", label: "X", kind: "number", unit: "px" },
+            { key: "y", label: "Y", kind: "number", unit: "px" },
+            { key: "rotate", label: "R", kind: "number", min: -360, max: 360, unit: "deg" },
+        ],
+    },
+    {
+        id: "size",
+        label: "Size",
+        columns: 2,
+        fields: [
+            { key: "width", label: "W", kind: "number", min: 0, unit: "px" },
+            { key: "height", label: "H", kind: "number", min: 0, unit: "px" },
+        ],
+    },
+];
+function CompactMultiColumnDemo() {
+    const [values, setValues] = useState<Record<string, unknown>>({
+        x: "120px",
+        y: "48px",
+        rotate: "0deg",
+        width: "320px",
+        height: "180px",
+    });
+    return (<div className="w-full max-w-xs">
+      <InspectorPanel title="Layer Transform" density="compact" sections={transformSchema} props={values} onChange={(path, value) => setValues((previous) => ({ ...previous, [path]: value }))}/>
+    </div>);
+}
 export const inspectorPanelShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -146,6 +179,38 @@ export const inspectorPanelShowcase: ShowcaseSpec = {
             render: () => <MixedDemo />,
         },
         {
+            title: "Compact density + multi-column inline scrub",
+            description: "density=\"compact\" tightens row height, while sections[].columns enables a multi-column grid and inlines number field labels into inputs (drag label horizontally to scrub, hold Shift for 10x step).",
+            code: `<InspectorPanel
+  title="Layer Transform"
+  density="compact"
+  sections={[
+    {
+      id: "position",
+      label: "Transform",
+      columns: 3,
+      fields: [
+        { key: "x", label: "X", kind: "number", unit: "px" },
+        { key: "y", label: "Y", kind: "number", unit: "px" },
+        { key: "rotate", label: "R", kind: "number", min: -360, max: 360, unit: "deg" },
+      ],
+    },
+    {
+      id: "size",
+      label: "Size",
+      columns: 2,
+      fields: [
+        { key: "width", label: "W", kind: "number", min: 0, unit: "px" },
+        { key: "height", label: "H", kind: "number", min: 0, unit: "px" },
+      ],
+    },
+  ]}
+  props={values}
+  onChange={(path, value) => setValues((prev) => ({ ...prev, [path]: value }))}
+/>`,
+            render: () => <CompactMultiColumnDemo />,
+        },
+        {
             title: "Only some categories",
             description: "categories picks which built-in presets to use and in what order; an unknown id is ignored.",
             code: `<InspectorPanel categories={["layout", "border"]} props={style} onChange={onChange} />`,
@@ -156,6 +221,7 @@ export const inspectorPanelShowcase: ShowcaseSpec = {
     states: [
         { name: "Style inspector (with token swatches)", render: () => <LiveDemo /> },
         { name: "Business property schema", render: () => <BusinessDemo /> },
+        { name: "Compact density + multi-column inline scrub", render: () => <CompactMultiColumnDemo /> },
         { name: "Mixed values + commit mode", render: () => <MixedDemo /> },
         {
             name: "Empty state (no element selected)",

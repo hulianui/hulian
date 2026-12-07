@@ -25,7 +25,7 @@ import { Plasma } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| color | `string` | `--color-chart-1` | 等离子主色，CSS 颜色串；默认取 chart token；传 `null`/解析失败退回 shader 原生彩色（不染色） |
+| color | `string \| null` | `--color-chart-1` | 等离子主色，CSS 颜色串；默认取 chart token；传 `null`/解析失败退回 shader 原生彩色（不染色） |
 | speed | `number` | `1` | 流动速度因子（内部乘 0.4 喂 shader 与原版对齐）；越大越快 |
 | direction | `"forward" \| "reverse" \| "pingpong"` | `"forward"` | 流动方向：向上涌 / 反向下沉 / 正反平滑往复（smoothstep 缓动） |
 | scale | `number` | `1` | 视场缩放；越大画面越「拉近」纹理越大，越小越密 |

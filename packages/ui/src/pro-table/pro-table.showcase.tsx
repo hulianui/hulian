@@ -259,6 +259,54 @@ function CursorManaged() {
   );
 }
 
+function FilterChipsDemo() {
+  const [page, setPage] = useState(1);
+  const [query, setQuery] = useState<Record<string, unknown>>({ dept: "研发部", status: "active" });
+  const pageSize = 5;
+
+  const filtered = useMemo(() => {
+    return ALL.filter((r) => {
+      const name = String(query.name ?? "").trim();
+      const dept = String(query.dept ?? "");
+      const status = String(query.status ?? "");
+      if (name && !r.name.includes(name)) return false;
+      if (dept && r.dept !== dept) return false;
+      if (status && r.status !== status) return false;
+      return true;
+    });
+  }, [query]);
+
+  const pageData = filtered.slice((page - 1) * pageSize, page * pageSize);
+
+  return (
+    <div className="w-full">
+      <ProTable<Row>
+        title="员工列表（已选筛选胶囊）"
+        columns={columns}
+        data={pageData}
+        getRowId={(r) => String(r.id)}
+        filterChips
+        search={{
+          fields: searchFields,
+          collapsible: false,
+          columns: 3,
+          values: query,
+          onChange: setQuery,
+          onSearch: (v) => {
+            setQuery(v);
+            setPage(1);
+          },
+          onReset: () => {
+            setQuery({});
+            setPage(1);
+          },
+        }}
+        pagination={{ page, pageSize, total: filtered.length, onPageChange: setPage }}
+      />
+    </div>
+  );
+}
+
 export const proTableShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -329,6 +377,23 @@ export const proTableShowcase: ShowcaseSpec = {
   pagination={{ page, pageSize, total, onPageChange: setPage }}
 />`,
       render: () => <Demo />,
+    },
+    {
+      title: "已选筛选胶囊（filterChips）",
+      description:
+        "传 filterChips（布尔或配置对象）后，存在生效筛选值时自动按 search.fields 的 label 与 options 回显胶囊，点 × 单项移除并刷新列表、点「清除全部」重置查询区。",
+      code: `<ProTable
+  title="员工列表（已选筛选胶囊）"
+  columns={columns}
+  data={pageData}
+  filterChips
+  search={{ fields: searchFields, values: query, onChange: setQuery, onSearch, onReset }}
+  pagination={{ page, pageSize, total, onPageChange: setPage }}
+/>
+
+// 也可传对象精细控制（如仅在查询区折叠时显示）
+<ProTable filterChips={{ when: "collapsed", size: "sm" }} ... />`,
+      render: () => <FilterChipsDemo />,
     },
     {
       title: "精简表",

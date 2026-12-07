@@ -173,5 +173,8 @@ export const mathShowcase: ShowcaseSpec = {
     renderWithProps: (p) => (<Formula mode={p.mode === "math" ? "math" : "mixed"} display={Boolean(p.display)} blankWidth={Number(p.blankWidth ?? 2.5)}>
       {String(p.children ?? "")}
     </Formula>),
-    toCode: (p) => `<Formula${p.mode === "math" ? " mode=\"math\"" : ""}${p.display && p.mode === "math" ? " display" : ""}>{${JSON.stringify(String(p.children ?? ""))}}</Formula>`,
+    toCode: (p) => {
+        const bw = p.blankWidth !== undefined && Number(p.blankWidth) !== 2.5 ? ` blankWidth={${Number(p.blankWidth)}}` : "";
+        return `<Formula${p.mode === "math" ? " mode=\"math\"" : ""}${p.display && p.mode === "math" ? " display" : ""}${bw}>{${JSON.stringify(String(p.children ?? ""))}}</Formula>`;
+    },
 };

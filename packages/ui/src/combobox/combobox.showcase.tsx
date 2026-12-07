@@ -1,6 +1,15 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
-import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem } from "./combobox";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxTrigger,
+  ComboboxContent,
+  ComboboxItem,
+  ComboboxChips,
+  ComboboxChip,
+} from "./combobox";
 import type { ComboboxItemData } from "./combobox.types";
 import { Link, Plus } from "../_icons";
 
@@ -124,6 +133,86 @@ function IconTriggerDemo() {
         )}
       </ComboboxContent>
     </Combobox>
+  );
+}
+
+// 多选 chips：multiple 模式配合 ComboboxChips + ComboboxChip。
+function MultipleDemo() {
+  const [selected, setSelected] = useState<ComboboxItemData[]>([FRUITS[0], FRUITS[2]]);
+  return (
+    <div className="w-80">
+      <Combobox multiple items={FRUITS} value={selected} onValueChange={setSelected}>
+        <ComboboxChips placeholder={selected.length === 0 ? "选择多个水果…" : ""}>
+          {selected.map((item) => (
+            <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
+          ))}
+        </ComboboxChips>
+        <ComboboxContent>
+          {(item) => (
+            <ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
+
+// 自由输入创建新值：creatable + onCreate + createLabel。
+function CreatableDemo() {
+  const [items, setItems] = useState<ComboboxItemData[]>(FRUITS.slice(0, 5));
+  const [value, setValue] = useState<ComboboxItemData | null>(null);
+  return (
+    <div className="w-64">
+      <Combobox
+        items={items}
+        value={value}
+        onValueChange={setValue}
+        creatable
+        createLabel={(input) => `新增水果 “${input}”`}
+        onCreate={(input) => setItems((prev) => [...prev, { value: input, label: input }])}
+      >
+        <ComboboxInput placeholder="选择或直接输入新水果…" aria-label="选择或创建水果" clearable />
+        <ComboboxContent>
+          {(item) => (
+            <ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
+
+// 浮层常驻 header 与 footer：不随选项列表滚动。
+function HeaderFooterDemo() {
+  return (
+    <div className="w-64">
+      <Combobox items={FRUITS}>
+        <ComboboxTrigger placeholder="选择水果" />
+        <ComboboxContent
+          searchPlaceholder="搜索水果…"
+          header={
+            <p className="px-2 py-1 text-xs text-muted-foreground">
+              支持中英文关键词过滤
+            </p>
+          }
+          footer={
+            <p className="px-2 py-1 text-xs text-muted-foreground">
+              共 {FRUITS.length} 个候选项
+            </p>
+          }
+        >
+          {(item) => (
+            <ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>
+          )}
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 }
 
@@ -265,6 +354,71 @@ export const comboboxShowcase: ShowcaseSpec = {
 </Combobox>`,
       render: () => <Demo size="sm" />,
     },
+    {
+      title: "多选（ComboboxChips）",
+      description: "开启 multiple，配合 ComboboxChips 与 ComboboxChip 渲染已选标签。",
+      code: `const [selected, setSelected] = useState([fruits[0], fruits[2]]);
+
+<Combobox multiple items={fruits} value={selected} onValueChange={setSelected}>
+  <ComboboxChips placeholder={selected.length === 0 ? "选择多个水果…" : ""}>
+    {selected.map((item) => (
+      <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
+    ))}
+  </ComboboxChips>
+  <ComboboxContent>
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+      render: () => <MultipleDemo />,
+    },
+    {
+      title: "自由输入创建（creatable）",
+      description: "输入不在候选项里的值时首位出现创建项，通过 onCreate 落库并用 createLabel 自定义文案。",
+      code: `const [items, setItems] = useState(fruits);
+const [value, setValue] = useState<ComboboxItemData | null>(null);
+
+<Combobox
+  items={items}
+  value={value}
+  onValueChange={setValue}
+  creatable
+  createLabel={(input) => \`新增水果 “\${input}”\`}
+  onCreate={(input) => setItems((prev) => [...prev, { value: input, label: input }])}
+>
+  <ComboboxInput placeholder="选择或直接输入新水果…" aria-label="选择或创建水果" clearable />
+  <ComboboxContent>
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+      render: () => <CreatableDemo />,
+    },
+    {
+      title: "常驻表头与页脚（header / footer）",
+      description: "ComboboxContent 的 header 与 footer 固定在列表上下，不随选项滚动。",
+      code: `<Combobox items={fruits}>
+  <ComboboxTrigger placeholder="选择水果" />
+  <ComboboxContent
+    searchPlaceholder="搜索水果…"
+    header={<p className="px-2 py-1 text-xs text-muted-foreground">支持中英文关键词过滤</p>}
+    footer={<p className="px-2 py-1 text-xs text-muted-foreground">共 {fruits.length} 个候选项</p>}
+  >
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+      render: () => <HeaderFooterDemo />,
+    },
   ],
   controls: [
     { prop: "placeholder", type: "text", defaultValue: "选择水果", label: "占位文案" },
@@ -289,6 +443,15 @@ export const comboboxShowcase: ShowcaseSpec = {
       invalid={p.invalid as boolean}
     />
   ),
-  toCode: (p) =>
-    `<Combobox items={items} defaultValue={items[0]}>\n  <ComboboxTrigger size="${p.size}" placeholder="${p.placeholder}" />\n  <ComboboxContent searchPlaceholder="搜索水果…">\n    {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}\n  </ComboboxContent>\n</Combobox>`,
+  toCode: (p) => {
+    const rootAttrs = [`items={items}`, p.disabled && "disabled"].filter(Boolean).join(" ");
+    const triggerAttrs = [
+      p.size !== "md" && `size="${p.size}"`,
+      `placeholder="${p.placeholder}"`,
+      p.invalid && "invalid",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<Combobox ${rootAttrs}>\n  <ComboboxTrigger ${triggerAttrs} />\n  <ComboboxContent searchPlaceholder="搜索水果…">\n    {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}\n  </ComboboxContent>\n</Combobox>`;
+  },
 };

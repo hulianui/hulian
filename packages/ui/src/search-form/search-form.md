@@ -68,7 +68,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "datetime-range"` + `withSeconds?: boolean`（统一接入 `DateRangePicker showTime`，值为 `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`）
 
 **值形状按类型定**：`*-range` 恒为二元组 `[start, end]`（未填的那端是 `""`）；
-`multi-select` 与 `remote-select multiple` 是 `string[]`；其余是 `string`。
+`multi-select` 与 `remote-select multiple` 是 `string[]`；`cascader` 与 `region` 是根 → 叶路径数组 `string[]`（未选为 `[]`）；其余是 `string`。
 重置后各自回到 `defaultValue` 或上述空形状 —— 别假设「重置 = 全变空串」。
 - `render: (ctx: { name; value; onChange }) => ReactNode`（逃生舱，自渲染控件）
 
@@ -89,7 +89,7 @@ const fields: SearchField[] = [
   values={values}
   onChange={setValues}
   onSearch={(v) => fetchList(v)}
-  onReset={() => fetchList({})}
+  onReset={(v) => fetchList(v)}
 />
 ```
 

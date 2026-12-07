@@ -4,7 +4,7 @@ import { LayoutGrid, List, Map } from "lucide-react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Tag } from "../../../../packages/ui/src/tag/tag";
 import { Segmented } from "../../../../packages/ui/src/segmented/segmented";
-import type { SegmentedItem, SegmentedTone } from "../../../../packages/ui/src/segmented/segmented.types";
+import type { SegmentedIndicator, SegmentedItem, SegmentedTone } from "../../../../packages/ui/src/segmented/segmented.types";
 const periodItems: SegmentedItem[] = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
@@ -12,7 +12,7 @@ const periodItems: SegmentedItem[] = [
 ];
 function Demo(p: Record<string, unknown>) {
     const [v, setV] = useState("week");
-    return (<Segmented items={periodItems} value={v} onValueChange={setV} size={(p.size as "sm" | "md") ?? "md"} tone={(p.tone as SegmentedTone) ?? "neutral"} disabled={p.disabled as boolean} aria-label="Cycle"/>);
+    return (<Segmented items={periodItems} value={v} onValueChange={setV} size={(p.size as "sm" | "md") ?? "md"} tone={(p.tone as SegmentedTone) ?? "brand"} shape={(p.shape as "rounded" | "pill") ?? "rounded"} indicator={(p.indicator as SegmentedIndicator) ?? "text"} equalWidth={(p.equalWidth as boolean) ?? true} disabled={p.disabled as boolean} aria-label="Cycle"/>);
 }
 export const segmentedShowcase: ShowcaseSpec = {
     examples: [
@@ -84,18 +84,50 @@ export const segmentedShowcase: ShowcaseSpec = {
         },
         {
             title: "Semantic tone",
-            description: "tone takes the same name and the same values as on TabsList: the label of the selected segment picks up a semantic colour while the slider stays a white pill. The neutral default keeps the existing neutral selected state, so passing nothing changes nothing.",
+            description: "tone shares the same names and values as TabsList: active segment text adopts the semantic color while the thumb stays a white pill. Defaults to brand; pass tone=\"neutral\" for a neutral active state.",
+            code: `<>
+  <Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="Brand tone" />
+  <Segmented items={periodItems} defaultValue="week" tone="success" aria-label="Success tone" />
+  <Segmented items={periodItems} defaultValue="week" tone="neutral" aria-label="Neutral tone" />
+</>`,
+            render: () => (<div className="flex flex-wrap items-center gap-3">
+          <Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="Brand color"/>
+          <Segmented items={periodItems} defaultValue="week" tone="success" aria-label="Success Tone"/>
+          <Segmented items={periodItems} defaultValue="week" tone="neutral" aria-label="Neutral Tone"/>
+        </div>),
+        },
+        {
+            title: "Dot Indicator (indicator)",
+            description: "With indicator=\"dot\", the active segment keeps high-contrast body text preceded by a 6px semantic dot, while inactive segments step down to muted text.",
             code: `<Segmented
+  indicator="dot"
+  tone="brand"
   items={[
     { value: "day", label: "Day" },
     { value: "week", label: "week" },
     { value: "month", label: "month" },
   ]}
   defaultValue="week"
-  tone="brand"
   aria-label="Period"
 />`,
-            render: () => (<Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="Cycle"/>),
+            render: () => (<Segmented indicator="dot" tone="brand" items={periodItems} defaultValue="week" aria-label="Cycle"/>),
+        },
+        {
+            title: "Auto Segment Width (equalWidth)",
+            description: "equalWidth=true divides width equally by default; set to false to size each segment to its content, ideal for compact layouts with varying label lengths.",
+            code: `<Segmented
+  equalWidth={false}
+  items={[
+    { value: "dine-in", label: "Dine-in" },
+    { value: "delivery", label: "Delivery" },
+  ]}
+  defaultValue="dine-in"
+  aria-label="Fulfillment method"
+/>`,
+            render: () => (<Segmented equalWidth={false} items={[
+                    { value: "dine-in", label: "Dine-in" },
+                    { value: "delivery", label: "Delivery" },
+                ]} defaultValue="dine-in" aria-label="Fulfillment Method"/>),
         },
         {
             title: "Size",
@@ -160,9 +192,12 @@ export const segmentedShowcase: ShowcaseSpec = {
         {
             prop: "tone",
             type: "select",
-            options: ["neutral", "brand", "success", "warning", "danger"],
-            defaultValue: "neutral",
+            options: ["brand", "success", "warning", "danger", "neutral"],
+            defaultValue: "brand",
         },
+        { prop: "shape", type: "select", options: ["rounded", "pill"], defaultValue: "rounded" },
+        { prop: "indicator", type: "select", options: ["text", "dot"], defaultValue: "text" },
+        { prop: "equalWidth", type: "boolean", defaultValue: true },
         { prop: "disabled", type: "boolean", defaultValue: false },
     ],
     states: [
@@ -226,7 +261,9 @@ export const segmentedShowcase: ShowcaseSpec = {
     toCode: (p) => `<Segmented
   items={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }, { value: "month", label: "month" }]}
   defaultValue="week"${p.size && p.size !== "md" ? `
-  size="${p.size}"` : ""}${p.tone && p.tone !== "neutral" ? `
-  tone="${p.tone}"` : ""}${p.disabled ? "\n  disabled" : ""}
+  size="${p.size}"` : ""}${p.tone && p.tone !== "brand" ? `
+  tone="${p.tone}"` : ""}${p.shape && p.shape !== "rounded" ? `
+  shape="${p.shape}"` : ""}${p.indicator && p.indicator !== "text" ? `
+  indicator="${p.indicator}"` : ""}${p.equalWidth === false ? "\n  equalWidth={false}" : ""}${p.disabled ? "\n  disabled" : ""}
 />`,
 };

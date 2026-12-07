@@ -1,6 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { SplitText } from "./split-text";
+import type { SplitFrom, SplitType } from "./split-text.types";
 
 // 每次 remount key 让进场重放，便于文档里反复观察
 export const splitTextShowcase: ShowcaseSpec = {
@@ -102,8 +103,8 @@ export const splitTextShowcase: ShowcaseSpec = {
     <SplitText
       key={`${p.splitType}-${p.from}-${p.delay}`}
       text="逐段错峰进场的标题"
-      splitType={p.splitType as "char" | "word"}
-      from={p.from as "bottom"}
+      splitType={p.splitType as SplitType}
+      from={p.from as SplitFrom}
       delay={p.delay as number}
       className="text-3xl font-bold text-foreground"
     />

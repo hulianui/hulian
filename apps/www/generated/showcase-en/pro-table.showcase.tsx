@@ -181,6 +181,43 @@ function CursorManaged() {
       <ProTable<Row> title="cursor Paging (Previous Page/Next Page · None total)" columns={columns} request={request} paginationMode="cursor" defaultPageSize={8} pageSizeOptions={[8, 16, 32]} getRowId={(r) => String(r.id)} search={{ fields: searchFields.slice(0, 1), collapsible: false, columns: 3 }}/>
     </div>);
 }
+function FilterChipsDemo() {
+    const [page, setPage] = useState(1);
+    const [query, setQuery] = useState<Record<string, unknown>>({ dept: "R&D Department", status: "active" });
+    const pageSize = 5;
+    const filtered = useMemo(() => {
+        return ALL.filter((r) => {
+            const name = String(query.name ?? "").trim();
+            const dept = String(query.dept ?? "");
+            const status = String(query.status ?? "");
+            if (name && !r.name.includes(name))
+                return false;
+            if (dept && r.dept !== dept)
+                return false;
+            if (status && r.status !== status)
+                return false;
+            return true;
+        });
+    }, [query]);
+    const pageData = filtered.slice((page - 1) * pageSize, page * pageSize);
+    return (<div className="w-full">
+      <ProTable<Row> title="Employee List (Active Filter Chips)" columns={columns} data={pageData} getRowId={(r) => String(r.id)} filterChips search={{
+            fields: searchFields,
+            collapsible: false,
+            columns: 3,
+            values: query,
+            onChange: setQuery,
+            onSearch: (v) => {
+                setQuery(v);
+                setPage(1);
+            },
+            onReset: () => {
+                setQuery({});
+                setPage(1);
+            },
+        }} pagination={{ page, pageSize, total: filtered.length, onPageChange: setPage }}/>
+    </div>);
+}
 export const proTableShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -250,6 +287,22 @@ export const proTableShowcase: ShowcaseSpec = {
   pagination={{ page, pageSize, total, onPageChange: setPage }}
 />`,
             render: () => <Demo />,
+        },
+        {
+            title: "Active Filter Chips (filterChips)",
+            description: "Pass filterChips (boolean or config object) to automatically render chips from search.fields label and options for active filters; click \u00D7 to remove an item and refresh, or click \"Clear All\" to reset the search bar.",
+            code: `<ProTable
+  title="Employee List (Active Filter Chips)"
+  columns={columns}
+  data={pageData}
+  filterChips
+  search={{ fields: searchFields, values: query, onChange: setQuery, onSearch, onReset }}
+  pagination={{ page, pageSize, total, onPageChange: setPage }}
+/>
+
+// Or pass an object for fine-grained control (e.g., show only when search bar is collapsed)
+<ProTable filterChips={{ when: "collapsed", size: "sm" }} ... />`,
+            render: () => <FilterChipsDemo />,
         },
         {
             title: "Simplified table",

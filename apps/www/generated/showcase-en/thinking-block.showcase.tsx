@@ -72,5 +72,13 @@ export const thinkingBlockShowcase: ShowcaseSpec = {
         {body}
       </ThinkingBlock>
     </div>),
-    toCode: (p) => `<ThinkingBlock${p.thinking ? " thinking" : ""}>{reasoning}</ThinkingBlock>`,
+    toCode: (p) => {
+        const attrs: string[] = [];
+        if (p.title && p.title !== "Thought process") {
+            attrs.push(`title=${JSON.stringify(p.title)}`);
+        }
+        if (p.thinking)
+            attrs.push("thinking");
+        return `<ThinkingBlock${attrs.length ? ` ${attrs.join(" ")}` : ""}>{reasoning}</ThinkingBlock>`;
+    },
 };

@@ -114,7 +114,7 @@ export function QuoteEditor({ id }: { id: string }) {
       ),
     },
     {
-      key: "id",
+      key: "subtotal" as keyof QuoteItem & string,
       title: copy("subtotal"),
       align: "right",
       render: (_v, row) => <span className="tabular-nums font-medium">{yuan(lineTotal(row))}</span>,
@@ -123,7 +123,7 @@ export function QuoteEditor({ id }: { id: string }) {
 
   // 自定义带 Popconfirm 的删除列（替换 EditableTable 的 deletable prop，使删除有确认弹层）。
   const deleteColumn: EditableColumn<QuoteItem> = {
-    key: "id" as keyof QuoteItem & string,
+    key: "delete" as keyof QuoteItem & string,
     title: "",
     width: 48,
     align: "center",

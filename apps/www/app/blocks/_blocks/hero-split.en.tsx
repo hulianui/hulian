@@ -14,7 +14,7 @@ export function HeroSplitBlock({ ctaHref = "#", secondaryHref = "#", }: {
           </Tag>
 
           <Heading level={1} weight="bold" balance className="text-4xl leading-tight text-foreground sm:text-5xl">
-            Built for teams <AuroraText>Cloud workbench</AuroraText>
+            A team-ready <AuroraText>cloud workbench</AuroraText>
           </Heading>
 
           <Text tone="muted" size="lg" className="max-w-md">
@@ -39,7 +39,7 @@ export function HeroSplitBlock({ ctaHref = "#", secondaryHref = "#", }: {
 
         <div className="relative">
           <Safari url="console.hulian.cloud" className="shadow-xl">
-            <div className="aspect-[16/10] w-full bg-gradient-to-br from-primary/15 via-bg to-brand/10 p-5">
+            <div className="aspect-[16/10] w-full bg-gradient-to-br from-primary/15 via-bg to-primary/10 p-5">
 
               <div className="flex h-full gap-3">
                 <div className="flex w-28 shrink-0 flex-col gap-2">
@@ -60,7 +60,7 @@ export function HeroSplitBlock({ ctaHref = "#", secondaryHref = "#", }: {
                       <div className="h-10 w-full rounded bg-primary/30"/>
                       <div className="h-16 w-full rounded bg-primary/40"/>
                       <div className="h-8 w-full rounded bg-primary/25"/>
-                      <div className="h-20 w-full rounded bg-brand/40"/>
+                      <div className="h-20 w-full rounded bg-primary/50"/>
                       <div className="h-12 w-full rounded bg-primary/30"/>
                       <div className="h-14 w-full rounded bg-primary/35"/>
                     </div>

@@ -81,12 +81,13 @@ import {
 | items * | `ComponentPickerItem[]` | - | Same as above. |
 | open * | `boolean` | - | Controlled open state. |
 | onOpenChange * | `(open: boolean) => void` | - | Open-state callback. |
-| onSelect | `(slug: string) => void` | - | Fires when an entry is chosen. |
+| onSelect | `(slug: string, props: Record<string, unknown>) => void` | - | Fires when an entry is chosen (second argument is derived via `defaultPropsOf`, matching `ComponentPicker`). |
 | placeholder | `string` | From the locale | Search box placeholder. |
 | emptyMessage | `ReactNode` | From the locale | Copy shown when nothing matches. |
 | maxResults | `number` | `30` | Maximum rendered entries (note this differs from the 60 used by `ComponentPickerProps`). |
 | groupByCategory | `boolean` | `true` | Groups by category with one heading per group. |
 | shortcut | `boolean` | `false` | Built-in ⌘K / Ctrl+K toggle. |
+| className | `string` | - | Custom class name for the command panel. |
 | aria-label | `string` | From the locale | Accessible name of the panel. |
 
 ## Events

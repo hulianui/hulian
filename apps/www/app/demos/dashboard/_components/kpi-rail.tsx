@@ -12,7 +12,7 @@ interface KpiDef {
   decimals?: number;
   suffix?: string;
   Icon: typeof Activity;
-  color: string;
+  colorClass: string;
 }
 
 function kpiDefs(s: Snapshot): KpiDef[] {
@@ -22,7 +22,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       label: copy("onlineNode"),
       value: s.kpis.onlineNodes,
       Icon: Globe2,
-      color: "var(--color-chart-1)",
+      colorClass: "text-[var(--color-chart-1)]",
     },
     {
       key: "bw",
@@ -31,7 +31,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       decimals: 2,
       suffix: "Tbps",
       Icon: Activity,
-      color: "var(--color-chart-2)",
+      colorClass: "text-[var(--color-chart-2)]",
     },
     {
       key: "qps",
@@ -40,7 +40,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       decimals: 1,
       suffix: copy("tenThousandS"),
       Icon: Radio,
-      color: "var(--color-chart-3)",
+      colorClass: "text-[var(--color-chart-3)]",
     },
     {
       key: "lat",
@@ -48,7 +48,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       value: s.kpis.avgLatency,
       suffix: "ms",
       Icon: Timer,
-      color: "var(--color-chart-4)",
+      colorClass: "text-[var(--color-chart-4)]",
     },
     {
       key: "hit",
@@ -57,7 +57,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       decimals: 1,
       suffix: "%",
       Icon: Gauge,
-      color: "var(--color-chart-2)",
+      colorClass: "text-[var(--color-chart-2)]",
     },
     {
       key: "link",
@@ -65,7 +65,7 @@ function kpiDefs(s: Snapshot): KpiDef[] {
       value: s.kpis.linkCount,
       suffix: copy("strips"),
       Icon: Link2,
-      color: "var(--color-chart-1)",
+      colorClass: "text-[var(--color-chart-1)]",
     },
   ];
 }
@@ -74,15 +74,14 @@ function KpiTile({ def }: { def: KpiDef }) {
   return (
     <div className="flex flex-col gap-1 rounded-lg border border-border/50 bg-surface/40 px-3 py-2.5">
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <def.Icon className="size-3.5" style={{ color: def.color }} />
+        <def.Icon className={`size-3.5 ${def.colorClass}`} />
         {def.label}
       </div>
       <div className="flex items-baseline gap-1">
         <NumberTicker
           value={def.value}
           decimalPlaces={def.decimals ?? 0}
-          className="text-2xl font-semibold tabular-nums text-foreground"
-          style={{ color: def.color }}
+          className={`text-2xl font-semibold tabular-nums ${def.colorClass}`}
         />
         {def.suffix && <span className="text-xs text-muted-foreground">{def.suffix}</span>}
       </div>

@@ -37,7 +37,7 @@ import { CardNav } from "@hulianui/ui"
 |------|------|------|------|
 | label * | `string` | - | Card heading. |
 | links | `CardNavLink[]` | - | Links inside the card, each `{ label, href?, ariaLabel? }`. |
-| bgColor | `string` | The `bg-surface` token | Card background as any CSS color string. Chart tokens such as `var(--color-chart-1)` through `var(--color-chart-5)` work well for branded blocks. |
+| bgColor | `string` | The `bg-subtle` token | Card background as any CSS color string. Chart tokens such as `var(--color-chart-1)` through `var(--color-chart-5)` work well for branded blocks. |
 | textColor | `string` | The `text-foreground` token | Card text color. |
 
 ## Events

@@ -22,7 +22,17 @@ const modules: TransferItem[] = [
   { key: "legacy", label: "旧版工单（已停用）", description: "迁移至新工单后冻结", disabled: true },
 ];
 
-function Demo({ searchable = false, disabled = false }: { searchable?: boolean; disabled?: boolean }) {
+function Demo({
+  searchable = false,
+  showSelectAll = false,
+  listHeight = 240,
+  disabled = false,
+}: {
+  searchable?: boolean;
+  showSelectAll?: boolean;
+  listHeight?: number;
+  disabled?: boolean;
+}) {
   // 初始已授权：看板 / 订单 / 商品 —— 演示左右两侧都有足够内容可搬动。
   const [target, setTarget] = useState<string[]>(["dashboard", "orders", "goods"]);
   return (
@@ -32,6 +42,8 @@ function Demo({ searchable = false, disabled = false }: { searchable?: boolean; 
       onChange={setTarget}
       searchable={searchable}
       searchPlaceholder="搜索模块名"
+      showSelectAll={showSelectAll}
+      listHeight={listHeight}
       disabled={disabled}
       titles={["全部功能模块", "已授权"]}
     />
@@ -78,6 +90,46 @@ export const transferShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "标题栏全选（showSelectAll）",
+      description: "在面板标题栏显示全选复选框，仅勾选当前过滤结果中的可用项。",
+      code: `<Transfer
+  dataSource={modules}
+  defaultTargetKeys={["dashboard"]}
+  searchable
+  showSelectAll
+  searchPlaceholder="搜索模块名"
+  titles={["全部功能模块", "已授权"]}
+/>`,
+      render: () => (
+        <Transfer
+          dataSource={modules}
+          defaultTargetKeys={["dashboard"]}
+          searchable
+          showSelectAll
+          searchPlaceholder="搜索模块名"
+          titles={["全部功能模块", "已授权"]}
+        />
+      ),
+    },
+    {
+      title: "自定义列表高度（listHeight）",
+      description: "通过 listHeight 调整面板列表区最大高度（默认 240px），适合条目较多的场景。",
+      code: `<Transfer
+  dataSource={modules}
+  defaultTargetKeys={["dashboard", "orders", "goods"]}
+  listHeight={360}
+  titles={["全部功能模块", "已授权"]}
+/>`,
+      render: () => (
+        <Transfer
+          dataSource={modules}
+          defaultTargetKeys={["dashboard", "orders", "goods"]}
+          listHeight={360}
+          titles={["全部功能模块", "已授权"]}
+        />
+      ),
+    },
+    {
       title: "整体禁用",
       description: "disabled 让两侧列表与移动按钮全失效。",
       code: `<Transfer dataSource={modules} defaultTargetKeys={["dashboard", "orders"]} disabled />`,
@@ -88,16 +140,30 @@ export const transferShowcase: ShowcaseSpec = {
   ],
   controls: [
     { prop: "searchable", type: "boolean", defaultValue: false },
+    { prop: "showSelectAll", type: "boolean", defaultValue: false },
+    { prop: "listHeight", type: "number", defaultValue: 240 },
     { prop: "disabled", type: "boolean", defaultValue: false },
   ],
   states: [
     { name: "权限分配（勾选后用中间箭头移入/移出，›/‹ 移选中，»/« 全部）", render: () => <Demo /> },
     { name: "可搜索（两侧各带搜索框，输入「管理」即筛出多模块）", render: () => <Demo searchable /> },
+    { name: "标题栏全选", render: () => <Demo searchable showSelectAll /> },
     { name: "整体禁用（列表与按钮全失效）", render: () => <Demo disabled /> },
   ],
-  renderWithProps: (p) => <Demo searchable={Boolean(p.searchable)} disabled={Boolean(p.disabled)} />,
-  toCode: (p) =>
-    `<Transfer\n  dataSource={modules}\n  targetKeys={target}\n  onChange={setTarget}\n  titles={["全部功能模块", "已授权"]}${
+  renderWithProps: (p) => (
+    <Demo
+      searchable={Boolean(p.searchable)}
+      showSelectAll={Boolean(p.showSelectAll)}
+      listHeight={typeof p.listHeight === "number" ? p.listHeight : Number(p.listHeight) || 240}
+      disabled={Boolean(p.disabled)}
+    />
+  ),
+  toCode: (p) => {
+    const height = typeof p.listHeight === "number" ? p.listHeight : Number(p.listHeight);
+    return `<Transfer\n  dataSource={modules}\n  targetKeys={target}\n  onChange={setTarget}\n  titles={["全部功能模块", "已授权"]}${
       p.searchable ? "\n  searchable" : ""
-    }${p.disabled ? "\n  disabled" : ""}\n/>`,
+    }${p.showSelectAll ? "\n  showSelectAll" : ""}${
+      Number.isFinite(height) && height !== 240 ? `\n  listHeight={${height}}` : ""
+    }${p.disabled ? "\n  disabled" : ""}\n/>`;
+  },
 };

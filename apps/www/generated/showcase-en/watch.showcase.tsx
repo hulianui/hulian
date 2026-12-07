@@ -11,14 +11,14 @@ export const watchShowcase: ShowcaseSpec = {
     examples: [
         {
             title: "Basic usage",
-            description: "Fill the dial content with children, the default is Series 45mm model.",
-            code: `<Watch model="series-45">
+            description: "Populate the dial content with children; defaults to a 184px case width when model and width are omitted.",
+            code: `<Watch>
   <div className="flex h-full w-full flex-col items-center justify-center">
     <span className="text-base font-semibold">10:09</span>
     <span className="text-[10px] text-muted-foreground">Hulian</span>
   </div>
 </Watch>`,
-            render: () => (<Watch model="series-45">
+            render: () => (<Watch>
           <Face />
         </Watch>),
         },
@@ -74,7 +74,7 @@ export const watchShowcase: ShowcaseSpec = {
     ],
     states: [
         {
-            name: "Series 45mm (default)",
+            name: "Series 45mm",
             render: () => (<Watch model="series-45">
           <Face />
         </Watch>),

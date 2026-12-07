@@ -31,7 +31,7 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | series* | `ChartSeries[]` | - | `{ key, label?, color? }`; colors default by index to chart tokens. |
 | xKey* | `string` | - | Horizontal-axis field. |
 | height | `number` | `280` | Explicit SSR-safe height. |
-| stacked | `boolean` | `false` | Stacks AreaChart or BarChart series. |
+| stacked | `boolean` | `false` | Stacks AreaChart, BarChart, or ComposedChart series. |
 | legend | `boolean \| "top" \| "bottom"` | `false` (`true` for RadarChart) | Series legend with a color dot and `label`. `true` is equivalent to `"bottom"`; `false` turns it off. Dot colors come from the same source as the series through [Dot](../dot/dot.md)'s `color` prop. **The default splits by chart family**: the Cartesian three default to off, while RadarChart defaults to on because it has always shipped a legend. |
 | legendScroll | `boolean` | `false` | Keeps the legend on a single horizontally scrollable row (matching echarts' `legend.type: "scroll"`). The default wraps and centers, which stacks into several rows and squeezes the canvas once there are many series. Enable it beyond ~8 series. |
 | horizontal | `boolean` | `false` | BarChart-only horizontal orientation. |

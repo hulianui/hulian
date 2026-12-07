@@ -16,9 +16,9 @@ export const content = {
     "zhou": "周",
   },
   en: {
-    "coral": "Coral",
+    "coral": "H",
     "hanreviewHanreview": "HanReview",
-    "coral2": "Coral",
+    "coral2": "H",
     "switchToBrightColors": "Switch to bright colors",
     "switchToDark": "Switch to dark",
     "notification": "Notification",

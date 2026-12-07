@@ -65,7 +65,7 @@ const [marker, setMarker] = useState<DOMRect | null>(null);
 <div onClick={(e) => setMarker(new DOMRect(e.clientX, e.clientY, 0, 0))}>{/* Preview canvas */}</div>
 
 <Popover open={marker != null} onOpenChange={(next) => !next && setMarker(null)}>
-  <PopoverContent anchor={marker && { getBoundingClientRect: () => marker }} align="start">
+  <PopoverContent anchor={marker ? { getBoundingClientRect: () => marker } : undefined} align="start">
     {/* Marker panel */}
   </PopoverContent>
 </Popover>

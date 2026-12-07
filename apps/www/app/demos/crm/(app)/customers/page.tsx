@@ -168,7 +168,7 @@ export default function CustomersPage() {
           <Button variant="ghost" size="sm" render={<Link href={`/demos/crm/customers/${row.original.id}`} />}>{copy("view")}</Button>
           <Tooltip>
             <TooltipTrigger render={
-              <Button variant="ghost" size="iconSm" onClick={() => openEdit(row.original)}>
+              <Button variant="ghost" size="iconSm" aria-label={copy("editCustomer")} onClick={() => openEdit(row.original)}>
                 <Pencil className="size-3.5" />
               </Button>
             } />
@@ -186,7 +186,7 @@ export default function CustomersPage() {
           >
             <Tooltip>
               <TooltipTrigger render={
-                <Button variant="ghost" size="iconSm" tone="danger">
+                <Button variant="ghost" size="iconSm" tone="danger" aria-label={copy("deleteCustomer")}>
                   <Trash2 className="size-3.5" />
                 </Button>
               } />

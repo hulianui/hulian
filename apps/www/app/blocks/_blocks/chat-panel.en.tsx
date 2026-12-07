@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { Avatar, Button, Citation, Conversation, ChatMessage, Markdown, MessageActions, PromptInput, ThinkingBlock, ToolCall, TypingDots, StreamingText, toast, } from "@hulianui/ui";
+import { useEffect, useRef, useState } from "react";
+import { Avatar, Citation, Conversation, ChatMessage, Markdown, MessageActions, PromptInput, ThinkingBlock, ToolCall, TypingDots, StreamingText, toast, } from "@hulianui/ui";
 import { Bot } from "lucide-react";
 interface UserMsg {
     id: string;
@@ -39,7 +39,22 @@ const INITIAL_MESSAGES: Msg[] = [
             { title: "Hulian UI official documentation", url: "https://hulianui.com/docs" },
             { title: "hulianui GitHub repository", url: "https://github.com/hulianui/ui" },
         ], null, 2),
-        text: `## Hulian UI architecture overview Hulian UI combines **Tailwind CSS v4 with headless Base UI primitives**. Its core principle is token-driven theming over unstyled, accessible behavior: - **Design tokens**: Colors, spacing, and shadows live in CSS custom properties and are exposed through \`@theme inline\`, including runtime dark mode. - **Accessibility first**: Base UI provides accessible interaction semantics while Tailwind owns the visual layer, without a JavaScript animation tax. - **Tree shaking**: Every component has an independent entry point, so consumers bundle only what they use. ### Competitive overview | Dimension | Hulian UI | shadcn/ui | HeroUI | | --- | --- | --- | --- | | Styling | Tailwind v4 | Tailwind v3 | Tailwind + Framer | | Theme switching | Runtime CSS variables | CSS variables | Class switching | | AI components | Built in | None | None | | Enterprise components | ProTable / AdminLayout | None | Partial |`,
+        text: `## Hulian UI architecture overview
+
+Hulian UI combines **Tailwind CSS v4 with headless Base UI primitives**. Its core principle is token-driven theming over unstyled, accessible behavior:
+
+- **Design tokens**: Colors, spacing, and shadows live in CSS custom properties and are exposed through \`@theme inline\`, including runtime dark mode.
+- **Accessibility first**: Base UI provides accessible interaction semantics while Tailwind owns the visual layer, without a JavaScript animation tax.
+- **Tree shaking**: Every component has an independent entry point, so consumers bundle only what they use.
+
+### Competitive overview
+
+| Dimension | Hulian UI | shadcn/ui | HeroUI |
+| --- | --- | --- | --- |
+| Styling | Tailwind v4 | Tailwind v3 | Tailwind + Framer |
+| Theme switching | Runtime CSS variables | CSS variables | Class switching |
+| AI components | Built in | None | None |
+| Enterprise components | ProTable / AdminLayout | None | Partial |`,
         citations: [
             {
                 index: 1,
@@ -56,12 +71,24 @@ const INITIAL_MESSAGES: Msg[] = [
         ],
     },
 ];
-const MOCK_REPLY = `Here is some additional context. Hulian UI provides a broad **AI component** toolkit for conversations, reasoning states, tool calls, streaming text, and citations, so teams can assemble complete AI product interfaces quickly. Tell me which component you want to explore next.`;
+const MOCK_REPLY = `Here is some additional context.
+
+Hulian UI provides a broad **AI component** toolkit for conversations, reasoning states, tool calls, streaming text, and citations, so teams can assemble complete AI product interfaces quickly.
+
+Tell me which component you want to explore next.`;
 function useStream() {
     const [phase, setPhase] = useState<"idle" | "typing" | "streaming" | "done">("idle");
     const [text, setText] = useState("");
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => {
+        return () => {
+            if (timerRef.current)
+                clearTimeout(timerRef.current);
+        };
+    }, []);
     const start = (onDone: (full: string) => void) => {
+        if (timerRef.current)
+            clearTimeout(timerRef.current);
         setPhase("typing");
         setText("");
         timerRef.current = setTimeout(() => {
@@ -74,6 +101,7 @@ function useStream() {
                     timerRef.current = setTimeout(tick, 18);
                 }
                 else {
+                    timerRef.current = null;
                     setText(MOCK_REPLY);
                     setPhase("done");
                     onDone(MOCK_REPLY);
@@ -83,8 +111,10 @@ function useStream() {
         }, 900);
     };
     const reset = () => {
-        if (timerRef.current)
+        if (timerRef.current) {
             clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
         setPhase("idle");
         setText("");
     };
@@ -107,22 +137,38 @@ function AsstBody({ msg }: {
 }
 export function ChatPanelBlock() {
     const [messages, setMessages] = useState<Msg[]>(INITIAL_MESSAGES);
+    const [streamingId, setStreamingId] = useState<string | null>(null);
+    const nextIdRef = useRef(2);
     const { phase, text, start, reset } = useStream();
     const streaming = phase === "typing" || phase === "streaming";
     const handleSend = (input: string) => {
         if (streaming)
             return;
         reset();
-        const uid = `u${Date.now()}`;
-        const aid = `a${Date.now()}`;
-        setMessages((prev) => [...prev, { id: uid, role: "user", text: input }]);
-        start((full) => {
-            setMessages((prev) => prev.map((m) => m.id === aid ? ({ ...m, text: full } as AsstMsg) : m));
-        });
+        const seq = nextIdRef.current++;
+        const uid = `u${seq}`;
+        const aid = `a${seq}`;
+        setStreamingId(aid);
         setMessages((prev) => [
             ...prev,
+            { id: uid, role: "user", text: input },
             { id: aid, role: "assistant", text: "" } as AsstMsg,
         ]);
+        start((full) => {
+            setMessages((prev) => prev.map((m) => m.id === aid ? ({ ...m, text: full } as AsstMsg) : m));
+            setStreamingId(null);
+        });
+    };
+    const handleStop = () => {
+        const partial = text;
+        const activeId = streamingId;
+        reset();
+        setStreamingId(null);
+        if (!activeId)
+            return;
+        setMessages((prev) => partial
+            ? prev.map((m) => (m.id === activeId ? ({ ...m, text: partial } as AsstMsg) : m))
+            : prev.filter((m) => m.id !== activeId));
     };
     return (<div className="mx-auto w-full max-w-3xl">
       <div className="flex h-[34rem] flex-col overflow-hidden rounded-xl border border-border bg-bg shadow-md">
@@ -131,13 +177,13 @@ export function ChatPanelBlock() {
           {messages.map((m) => m.role === "user" ? (<ChatMessage key={m.id} role="user" avatar={<Avatar size="sm" fallback="me"/>}>
                 {m.text}
               </ChatMessage>) : (<ChatMessage key={m.id} role="assistant" name="Hulian Assistant" avatar={<Avatar size="sm" fallback={<Bot className="size-4"/>}/>}>
-                {m.text ? (<AsstBody msg={m as AsstMsg}/>) : phase === "typing" ? (<TypingDots />) : phase === "streaming" ? (<StreamingText text={text} streaming className="text-sm leading-relaxed"/>) : null}
+                {m.id === streamingId ? (phase === "typing" ? (<TypingDots />) : (<StreamingText text={text} streaming className="text-sm leading-relaxed"/>)) : (<AsstBody msg={m as AsstMsg}/>)}
               </ChatMessage>))}
         </Conversation>
 
 
         <div className="border-t border-border bg-bg px-3 py-3">
-          <PromptInput placeholder="Send a message to Hulian Assistant..." loading={streaming} onSubmit={handleSend} onStop={reset}/>
+          <PromptInput placeholder="Send a message to Hulian Assistant..." loading={streaming} onSubmit={handleSend} onStop={handleStop}/>
         </div>
       </div>
     </div>);

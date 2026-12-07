@@ -33,7 +33,7 @@ import { AspectRatio } from "@hulianui/ui"
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| children | `ReactNode` | 子元素（通常 img/video），自动铺满容器。 |
+| children | `ReactNode` | 子元素；直接子元素为 `<img>` 或 `<video>` 时会自动铺满容器并 `object-cover`，其他自定义元素需自行设置宽高。 |
 
 ## 示例
 ```tsx
@@ -57,7 +57,7 @@ import { AspectRatio } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - **`ratio` 是数字不是字符串**：传 `16 / 9` 这种除式或 `1.7778`，不要传 `"16/9"`。
-- **宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。子元素无需自己写 `w-full h-full`，组件已让其铺满。
+- **宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。直接子元素为 `<img>` 或 `<video>` 时无需自己写 `w-full h-full`，组件已自动让其铺满并 `object-cover`；若放入其他自定义元素（如 `<div>`、卡片），需自行设置 `w-full h-full`。
 
 ## 相关
 [Layout](../layout/layout.md) · [AdminLayout](../admin-layout/admin-layout.md) · [ScrollArea](../scroll-area/scroll-area.md) · [Viewport](../viewport/viewport.md) · [Resizable](../resizable/resizable.md) · [FitScreen](../fit-screen/fit-screen.md)

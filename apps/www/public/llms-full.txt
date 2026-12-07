@@ -85,7 +85,7 @@ import { AdminLayout } from "@hulianui/ui"
 | openKeys | `string[]` | - | 受控展开的子菜单 key。 |
 | defaultOpenKeys | `string[]` | - | 非受控初始展开。 |
 | collapsed | `boolean` | - | 受控侧栏折叠态。 |
-| defaultCollapsed | `boolean` | - | 非受控初始折叠态。 |
+| defaultCollapsed | `boolean` | `false` | 非受控初始折叠态。 |
 | breakpoint | `"sm"\|"md"\|"lg"\|"xl"\|"2xl"\|number` | - | 响应式断点（与 LayoutSider 同语义）：视口 ≤ 该宽度自动收起侧栏、> 时展开。非受控直接改内部态；受控（传了 `collapsed`）时只触发 `onCollapsedChange` 由上层决定是否跟随。不设则不自动收起。 |
 | showTabs | `boolean` | `true` | 是否显示多页签条。 |
 | tabs | `AdminTab[]` | - | 受控页签列表；不传则由菜单点击自动维护（非受控）。 |
@@ -142,7 +142,7 @@ const [active, setActive] = useState("dashboard");
 
 ## 禁忌 / 坑
 
-- **`collapsible` 可用时 `logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。
+- **侧栏始终可折叠，`logoCollapsed` 应当必填**。折叠后侧栏只有 64px，没给窄版标识就只能拿宽 logo 顶上，`overflow-hidden` 会把它裁掉半截——不报错，只是难看，所以开发期会打一次告警（#121）。传首字、单色图标、方形 mark 都行。
 - **品牌区直接放 [Brand](https://hulianui.haloritual.com/zh/components/brand)**：`logo={<Brand mark={…} name="…" />}`、`logoCollapsed={<Brand mark={…} />}`。动图 / 视频 logo 也走 Brand 的 `mark`（GIF、`<picture>` 减弱动效回退、静音 `<video>` 都已给铺满规则），AdminLayout 的 `logo` 槽只负责摆位与对齐、不给媒体尺寸——裸传一张大图会按原尺寸被 `overflow-hidden` 裁掉。
 - 顶栏与侧栏品牌区共用 `--hl-layout-header-h`，折叠态下品牌区自动切 `justify-center`，与下方 `NavMenu mode="collapsed"` 的图标轨共用同一条中轴。改这块时别只切内容不切对齐。
 
@@ -185,7 +185,7 @@ import { AspectRatio } from "@hulianui/ui"
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| children | `ReactNode` | 子元素（通常 img/video），自动铺满容器。 |
+| children | `ReactNode` | 子元素；直接子元素为 `<img>` 或 `<video>` 时会自动铺满容器并 `object-cover`，其他自定义元素需自行设置宽高。 |
 
 ## 示例
 ```tsx
@@ -209,7 +209,7 @@ import { AspectRatio } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - **`ratio` 是数字不是字符串**：传 `16 / 9` 这种除式或 `1.7778`，不要传 `"16/9"`。
-- **宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。子元素无需自己写 `w-full h-full`，组件已让其铺满。
+- **宽度由外层给**：容器宽度自适应父级，高度据 ratio 推导；外层不限宽时会撑满可用宽度。直接子元素为 `<img>` 或 `<video>` 时无需自己写 `w-full h-full`，组件已自动让其铺满并 `object-cover`；若放入其他自定义元素（如 `<div>`、卡片），需自行设置 `w-full h-full`。
 
 ## 相关
 [Layout](https://hulianui.haloritual.com/zh/components/layout) · [AdminLayout](https://hulianui.haloritual.com/zh/components/admin-layout) · [ScrollArea](https://hulianui.haloritual.com/zh/components/scroll-area) · [Viewport](https://hulianui.haloritual.com/zh/components/viewport) · [Resizable](https://hulianui.haloritual.com/zh/components/resizable) · [FitScreen](https://hulianui.haloritual.com/zh/components/fit-screen)
@@ -1130,8 +1130,8 @@ import { Spacer } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| x | `number` | - | 水平间距（× 0.25rem，同 Tailwind spacing 刻度） |
-| y | `number` | - | 垂直间距（× 0.25rem） |
+| x | `number` | `1` | 水平间距（× 0.25rem，同 Tailwind spacing 刻度） |
+| y | `number` | `1` | 垂直间距（× 0.25rem） |
 | className | `string` | - | 额外类名 |
 
 ## 示例
@@ -1751,7 +1751,7 @@ import { CodeDiff, diffLines, diffStat } from "@hulianui/ui"
 | oldText* | `string` | - | 旧文本 |
 | newText* | `string` | - | 新文本 |
 | mode | `"unified" \| "split"` | `"unified"` | unified 单栏 / split 双栏对照 |
-| filename | `string` | - | 头部文件名条；省略则不渲染头部 |
+| filename | `string` | - | 头部文件名条；省略时若仍有增删行，仍会显示统计头部，无增删且省略时才隐藏头部 |
 | showLineNumbers | `boolean` | `true` | 显示行号槽 |
 | annotations | `CodeDiffAnnotation[]` | - | 行锚定批注：在匹配行渲染 gutter 标记 + 行下方插入整宽 content 槽（仅 unified 模式插 content） |
 | className | `string` | - | 容器类名 |
@@ -1796,7 +1796,7 @@ import { CurvedLoop } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| text | `string` | - | 跑马灯文案，内部去尾部空白并补不间断空格作词间隔，首尾无缝拼接铺满曲线 |
+| text | `string` | `"瑚琏 · HULIAN · "` | 跑马灯文案，内部去尾部空白并补不间断空格作词间隔，首尾无缝拼接铺满曲线 |
 | speed | `number` | `2` | 滚动速度(px/帧，约 60fps)，越大越快 |
 | curveAmount | `number` | `320` | 弯曲量(二次贝塞尔控制点垂直偏移，viewBox 像素)，正值向下弯/负值向上弯/0 近直线 |
 | direction | `"left" \| "right"` | `"left"` | 自动滚动方向 |
@@ -2036,6 +2036,18 @@ import { FlipText } from "@hulianui/ui"
 | `scriptScale` | 不再有 —— 上下标尺寸由 TeX 的排版规则决定，不该由调用方拨 |
 
 `blankWidth`（填空槽宽度）原样保留。视觉上会有两处变化，都是**改对了**而不是回归：变量按 TeX 规矩显示为斜体；公式比周围正文约大 1.21 倍（见「禁忌 / 坑」）。
+
+## 导入
+
+```ts
+import { Formula, formulaToPlain, splitMathSegments } from "@hulianui/ui/math"
+// QuestionCard 也住这条路径：它的题干与选项内部就是 Formula
+import { QuestionCard } from "@hulianui/ui/math"
+```
+
+**独立 subpath 是刻意的。** KaTeX 只打包进引入这条路径的页面，主入口 `@hulianui/ui` 的消费者不付任何体积。不要把 Formula 加进主 barrel。[QuestionCard](https://hulianui.haloritual.com/zh/components/question-card) 同住此路径也是同一个原因：它的题干和选项内部就是 Formula，留在主 barrel 会把 KaTeX 拖进每一个消费者的包里。
+
+样式无需额外操作：组件自身引入了 `katex/dist/katex.min.css`，构建工具会自动带上字体。应用入口不需要手动引 CSS，也不需要加 CDN `<link>`。
 
 ## 用法
 
@@ -2358,7 +2370,7 @@ import { Heading } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { Kbd, KbdGroup } from "@hulianui/ui"
+import { Kbd, KbdGroup, kbdVariants } from "@hulianui/ui"
 ```
 
 ## Props
@@ -2492,7 +2504,7 @@ import { Markdown, parseBlocks, extractHeadings, slugifyHeading } from "@hulianu
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| size | `"sm" \| "base"` | `"base"` | 排版尺寸基准，透传给内部 Prose。`inheritTypography` 打开时不生效 |
+| size | `"sm" \| "base" \| "inherit"` | `"base"` | 排版尺寸基准，透传给内部 Prose。`inherit` 不钉字号和行距、跟父级走；`inheritTypography` 打开时不生效 |
 | inheritTypography | `boolean` | `false` | 字号和行距跟父级走，内部不再钉 `text-base` / `leading-7`。阅读器把档位写在外层时打开。文档页保持关闭 |
 | headingIds | `boolean \| string` | `false` | 给渲染出的标题挂锚点 id（slug 规则见「标题锚点与目录」），使长文可做目录与 `#片段` 深链。默认关闭：id 是全局命名空间，默认生成会让存量调用点凭空多出一批可能与页面已有 id 撞车的锚点。传字符串则同时开启并把它当 id 前缀（`headingIds="doc-"` → `doc-props`），用于把这批 id 关进自己的命名空间 |
 | codeBlock | `Pick<CodeBlockProps, "lineNumbers" \| "defaultWrap" \| "maxLines" \| "copyable" \| "highlight">` | - | 透传给每个围栏代码块（内部是 CodeBlock）的展示选项，如 `{ maxLines: 20 }` 让 AI 回复里的长代码默认折叠、`{ defaultWrap: true }` 让日志默认换行。Markdown 是 memo 组件，对象要提到组件外常量或用 `useMemo` 固定，否则父级每次渲染都会整篇重解析 |
@@ -2785,7 +2797,7 @@ import { ScrollReveal } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- 效果由滚动进度驱动：组件必须处在可滚动上下文里、上下留出滚动空间才能看到逐词显影；放在不滚动的容器里只会停在静息态。
+- 效果由滚动进度驱动：组件处在可滚动上下文里、上下留出滚动空间才能看到随滚动逐词显影；若既无可滚祖先、页面也不可滚，进入视口后会自动降级为一次性的 rAF 入场动画，确保文字仍解析到完全清晰。
 - `children` 只收纯字符串，不能塞 JSX。
 - 尊重 `prefers-reduced-motion`：开启减弱动效时直呈完全可读（不模糊不变透明）。
 
@@ -2838,7 +2850,7 @@ import { ScrollVelocity } from "@hulianui/ui"
 - 文本越短越要调大 numCopies：份数不足时铺不满视口宽度会露出空隙。
 - 字色/字号走 `className`（作用于每行文本 span），容器整体样式走 `containerClassName`，别混用。
 - 默认监听 window 滚动：内嵌在自定义可滚动区时要传 scrollContainerRef，否则速度感应绑错滚动源。
-- reduced-motion 下冻结跟滚加速、保留匀速自走帧与 DOM，文本仍可读。
+- reduced-motion 下冻结整个动画循环（同时停止跟滚加速与匀速自走帧），保留全部 DOM 结构，文本仍完整可读。
 
 ## 相关
 [Text](https://hulianui.haloritual.com/zh/components/text) · [Heading](https://hulianui.haloritual.com/zh/components/heading) · [Prose](https://hulianui.haloritual.com/zh/components/prose) · [Markdown](https://hulianui.haloritual.com/zh/components/markdown) · [AuroraText](https://hulianui.haloritual.com/zh/components/aurora-text) · [AnimatedShinyText](https://hulianui.haloritual.com/zh/components/animated-shiny-text)
@@ -3284,11 +3296,11 @@ import { TextPressure } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | text | `string` | `"Compressa"` | 渲染文字（逐字符响应鼠标压力形变） |
-| fontFamily | `string` | 系统无衬线栈 | 字体族；系统字体下用 scaleX+font-weight+opacity 模拟压感，传入真可变字体则驱动 font-variation-settings |
+| fontFamily | `string` | 系统无衬线栈 | 字体族；系统字体下用 scaleX+skewX+font-weight+opacity 模拟压感，传入真可变字体则驱动 font-variation-settings |
 | fontUrl | `string` | - | 自定义 @font-face 字体 URL；默认不注入远程字体（遵守禁远程资源门禁），仅显式传本地/自托管地址时注入 |
 | width | `boolean` | `true` | 是否驱动 wdth 轴 + scaleX 模拟横向挤压 |
 | weight | `boolean` | `true` | 是否驱动 wght 轴 / font-weight 随接近度变粗 |
-| italic | `boolean` | `true` | 是否驱动 ital 轴（仅可变字体生效） |
+| italic | `boolean` | `true` | 是否驱动 ital 轴；系统字体下通过 skewX 模拟倾斜 |
 | alpha | `boolean` | `false` | 是否驱动 opacity（接近时更不透明） |
 | flex | `boolean` | `true` | 是否用 flex space-between 横向铺满字符 |
 | stroke | `boolean` | `false` | 是否描边（字心透明 + token 描边色，空心轮廓） |
@@ -3314,7 +3326,7 @@ import { TextPressure } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- `width`/`italic` 轴需真正的可变字体（含 wght/wdth/ital 轴）才有完整效果；系统字体下 width 退化为 scaleX 模拟、italic 基本无效。这是字体能力限制，不是 bug。
+- `width`/`italic` 轴需真正的可变字体（含 wght/wdth/ital 轴）才有原生字形变化；系统字体下 `width` 退化为 `scaleX` 盒宽跟随模拟，`italic` 退化为 `skewX` 倾斜模拟。这是字体能力限制，不是 bug。
 - 喂给 `strokeColor`/`textColor` 的 token 必须带 `--color-` 前缀（如 `var(--color-primary)`），裸 `var(--primary)` 不解析。见 [[hulian-token-color-var-needs-color-prefix]]。
 - 默认不注入远程字体；要用自托管可变字体须显式传 `fontUrl`。
 - reduced-motion 下不随鼠标形变。
@@ -3661,7 +3673,32 @@ import { AuthLayout, AuthPanel } from "@hulianui/ui"
 
 ## 示例
 ```tsx
-// 分屏登录页：右半边关掉卡面，避免卡中卡
+// 使用 AuthLayout 搭分屏登录页：窄屏自动退回单栏居中，右半边关掉卡面避免卡中卡
+<AuthLayout
+  toolbar={<ThemeToggle />}
+  panel={
+    <AuthPanel
+      brand={<Brand name="瀚云" description="全球边缘计算" />}
+      title="把想法送上全球边缘"
+      description="五分钟创建账号，开启第一个项目。无需信用卡。"
+      highlights={["免费开始，闲时算力自动归零", "从 git push 到全球边缘上线"]}
+      footer="© 2026 瀚云 · 京ICP备 000000 号"
+      contentAlign="center"
+    />
+  }
+>
+  <LoginForm
+    surface={false}
+    fields={{
+      username: { label: "管理员账号", placeholder: "请输入账号", prefix: <UserRound /> },
+      password: { placeholder: "请输入密码", prefix: <KeyRound /> },
+    }}
+  />
+</AuthLayout>
+```
+
+```tsx
+// 也可以自己用栅格组合 AuthPanel
 <div className="grid min-h-dvh xl:grid-cols-2">
   <AuthPanel
     brand={<Brand name="瀚云" description="全球边缘计算" />}
@@ -3960,7 +3997,7 @@ import { Button, buttonVariants } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- `render` 模式为降低风险**不套 motion**，故无 press 缩放动效（颜色/hover 过渡仍在）；文案优先取 Button 的 children。
+- `render` 模式与原生 `<button>` 分支共用 `BUTTON_BASE_CLASS`（含 `pressableClass`），因此具备相同的按压缩放与颜色过渡反馈；文案优先取 Button 的 `children`，禁用时自动补 `aria-disabled` / `data-disabled` 与禁用态样式。
 - `loading` 会自动禁用按钮，无需再手动加 `disabled`。
 - 按钮文字**不可被选中**（base 带 `select-none`）。按钮文案是控件标签不是内容，连点场景下浏览器会把连续点击识别成双击选词把文字刷成蓝底。要让用户复制的文本请别做成按钮。
 - `tone` 只换语义色，不换形态。想要「浅色底的成功按钮」用 `tone="success" variant="soft"`，别去 `className` 里覆盖背景色。**注意不是 `variant="outline"`**：`outline` 给的是画布同色底 + 语义色描边，底色不会变浅，照着做会发现没效果然后转头去写 `bg-green-50`——那正是这条禁的事。
@@ -4033,7 +4070,7 @@ import { ButtonGroup } from "@hulianui/ui"
 
 **导出**：`Calendar` · `getWeekRange` · `parseISOWeek` · `toISOWeek`
 
-> 常驻的日历面板，可在日、月、年三层之间下钻 · forms/datetime
+> 常驻的日历面板，可在日、周、月、年四种粒度下选择与下钻 · forms/datetime
 
 ## 何时用
 
@@ -4050,7 +4087,7 @@ import { ButtonGroup } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { Calendar } from "@hulianui/ui"
+import { Calendar, getWeekRange, parseISOWeek, toISOWeek } from "@hulianui/ui"
 ```
 
 ## Props
@@ -4065,7 +4102,7 @@ import { Calendar } from "@hulianui/ui"
 | minDate | `string` | - | 最早可选日期（任意可解析日期串，内部规范化） |
 | maxDate | `string` | - | 最晚可选日期 |
 | disabledDate | `(isoDate: string) => boolean` | - | 逐日禁用判定，入参恒为 `"YYYY-MM-DD"`（月/年粒度传该月/该年首日） |
-| showToday | `boolean` | `true` | 底部跟随 locale 的「今天 / 本月 / 今年」快捷 |
+| showToday | `boolean` | `true` | 底部跟随 locale 的「今天 / 本周 / 本月 / 今年」快捷 |
 | disabled | `boolean` | `false` | 整块置灰，连翻页都停掉 |
 | readOnly | `boolean` | `false` | 可翻页浏览，但选不动 |
 | aria-label | `string` | 来自 `ConfigProvider` | 面板无障碍名；显式值优先 |
@@ -4085,6 +4122,9 @@ import { Calendar } from "@hulianui/ui"
 // 受控
 const [date, setDate] = useState<string | null>(null);
 <Calendar value={date} onValueChange={setDate} />
+
+// 选周（值为 ISO 周串 YYYY-Www，可用 getWeekRange 换算起止日）
+<Calendar picker="week" defaultValue="2026-W24" />
 
 // 选月份 / 选年份（值形状随之变成 YYYY-MM / YYYY）
 <Calendar picker="month" defaultValue="2026-06" />
@@ -4144,15 +4184,15 @@ import { Cascader, flattenLeafPaths, filterLeafPaths, type CascaderLeafPath } fr
 |------|------|------|------|
 | nodes* | `TreeNode[]` | - | 层级数据（复用 tree-core 的 `TreeNode`，含 `key`/`label`/`children`/`disabled`） |
 | value | `string[]` | - | 受控路径（从根到所选节点的 key 数组） |
-| defaultValue | `string[]` | - | 非受控初始路径 |
+| defaultValue | `string[]` | `[]` | 非受控初始路径 |
 | expandTrigger | `"click" \| "hover"` | `"click"` | 逐级展开触发方式 |
 | changeOnSelect | `boolean` | `false` | 任意层节点都可提交（非仅叶子） |
-| showSearch | `boolean` | - | 浮层顶部出搜索框：扁平成叶子路径模糊匹配，命中行选中即提交全路径 |
-| searchPlaceholder | `string` | - | 搜索框占位符 |
-| placeholder | `string` | - | 触发器占位符 |
+| showSearch | `boolean` | `false` | 浮层顶部出搜索框：扁平成叶子路径模糊匹配，命中行选中即提交全路径 |
+| searchPlaceholder | `string` | `"搜索…"` | 搜索框占位符 |
+| placeholder | `string` | `"请选择"` | 触发器占位符 |
 | disabled | `boolean` | - | 禁用 |
 | invalid | `boolean` | - | 校验失败态 |
-| size | `"sm" \| "md" \| "lg"` | - | 触发器尺寸 |
+| size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | className | `string` | - | 容器类名 |
 
 ## Events
@@ -5079,9 +5119,9 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | searchPlaceholder | `string` | - | 设置后在浮层顶部渲染搜索框（图4 范式，配合 Trigger）；不设则为内联补全态 |
-| side | `"top"\|"bottom"` | - | 浮层方位 |
-| align | `"start"\|"center"\|"end"` | - | 浮层对齐 |
-| sideOffset | `number` | - | 偏移 |
+| side | `"top"\|"bottom"` | `"bottom"` | 浮层方位 |
+| align | `"start"\|"center"\|"end"` | `"start"` | 浮层对齐 |
+| sideOffset | `number` | `6` | 偏移 |
 | onListScroll | `UIEventHandler<HTMLDivElement>` | - | 列表滚动回调，`e.currentTarget` 即滚动容器（远程分页「滚到底加载更多」用，见 [RemoteSelect](https://hulianui.haloritual.com/zh/components/remote-select)） |
 | header | `ReactNode` | - | 列表**上方**常驻表头（用法提示、分组说明、批量操作），不随列表滚动。与 `emptyMessage` 不同：后者只在零结果时出现 |
 | footer | `ReactNode` | - | 列表下方常驻页脚（加载中 / 计数 / 到底提示），不随列表滚动 |
@@ -5125,7 +5165,7 @@ import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem
 | 插槽 | 类型 | 说明 |
 |------|------|------|
 | children * | `(item, index) => ReactNode` | 渲染函数，List 自动遍历已过滤项调用 |
-| emptyMessage | `ReactNode` | 无匹配时文案 |
+| emptyMessage | `ReactNode` | 无匹配时文案（默认 `"无匹配项"`） |
 
 `ComboboxItem`
 
@@ -5361,11 +5401,11 @@ const [codes, setCodes] = useState<string[]>([]);
 
 **导出**：`DatePicker`
 
-> 单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/月/年三粒度) + min-max/disabledDate/清除 · forms/datetime
+> 单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/周/月/年四粒度) + min-max/disabledDate/清除 · forms/datetime
 
 ## 何时用
 
-表单里选**一个**日期、月份或年份时用。触发器 + 弹层，弹层里就是 [Calendar](https://hulianui.haloritual.com/zh/components/calendar)
+表单里选**一个**日期、周、月份或年份时用。触发器 + 弹层，弹层里就是 [Calendar](https://hulianui.haloritual.com/zh/components/calendar)
 面板本身 —— 两者共用同一套下钻与禁用逻辑，所以行为完全一致。
 
 要面板常驻铺开、不带触发器和浮层，直接用 [Calendar](https://hulianui.haloritual.com/zh/components/calendar)；
@@ -5395,7 +5435,7 @@ import { DatePicker } from "@hulianui/ui"
 | placeholder | `string` | 随 picker | 触发器占位文本 |
 | displayFormat | `string` | 随 picker | 触发器显示格式（dayjs format 串）。**只影响显示**，对外值形状不变 |
 | clearable | `boolean` | `true` | 有值且非 disabled/readOnly 时显示清除按钮 |
-| showToday | `boolean` | `true` | 面板底部「今天 / 本月 / 今年」快捷 |
+| showToday | `boolean` | `true` | 面板底部「今天 / 本周 / 本月 / 今年」快捷 |
 | disabled | `boolean` | `false` | 整体置灰，面板打不开 |
 | readOnly | `boolean` | `false` | 面板可看，但选不动 |
 | aria-label | `string` | - | 触发器无障碍名（无可见 label 时给） |
@@ -5422,6 +5462,9 @@ import { DatePicker } from "@hulianui/ui"
 // 受控
 const [date, setDate] = useState<string | null>(null);
 <DatePicker value={date} onValueChange={setDate} />
+
+// 选周（值为 ISO 周串 YYYY-Www）
+<DatePicker picker="week" defaultValue="2026-W24" />
 
 // 选月份 / 选年份（值形状随之变成 YYYY-MM / YYYY）
 <DatePicker picker="month" defaultValue="2026-06" />
@@ -5463,15 +5506,15 @@ const [date, setDate] = useState<string | null>(null);
 
 **导出**：`DateRangePicker` · `DateTimeRangePicker`
 
-> 日期区间 · 自研零依赖双面板范围日历（日 / 月 / 年三档粒度）+ Popover 引擎 + 快捷预设/min-max/disabledDate · 定宽字符串数组受控 · forms/datetime
+> 日期区间 · 自研零依赖双面板范围日历（日 / 周 / 月 / 年四档粒度，支持日期时间区间 `showTime` / `DateTimeRangePicker`）+ Popover 引擎 + 快捷预设/min-max/disabledDate · 定宽字符串数组受控 · forms/datetime
 
 ## 何时用
 
-选一段**区间**（起止两端）时用，自带双面板并排 + 快捷预设。`picker` 决定粒度：日（默认）/ 月 / 年，分别对应 el-date-picker 的 `daterange` / `monthrange` / `yearrange`。选单个日期用 [DatePicker](https://hulianui.haloritual.com/zh/components/date-picker)；连时间一起选用 [DateTimePicker](https://hulianui.haloritual.com/zh/components/date-time-picker)；月历常驻铺开用 [Calendar](https://hulianui.haloritual.com/zh/components/calendar)。全库日期族都是零依赖自研，值一律是定宽字符串。
+选一段**区间**（起止两端）时用，自带双面板并排 + 快捷预设。`picker` 决定粒度：日（默认）/ 周 / 月 / 年，分别对应 `daterange` / `weekrange` / `monthrange` / `yearrange`；开 `showTime` 或直接使用 `DateTimeRangePicker` 可选日期时间区间（`datetimerange`）。选单个日期用 [DatePicker](https://hulianui.haloritual.com/zh/components/date-picker)；连时间一起选用 [DateTimePicker](https://hulianui.haloritual.com/zh/components/date-time-picker)；月历常驻铺开用 [Calendar](https://hulianui.haloritual.com/zh/components/calendar)。全库日期族都是零依赖自研，值一律是定宽字符串。
 
 ## 导入
 ```ts
-import { DateRangePicker } from "@hulianui/ui"
+import { DateRangePicker, DateTimeRangePicker } from "@hulianui/ui"
 ```
 
 ## Props
@@ -5490,9 +5533,9 @@ import { DateRangePicker } from "@hulianui/ui"
 | minDate | `string` | - | 最早可选日，**恒为 ISO `YYYY-MM-DD`，不随 `picker` 变**；月/年粒度下按「整段都超界才禁」判定 |
 | maxDate | `string` | - | 最晚可选日，口径同 `minDate` |
 | disabledDate | `(isoDate: string) => boolean` | - | 自定义禁用，入参恒为 ISO `YYYY-MM-DD`；月/年粒度下只按该段**首日**问一次 |
-| presets | `boolean \| DateRangePreset[]` | `true` | 快捷预设：`true`/省略 = 该粒度的默认档（日：今天/最近 7 天/最近 30 天/本月；月：本月/最近 3 个月/最近 6 个月/今年；年：今年/最近 3 年/最近 5 年）；数组 = 自定义；`false` = 隐藏 |
-| placeholder | `[string, string]` | 随 `picker` | 占位文案 [开始, 结束]，默认「开始日期 / 开始月份 / 开始年份」 |
-| displayFormat | `string` | 随 `picker` | 展示格式（dayjs format），默认 `YYYY-MM-DD` / `YYYY-MM` / `YYYY`；对外受控值的形状不受它影响 |
+| presets | `boolean \| DateRangePreset[]` | `true` | 快捷预设：`true`/省略 = 该粒度的默认档（日：今天/最近 7 天/最近 30 天/本月；周：本周/最近 4 周/最近 12 周；月：本月/最近 3 个月/最近 6 个月/今年；年：今年/最近 3 年/最近 5 年）；数组 = 自定义；`false` = 隐藏 |
+| placeholder | `[string, string]` | 随 `picker` | 占位文案 [开始, 结束]，默认「开始日期 / 开始周 / 开始月份 / 开始年份」 |
+| displayFormat | `string` | 随 `picker` 与 `showTime` | 展示格式（dayjs format），默认 `YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`；对外受控值的形状不受它影响 |
 | disabled | `boolean` | `false` | 禁用 |
 | readOnly | `boolean` | `false` | 只读：可打开查看，无端点选择/无预设/无清除 |
 | className | `string` | - | 容器类名 |
@@ -5534,12 +5577,19 @@ function Demo() {
 
 // 年份区间：一页 12 年，两页不重叠
 <DateRangePicker picker="year" defaultValue={["2024", "2026"]} />
+
+// 周区间：值形状为 ["YYYY-Www", "YYYY-Www"]，默认周一为每周第一天
+<DateRangePicker picker="week" defaultValue={["2026-W20", "2026-W24"]} />
+
+// 日期时间区间：等价于 <DateRangePicker showTime />，支持 withSeconds 精确到秒
+<DateTimeRangePicker defaultValue={["2026-06-08 09:00", "2026-06-20 18:00"]} />
+<DateTimeRangePicker withSeconds defaultValue={["2026-06-08 09:00:00", "2026-06-20 18:30:00"]} />
 ```
 
 ## 禁忌 / 坑
 
 - 受控/非受控二选一：给 `value` 走受控须配 `onValueChange`；只想要初值用 `defaultValue`，别同时给。
-- 对外受控值恒为**定宽字符串**数组（不是 Date），形状由 `picker` 决定：`YYYY-MM-DD` / `YYYY-MM` / `YYYY`。`displayFormat` 只改触发器上的展示，回传值不变。
+- 对外受控值恒为**定宽字符串**数组（不是 Date），形状由 `picker` 与 `showTime` 决定：`YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`。`displayFormat` 只改触发器上的展示，回传值不变。
 - **`minDate` / `maxDate` / `disabledDate` 恒按 ISO 日期说话**，不随 `picker` 变。月/年粒度下的判定是「整段都超界才禁」：`maxDate="2026-06-15"` 时 `2026-06` 仍可选，`2026-07` 才灰掉。想连当月一起禁就把 `maxDate` 写到上一段的末尾（`2026-05-31`）。
 - 月/年粒度下 `disabledDate` 每段只被问一次，入参是该段**首日**（`2026-09-01` 代表整个 9 月）。别在里面写按「日」判断的逻辑（如禁周末），那在这两档没有意义。
 - 年份页是 **12 年整段**（不是十年段），因为两页并排时十年段的首尾补位年会让同一个年份在左右两页各出现一次。
@@ -5701,7 +5751,7 @@ import { ElasticSlider } from "@hulianui/ui"
 ```tsx
 // 自定义图标 + 量程 + 步长吸附
 <ElasticSlider
-  defaultValue={65}
+  defaultValue={10}
   startingValue={-50}
   maxValue={50}
   isStepped
@@ -5867,11 +5917,11 @@ const email = form.register("email", { rules: [{ required: true, message: "请�
 
 ## 何时用
 
-页面内布置一组字段、自己管提交与校验时用。`Form` 是结构化提交容器（按原生 name 收集 values）；`useForm` 是更强的校验/联动控制器（规则引擎 + 字段依赖 + register/submit）；`FormList` 管动态增删行。需要弹窗/抽屉里提交用 [ModalForm / DrawerForm](https://hulianui.haloritual.com/zh/components/form-dialog)；要自带 footer + 栅格的内联表单用 [ProForm](https://hulianui.haloritual.com/zh/components/pro-form)；纯查询条件用 [SearchForm](https://hulianui.haloritual.com/zh/components/search-form)。
+页面内布置一组字段、自己管提交与校验时用。`Form` 是结构化提交容器（按原生 name 收集 values）；`useForm` 是更强的校验/联动控制器（规则引擎 + 字段依赖 + register/submit）；`FormList` 管动态增删行；`FormSection` 给长表单/弹窗表单提供带标题、说明与可选顶部分隔线的视觉分段。需要弹窗/抽屉里提交用 [ModalForm / DrawerForm](https://hulianui.haloritual.com/zh/components/form-dialog)；要自带 footer + 栅格的内联表单用 [ProForm](https://hulianui.haloritual.com/zh/components/pro-form)；纯查询条件用 [SearchForm](https://hulianui.haloritual.com/zh/components/search-form)。
 
 ## 导入
 ```ts
-import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
+import { Form, useForm, validateValue, FormList, FormSection } from "@hulianui/ui"
 ```
 
 ## Props
@@ -5882,6 +5932,17 @@ import { Form, useForm, validateValue, FormList } from "@hulianui/ui"
 |------|------|------|------|
 | validationMode | `"onSubmit" \| "onBlur" \| "onChange"` | `"onSubmit"` | 校验时机 |
 | errors | `Record<string, string \| string[]>` | - | 外部/服务端校验错误，按 `<Field name>` 映射（展示需 Field 内有 Field.Error） |
+| className | `string` | - | 容器类名 |
+
+`FormSection`（继承原生 `<fieldset>` 属性，不含 `title`）：
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| title | `ReactNode` | - | 分段小标题 |
+| description | `ReactNode` | - | 分段说明文案 |
+| extra | `ReactNode` | - | 标题右侧扩展区（如状态标签、快捷操作） |
+| divided | `boolean` | `false` | 是否在段首渲染顶部分隔线 |
+| children | `ReactNode` | - | 分段内字段内容 |
 | className | `string` | - | 容器类名 |
 
 ## Events
@@ -5969,6 +6030,21 @@ const confirm = form.register("confirm", {
     <Input type="password" value={confirm.value as string} onChange={confirm.onChange} onBlur={confirm.onBlur} />
   </Field>
 </form>
+```
+```tsx
+// FormSection：表单分段
+<Form className="w-80" onFormSubmit={(v) => console.log(v)}>
+  <FormSection title="基本信息" description="对外展示的账号信息">
+    <Field label="名称" name="name">
+      <Input name="name" placeholder="瑚琏团队" />
+    </Field>
+  </FormSection>
+  <FormSection title="通知设置" divided extra={<span className="text-xs text-muted-foreground">可选</span>}>
+    <Field label="接收邮箱" name="notifyEmail">
+      <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+    </Field>
+  </FormSection>
+</Form>
 ```
 
 ## 禁忌 / 坑
@@ -6180,7 +6256,7 @@ import { Input, inputShellVariants } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动，无需重复传 |
 | passwordToggle | `boolean` | `false` | `type="password"` 时在输入框右侧内建显隐明文切换按钮，带无障碍 `aria-label`（跟随 ConfigProvider locale，#438） |
 | clearable | `boolean` | `false` | 值非空且未禁用时在右侧展示一键清空按钮，清空后聚焦输入框 |
-| showCount | `boolean` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`） |
+| showCount | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`；传函数可自定义渲染格式） |
 | disabled | `boolean` | `false` | 禁用 |
 | ref | `Ref<HTMLInputElement>` | - | 转发到**内层原生 `<input>`**（不是外壳 span）。`focus()` / `select()` / 取 `.value` / react-hook-form 的 `register()` 都靠它 |
 
@@ -6258,14 +6334,14 @@ import { InputOTP } from "@hulianui/ui"
 |------|------|------|------|
 | length | `number` | `6` | 分段数量 |
 | value | `string` | - | 受控值 |
-| defaultValue | `string` | - | 非受控初始值 |
+| defaultValue | `string` | `""` | 非受控初始值 |
 | type | `"numeric" \| "text"` | `"numeric"` | 仅数字（默认）或任意字符 |
-| disabled | `boolean` | - | 禁用 |
+| disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 校验失败态 |
-| groupGap | `boolean` | - | 中间插入横线分隔符（3-3 分组视觉，如 XXX-XXX） |
+| groupGap | `boolean` | `false` | 中间插入横线分隔符（3-3 分组视觉，如 XXX-XXX） |
 | name | `string` | - | 提交标识。额外渲染一个持有**完整值**的隐藏 input（槽位各持一位，同名会提交出 N 个字段） |
 | className | `string` | - | 容器类名 |
-| aria-label | `string` | - | 无障碍标签 |
+| aria-label | `string` | `"验证码"` | 无障碍标签 |
 
 ## Events
 
@@ -6345,7 +6421,7 @@ import { InspectorPanel, MIXED, inspectorSections, layoutFields, spacingSides } 
 | spacing | 四个数字框 + 链接锁定钮 | `sides?`（覆盖派生 path）· `min` / `max` / `step` / `unit` |
 | color | 色块（弹出 ColorPicker）+ 文本框 + token 色板 | `tokenGroup?` |
 | length | 滑杆 + 数字框 | `min` / `max` / `step` / `unit` |
-| number | 数字框 | `min` / `max` / `step` / `unit` |
+| number | 数字框 | `min` / `max` / `step` / `unit` / `inlineLabel?` |
 | enum | ≤4 项 Segmented，更多 Select | `options` * · `display?: "segmented" \| "select"` |
 | toggle | Switch | - |
 | text | 文本框 | `placeholder?` |
@@ -6442,7 +6518,7 @@ readInspectorValue({ style: { color: "red" } }, "style.color"); // "red"
 - 数字框清空回吐 `null` 不是 `0`。消费方要区分「没设置」和「设成 0」，`null` 应当删除该属性而不是写 `0`。
 - 面板不持有业务值：`props` 不回写，控件就不会动（`commit` 模式的输入草稿与拖动中的滑块除外）。它是受控组件，不是自带状态的编辑器。
 - 面板自身的文案（`title` / 空态 / `mixed` / `linkSides` / 四边名 / 两个色值控件名）走 ConfigProvider 的 locale，外层包 `<ConfigProvider locale={enUS}>` 即变英文。优先级是 `labels` / `title` / `emptyText` prop > locale > 内置中文兜底。
-- **内置预设的字段 `label` 仍是中文**，不在 locale 覆盖范围内——它们属于 `sections` 数据而不是面板本身。要整屏英文请自带 `sections`。
+- 内置预设的分组名、字段 `label` 与枚举选项文案同样跟随 `ConfigProvider` 的 locale（通过 `localeLabels.presets` 注入）；只有通过 `sections` 自定义传入的 schema 由调用方自行提供对应语言。
 
 ## 相关
 [Form](https://hulianui.haloritual.com/zh/components/form) · [ProForm](https://hulianui.haloritual.com/zh/components/pro-form) · [ColorPicker](https://hulianui.haloritual.com/zh/components/colorpicker) · [ColorSwatchPicker](https://hulianui.haloritual.com/zh/components/color-swatch-picker) · [Slider](https://hulianui.haloritual.com/zh/components/slider) · [Segmented](https://hulianui.haloritual.com/zh/components/segmented) · [Collapsible](https://hulianui.haloritual.com/zh/components/collapsible) · [Flow](https://hulianui.haloritual.com/zh/components/flow)
@@ -6650,7 +6726,7 @@ if (isUrlTooLong(url)) {
 - **`control: "markdown"` 会拉入 tiptap。** MarkdownEditor 依赖 `@tiptap/*`，体积不小。内置三套模板刻意全用 `textarea`，需要富文本时自己在模板里把某个字段改成 `markdown`。
 - **不要给它套 `<form>` 期待自动提交。** 组件本体刻意不渲染 `<form>`（它要能塞进 ModalForm 的表单里，嵌套 form 是非法 HTML）。弹层外的独立用法请用内置提交按钮或 `apiRef.submit()`。
 - **模板的 `labels` 与组件的 `text` 别搞混。** 前者是 GitHub 标签（进 `draft.labels` 与 URL 的 `labels` 参数），后者是界面文案覆盖。
-- **界面文案默认跟随 locale。** 不传 `text` 时全部文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理。优先级是 `text` prop > locale > 内置兜底。注意**模板自带的字段 `label` / `placeholder` 不在 locale 覆盖范围内**——它们属于 `templates` 数据，要英文界面请连模板一起替换。
+- **界面文案与内置模板默认跟随 locale。** 不传 `text` 时全部界面文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理，优先级是 `text` prop > locale > 内置兜底。不传 `templates` 时，内置三套模板的选项名、字段 `label` / `placeholder` 与产出的 Markdown 章节标题也会随 `ConfigProvider` locale 自动切换；只有通过 `templates` 自定义传入的模板由调用方自行提供对应语言。
 - **切模板不会清空同名字段。** 值表跨模板共用，`bug` 与 `feature` 若都有 `summary`，切过去内容还在——这是有意的（避免误切模板丢内容），需要清空请调 `apiRef.reset()`。
 
 <!-- ════════════════════════════════════════════════════════ -->
@@ -7288,15 +7364,25 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 | defaultValue | `string` | - | 非受控初始值（不传 value 时生效） |
 | prefix | `string` | `"@"` | 触发符，可配多字符如 `"@@"`/`"#"`；其前为行首或空白时唤起候选 |
 | filter | `false \| ((option, query) => boolean)` | 内置子串匹配 | `false`=关闭本地过滤交给 onSearch；函数=自定义；缺省=大小写不敏感子串（label/value） |
-| size | `"sm" \| "md" \| "lg"` | `"md"` | 文本域皮肤尺寸（复用 Textarea 的 size 变体） |
+| size | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | 文本域皮肤尺寸（复用 Textarea 的 size 变体） |
 | invalid | `boolean` | `false` | 独立使用时标红 |
 | placeholder | `string` | - | 占位符（透传 textarea） |
-| rows | `number` | - | 文本域行数（透传 textarea） |
+| rows | `number` | `3` | 文本域行数（透传 textarea） |
 | disabled | `boolean` | `false` | 禁用 |
 | className | `string` | - | 容器类名 |
 | popupClassName | `string` | - | 候选浮层额外类名 |
 
 > 还透传 `Textarea` 的原生属性（除被 Omit 的 `size`/`value`/`defaultValue`/`onChange`/`onSelect`/`prefix`）。
+
+### MentionText Props
+
+静态只读展示组件，按与 `Mentions` 相同的口径将纯文本中的提及片段渲染为高亮标签（无状态，可在 RSC 中直接使用）。
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| text* | `string` | - | 含提及片段的纯文本 |
+| prefix | `string` | `"@"` | 触发符，需与输入端口径一致 |
+| markClassName | `string` | - | 透传到每个提及高亮 `<mark>` 的额外类名 |
 
 ## Events
 
@@ -7319,6 +7405,13 @@ import { Mentions, MentionText, type MentionTextProps, findTrigger, insertMentio
 自定义触发符 `#` 关联工单：
 ```tsx
 <Mentions prefix="#" options={tickets} placeholder="输入 # 关联工单…" />
+```
+
+只读展示高亮提及（`MentionText`）：
+```tsx
+<p>
+  <MentionText text="请 @林晓 和 @陈航 复核本条改动。" />
+</p>
 ```
 
 ## 禁忌 / 坑
@@ -7350,7 +7443,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 
 ## Props
 
-公共（`ModalForm` = `FormDialogBaseProps`；`DrawerForm` 在此基础上加 `side`）：
+公共（`FormDialogBaseProps`；`ModalForm` 在此基础上加 `size` / `draggable`，`DrawerForm` 在此基础上加 `side`）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
@@ -7374,7 +7467,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 
 | 事件 | 类型 | 说明 |
 |------|------|------|
-| onOpenChange | `(open: boolean) => void` | 开关变化回调 |
+| onOpenChange | `(open: boolean, details?: FormDialogChangeDetails) => void` | 开关变化回调；`details.reason` 区分点遮罩 / Esc / 关闭键，`details.cancel()` 可在同步调用栈内否决关闭 |
 | onFinish | `(values: FormValues) => void \| boolean \| Promise<void \| boolean>` | 提交回调；返回 Promise → 按钮 loading；resolve(非 false) 自动关闭；reject 或返回 false 保持打开 |
 
 ## Slots
@@ -8317,7 +8410,7 @@ import { Rating } from "@hulianui/ui"
 |------|------|------|------|
 | value | `number` | - | 受控当前分值 |
 | defaultValue | `number` | - | 非受控初始分值 |
-| max | `number` | - | 星数上限 |
+| max | `number` | `5` | 星数上限 |
 | readOnly | `boolean` | `false` | 只读（不可交互） |
 | disabled | `boolean` | - | 禁用 |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 尺寸 |
@@ -8383,8 +8476,8 @@ import { RegionCascader, sliceLevel, cnDivisions } from "@hulianui/ui"
 | defaultValue | `string[]` | - | 非受控初值 |
 | level | `2 \| 3` | `3` | 联动层级：3=省/市/区县；2=省/市 |
 | showSearch | `boolean` | `true` | 浮层内搜索框，输"浦东"直达 |
-| changeOnSelect | `boolean` | - | 允许选到中间级即提交（不必到末级） |
-| placeholder | `string` | - | 触发器占位文案 |
+| changeOnSelect | `boolean` | `false` | 允许选到中间级即提交（不必到末级） |
+| placeholder | `string` | 随 `level` 变化 | 触发器占位文案（3 级默认 `"请选择省/市/区"`，2 级默认 `"请选择省/市"`） |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 无效态 |
@@ -8406,7 +8499,7 @@ const [names, setNames] = useState<string[]>([]);
   showSearch
 />
 
-// 默认值回显（北京/东城区）+ 两级
+// 默认值回显（广东省/广州市）+ 两级
 <RegionCascader level={2} defaultValue={["44", "4401"]} />
 ```
 
@@ -8997,7 +9090,7 @@ import { SearchForm, planLayout, canCollapse, totalSpan } from "@hulianui/ui"
 - `type: "datetime-range"` + `withSeconds?: boolean`（统一接入 `DateRangePicker showTime`，值为 `["YYYY-MM-DD HH:mm[:ss]", "YYYY-MM-DD HH:mm[:ss]"]`）
 
 **值形状按类型定**：`*-range` 恒为二元组 `[start, end]`（未填的那端是 `""`）；
-`multi-select` 与 `remote-select multiple` 是 `string[]`；其余是 `string`。
+`multi-select` 与 `remote-select multiple` 是 `string[]`；`cascader` 与 `region` 是根 → 叶路径数组 `string[]`（未选为 `[]`）；其余是 `string`。
 重置后各自回到 `defaultValue` 或上述空形状 —— 别假设「重置 = 全变空串」。
 - `render: (ctx: { name; value; onChange }) => ReactNode`（逃生舱，自渲染控件）
 
@@ -9018,7 +9111,7 @@ const fields: SearchField[] = [
   values={values}
   onChange={setValues}
   onSearch={(v) => fetchList(v)}
-  onReset={() => fetchList({})}
+  onReset={(v) => fetchList(v)}
 />
 ```
 
@@ -9282,8 +9375,8 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectGroup, SelectGr
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | side | `"top" \| "bottom"` | `"bottom"` | 弹出方向 |
-| align | `"start" \| "center" \| "end"` | - | 对齐 |
-| sideOffset | `number` | - | 偏移量 |
+| align | `"start" \| "center" \| "end"` | `"start"` | 对齐 |
+| sideOffset | `number` | `6` | 偏移量 |
 
 ### SelectItem
 | 名称 | 类型 | 默认 | 说明 |
@@ -9641,8 +9734,8 @@ import { StepsForm } from "@hulianui/ui"
 |------|------|------|------|
 | steps* | `StepsFormStep[]` | - | 步骤数组，每项含 `title`/`description`/`content`/`nextDisabled`/`nextText`/`showNav` |
 | current | `number` | - | 受控当前步（0 起） |
-| defaultCurrent | `number` | - | 非受控初始步 |
-| direction | `"horizontal" \| "vertical"` | - | Steps 指示器方向 |
+| defaultCurrent | `number` | `0` | 非受控初始步 |
+| direction | `"horizontal" \| "vertical"` | `"horizontal"` | Steps 指示器方向 |
 | className | `string` | - | 根节点类名 |
 
 ## Events
@@ -9781,7 +9874,7 @@ import { Textarea, textareaVariants } from "@hulianui/ui"
 | invalid | `boolean` | `false` | 独立使用时标红；在 hulian Field 内由 Field.Root invalid 自动驱动 |
 | autoResize | `boolean` | `false` | 随内容自适应高度（JS scrollHeight，`rows` 为下限） |
 | rows | `number` | `3`（`variant="cell"` 时 `1`） | 初始/最小行高 |
-| showCount | `boolean` | `false` | 右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；不传时保持原 DOM 结构零包裹） |
+| showCount | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | 右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；传函数可自定义渲染格式；不传时保持原 DOM 结构零包裹） |
 | disabled | `boolean` | `false` | 禁用 |
 
 ## Events
@@ -9928,7 +10021,17 @@ const [time, setTime] = useState<string | null>(null);
 
 ## 导入
 ```ts
-import { TimePicker } from "@hulianui/ui"
+import {
+  TimePicker,
+  buildOptions,
+  clampTime,
+  formatTimeParts,
+  isHourDisabled,
+  isMinuteDisabled,
+  isSecondDisabled,
+  parseTime,
+  snapToStep,
+} from "@hulianui/ui"
 ```
 
 ## Props
@@ -10125,7 +10228,7 @@ import { Transfer } from "@hulianui/ui"
 |------|------|------|------|
 | dataSource* | `TransferItem[]` | - | 全量数据源；每项 `key`/`label`，可带 `description`/`disabled` |
 | targetKeys | `string[]` | - | 受控：右侧（目标）面板的键集合 |
-| defaultTargetKeys | `string[]` | - | 非受控初始目标键 |
+| defaultTargetKeys | `string[]` | `[]` | 非受控初始目标键 |
 | searchable | `boolean` | `false` | 每个面板顶部显示搜索框 |
 | searchPlaceholder | `string` | `"搜索"` | 搜索框占位符 |
 | filterOption | `(input: string, item: TransferItem) => boolean` | label 包含匹配 | 自定义过滤（默认大小写不敏感子串） |
@@ -10201,14 +10304,14 @@ import { TreeSelect } from "@hulianui/ui"
 | value | `string \| string[]` | - | 受控值；单选为 string，多选为 string[] |
 | defaultValue | `string \| string[]` | - | 非受控初值 |
 | multiple | `boolean` | `false` | 多选（checkable，父子级联勾选） |
-| placeholder | `string` | - | 触发器占位文案 |
+| placeholder | `string` | `"请选择"` | 触发器占位文案 |
 | disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 无效态（外壳变 danger） |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 触发器尺寸 |
 | clearable | `boolean` | `false` | 可清除：有值且未禁用时触发器右侧 hover/聚焦浮出清除按钮，点击回到未选态（单选回传 `""`，多选回传 `[]`）。与 [Select](https://hulianui.haloritual.com/zh/components/select) 的 `clearable` 语义一致 |
 | searchable | `boolean` | `false` | 浮层内树搜索框，多层命中跳转 |
 | expandTrigger | `"row" \| "icon"` | `"row"` | 什么东西触发展开/收起，透传给内部 [Tree](https://hulianui.haloritual.com/zh/components/tree)。**默认 `"row"` 下单选只有叶子选得中**；要「选到中间层」（某个部门 / 某个大类 / 某一册）传 `"icon"`：箭头管展开、行管选中 |
-| showLine | `boolean` | - | 显示树连接线 |
+| showLine | `boolean` | `false` | 显示树连接线 |
 | virtual | `boolean \| { height?, itemHeight?, overscan? }` | `false` | 虚拟滚动，透传给内部 [Tree](https://hulianui.haloritual.com/zh/components/tree)。上万节点的教材目录 / 组织树在收拢式选择器里比在常驻树里更常见，不开的话它们全在 DOM 里。开启后 Tree 自带定高滚动容器（`height` 默认 320px），与 `showLine` 互斥 |
 | className | `string` | - | 透传到触发器 |
 | popupClassName | `string` | - | 浮层类名。宽高上限组件已给足，这里是留给「这一处特殊」的逃生口 |
@@ -10319,7 +10422,7 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | buttonLabel | `ReactNode` | button 形态的按钮文案（默认 `"选择文件"`） |
 | children | `ReactNode` | 自定义落区内容（覆盖 label/hint） |
 
-> `UploadFile`：`{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw? }`
+> `UploadFile`：`{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw?; badge? }`
 > · `progress` 仅 `status="uploading"` 时展示进度条 + 百分比（内部 clamp 到 0-100）
 > · `url` / `raw` 都是**纯附加字段**，不参与组件内部逻辑，只供 `renderPreview` 与你自己回读；`onSelect` 仍然给 `File[]`，File 语义没被替换
 
@@ -10393,9 +10496,10 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
   });
 ```
 
-图片墙：缩略图 + 拖拽调序
+图片墙：缩略图 + 角标 + 拖拽调序
 ```tsx
 <Upload
+  variant="picture-card"
   multiple
   accept="image/*"
   limit={6}
@@ -10404,7 +10508,7 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
   onSelect={up.add}
   onRemove={up.remove}
   onSort={up.reorder}
-  renderPreview={(f) => <img src={f.url ?? objectUrl(f.raw)} alt={f.name} />}
+  renderBadge={(_, i) => (i === 0 ? "封面" : null)}
 />
 ```
 
@@ -10442,12 +10546,18 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
 
 语音录制触发器，通过 `status` 驱动视觉反馈。
 
+## 导入
+
+```ts
+import { VoiceRecord } from "@hulianui/ui"
+```
+
 ## 状态
 
-| status | 效果 | 点击行为 |
+| status | 效果 | 交互行为 |
 |--------|------|---------|
-| idle | 默认 mic 图标 | 触发 onToggle → 开始录音 |
-| recording | 脉动光环 + 波形条 + 按钮缩小红色 | 触发 onToggle → 停止 |
+| idle | 默认 mic 图标 | 触发 `onPress`（`pressAndHold=true`）与 `onToggle("idle")` → 开始录音 |
+| recording | 脉动光环 + 波形条 + 按钮缩小红色 | 触发 `onRelease`（`pressAndHold=true`）与 `onToggle("recording")` → 停止 |
 | processing | 旋转加载态 | 无点击响应 |
 | disabled | 灰色不可交互 | 无 |
 
@@ -10456,15 +10566,17 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
 | Prop | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | status | `"idle" \| "recording" \| "processing" \| "disabled"` | `"idle"` | 当前状态 |
-| onToggle | `(status) => void` | - | 状态切换回调 |
+| onToggle | `(status: "idle" \| "recording" \| "processing" \| "disabled") => void` | - | 状态切换回调：无论 `pressAndHold` 为 `true` 或 `false` 均会触发（按下/空闲点击传 `"idle"`，松开/录音点击传 `"recording"`） |
 | levels | `number[]` | `[]` | 波形级别(0-1)；空数组=无波形 |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 按钮尺寸 |
 | labelIdle | `string` | `"按住说话"` | idle 态文案 |
 | labelRecording | `string` | `"松开结束"` | recording 态文案 |
 | labelProcessing | `string` | `"处理中…"` | processing 态文案 |
-| pressAndHold | `boolean` | `false` | 按住说话模式（GPT-Live 风格）：按下开始、松开结束，走 `onPress` / `onRelease`；`false` 时是点击切换，走 `onToggle`。松手、指针移出、以及 iOS 上手势被系统打断派发的 `pointercancel`，三条路径都会走 `onRelease`——少接一条就会卡在录音态下不来 |
+| pressAndHold | `boolean` | `true` | 按住说话模式（GPT-Live 风格）：`true` 时按下触发 `onPress` 与 `onToggle("idle")`，松开、指针移出或 iOS `pointercancel` 时触发 `onRelease` 与 `onToggle("recording")`（避免卡在录音态）；`false` 时改为点击切换，仅走 `onToggle` |
 | onPress | `() => void` | - | idle 态按下回调（仅 `pressAndHold` 为真时） |
 | onRelease | `() => void` | - | recording 态松开回调（仅 `pressAndHold` 为真时） |
+| disabled | `boolean` | - | 禁用按钮（与 `status="disabled"` 等效） |
+| className | `string` | - | 外层容器类名 |
 
 ## 用法
 
@@ -10499,7 +10611,7 @@ import { AnimatedList } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| stagger | number | - | 相邻子项入场间隔（秒） |
+| stagger | number | `0.15` | 相邻子项入场间隔（秒） |
 | className | string | - | 容器类名 |
 
 ## Slots
@@ -10713,7 +10825,7 @@ import { Avatar } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - 基于 Base UI Avatar，`src` 失败时才显示 `fallback`；务必给 `fallback` 否则失败/无图时空白。
-- `size` 是受限档位（sm/md/lg），自定义尺寸用 `className` 覆盖。
+- `size` 是受限档位（sm/md/lg/xl/2xl），自定义尺寸用 `className` 覆盖。
 
 ## 相关
 [Sparkline](https://hulianui.haloritual.com/zh/components/sparkline) · [ImageViewer](https://hulianui.haloritual.com/zh/components/image-viewer) · [LiveProductCard](https://hulianui.haloritual.com/zh/components/live-product-card) · [DiffStat](https://hulianui.haloritual.com/zh/components/diff-stat) · [ScoreRing](https://hulianui.haloritual.com/zh/components/score-ring) · [Badge](https://hulianui.haloritual.com/zh/components/badge)
@@ -10888,16 +11000,13 @@ import { Badge } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-暂无已知坑。优先级链记牢：`content` > `dot` > `count`——同时传只生效最高者。`count=0` 默认隐藏整个角标，要显示「0」须显式 `showZero`。圆形宿主（头像）四角贴边常需 `offset` 外推几像素。候选坑 `workflow-badge-denominator-numerator-alignment` 讲的是工作流进度「分子/分母」对齐，与本计数角标无关，不适用。
-
-## 相关
-[Sparkline](https://hulianui.haloritual.com/zh/components/sparkline) · [ImageViewer](https://hulianui.haloritual.com/zh/components/image-viewer) · [LiveProductCard](https://hulianui.haloritual.com/zh/components/live-product-card) · [DiffStat](https://hulianui.haloritual.com/zh/components/diff-stat) · [ScoreRing](https://hulianui.haloritual.com/zh/components/score-ring) · [Dot](https://hulianui.haloritual.com/zh/components/dot)
-
-## 禁忌 / 坑
-
+- 优先级链记牢：`content` > `dot` > `count`——同时传只生效最高者。`count=0` 默认隐藏整个角标，要显示「0」须显式 `showZero`。圆形宿主（头像）四角贴边常需 `offset` 外推几像素。候选坑 `workflow-badge-denominator-numerator-alignment` 讲的是工作流进度「分子/分母」对齐，与本计数角标无关，不适用。
 - **`signal` 那档需要 `@hulianui/tokens` ≥ 0.10.0**（`--color-signal-*` 是那一版加的）。旧版本下组件已写好兜底链，会退化成 `themed` 的配色而不是变透明；升级 tokens 即自动生效。
 - **别为了「暗色下角标是红底黑字」去覆盖颜色**。那不是 bug 而是 `themed` 那档的必然结果：暗色下 `--color-danger` 抬亮到 400 档（#fc5855），配套前景色只能翻成近黑才够对比（白字仅 3.15，达不到 AA）。要红底白字请用默认的 `signal`，它选的是明暗两头都成立的档位（danger-600 #d40924：白字 5.43、色块 vs 暗底 3.66、vs 亮底 5.21）。
 - `signal` 的四个色不是同一个数字档（danger/brand 取 600，success/warning 取 700）：绿与琥珀在同档天然更亮，600 档配白字只有 3.97 / 3.76，够不到 AA 4.5。档位是按对比度选的，不是按数字对齐。
+
+## 相关
+[Sparkline](https://hulianui.haloritual.com/zh/components/sparkline) · [ImageViewer](https://hulianui.haloritual.com/zh/components/image-viewer) · [LiveProductCard](https://hulianui.haloritual.com/zh/components/live-product-card) · [DiffStat](https://hulianui.haloritual.com/zh/components/diff-stat) · [ScoreRing](https://hulianui.haloritual.com/zh/components/score-ring) · [Dot](https://hulianui.haloritual.com/zh/components/dot)
 
 <!-- ════════════════════════════════════════════════════════ -->
 # BentoGrid
@@ -11125,7 +11234,7 @@ import { BounceCards } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
+import { Card, CardHeader, CardBody, CardFooter } from "@hulianui/ui"
 ```
 
 ## Props
@@ -11154,7 +11263,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 
 三者**一个都不传**时 `CardHeader` 就是今天的裸插槽：`children` 直接作正文，容器带 `font-medium`。传了任意一个即切换为「标题群 / 右侧操作区」两列排布，此时 `font-medium` 从容器上撤掉、只落在标题元素上——同一行的图标、`Tag`、计数不再被染成标题字重。`children` 保留为逃生口，结构态下排在标题与副标题之后（仍在左列）。
 
-`plain` 是「不画皮」的那一档：不画边框、不铺底色、不投阴影，只留圆角、文字色和三段插槽语义。用在**容器的外观已经由别处提供**的场景——迁移期页面自带的 hero 样式、外层已经有一层卡片、或者卡片坐在带渐变的区块里。其余三档都会画底色（`bg-surface`），套上去就是双重描边 + 双重底色。同名的 `plain` 在 [Accordion](https://hulianui.haloritual.com/zh/components/accordion) / [Collapsible](https://hulianui.haloritual.com/zh/components/collapsible) 的 Panel 上也有，语义一致：**内容自带外观时，要的不是改皮肤而是没有皮肤**。
+`plain` 是「不画皮」的那一档：不画边框、不铺底色、不投阴影，只留圆角、文字色和三段插槽语义。用在**容器的外观已经由别处提供**的场景——迁移期页面自带的 hero 样式、外层已经有一层卡片、或者卡片坐在带渐变的区块里。其余四档都会画底色（`outline` / `elevated` / `featured` 铺 `bg-surface`，`primary` 铺 `bg-primary` 主色渐变），套上去就是双重描边 + 双重底色。同名的 `plain` 在 [Accordion](https://hulianui.haloritual.com/zh/components/accordion) / [Collapsible](https://hulianui.haloritual.com/zh/components/collapsible) 的 Panel 上也有，语义一致：**内容自带外观时，要的不是改皮肤而是没有皮肤**。
 
 ## 示例
 ```tsx
@@ -11394,7 +11503,7 @@ import { AreaChart, BarChart, ComposedChart, LineChart, PieChart, RadarChart, Ra
 | series* | `ChartSeries[]` | - | 序列定义 `{ key, label?, color? }`；color 缺省按 index 取 `var(--color-chart-N)`，可传语义色名/CSS 颜色覆盖 |
 | xKey* | `string` | - | 横轴字段名 |
 | height | `number` | `280` | 高度（SSR 安全：宽走 ResponsiveContainer，高需显式值） |
-| stacked | `boolean` | `false` | 多序列堆叠（Area/Bar 生效） |
+| stacked | `boolean` | `false` | 多序列堆叠（AreaChart / BarChart / ComposedChart 生效） |
 | legend | `boolean \| "top" \| "bottom"` | `false`（Radar 为 `true`） | 序列图例（色点 + `label`）。`true` 等价 `"bottom"`，`false` 关掉。色点走 [Dot](https://hulianui.haloritual.com/zh/components/dot) 的 `color`，与序列色同源。**默认值按图种分两档**：笛卡尔三件默认关，Radar 默认开（历来自带图例，保持零改动） |
 | legendScroll | `boolean` | `false` | 图例恒为单行 + 横向滚动（对齐 echarts `legend.type: "scroll"`）。缺省是换行居中，序列一多就堆成多行挤扁画布；序列 >8 条开这个 |
 | horizontal | `boolean` | `false` | **BarChart 专属**：横向柱状 |
@@ -11637,7 +11746,7 @@ import { ChromaGrid } from "@hulianui/ui"
 |------|------|------|------|
 | items | `ChromaGridItem[]` | 内置占位 demo | 卡片数据数组，缺省回退占位便于空状态预览 |
 | radius | `number` | `300` | 聚光揭示半径（px），此半径内全彩、外侧渐隐为灰度 |
-| columns | `number` | `3` | 栅格列数（桌面端），窄屏自动回落单列 |
+| columns | `number` | `3` | 栅格列数 |
 | damping | `number` | `0.45` | 光标跟随阻尼（0~1，越大越黏/越慢）；reduced-motion 下忽略直接吸附 |
 | fadeOut | `number` | `0.6` | 光标移出后灰度遮罩恢复全覆盖的淡出秒数 |
 | className | `string` | - | 透传根容器类名 |
@@ -11650,7 +11759,7 @@ import { ChromaGrid } from "@hulianui/ui"
 | image | `string` | - | 卡片头图地址（人像 / 封面）。缺省时只渲染文字区 |
 | title | `string` | - | 主标题（姓名 / 名称） |
 | subtitle | `string` | - | 副标题（角色 / 描述行） |
-| handle | `string` | - | 句柄（如 `@name`），渲染在副标题同行左侧 |
+| handle | `string` | - | 句柄（如 `@name`），渲染在标题同行右侧 |
 | location | `string` | - | 补充行（如地点），渲染在副标题同行右侧 |
 | borderColor | `string` | - | 卡片描边色，hover 时亮起为此色。建议喂 `var(--color-chart-1)`~`var(--color-chart-5)` |
 | gradient | `string` | - | 卡片背景渐变，形如 `linear-gradient(145deg, var(--color-chart-1), transparent)`。⚠️ 卡面是**暗色上下文**：组件在这层渐变**下面**恒垫一层中性深色基底，所以 `transparent` 端露出的是深色而不是页面底色，亮色主题下也不会「白字压浅底」（#129） |
@@ -11992,12 +12101,13 @@ import {
 | items * | `ComponentPickerItem[]` | - | 同上 |
 | open * | `boolean` | - | 受控开关 |
 | onOpenChange * | `(open: boolean) => void` | - | 开合回调 |
-| onSelect | `(slug: string) => void` | - | 选中某项 |
+| onSelect | `(slug: string, props: Record<string, unknown>) => void` | - | 选中某项（第二参同 `ComponentPicker`，由 `defaultPropsOf` 派生） |
 | placeholder | `string` | 取 locale | 搜索框占位 |
 | emptyMessage | `ReactNode` | 取 locale | 无匹配结果时的文案 |
 | maxResults | `number` | `30` | 最多渲染多少条（注意与 `ComponentPickerProps` 的 60 不同） |
 | groupByCategory | `boolean` | `true` | 按 category 分组，每组一个 heading |
 | shortcut | `boolean` | `false` | 内置 ⌘K / Ctrl+K 开合 |
+| className | `string` | - | 面板外层自定义类名 |
 | aria-label | `string` | 取 locale | 面板的无障碍名 |
 
 ## Events
@@ -12327,7 +12437,7 @@ import { Danmaku, allocateTrack, densityGap, estimateWidth, leastBusyTrack, scro
 | id * | `string` | - | 去重键：内部按它判断该条是否已上屏，只对未上屏的做入场 |
 | text * | `ReactNode` | - | 弹幕内容 |
 | mode | `"scroll" \| "top" \| "bottom"` | `"scroll"` | 滚动 / 顶部悬停 / 底部悬停 |
-| color | `string` | 继承前景 token | 文字色 |
+| color | `string` | `"white"` | 文字色 |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 字号档 |
 | bold | `boolean` | `false` | 加粗 |
 
@@ -12793,10 +12903,21 @@ import {
 | 时序与流程 (`flow-time`) | 6 | `sequence`、`gantt`、`sankey`、`kanban`、`timeline`、`steps` |
 | 等距轴测 (`axonometric`) | 2 | `exploded-axonometric`、`axonometric-plan` |
 
-## 公共 Props（`DiagramCommonProps`）
+## Props
+
+### `DiagramProps`（统一入口 `<Diagram>`）
+
+`<Diagram>` 接受 `{ spec: DiagramSpec }` 包装形态，或直接平铺 `DiagramSpec`（按 `type: DiagramType` 判别联合，继承 `DiagramCommonProps` 及对应类型的节点/边/数据字段）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| spec | `DiagramSpec` | - | 声明式图示规范对象（含 `type` 与对应图示字段）；也可不包 `spec`，直接平铺传入 `DiagramSpec` 属性 |
+
+### 公共 Props（`DiagramCommonProps`）
+
+| 名称 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| slug | `string` | 自动生成 | 稳定标识，用于生成唯一的 `<slug>-title` / `<slug>-desc` 无障碍 ID |
 | title * | `string` | - | 图示标题，同时写入 SVG `<title>` 无障碍标签 |
 | eyebrow | `string` | 按类型自动生成 | 顶部等宽眉标 |
 | description | `string` | 自动生成 | 写入 SVG `<desc>` 供读屏与校验 |
@@ -12811,8 +12932,52 @@ import {
 | dimOthers | `boolean` | `true` | 存在聚焦高亮目标时是否淡化其余非高亮节点/连线 |
 | adaptPaperPrint | `boolean` | `true` | 置于 `<Paper>` 内且处于 `print` 打印态时，自动切 `light` 纸面并隐藏交互步进条 |
 | sizePreset | `DiagramSizePreset` | `"fit"` | 常用画幅预设（`doc-inline`、`doc-wide`、`slide-16x9`、`print-a4-landscape` 等） |
+| semanticPattern | `SemanticPattern` | - | 可选语义行为模式标注（9 种内置模式之一） |
 | showHeader | `boolean` | `true` | 嵌入 `PaperFigure` 等自带图注容器时可设为 `false` |
-| legend / callouts / summaryCards | 数组 | - | 底部图例、编辑风斜体批注、非等宽摘要卡 |
+| width | `number` | 自动计算 | 可选固定 viewBox 宽度（自动 4px 对齐） |
+| height | `number` | 自动计算 | 可选固定 viewBox 高度（自动 4px 对齐） |
+| legend | `DiagramLegendItem[]` | - | 底部横向图例 |
+| callouts | `DiagramCalloutItem[]` | - | 编辑风斜体批注（建议最多 2 条） |
+| summaryCards | `DiagramSummaryCard[]` | - | 底部非等宽摘要卡片 |
+| actions | `ReactNode` | - | 顶栏额外操作槽（如自定义导出按钮） |
+| className | `string` | - | 外层容器自定义类名 |
+| style | `CSSProperties` | - | 外层容器行内样式 |
+
+## 示例
+
+```tsx
+import { Diagram, ArchitectureDiagram } from "@hulianui/ui/diagram";
+
+// 1. 统一入口：传入强类型 DiagramSpec
+<Diagram
+  spec={{
+    type: "architecture",
+    title: "Payment Core Topology",
+    skin: "editorial",
+    variant: "dots",
+    nodes: [
+      { id: "gw", label: "API Gateway", tag: "EDGE", icon: "gateway" },
+      { id: "ledger", label: "Ledger Core", tag: "CORE", treatment: "focal", icon: "database" },
+    ],
+    edges: [{ from: "gw", to: "ledger", label: "COMMIT", tone: "accent" }],
+  }}
+/>
+
+// 2. 具名组件：直接传递平铺 Props
+<ArchitectureDiagram
+  title="Transaction Pipeline"
+  highlightNodes={["auth"]}
+  nodes={[
+    { id: "gw", label: "API Gateway", tag: "EDGE" },
+    { id: "auth", label: "Policy Guard", tag: "SEC", treatment: "security" },
+    { id: "ledger", label: "Ledger Store", tag: "STORE", treatment: "focal" },
+  ]}
+  edges={[
+    { from: "gw", to: "auth", label: "VERIFY" },
+    { from: "auth", to: "ledger", label: "COMMIT", tone: "accent" },
+  ]}
+/>
+```
 
 ## 生态联动
 
@@ -13146,8 +13311,6 @@ const columns: EditableColumn<Row>[] = [
 
 ## 禁忌 / 坑
 
-- **`columns` 必须 memo**（与 [Table](https://hulianui.haloritual.com/zh/components/table) 同源）：cell 函数经 TanStack 的 `flexRender` 被当作**组件类型**渲染，identity 一变整格卸载重挂。格子里有输入框时直接坏功能 —— 受控输入框每敲一个字失焦 + 光标跳末尾，挂了 `onBlur` 提交的还会被重挂时的 blur 触发误提交。`useMemo` 的依赖里不要放逐键变化的输入值（那等于没 memo），行内编辑优先让输入框非受控。
-
 - 数据源**受控**：必须把 `onChange` 回传的 `next` 写回 state，否则保存/增删后界面不更新。
 - `validateRow` 只负责"阻断保存"，不渲染错误提示——行内报错文案要消费者自己在 `editor` 里处理。
 - `summary` 不自动管对齐：内容是 raw tfoot，跨列对齐(`colSpan`/列宽)由消费者自己掌控。
@@ -13286,6 +13449,7 @@ import { EventStream } from "@hulianui/ui";
 | `live` | `boolean` | `false` | 新条目淡入一次 |
 | `side` | `"left" \| "right"` | `"left"` | 时间轴所在侧 |
 | `defaultExpanded` | `boolean` | `false` | 是否默认展开 `detail` |
+| `className` | `string` | - | 容器自定义类 |
 
 ### EventStreamItem
 
@@ -13717,7 +13881,7 @@ import { Folder } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { Funnel, computeFunnel } from "@hulianui/ui"
+import { Funnel, computeFunnel, trapezoidClipPath } from "@hulianui/ui"
 ```
 
 ## Props
@@ -13877,7 +14041,7 @@ import { GitCommit, shortSha, branchTone, type BranchTone } from "@hulianui/ui"
   branch="master"
   message="feat(www): 全局路由进度条"
   author="瑚琏"
-  avatar={<Avatar>瑚</Avatar>}
+  avatar={<Avatar fallback="瑚" />}
   href="#36e347f"
 />
 ```
@@ -14127,6 +14291,7 @@ import { ImageViewer } from "@hulianui/ui"
 | images* | `ImageViewerImage[]` | - | 图片数组。`{src, alt?, caption?}` |
 | index* | `number` | - | 受控当前页（组件不自管，翻页/点缩略图都回调出去） |
 | lens | `boolean \| ImageViewerLensConfig` | `false` | 开启预览大图内的悬停圆形放大镜（1x 视图下生效，支持顶部按钮或按 `L` 键切换；可配 `{ zoom?: number; size?: number; defaultEnabled?: boolean }`） |
+| sourceRef | `RefObject<HTMLElement \| null>` | - | 源缩略图 ref：打开时从缩略图矩形平滑 FLIP 展开至居中大图，关闭或下拉时原路缩回 |
 | className | `string` | - | 面板类名 |
 
 ## Events
@@ -14341,6 +14506,7 @@ import { JsonViewer, valueType, jsonPath } from "@hulianui/ui"
 
 - 只读组件，不接受编辑回调；`onCopyPath` 只是 hover 复制 path/值，不改 `data`。
 - 超过 `maxAutoExpandKeys`(默认 50)子项的大对象会初始折叠以保护性能，需要手动展开——别误以为数据没渲染出来。
+- 复制按钮的无障碍文案读取 `ConfigProvider`（`useComponentLocale().jsonViewer`），未配置 locale 时默认回退中文「复制」/「已复制」。
 
 ## 相关
 [Table](https://hulianui.haloritual.com/zh/components/table) · [Book3D](https://hulianui.haloritual.com/zh/components/book-3d) · [ProTable](https://hulianui.haloritual.com/zh/components/pro-table) · [PricingTable](https://hulianui.haloritual.com/zh/components/pricing-table) · [EditableTable](https://hulianui.haloritual.com/zh/components/editable-table) · [List](https://hulianui.haloritual.com/zh/components/list)
@@ -14411,7 +14577,8 @@ const [cards, setCards] = useState(initial);
 
 ## 禁忌 / 坑
 
-- 受控且组件**不替你改卡片**：`onMove` 只回吐事件，你要在回调里改卡片的列字段并按 `toIndex` 插回（可用导出的 `resolveKanbanMove` 辅助）。这是有意为之——避免组件越界写你的业务字段。
+- 受控且组件**不替你改卡片**：`onMove` 只回吐 `KanbanMoveEvent`，你要在回调里自行更新卡片的列字段并按 `toIndex` 插回目标列。这是有意为之——避免组件越界写你的业务字段。
+- 导出的 `resolveKanbanMove(activeId, overId, columns, items, getId, getColumnId)` 是纯函数辅助工具，用于把 dnd-kit 的拖拽 `activeId`/`overId` 解析为 `KanbanMoveEvent | null`（便于单测或自定义 dnd 集成），**不会**直接修改或重排 `items`。
 - `toIndex` 是「剔除被拖卡片后」目标列的插入下标，落库逻辑要照此剔除再插入，否则跨列同列重排会算偏。
 - `getId` 须全局唯一且稳定（不仅列内唯一）；卡片含交互子元素时同样要防拖拽拦截点击（[[dnd-kit-draggable-container-guard-interactive-children]]）。
 
@@ -14439,11 +14606,13 @@ const [cards, setCards] = useState(initial);
 ```ts
 import {
   LayerTree,
+  canAcceptChildren,
+  collectExpandableIds,
+  collectLayerIds,
   flattenVisibleLayers,
+  isDescendantLayer,
   moveLayerNode,
   updateLayerNode,
-  collectLayerIds,
-  collectExpandableIds,
 } from "@hulianui/ui"
 ```
 
@@ -14747,11 +14916,11 @@ import { LiveChat } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | id * | `string` | - | 去重键 |
-| type * | `"message" \| "gift" \| "system" \| "enter"` | - | 条目类型，决定渲染成哪一种行 |
+| type * | `"message" \| "enter" \| "gift" \| "follow" \| "system"` | - | 条目类型，决定渲染成哪一种行 |
 | user | `LiveChatUser` | - | 发送者 `{ name, avatar?, badge?, level? }`；`system` 类型可省 |
 | text | `ReactNode` | - | `message` 类型的正文 |
 | gift | `{ name: string; icon?: ReactNode; combo?: number }` | - | `gift` 类型的礼物信息 |
-| at | `string` | - | 时间戳文本（原样展示，不做格式化） |
+| at | `string` | - | 时间戳文本（默认行不渲染，仅供自定义 `renderItem` 使用） |
 
 ## Slots
 
@@ -16274,8 +16443,8 @@ const rows: PricingRow[] = [
 
 ## 禁忌 / 坑
 
-- `row.values` 的键必须与 `column.key` 一一对应，缺键的格子会空——新增列记得同步补全所有行的 values。
-- 高亮角标位由 `highlight: true` 撑出，`badge` 只在 highlight 列上有意义。
+- `row.values` 的键应与 `column.key` 一一对应，缺键的格子会自动回退渲染占位符 `"—"`——新增列时记得同步补全各行的 values。
+- `badge` 只要传值就会在列头渲染角标，不依赖 `highlight: true`；不过视觉上通常与 `highlight: true` 搭配使用以突出推荐列。
 
 ## 相关
 [Table](https://hulianui.haloritual.com/zh/components/table) · [Book3D](https://hulianui.haloritual.com/zh/components/book-3d) · [ProTable](https://hulianui.haloritual.com/zh/components/pro-table) · [JsonViewer](https://hulianui.haloritual.com/zh/components/json-viewer) · [EditableTable](https://hulianui.haloritual.com/zh/components/editable-table) · [List](https://hulianui.haloritual.com/zh/components/list)
@@ -16491,7 +16660,7 @@ import { ProTable } from "@hulianui/ui"
 
 ## 导入
 ```ts
-import { QRCode } from "@hulianui/ui"
+import { QRCode, buildQRCode, qrCodeSvgString, qrCodeToPngDataUrl } from "@hulianui/ui"
 ```
 
 ## Props
@@ -16747,11 +16916,11 @@ import { ReflectiveCard } from "@hulianui/ui"
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
-| title | `ReactNode` | 大字号主标题（人名/卡名），留空不渲染标题行 |
-| subtitle | `ReactNode` | 标题下方小字说明（职位/等级） |
-| badge | `ReactNode` | 卡头左侧徽标文案（默认配锁图标），传 `null` 隐藏整个卡头徽标区 |
-| footerLabel | `ReactNode` | 卡尾左侧标注小灰字（如 "ID NUMBER"） |
-| footerValue | `ReactNode` | 卡尾左侧的值（等宽字体，如 "8901-2345-6789"） |
+| title | `ReactNode` | 大字号主标题（人名/卡名），默认 `"ALEXANDER DOE"`，传 `null` 隐藏标题行 |
+| subtitle | `ReactNode` | 标题下方小字说明（职位/等级），默认 `"SENIOR DEVELOPER"`，传 `null` 隐藏 |
+| badge | `ReactNode` | 卡头左侧徽标文案（默认配锁图标），默认 `"SECURE ACCESS"`，传 `null` 隐藏整个卡头徽标区 |
+| footerLabel | `ReactNode` | 卡尾左侧标注小灰字，默认 `"ID NUMBER"`，传 `null` 隐藏 |
+| footerValue | `ReactNode` | 卡尾左侧的值（等宽字体），默认 `"8901-2345-6789"`，传 `null` 隐藏 |
 | children | `ReactNode` | 自定义主体，传入后完全替换内置证件版式，仅保留反光背景层与边框 |
 
 ## 示例
@@ -16803,7 +16972,7 @@ import { RelativeTime, formatRelative, formatAbsolute } from "@hulianui/ui"
 | value* | `Date \| string \| number` | - | 目标时间：Date / ISO 字符串 / 毫秒时间戳。 |
 | base | `Date \| string \| number` | - | 参照的「现在」。传则固定不走实时 tick（SSR 确定性 / 测试 / 列表统一基准）；省略则取实时 `new Date()` 并按 updateInterval 刷新。 |
 | updateInterval | `number` | `60000` | 自动刷新间隔(ms)，每分钟。设 0 关闭刷新。 |
-| locale | `"zh" \| "en"` | `"zh"` | 语言。 |
+| locale | `"zh" \| "en"` | 跟随 `ConfigProvider`（兜底 `"zh"`） | 语言；省略时优先跟随 `ConfigProvider locale`，未配置时回退 `"zh"`。 |
 | withTitle | `boolean` | `true` | 悬停 title 显示绝对时间。 |
 | className | `string` | - | - |
 
@@ -17163,7 +17332,7 @@ import { ScoreRing, resolveGrade, DEFAULT_GRADES } from "@hulianui/ui"
 | max | `number` | `100` | 满分 |
 | grades | `Grade[]` | - | 等级带（不传用默认 A-F，即 `DEFAULT_GRADES`） |
 | size | `number` | `96` | 直径 px |
-| thickness | `number` | `8` | 环宽 px |
+| thickness | `number` | 随 `size` 缩放（`size=96` 时为 `8`） | 环宽 px；未传时按 `Math.max(4, Math.round(size / 12))` 等比计算 |
 | showGrade | `boolean` | `true` | 是否显示等级字 |
 | decimals | `number` | - | 默认数值展示的小数位数（未传 `formatValue` 时生效；省略沿用 `Math.round(value)`） |
 | suffix | `ReactNode` | - | 默认数值后缀（如 `"%"`；未传 `formatValue` 时生效） |
@@ -17636,13 +17805,35 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 
 ## Props
 
+### Skeleton
+
 `Skeleton` 继承 `div` 原生属性（`style` 除外），并带 CVA 变体：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | shape | `"text" \| "circle" \| "rect"` | `"text"` | 占位形状 |
 
-预设组件 `ListSkeleton` / `CardSkeleton` 用各自的计数 prop（`rows` / `count`）控制数量，尺寸靠外层 `className` 约束。三个预设都支持可选 `label` 覆盖无障碍加载文案；未传时跟随 `ConfigProvider`，默认中文。
+### TableSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| rows | `number` | `6` | 表格占位行数 |
+| cols | `number` | `4` | 每行列数 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
+
+### CardSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| count | `number` | `3` | 卡片占位数量 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
+
+### ListSkeleton
+
+| 名称 | 类型 | 默认 | 说明 |
+|------|------|------|------|
+| rows | `number` | `5` | 列表占位行数 |
+| label | `string` | 跟随 `ConfigProvider` | 无障碍加载文案（`aria-label`），未传时默认中文 `"加载中"` |
 
 ## 示例
 ```tsx
@@ -17651,9 +17842,10 @@ import { Skeleton, TableSkeleton, CardSkeleton, ListSkeleton } from "@hulianui/u
 <Skeleton shape="circle" className="size-10" />
 <Skeleton shape="rect" className="h-16 w-32" />
 
-// 组合预设
+// 组合预设（尺寸靠外层容器约束）
 <div className="w-72"><ListSkeleton rows={3} /></div>
 <div className="w-full max-w-md"><CardSkeleton count={2} /></div>
+<div className="w-full max-w-md"><TableSkeleton rows={4} cols={4} /></div>
 ```
 
 ## 禁忌 / 坑
@@ -17961,6 +18153,7 @@ import { Sparkline, normalize, linePath, areaPath, barRects } from "@hulianui/ui
 ```ts
 import {
   StageDraw,
+  createStrokeId,
   normalizePoint,
   strokeToSvgPath,
   hitTestStroke,
@@ -18053,6 +18246,7 @@ import {
 
 ## 纯函数工具
 
+- `createStrokeId()`：生成唯一笔迹 ID。
 - `normalizePoint(clientX, clientY, rect, pressure?)`：将视口指针坐标归一化并夹紧到 `[0, 1]`。
 - `strokeToSvgPath(points, width, height)`：将归一化点列平滑转换为二次贝塞尔 SVG Path `d` 字符串。
 - `hitTestStroke(stroke, point, threshold)`：计算归一化点到笔迹折线的最短距离，用于橡皮擦命中判定。
@@ -18064,7 +18258,7 @@ import {
 const [tool, setTool] = useState<StageDrawTool>("none");
 
 <div className="relative aspect-video w-full overflow-hidden">
-  <SlideDeck />
+  <SlideDeck slides={slides} />
   <StageDraw tool={tool} onToolChange={setTool} toolbar />
 </div>
 
@@ -18109,6 +18303,8 @@ import { Stat } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | delta | `number` | - | 环比百分比，>=0 升(text-primary) / <0 降(text-danger)；不传则不渲染趋势 |
+| deltaPlacement | `"below" \| "inline"` | `"below"` | 趋势放在哪：`"below"` 数值下方（默认），`"inline"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `"inline"` |
+| hintPlacement | `"below" \| "inline"` | `"below"` | 注脚放在哪：`"below"` 卡片底部（默认），`"inline"` 数值（与 inline 趋势）同一行右侧基线对齐 |
 | tone | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | `"neutral"` | 语气色，**只作用于 `icon` 底座**（浅底 + 语义色文字），不改 `value` / `delta` 的颜色；不传 `icon` 时无落点 |
 | …HTMLAttributes | `HTMLAttributes<HTMLDivElement>` | - | 透传 div 原生属性（含 className） |
 
@@ -18119,9 +18315,7 @@ import { Stat } from "@hulianui/ui"
 | label* | `ReactNode` | 指标标签 |
 | value* | `ReactNode` | 指标数值（自行格式化好的字符串/节点） |
 | deltaLabel | `ReactNode` | 趋势旁说明文案（如「较上月」）。**依附于 delta**，不传 delta 则不渲染 |
-| deltaPlacement | `"below" \| "inline"` | 趋势放在哪：`"below"` 数值下方（默认），`"inline"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `"inline"` |
 | hint | `ReactNode` | 与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，默认位于趋势行下方 |
-| hintPlacement | `"below" \| "inline"` | 注脚放在哪：`"below"` 卡片底部（默认），`"inline"` 数值（与 inline 趋势）同一行右侧基线对齐 |
 | icon | `ReactNode` | 角标图标 |
 | chart | `ReactNode` | 图表插槽（如 KPI 趋势 sparkline），渲染在数值行下方、delta 上方 |
 
@@ -18769,7 +18963,7 @@ import { TiltedCard } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | imageSrc | `string` | - | 卡面图片地址，传了即渲染铺满的 `<img>`；也可只用 children 自定义卡面 |
-| altText | `string` | - | 图片 alt 文案（无障碍） |
+| altText | `string` | `"Tilted card"` | 图片 alt 文案（无障碍） |
 | containerHeight | `CSSProperties["height"]` | `"300px"` | 外层透视容器高度 |
 | containerWidth | `CSSProperties["width"]` | `"100%"` | 外层透视容器宽度 |
 | cardHeight | `CSSProperties["height"]` | `"300px"` | 倾斜卡面高度 |
@@ -18849,8 +19043,8 @@ import { Timeline, TimelineItem } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | 默认圆点的语气色；自定义 dot 时忽略 |
-| pending | `boolean` | - | 标记进行中：默认圆点变加载态（旋转环）；连入此项的竖线由 Timeline 自动转虚线 |
+| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | 节点语气色；默认圆点用其背景色，自定义 dot 容器会挂对应文字色（使用 `currentColor` 的 SVG 图标可自动继承） |
+| pending | `boolean` | `false` | 标记进行中：默认圆点变加载态（旋转环）；连入此项的竖线由 Timeline 自动转虚线 |
 | className | `string` | - | 透传类名 |
 
 ## Slots
@@ -18889,7 +19083,7 @@ const approval = [
 ## 禁忌 / 坑
 - `items` 与 `children` 二选一，不要同时传。
 - `label` 是次要元信息（时间戳），渲染在主内容**下方**且圆点对齐主内容首行——不要把正文塞 label。
-- `dot` 自定义节点会覆盖 `color`，二者同传时 color 被忽略。
+- 自定义 `dot` 会替换默认圆点，但 `color` 仍会作为节点容器文字色生效（使用 `currentColor` 的 SVG 图标会自动继承该色）。
 
 ## 相关
 [Stat](https://hulianui.haloritual.com/zh/components/stat) · [Statistic](https://hulianui.haloritual.com/zh/components/statistic) · [Chart](https://hulianui.haloritual.com/zh/components/chart) · [Meter](https://hulianui.haloritual.com/zh/components/meter) · [NumberTicker](https://hulianui.haloritual.com/zh/components/number-ticker) · [WorldMap](https://hulianui.haloritual.com/zh/components/world-map)
@@ -19326,7 +19520,7 @@ import { WorldMap } from "@hulianui/ui"
 | showLabels | `boolean` | `false` | 是否渲染节点标签文字 |
 | lineColor | `string` | chart token | 弧线颜色（CSS 颜色）。逐条可用 `dot.color` 覆盖 |
 | dotColor | `string` | border token | 点阵颜色（CSS 颜色） |
-| duration | `number` | - | 单条弧线画入时长（秒） |
+| duration | `number` | `1` | 单条弧线画入时长（秒） |
 | className | `string` | - | 容器类名 |
 
 ## Events
@@ -20098,7 +20292,7 @@ import { CardNav } from "@hulianui/ui"
 |------|------|------|------|
 | label * | `string` | - | 卡片大标题 |
 | links | `CardNavLink[]` | - | 卡片内的链接列表，每项 `{ label, href?, ariaLabel? }` |
-| bgColor | `string` | `bg-surface` 令牌 | 卡片底色，任意 CSS 颜色串。建议用 `var(--color-chart-1)`~`var(--color-chart-5)` 做品牌色块 |
+| bgColor | `string` | `bg-subtle` 令牌 | 卡片底色，任意 CSS 颜色串。建议用 `var(--color-chart-1)`~`var(--color-chart-5)` 做品牌色块 |
 | textColor | `string` | `text-foreground` 令牌 | 卡片文字色 |
 
 ## Events
@@ -20245,7 +20439,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 |------|------|------|------|
 | open* | `boolean` | - | 受控开合。 |
 | groups* | `CommandGroupData[]` | - | 命令分组（每组可带 heading）。 |
-| placeholder | `string` | - | 搜索框占位符。 |
+| placeholder | `string` | `"输入命令或搜索…"` | 搜索框占位符。 |
 | filter | `(item: CommandItemData, query: string) => boolean` | 默认子串匹配 | 自定义过滤，返回 true 保留。默认大小写不敏感匹配 `keywords` + 字符串型 `label` + `value`。 |
 | closeOnSelect | `boolean` | `true` | 执行项后是否自动关闭面板。 |
 | autoHighlight | `boolean` | `true` | 打开面板与每次过滤后自动高亮首个可用项（跳过禁用项），于是「打字 → 回车」直接命中。关掉则必须先按方向键点亮某项，回车才有动作。 |
@@ -20254,7 +20448,7 @@ import { Command, CommandTrigger, useCommandShortcut } from "@hulianui/ui"
 | className | `string` | - | 追加到面板外壳 |
 | backdropClassName | `string` | - | 追加到遮罩层（默认 `bg-black/40 backdrop-blur-sm`），走 twMerge，可调浓度/模糊 |
 | triggerRef | `RefObject<HTMLElement \| null>` | - | 可选触发器元素 ref（如 `<CommandTrigger ref={...} />`）：打开时面板从触发器矩形框平滑展开。 |
-| aria-label | `string` | - | - |
+| aria-label | `string` | `"命令面板"` | 无障碍标签。 |
 
 ## Events
 
@@ -20499,9 +20693,9 @@ import { Dock, DockIcon } from "@hulianui/ui"
 ### Dock
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| magnification | `number` | - | 鼠标靠近时图标放大到的峰值尺寸(px) |
-| distance | `number` | - | 放大影响范围半径(px) |
-| iconSize | `number` | - | 静息图标尺寸(px) |
+| magnification | `number` | `64` | 鼠标靠近时图标放大到的峰值尺寸(px) |
+| distance | `number` | `140` | 放大影响范围半径(px) |
+| iconSize | `number` | `40` | 静息图标尺寸(px) |
 | activeKey | `string` | - | 当前项 key，与 DockIcon 的 `itemKey` 比对 |
 | onSelect | `(key: string) => void` | - | 点击某项。**提供它才把 DockIcon 渲染成真正的 `<button>`**，底座同时升级为 `nav` 地标 |
 | aria-label | `string` | - | 渲染为 `<nav>` 时的地标名称 |
@@ -20762,7 +20956,7 @@ import { Menu, MenuTrigger, MenuContent, MenuItem, MenuCheckboxItem, MenuRadioGr
 |------|------|------|------|
 | side | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | 弹出方位 |
 | align | `"start" \| "center" \| "end"` | `"start"` | 沿触发器的对齐 |
-| sideOffset | `number` | - | 与触发器的间距(px) |
+| sideOffset | `number` | `6` | 与触发器的间距(px) |
 | className | `string` | - | - |
 
 ### MenuItem
@@ -21057,8 +21251,8 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| sticky | `boolean` | - | 是否 sticky 吸顶 |
-| bordered | `boolean` | - | 是否显示底部分隔边框 |
+| sticky | `boolean` | `false` | 是否 sticky 吸顶 |
+| bordered | `boolean` | `true` | 是否显示底部分隔边框 |
 | size | `"md" \| "sm"` | `"md"` | 高度档：`md` 64px（中后台）；`sm` 56px，文档 / 营销站的紧凑顶栏，左右内距同步收一档 |
 | variant | `"surface" \| "page"` | `"surface"` | 底色：`surface` 卡面色半透明（浮在内容上的面板）；`page` 页面底色半透明 + 更淡的分隔线（融进页面）。两档都带背景模糊 |
 
@@ -21085,7 +21279,7 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| isOpen | `boolean` | - | 受控展开态 |
+| isOpen | `boolean` | `false` | 受控展开态 |
 | aria-label | `string` | 跟随 locale，按 isOpen 切换 | 无障碍标签；显式传值优先 |
 | breakpoint | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | 从这一档断点起隐藏（宽屏横排导航接手） |
 | className | `string` | - | 类名 |
@@ -21107,7 +21301,7 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenu, NavbarMenuT
 
 ## Slots
 
-`Navbar` / `NavbarContent` / `NavbarItem` / `NavbarBrand` 均接受 `children`。
+`Navbar` / `NavbarContent` / `NavbarItem` / `NavbarBrand` / `NavbarMenu` 均接受 `children`。
 
 | 插槽 | 类型 | 说明 |
 |------|------|------|
@@ -21260,7 +21454,7 @@ import { NavMenu } from "@hulianui/ui"
 | render | `ReactElement` | - | 渲染成自定义元素（框架路由件：`<Link to=… />` / `<NextLink href=… />`）。皮肤 class、ref、键盘漫游属性与点击回调都会合并进去 —— 于是「真链接语义（中键新标签页 / 右键复制 / 读屏播报为链接）」与「客户端路由」可以同时拿到。与 Button / Link 的 `render` 约定一致。父项（有 `children`）忽略 |
 | disabled | `boolean` | `false` | 不可点、不进键盘漫游 |
 | actions | `ReactNode` | - | 行尾操作区（如删除 / 更多按钮）。渲染在该行 treeitem 按钮/链接**之外**（绝对覆盖行右侧），避免把 `<button>` 嵌进 treeitem 按钮造成非法 HTML / hydration 报错。可用组件暴露的 `group-hover/nav-row` 钩子做「hover 才显」。仅 `inline` 态生效 |
-| children | `NavMenuNode[]` | - | 子项；有它即为可展开父项 |
+| children | `NavMenuItem[]` | - | 子项；有它即为可展开父项 |
 
 ## Events
 
@@ -22265,7 +22459,7 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 | indicator | `"text" \| "dot"` | `"text"` | 选中指示模式，下发给 `TabsTab`。`text` 染选中文字色；`dot` 保持选中文字 `text-foreground font-semibold` 高对比，并在文字左侧渲染一颗 6px `tone` 强调圆点（#434） |
 | className | `string` | - | - |
 
-`TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`className`。
+`TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`focusable`（`boolean`，默认 `false`，为 `true` 时面板容器本身可键盘聚焦并显示焦点环，适用于无内部可聚焦控件的纯文本面板）、`className`。
 
 ## Events
 
@@ -23236,7 +23430,7 @@ import { Glimpse } from "@hulianui/ui"
 | image | `string` | - | 预览图 URL（顶部封面） |
 | href | `string` | - | 链接地址；传入则触发器渲染为新标签页外链，卡底显示域名 |
 | side | `"top"\|"right"\|"bottom"\|"left"` | `"bottom"` | 浮层方位 |
-| align | `"start"\|"center"\|"end"` | - | 对齐 |
+| align | `"start"\|"center"\|"end"` | `"center"` | 对齐 |
 | openDelay | `number` | `300` | 悬停打开延迟(ms) |
 | closeDelay | `number` | `150` | 移出关闭延迟(ms) |
 | className | `string` | - | 触发器额外类名 |
@@ -23363,7 +23557,7 @@ import { HoverCard, HoverCardTrigger, HoverCardContent } from "@hulianui/ui"
 |------|------|------|------|
 | side | `"top"\|"right"\|"bottom"\|"left"` | `"bottom"` | 浮层方位 |
 | align | `"start"\|"center"\|"end"` | `"center"` | 对齐 |
-| sideOffset | `number` | - | 与触发器的间距 |
+| sideOffset | `number` | `8` | 与触发器的间距 |
 | anchor | `Element\|RefObject<Element>\|VirtualElement\|(() => Element\|VirtualElement\|null)` | - | 把卡片锚到别处而不是触发器，口径同 [Popover](https://hulianui.haloritual.com/zh/components/popover) 的 `anchor`。差别只有一条：**触发器不可省**，卡片是 hover 打开的，`anchor` 只改「贴在哪」不改「谁把它打开」 |
 | className | `string` | - | 额外类名 |
 
@@ -23454,6 +23648,7 @@ import { InterceptCard } from "@hulianui/ui";
 | `overrideLabel` | `ReactNode` | `"放行本次"` | 放行按钮文案 |
 | `overridePlaceholder` | `string` | 见默认值 | 理由输入占位符 |
 | `overridden` | `{ reason, at? }` | - | 已放行，展示既有理由 |
+| `className` | `string` | - | 额外类名 |
 
 ## 设计取舍
 
@@ -23586,11 +23781,10 @@ import { notification, NotificationProvider, hulianNotificationManager } from "@
 
 ## Props
 
-`notification.success/error/info/warning/open(options)` 接收 `NotificationOptions`：
+`notification.success/error/info/warning/open(options)` 接收 `NotificationOptions`（语调由方法名决定：`open` 为中性无默认图标，其余类型派生左侧色条 + 默认图标，token 取值同 Alert，`info` 走 `--color-info`）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| type | `"open"\|"success"\|"error"\|"info"\|"warning"` | - | 经方法名隐含（`open` 为中性无图标）；派生左侧色条 + 默认图标，token 取值同 Alert（`info` 走 `--color-info`，0.8.0 前借主色） |
 | duration | `number` | `4500` | 自动关闭毫秒数；`0` = 不自动关（常驻） |
 | placement | `"topRight"\|"topLeft"\|"bottomRight"\|"bottomLeft"` | `"topRight"` | 弹出位置（四角） |
 
@@ -23809,7 +24003,7 @@ const [marker, setMarker] = useState<DOMRect | null>(null);
 <div onClick={(e) => setMarker(new DOMRect(e.clientX, e.clientY, 0, 0))}>{/* 预览画布 */}</div>
 
 <Popover open={marker != null} onOpenChange={(next) => !next && setMarker(null)}>
-  <PopoverContent anchor={marker && { getBoundingClientRect: () => marker }} align="start">
+  <PopoverContent anchor={marker ? { getBoundingClientRect: () => marker } : undefined} align="start">
     {/* 标注面板 */}
   </PopoverContent>
 </Popover>
@@ -24266,7 +24460,7 @@ import { Tooltip, TooltipTrigger, TooltipProvider, TooltipContent } from "@hulia
 |------|------|------|------|
 | side | `"top"\|"right"\|"bottom"\|"left"` | `"top"` | 浮层方位 |
 | align | `"start"\|"center"\|"end"` | `"center"` | 对齐 |
-| sideOffset | `number` | - | 与触发器的间距 |
+| sideOffset | `number` | `8` | 与触发器的间距 |
 | className | `string` | - | 额外类名 |
 
 `TooltipProvider` 接 `delay` / `closeDelay`（ms）控制开合延迟。
@@ -24865,8 +25059,8 @@ import { Dossier } from "@hulianui/ui"
 | sections * | `DossierSection[]` | - | 分域清单（数据驱动） |
 | bare | `boolean` | `false` | 去掉容器边框背景，内嵌用 |
 | className | `string` | - | 容器类名 |
-| archivedLabel | `ReactNode` | 取自 locale | 自动进度前缀。服务端渲染场景可显式传入本地化文案 |
-| optionalLabel | `ReactNode` | 取自 locale | 可选域标记。服务端渲染场景可显式传入本地化文案 |
+| archivedLabel | `ReactNode` | `"已归档"` | 自动进度前缀。服务端渲染场景可显式传入本地化文案 |
+| optionalLabel | `ReactNode` | `"可选"` | 可选域标记。服务端渲染场景可显式传入本地化文案 |
 
 ## Slots
 
@@ -24934,7 +25128,7 @@ import { MessageActions } from "@hulianui/ui"
 
 | 事件 | 类型 | 说明 |
 |------|------|------|
-| onCopy | `() => void` | 复制后回调（与内置剪贴板并行） |
+| onCopy | `() => void` | 复制后回调（与内置剪贴板并行；单独传入也会显示复制键） |
 | onRegenerate | `() => void` | 提供则显示重新生成键 |
 | onLike | `() => void` | 提供则显示赞键 |
 | onDislike | `() => void` | 提供则显示踩键 |
@@ -24966,7 +25160,7 @@ import { MessageActions } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- 每个按钮按需渲染：复制键看 `content`，其余看对应回调是否传入——不传就不显示，无需额外开关。
+- 每个按钮按需渲染：复制键看 `content` 或 `onCopy`，其余看对应回调是否传入——不传就不显示，无需额外开关。
 - 复制内置剪贴板写入 + Check 反馈 1.5s，`onCopy` 是并行附加回调（埋点/toast），不需要你自己再写 `navigator.clipboard`。
 - 暂无其它已知坑。
 
@@ -25382,7 +25576,7 @@ import { ToolCall } from "@hulianui/ui"
 | icon | `ReactNode` | 工具图标槽（默认扳手 Wrench） |
 | input | `ReactNode` | 入参（建议传 `<CodeBlock/>` 或 JSON 文本） |
 | output | `ReactNode` | 结果（建议传 `<CodeBlock/>` / `<Prose/>` 或文本） |
-| children | `ReactNode` | 自定义面板内容（替代 input/output） |
+| children | `ReactNode` | 自定义面板内容（依次渲染在 `input`/`output` 之后，可单独使用或与二者并存） |
 
 状态及“参数/结果”标题会随 `ConfigProvider` 的 `locale` 自动切换；未提供 Provider 时保持中文默认值。
 
@@ -25402,7 +25596,7 @@ import { ToolCall } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - 受控/非受控二选一：传 `open` 须配 `onOpenChange`；只想给初值用 `defaultOpen`。
-- `children` 会替代 `input`/`output` 面板，二者择一传。
+- `children` 会依次渲染在 `input`/`output` 之后，不会替换二者；若只需完全自定义面板内容，省略 `input` 与 `output` 即可。
 
 ## 相关
 [ThinkingBlock](https://hulianui.haloritual.com/zh/components/thinking-block) · [AgentPlan](https://hulianui.haloritual.com/zh/components/agent-plan) · [Dossier](https://hulianui.haloritual.com/zh/components/dossier) · [Artifact](https://hulianui.haloritual.com/zh/components/artifact) · [ConfirmCard](https://hulianui.haloritual.com/zh/components/confirm-card) · [ThreadList](https://hulianui.haloritual.com/zh/components/thread-list)
@@ -25412,7 +25606,7 @@ import { ToolCall } from "@hulianui/ui"
 
 **导出**：`TypingDots`
 
-> 打字指示 · 三点交错弹跳(纯CSS·客户端组件) + reduced-motion停 + role=status·配 ChatMessage loading · ai/agent · #animated
+> 打字指示 · 三点交错弹跳(纯CSS·客户端组件) + reduced-motion停 + role=status·配 ChatMessage loading · ai/conversation · #animated
 
 ## 何时用
 
@@ -25476,15 +25670,15 @@ import { AnimatedBeam } from "@hulianui/ui"
 | toRef* | `RefObject<HTMLElement \| null>` | - | 终点元素 ref |
 | curvature | `number` | `0` | 曲率（>0 上凸） |
 | reverse | `boolean` | `false` | 光束反向流动 |
-| duration | `number` | - | 一趟时长(s) |
-| delay | `number` | - | 起始延迟 |
-| pathColor | `string` | border token | 底线颜色 |
-| pathWidth | `number` | - | 底线宽度 |
-| pathOpacity | `number` | - | 底线不透明度 |
-| gradientStartColor | `string` | chart token | 流光渐变起色 |
-| gradientStopColor | `string` | chart token | 流光渐变止色 |
-| startXOffset / startYOffset | `number` | - | 起点偏移 |
-| endXOffset / endYOffset | `number` | - | 终点偏移 |
+| duration | `number` | `4` | 一趟时长(s) |
+| delay | `number` | `0` | 起始延迟 |
+| pathColor | `string` | `var(--color-border)` | 底线颜色 |
+| pathWidth | `number` | `2` | 底线宽度 |
+| pathOpacity | `number` | `0.2` | 底线不透明度 |
+| gradientStartColor | `string` | `var(--color-chart-1)` | 流光渐变起色 |
+| gradientStopColor | `string` | `var(--color-chart-2)` | 流光渐变止色 |
+| startXOffset / startYOffset | `number` | `0` | 起点偏移 |
+| endXOffset / endYOffset | `number` | `0` | 终点偏移 |
 | className | `string` | - | 透传 className |
 
 ## 示例
@@ -27139,7 +27333,7 @@ import { GhostCursor } from "@hulianui/ui"
 | grainIntensity | `number` | `0.05` | 胶片颗粒强度 0-0.3，叠加噪点；0 = 关闭 |
 | brightness | `number` | `1.2` | 整体亮度增益，补偿去掉 Bloom 后的亮度损失，建议 0.8-2.0 |
 | color | `string` | `var(--color-chart-1)` | 烟雾主色，吃明暗主题；任意 CSS 颜色串均可 |
-| scale | `number` | `1` | 噪声活动半径系数 >0，越大烟团越弥散，越小越聚拢 |
+| scale | `number` | `1` | 烟团尺度系数 >0，越大烟团越聚拢，越小越弥散 |
 | mixBlendMode | `CSSProperties["mixBlendMode"]` | `"screen"` | canvas 混合模式，深色底用 screen 叠加发光；浅色底可改 multiply/normal |
 | className | `string` | - | 透传根容器（absolute inset-0）额外 className |
 | style | `CSSProperties` | - | 透传根容器内联样式（如 zIndex） |
@@ -27451,7 +27645,7 @@ import { GradientBlinds } from "@hulianui/ui"
 
 **导出**：`GradualBlur`
 
-> 渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 八方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decoration/overlay-fx · #animated
+> 渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 四方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decoration/overlay-fx · #animated
 
 ## 何时用
 
@@ -27476,7 +27670,7 @@ import { GradualBlur } from "@hulianui/ui"
 | opacity | `number` | `1` | 整体不透明度 |
 | hoverIntensity | `number` | - | 悬停时模糊放大倍数；传入即启用并接管指针事件（pointer-events:auto），不传则容器穿透不挡交互 |
 | revealOnScroll | `boolean` | `false` | 进入视口时淡入（IntersectionObserver 驱动），开启后默认不可见 |
-| duration | `string` | `"0.3s"` | 淡入过渡时长，仅 `revealOnScroll` 时生效 |
+| duration | `string` | `"0.3s"` | 过渡时长，作用于 `revealOnScroll` 淡入与 `hoverIntensity` 悬停模糊过渡 |
 | zIndex | `number` | `10` | 叠加的 z-index |
 | className | `string` | - | 透传根容器额外 className |
 | style | `CSSProperties` | - | 透传根容器内联样式（与内部计算样式合并，同名以此为准） |
@@ -27679,6 +27873,8 @@ import { GridMotion } from "@hulianui/ui"
 ```
 ```tsx
 // 自定义文字 + 暖色光晕
+const WORDS = ["瑚琏", "组件库", "企业级", "高质量", "原生适配", "Token", "动效"];
+
 <GridMotion
   className="absolute inset-0"
   gradientColor="var(--color-chart-1)"
@@ -28127,8 +28323,8 @@ import { Lens } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| zoom | `number` | `1.8` | 放大倍数 |
-| size | `number` | - | 镜片直径 px |
+| zoom | `number` | `1.6` | 放大倍数 |
+| size | `number` | `140` | 镜片直径 px |
 | className | `string` | - | 透传 className |
 
 ## Slots
@@ -29142,7 +29338,7 @@ import { Orb } from "@hulianui/ui"
 
 **导出**：`OrbitImages`
 
-> 轨道环绕 · 沿轨道环绕流转的子项编排组件 · 9 种形状预设(椭圆/圆/方/三角/星/心/无穷/波浪+custom path)+等距铺满/鱼贯出发+可倾斜+中心叠层(纯 CSS offset-path·零依赖·客户端组件·reduced-motion) · decoration/overlay-fx · #animated
+> 轨道环绕 · 沿轨道环绕流转的子项编排组件 · 9 种形状预设(椭圆/圆/方/矩形/三角/星/心/无穷/波浪+custom path)+等距铺满/鱼贯出发+可倾斜+中心叠层(纯 CSS offset-path·零依赖·客户端组件·reduced-motion) · decoration/overlay-fx · #animated
 
 ## 何时用
 
@@ -29230,11 +29426,11 @@ import { OrbitingCircles } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| radius | `number` | - | 轨道半径 px |
-| duration | `number` | - | 一圈时长 s |
+| radius | `number` | `150` | 轨道半径 px |
+| duration | `number` | `20` | 一圈时长 s |
 | reverse | `boolean` | `false` | 反向旋转 |
-| iconSize | `number` | - | 子元素方框尺寸 px |
-| showPath | `boolean` | - | 是否画出轨道虚线圆环 |
+| iconSize | `number` | `40` | 子元素方框尺寸 px |
+| showPath | `boolean` | `true` | 是否画出轨道虚线圆环 |
 | className | `string` | - | 透传 className |
 
 ## Slots
@@ -29291,7 +29487,7 @@ import { Particles } from "@hulianui/ui"
 | staticity | number | 50 | 静止系数，越大越不跟鼠标（位移 = mouseOffset / (staticity/magnetism)） |
 | ease | number | 50 | 缓动系数，越大越迟钝（translateX += (target-current)/ease） |
 | size | number | 0.4 | 粒子基础半径（px），最终在 [size, size+2] 随机 |
-| color | string | `--color-foreground` | 粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受 `#rrggbb`/`#rgb`/`rgb(r,g,b)` |
+| color | string | `--color-foreground` | 粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受任意 CSS 颜色值（`#rrggbb`/`#rgb`/`rgb()`/`hsl()`/`oklch()` 等，不含 `var(--token)`） |
 | vx | number | 0 | X 轴常量漂移速度（px/帧） |
 | vy | number | 0 | Y 轴常量漂移速度（px/帧） |
 | refresh | boolean \| number \| string | - | 刷新信号——值变化时强制重绘粒子（等价 MagicUI refresh） |
@@ -29311,7 +29507,7 @@ import { Particles } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- canvas 颜色 prop 只接受 `#rrggbb`/`#rgb`/`rgb()` 解析格式，**不能直接传 `var(--token)` 或 oklch 字符串**——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先解析成 rgb 再传（参见 [[oklch-css-var-color-must-parse-via-offscreen-canvas]]）。
+- `color` 通过离屏 1×1 canvas 解析，支持 hex / `rgb()` / `hsl()` / `oklch()` 等 CSS 颜色字符串，但**不能直接传 `var(--token)`**（离屏 canvas 无法解析 CSS 变量）——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先 `getComputedStyle` 解析后再传（参见 [[oklch-css-var-color-must-parse-via-offscreen-canvas]]）。
 - 基于 canvas，须客户端渲染；父容器需 `relative` + `overflow-hidden`。
 - 数量过大（quantity 数百以上）逐帧重绘有性能成本，背景层酌情控制。
 
@@ -29583,7 +29779,7 @@ import { Plasma } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| color | `string` | `--color-chart-1` | 等离子主色，CSS 颜色串；默认取 chart token；传 `null`/解析失败退回 shader 原生彩色（不染色） |
+| color | `string \| null` | `--color-chart-1` | 等离子主色，CSS 颜色串；默认取 chart token；传 `null`/解析失败退回 shader 原生彩色（不染色） |
 | speed | `number` | `1` | 流动速度因子（内部乘 0.4 喂 shader 与原版对齐）；越大越快 |
 | direction | `"forward" \| "reverse" \| "pingpong"` | `"forward"` | 流动方向：向上涌 / 反向下沉 / 正反平滑往复（smoothstep 缓动） |
 | scale | `number` | `1` | 视场缩放；越大画面越「拉近」纹理越大，越小越密 |
@@ -29721,7 +29917,7 @@ import { Prism } from "@hulianui/ui"
 | noise | `number` | `0.5` | 颗粒噪声强度（电影感胶片颗粒）；0=纯净无颗粒 |
 | transparent | `boolean` | `true` | true 时画布 alpha 透出底色，且自动提升饱和度更通透 |
 | scale | `number` | `3.6` | 棱镜整体缩放；越大占视口越多 |
-| hueShift | `number` | 主题推导（`--color-chart-1`） | 色相旋转（弧度）；显式传值在自动推导基础上叠加偏移 |
+| hueShift | `number` | 主题推导（`--color-chart-1`） | 色相旋转（弧度）；显式传值替代自动推导的色相 |
 | colorFrequency | `number` | `1` | 分光色彩频率；越大彩虹条纹越密，越小色带越宽 |
 | hoverStrength | `number` | `2` | hover 模式下跟随强度；越大倾斜幅度越大 |
 | inertia | `number` | `0.05` | hover 模式惯性系数 0-1；越小越「黏滞」缓动越久 |
@@ -29846,8 +30042,8 @@ import { ProgressiveBlur } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | side | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | 模糊增强的方向，该侧最糊。 |
-| layers | `number` | - | 分层数，越多过渡越平滑。 |
-| blur | `number` | - | 基础模糊量(px)，逐层翻倍。 |
+| layers | `number` | `5` | 分层数，越多过渡越平滑。 |
+| blur | `number` | `1` | 基础模糊量(px)，逐层翻倍。 |
 | className | `string` | - | 透传到根叠层。 |
 
 ## 示例
@@ -30005,7 +30201,7 @@ import { Reveal, Stagger, StaggerItem } from "@hulianui/ui"
 | y | `number` | `24` | 起始下移距离 px(自下浮起) |
 | blur | `number` | `8` | 起始模糊 px(焦点拉入，GPU 合成) |
 | scale | `number` | `1` | 起始缩放(<1 像「放上书架」落位) |
-| delay | `number` | - | 延迟秒数(独立块错峰用；Stagger 内由容器编排无需 delay) |
+| delay | `number` | `0` | 延迟秒数(独立块错峰用；Stagger 内由容器编排无需 delay) |
 
 **Stagger**（额外）：
 
@@ -30276,7 +30472,7 @@ import { ShapeBlur } from "@hulianui/ui"
 
 **导出**：`ShapeGrid`
 
-> 几何网格 · 无限滚动几何网格背景 · canvas2d 绘制方/圆/三角/六边形四形，沿任意方向匀速平移环绕 + 鼠标悬停缓动填充与渐隐拖尾（零依赖·token 配色·reduced-motion 静止·jsdom 安全） · decoration/backdrop · #animated #webgl
+> 几何网格 · 无限滚动几何网格背景 · canvas2d 绘制方/圆/三角/六边形四形，沿任意方向匀速平移环绕 + 鼠标悬停缓动填充与渐隐拖尾（零依赖·token 配色·reduced-motion 静止·jsdom 安全） · decoration/backdrop · #animated
 
 ## 何时用
 
@@ -30977,7 +31173,7 @@ import { Tilt } from "@hulianui/ui"
 | glareMaxOpacity | `number` | `0.35` | 反光最大不透明度 |
 | glareColor | `string` | `"#ffffff"` | 反光颜色 |
 | glareReverse | `boolean` | `false` | 反光方向取反 |
-| glareBorderRadius | `string` | - | 反光层圆角 |
+| glareBorderRadius | `string \| number` | - | 反光层圆角 |
 | onTiltMove / onTiltEnter / onTiltLeave | `fn` | - | 每帧角度与反光 / 进入 / 离开 |
 
 ### 纯函数（已导出）
@@ -31098,7 +31294,7 @@ import { Android, ANDROID_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | `"pixel-9-pro"`(showcase) | 预设机型，决定默认宽度。 |
+| model | `"pixel-9-pro-xl" \| "pixel-9-pro" \| "pixel-9" \| "galaxy-s24-ultra" \| "galaxy-s24"` | -（showcase 用 `"pixel-9-pro"`） | 预设机型，决定默认宽度；组件本身无默认 model。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将打孔摄像头旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让打孔摄像头（#447）。 |
@@ -31216,7 +31412,7 @@ import { IPhone, IPHONE_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | `"15-pro"`(showcase) | 预设机型，决定默认宽度。 |
+| model | `"16-pro-max" \| "16-pro" \| "16-plus" \| "16" \| "15-pro" \| "13-mini"` | - | 预设机型，决定默认宽度；缺省时竖屏宽度回退 `280`。 |
 | width | `number` | model 预设，无 model 则 `280` | 设备宽度(px)，显式传入时优先于 model。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高并将灵动岛旋转至左侧居中，保持内屏比例恒等（#437）。 |
 | statusBar | `boolean` | `false` | 是否在屏幕顶部渲染系统状态栏（时间 / 信号 / Wi-Fi / 电量），内容区自然从状态栏下方开始布局以避让灵动岛（#447）。 |
@@ -31333,7 +31529,7 @@ import { Tablet, TABLET_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | `"ipad-pro-11"`(showcase) | 预设机型，决定默认宽度与机身比例。 |
+| model | `"ipad-pro-13" \| "ipad-pro-11" \| "ipad-air-11" \| "ipad-10" \| "ipad-mini"` | -（showcase 用 `"ipad-pro-11"`） | 预设机型，决定默认宽度与机身比例；组件本身无默认 model。 |
 | width | `number` | model 预设，无 model 则 `320` | 设备宽度(px)，显式传入时优先覆盖宽度。横屏未传时等价于竖屏旋转 90° 后的宽度。 |
 | orientation | `"portrait" \| "landscape"` | `"portrait"` | 横竖屏方向：`landscape` 时交换内屏宽高（或翻转 `model` 比例）并将前置摄像头旋转至左侧边框居中（#437）。 |
 | imageSrc | `string` | - | 屏幕内容图片地址，优先于 children。 |
@@ -31382,8 +31578,8 @@ import { Terminal } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | lines* | `TerminalLine[]` | - | 要逐行揭示的行数组（见下表）。 |
-| lineDelay | `number` | - | 相邻行揭示间隔(s)。 |
-| title | `string` | - | 标题栏文字。 |
+| lineDelay | `number` | `0.4` | 相邻行揭示间隔(s)。 |
+| title | `string` | `"bash"` | 标题栏文字。 |
 | highlight | `boolean` | `true` | 命令行/输出行语法着色（命令名/--flag/URL/数字/引号串走 --code-* token）；仅对 text 为字符串的 command/muted 行生效，success 等整行 tone 色不拆。 |
 | className | `string` | - | 透传到根容器。 |
 
@@ -31434,7 +31630,7 @@ import { Watch, WATCH_MODELS } from "@hulianui/ui"
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| `model` | `"ultra-49" \| "series-45" \| "se-44" \| "series-41"` | `"se-44"`（无 width 且无 model 时按 184px） | 预设机型，决定默认表壳宽度 |
+| `model` | `"ultra-49" \| "series-45" \| "se-44" \| "series-41"` | - | 预设机型，决定默认表壳宽度；组件本身无默认 model，无 width 且无 model 时按 184px |
 | `width` | `number` | model 预设宽度，否则 184 | 表壳宽度 px；显式传入时优先于 model |
 | `imageSrc` | `string` | - | 表盘内容图片地址，优先于 children |
 
@@ -31606,7 +31802,7 @@ import { Fab } from "@hulianui/ui"
 | `position` | `"bottom-right" \| "bottom-left" \| "bottom-center"` | `"bottom-right"` | 贴边位置 |
 | `size` | `"sm" \| "md"` | `"md"` | md=56px 主钮，sm=48px（紧凑场景） |
 | `draggable` | `boolean` | `false` | 按住拖动重定位（位移 >3px 视为拖拽，该次不触发 onClick） |
-| `aria-label` | `string` | `"操作"` | 主按钮无障碍标签 |
+| `aria-label` | `string` | `label` ?? locale `fab.action`（缺省 `"操作"`） | 主按钮无障碍标签；依次回退到 `label`、`ConfigProvider` locale `fab.action`、`"操作"` |
 | `className` | `string` | - | - |
 
 **FabAction**：`key: string` · `icon: ReactNode` · `label?: string`（展开时显示在图标侧并作 aria-label）· `onClick?: () => void`。

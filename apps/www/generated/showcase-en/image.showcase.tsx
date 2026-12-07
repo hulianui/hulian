@@ -33,6 +33,24 @@ export const imageShowcase: ShowcaseSpec = {
             render: () => <Image src={DEMO} alt="Landscape" width={200} height={130} isZoomed/>,
         },
         {
+            title: "Click to preview (preview)",
+            description: "Pass preview or a config object to open the built-in ImageViewer on click, with support for captions and the magnifier.",
+            code: `<>
+  <Image src="/photo.jpg" alt="Landscape" width={160} height={110} preview />
+  <Image
+    src="/photo.jpg"
+    alt="Landscape"
+    width={160}
+    height={110}
+    preview={{ caption: "Click to view full image with magnifier", lens: true }}
+  />
+</>`,
+            render: () => (<div className="flex items-center gap-3">
+          <Image src={DEMO} alt="Landscape" width={160} height={110} preview/>
+          <Image src={DEMO} alt="Landscape" width={160} height={110} preview={{ caption: "Click to view full image with magnifier", lens: true }}/>
+        </div>),
+        },
+        {
             title: "Loading failure and rollback",
             description: "When the original image fails to load, it switches to fallbackSrc; if the rollback also fails, the placeholder bottom is displayed.",
             code: `<Image
@@ -48,6 +66,7 @@ export const imageShowcase: ShowcaseSpec = {
     controls: [
         { prop: "radius", type: "select", options: ["none", "sm", "md", "lg", "full"], defaultValue: "md" },
         { prop: "isZoomed", type: "boolean", defaultValue: false },
+        { prop: "preview", type: "boolean", defaultValue: false, label: "Click to preview" },
     ],
     states: [
         { name: "default", render: () => <Image src={DEMO} alt="Landscape" width={200} height={130}/> },
@@ -58,12 +77,12 @@ export const imageShowcase: ShowcaseSpec = {
             render: () => (<Image src="https://invalid.example/none.png" fallbackSrc={DEMO} alt="Fallback" width={200} height={130}/>),
         },
     ],
-    renderWithProps: (p) => (<Image src={DEMO} alt="Landscape" width={220} height={140} radius={(p.radius as Radius) ?? "md"} isZoomed={Boolean(p.isZoomed)}/>),
+    renderWithProps: (p) => (<Image src={DEMO} alt="Landscape" width={220} height={140} radius={(p.radius as Radius) ?? "md"} isZoomed={Boolean(p.isZoomed)} preview={Boolean(p.preview)}/>),
     toCode: (p) => `<Image
   src="/photo.jpg"
   alt="Landscape"
   width={220}
   height={140}${p.radius && p.radius !== "md" ? `
-  radius="${p.radius}"` : ""}${p.isZoomed ? "\n  isZoomed" : ""}
+  radius="${p.radius}"` : ""}${p.isZoomed ? "\n  isZoomed" : ""}${p.preview ? "\n  preview" : ""}
 />`,
 };

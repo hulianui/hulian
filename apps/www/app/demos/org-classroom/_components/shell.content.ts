@@ -13,6 +13,7 @@ export const content = {
     adminInitial: "林",
     settings: "组织设置",
     helpCenter: "使用帮助",
+    helpHint: "点击工位图中的任意座位即可调整在岗状态或分配成员，按快捷键可切换楼层视角。",
     logOut: "退出登录",
   },
   en: {
@@ -26,6 +27,7 @@ export const content = {
     adminInitial: "L",
     settings: "Organization settings",
     helpCenter: "Help center",
+    helpHint: "Click any seat on the floor map to update presence or assign a member, and use view controls to rotate the layout.",
     logOut: "Log out",
   },
 } as const;

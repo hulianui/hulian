@@ -43,7 +43,7 @@ import { Tabs, TabsList, TabsTab, TabsPanel, tabsListVariants } from "@hulianui/
 | indicator | `"text" \| "dot"` | `"text"` | 选中指示模式，下发给 `TabsTab`。`text` 染选中文字色；`dot` 保持选中文字 `text-foreground font-semibold` 高对比，并在文字左侧渲染一颗 6px `tone` 强调圆点（#434） |
 | className | `string` | - | - |
 
-`TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`className`。
+`TabsTab` 接 `value`（必填）、`disabled`、`className`；`TabsPanel` 接 `value`、`focusable`（`boolean`，默认 `false`，为 `true` 时面板容器本身可键盘聚焦并显示焦点环，适用于无内部可聚焦控件的纯文本面板）、`className`。
 
 ## Events
 

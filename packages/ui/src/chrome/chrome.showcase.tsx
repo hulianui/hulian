@@ -45,6 +45,42 @@ export const chromeShowcase: ShowcaseSpec = {
         </Chrome>
       ),
     },
+    {
+      title: "工具栏右侧入口",
+      description: "通过 headerExtra 在工具栏右端放入扩展或工具入口；不传时保持默认占位宽度。",
+      code: `<Chrome
+  url="hulian.design"
+  title="瑚琏 Hulian"
+  style={{ width: 375 }}
+  headerExtra={
+    <button
+      type="button"
+      className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-bg hover:text-foreground"
+    >
+      分享
+    </button>
+  }
+>
+  <img src="/screenshot.png" alt="" />
+</Chrome>`,
+      render: () => (
+        <Chrome
+          url="hulian.design"
+          title="瑚琏 Hulian"
+          style={{ width: 375 }}
+          headerExtra={
+            <button
+              type="button"
+              className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-bg hover:text-foreground"
+            >
+              分享
+            </button>
+          }
+        >
+          <Demo />
+        </Chrome>
+      ),
+    },
   ],
   controls: [
     { prop: "url", type: "text", defaultValue: "hulian.design" },

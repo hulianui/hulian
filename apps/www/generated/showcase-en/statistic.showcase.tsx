@@ -52,7 +52,8 @@ export const statisticShowcase: ShowcaseSpec = {
         {
             title: "Countdown",
             description: "Statistic.Countdown counts down to the deadline in real time; format controls the display template (supports D/H/m/s/S).",
-            code: `<Statistic.Countdown title="The event ends" deadline={Date.now() + 1000 * 60 * 60} />`,
+            code: `const [deadline] = useState(() => Date.now() + 1000 * 60 * 60);
+<Statistic.Countdown title="Ends in" deadline={deadline} />`,
             render: () => <CountdownDemo />,
         },
     ],

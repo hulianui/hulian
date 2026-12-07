@@ -1,3 +1,4 @@
+import type { DeviceOrientation } from "../../../../packages/ui/src/lib/device-metrics";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Tablet } from "../../../../packages/ui/src/tablet/tablet";
 import type { TabletModel } from "../../../../packages/ui/src/tablet/tablet.types";
@@ -11,7 +12,7 @@ export const tabletShowcase: ShowcaseSpec = {
     examples: [
         {
             title: "Basic usage",
-            description: "iPad is a tablet casing that wraps the screen content. The default model is iPad Pro 11.",
+            description: "Wraps screen content in an iPad tablet frame; defaults to 320px width in portrait when model and width are omitted, with height derived from the inner screen aspect ratio.",
             code: `<Tablet>
   <img src="/app.png" alt="" />
 </Tablet>`,
@@ -26,6 +27,16 @@ export const tabletShowcase: ShowcaseSpec = {
   <img src="/app.png" alt="" />
 </Tablet>`,
             render: () => (<Tablet model="ipad-pro-13">
+          <Screen />
+        </Tablet>),
+        },
+        {
+            title: "Landscape Mode",
+            description: "orientation=\"landscape\" swaps inner screen width and height (or flips the device aspect ratio) and centers the front camera on the left bezel.",
+            code: `<Tablet model="ipad-pro-11" orientation="landscape" width={360}>
+  <img src="/app.png" alt="" />
+</Tablet>`,
+            render: () => (<Tablet model="ipad-pro-11" orientation="landscape" width={360}>
           <Screen />
         </Tablet>),
         },
@@ -56,10 +67,17 @@ export const tabletShowcase: ShowcaseSpec = {
             defaultValue: "ipad-pro-11",
             label: "Model",
         },
+        {
+            prop: "orientation",
+            type: "select",
+            options: ["portrait", "landscape"],
+            defaultValue: "portrait",
+            label: "Direction",
+        },
     ],
     states: [
         {
-            name: "iPad Pro 11 (default)",
+            name: "iPad Pro 11",
             render: () => (<Tablet model="ipad-pro-11">
           <Screen />
         </Tablet>),
@@ -77,10 +95,15 @@ export const tabletShowcase: ShowcaseSpec = {
         </Tablet>),
         },
     ],
-    renderWithProps: (p) => (<Tablet model={p.model as TabletModel}>
+    renderWithProps: (p) => (<Tablet model={p.model as TabletModel} orientation={p.orientation as DeviceOrientation}>
       <Screen />
     </Tablet>),
-    toCode: (p) => `<Tablet model="${p.model}">
+    toCode: (p) => {
+        const attrs = [`model="${p.model}"`];
+        if (p.orientation && p.orientation !== "portrait")
+            attrs.push(`orientation="${p.orientation}"`);
+        return `<Tablet ${attrs.join(" ")}>
   <img src="/app.png" />
-</Tablet>`,
+</Tablet>`;
+    },
 };

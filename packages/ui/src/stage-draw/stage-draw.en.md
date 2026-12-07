@@ -4,7 +4,7 @@ name: StageDraw
 category: data-display
 group: collection
 tags: []
-exports: [StageDraw, normalizePoint, strokeToSvgPath, hitTestStroke, pruneLaserPoints]
+exports: [StageDraw, createStrokeId, normalizePoint, strokeToSvgPath, hitTestStroke, pruneLaserPoints]
 status: enriched
 ---
 
@@ -23,6 +23,7 @@ Place `StageDraw` over slide decks, full-screen presentations, dashboards, or te
 ```ts
 import {
   StageDraw,
+  createStrokeId,
   normalizePoint,
   strokeToSvgPath,
   hitTestStroke,
@@ -115,6 +116,7 @@ import {
 
 ## Pure Utilities
 
+- `createStrokeId()`: generates a unique stroke identifier.
 - `normalizePoint(clientX, clientY, rect, pressure?)`: converts viewport coordinates into clamped `[0, 1]` normalized coordinates.
 - `strokeToSvgPath(points, width, height)`: converts normalized points into a smooth quadratic Bezier SVG path string.
 - `hitTestStroke(stroke, point, threshold)`: tests whether a normalized point lies within `threshold` distance of any stroke segment.
@@ -126,7 +128,7 @@ import {
 const [tool, setTool] = useState<StageDrawTool>("none");
 
 <div className="relative aspect-video w-full overflow-hidden">
-  <SlideDeck />
+  <SlideDeck slides={slides} />
   <StageDraw tool={tool} onToolChange={setTool} toolbar />
 </div>
 

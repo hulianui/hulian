@@ -4,7 +4,7 @@ name: Kbd
 category: typography
 group: code
 tags: []
-exports: [Kbd, KbdGroup]
+exports: [Kbd, KbdGroup, kbdVariants]
 status: enriched
 ---
 
@@ -18,7 +18,7 @@ Use Kbd to label an individual key such as `Esc`, `⌘`, or `K`. Wrap key combin
 
 ## Import
 ```ts
-import { Kbd, KbdGroup } from "@hulianui/ui"
+import { Kbd, KbdGroup, kbdVariants } from "@hulianui/ui"
 ```
 
 ## Props

@@ -35,11 +35,18 @@ export const emptyShowcase: ShowcaseSpec = {
       code: `<Empty icon={null} title="暂无通知" description="有新消息时会出现在这里" />`,
       render: () => <Empty icon={null} title="暂无通知" description="有新消息时会出现在这里" />,
     },
+    {
+      title: "加载中",
+      description: "loading 将图标区切换为 Spinner 并标记 aria-busy；文案应同步切换为加载态。",
+      code: `<Empty loading title="正在加载项目" description="第一次打开会慢一点" />`,
+      render: () => <Empty loading title="正在加载项目" description="第一次打开会慢一点" />,
+    },
   ],
   controls: [
     { prop: "title", type: "text", defaultValue: "暂无数据" },
     { prop: "description", type: "text", defaultValue: "当前列表还没有任何内容" },
     { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md" },
+    { prop: "loading", type: "boolean", defaultValue: false },
   ],
   states: [
     {
@@ -58,16 +65,21 @@ export const emptyShowcase: ShowcaseSpec = {
       name: "small",
       render: () => <Empty size="sm" title="无结果" description="试试其他关键词" />,
     },
+    {
+      name: "加载中",
+      render: () => <Empty loading title="正在加载项目" description="第一次打开会慢一点" />,
+    },
   ],
   renderWithProps: (p) => (
     <Empty
       title={(p.title as string) || undefined}
       description={(p.description as string) || undefined}
       size={(p.size as "sm" | "md") ?? "md"}
+      loading={Boolean(p.loading)}
     />
   ),
   toCode: (p) =>
     `<Empty\n  title="${(p.title as string) ?? "暂无数据"}"\n  description="${
       (p.description as string) ?? ""
-    }"\n  size="${(p.size as string) ?? "md"}"\n/>`,
+    }"\n  size="${(p.size as string) ?? "md"}"${p.loading ? "\n  loading" : ""}\n/>`,
 };

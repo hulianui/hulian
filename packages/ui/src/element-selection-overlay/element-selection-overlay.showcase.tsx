@@ -265,10 +265,13 @@ const [selected, setSelected] = useState<string | null>(null);
       highlightSelector={p.highlightSelector as string}
     />
   ),
-  toCode: () => `<ElementSelectionOverlay
-  target={previewRoot}
-  highlightSelector="[data-hulian-component]"
-  selectedPath={selected}
-  onSelect={(path, detail) => setSelected(path)}
-/>`,
+  toCode: (p) => {
+    const lines = [`  target={previewRoot}`];
+    if (p.enabled === false) lines.push(`  enabled={false}`);
+    if (p.showLabel === false) lines.push(`  showLabel={false}`);
+    if (p.highlightSelector) lines.push(`  highlightSelector="${p.highlightSelector}"`);
+    lines.push(`  selectedPath={selected}`);
+    lines.push(`  onSelect={(path, detail) => setSelected(path)}`);
+    return `<ElementSelectionOverlay\n${lines.join("\n")}\n/>`;
+  },
 };

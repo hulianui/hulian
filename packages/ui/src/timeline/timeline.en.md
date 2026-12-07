@@ -35,7 +35,7 @@ import { Timeline, TimelineItem } from "@hulianui/ui"
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | Default dot tone; ignored with a custom dot. |
+| color | `"default" \| "primary" \| "success" \| "danger" \| "warning"` | `"default"` | Node tone color; colors the default dot background and sets the dot wrapper text color so custom `dot` SVG icons using `currentColor` inherit it. |
 | pending | `boolean` | `false` | Shows a spinning pending ring and makes the incoming connector dashed. |
 | className | `string` | - | Custom class name. |
 
@@ -75,7 +75,7 @@ const approval = [
 ## Pitfalls
 - Choose `items` or `children`, not both.
 - `label` is secondary metadata below the body; do not place primary content there.
-- A custom `dot` replaces the default dot and makes `color` ineffective.
+- A custom `dot` replaces the default circle, while `color` still sets the dot wrapper text color so SVG icons using `currentColor` inherit it.
 
 ## Related
 [Stat](../stat/stat.md) · [Statistic](../statistic/statistic.md) · [Chart](../chart/chart.md) · [Meter](../meter/meter.md) · [NumberTicker](../number-ticker/number-ticker.md) · [WorldMap](../world-map/world-map.md)

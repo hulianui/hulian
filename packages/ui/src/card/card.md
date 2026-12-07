@@ -18,7 +18,7 @@ status: enriched
 
 ## 导入
 ```ts
-import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
+import { Card, CardHeader, CardBody, CardFooter } from "@hulianui/ui"
 ```
 
 ## Props
@@ -47,7 +47,7 @@ import { Card, CardHeader, CardBody, CardFooter, Text } from "@hulianui/ui"
 
 三者**一个都不传**时 `CardHeader` 就是今天的裸插槽：`children` 直接作正文，容器带 `font-medium`。传了任意一个即切换为「标题群 / 右侧操作区」两列排布，此时 `font-medium` 从容器上撤掉、只落在标题元素上——同一行的图标、`Tag`、计数不再被染成标题字重。`children` 保留为逃生口，结构态下排在标题与副标题之后（仍在左列）。
 
-`plain` 是「不画皮」的那一档：不画边框、不铺底色、不投阴影，只留圆角、文字色和三段插槽语义。用在**容器的外观已经由别处提供**的场景——迁移期页面自带的 hero 样式、外层已经有一层卡片、或者卡片坐在带渐变的区块里。其余三档都会画底色（`bg-surface`），套上去就是双重描边 + 双重底色。同名的 `plain` 在 [Accordion](../accordion/accordion.md) / [Collapsible](../collapsible/collapsible.md) 的 Panel 上也有，语义一致：**内容自带外观时，要的不是改皮肤而是没有皮肤**。
+`plain` 是「不画皮」的那一档：不画边框、不铺底色、不投阴影，只留圆角、文字色和三段插槽语义。用在**容器的外观已经由别处提供**的场景——迁移期页面自带的 hero 样式、外层已经有一层卡片、或者卡片坐在带渐变的区块里。其余四档都会画底色（`outline` / `elevated` / `featured` 铺 `bg-surface`，`primary` 铺 `bg-primary` 主色渐变），套上去就是双重描边 + 双重底色。同名的 `plain` 在 [Accordion](../accordion/accordion.md) / [Collapsible](../collapsible/collapsible.md) 的 Panel 上也有，语义一致：**内容自带外观时，要的不是改皮肤而是没有皮肤**。
 
 ## 示例
 ```tsx

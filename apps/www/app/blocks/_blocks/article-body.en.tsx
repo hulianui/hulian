@@ -11,7 +11,7 @@ export function ArticleBodyBlock() {
             How we cut cold starts from 1.8 s to 400 ms
           </Heading>
           <div className="flex flex-wrap items-center gap-2">
-            <Avatar size="sm" fallback="Zhou"/>
+            <Avatar size="sm" fallback="Z"/>
             <Text size="sm" className="text-foreground">
               Zhou Mubai
             </Text>
@@ -61,10 +61,16 @@ export function ArticleBodyBlock() {
             Runtime snapshots delivered the largest gain. They capture the entire process after initialization but before its first request, so restoring the snapshot skips initialization entirely:
           </p>
           <pre>
-            <code>{`// Freeze the runtime state at the initialization completion point const snapshot = await runtime.snapshot(); await store.put(fnId, snapshot); // Restore directly during cold start, skipping initialization const restored = await runtime.restore(snapshot); return restored.handle(request);`}</code>
+            <code>{`// Freeze the runtime state right after initialization
+const snapshot = await runtime.snapshot();
+await store.put(fnId, snapshot);
+
+// Restore directly on cold start, skipping initialization
+const restored = await runtime.restore(snapshot);
+return restored.handle(request);`}</code>
           </pre>
 
-          <h2>result</h2>
+          <h2>Result</h2>
           <p>
             Together, the three changes brought P50 cold starts below 400 milliseconds and kept P99 near 700 milliseconds. More importantly, the path is now observable and regression-tested, so monitoring surfaces degradation immediately. That is the guardrail we actually needed.
           </p>

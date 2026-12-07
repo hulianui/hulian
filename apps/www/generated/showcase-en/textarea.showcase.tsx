@@ -11,17 +11,25 @@ export const textareaShowcase: ShowcaseSpec = {
         },
         {
             title: "Size",
-            description: "size provides three levels of sm / md (default) / lg.",
+            description: "size supports four presets: xs / sm / md (default) / lg.",
             code: `<>
+  <Textarea size="xs" placeholder="xs" className="w-64" />
   <Textarea size="sm" placeholder="sm" className="w-64" />
   <Textarea size="md" placeholder="md" className="w-64" />
   <Textarea size="lg" placeholder="lg" className="w-64" />
 </>`,
             render: () => (<div className="flex flex-col gap-3">
+          <Textarea size="xs" placeholder="xs" className="w-64"/>
           <Textarea size="sm" placeholder="sm" className="w-64"/>
           <Textarea size="md" placeholder="md" className="w-64"/>
           <Textarea size="lg" placeholder="lg" className="w-64"/>
         </div>),
+        },
+        {
+            title: "Character count",
+            description: "showCount displays a character counter in the bottom-right corner, showing current/max when paired with maxLength, or accepts a function for custom formatting.",
+            code: `<Textarea showCount maxLength={120} placeholder="Up to 120 characters..." className="w-64" />`,
+            render: () => <Textarea showCount maxLength={120} placeholder="Up to 120 characters..." className="w-64"/>,
         },
         {
             title: "Adaptive height",
@@ -73,6 +81,6 @@ export const textareaShowcase: ShowcaseSpec = {
         { name: "invalid", render: () => <Textarea invalid defaultValue="Wrong content" className="w-64"/> },
         { name: "disabled", render: () => <Textarea disabled defaultValue="Disabled" className="w-64"/> },
     ],
-    renderWithProps: (p) => (<Textarea size={p.size as "sm" | "md" | "lg"} placeholder={p.placeholder as string} rows={p.rows as number} autoResize={p.autoResize as boolean} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-64"/>),
+    renderWithProps: (p) => (<Textarea size={p.size as "xs" | "sm" | "md" | "lg"} placeholder={p.placeholder as string} rows={p.rows as number} autoResize={p.autoResize as boolean} invalid={p.invalid as boolean} disabled={p.disabled as boolean} className="w-64"/>),
     toCode: (p) => `<Textarea size="${p.size}" placeholder="${p.placeholder}" rows={${p.rows}}${p.autoResize ? " autoResize" : ""}${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""} />`,
 };

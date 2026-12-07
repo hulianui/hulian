@@ -130,6 +130,31 @@ export const documentSheetShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Custom Toolbar (toolbar)",
+            description: "Use the toolbar slot to place secondary actions like export or download above the sheet; the entire toolbar hides alongside the built-in print button when printing.",
+            code: `<DocumentSheet
+  size="a4"
+  toolbar={
+    <button type="button" onClick={() => exportPdf()}>
+      Export PDF
+    </button>
+  }
+>
+  <DocumentSheetSection title="Statement">
+    May 2026 Settlement Details
+  </DocumentSheetSection>
+</DocumentSheet>`,
+            render: () => (<div className="text-sm [&_[data-document-sheet]]:p-[10mm]">
+          <DocumentSheet size="auto" onPrint={() => { }} toolbar={<button type="button" className="inline-flex h-8 items-center rounded-[var(--hl-radius-control,var(--radius))] border border-hairline bg-surface px-3 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-surface-hover">
+                Export PDF
+              </button>}>
+            <DocumentSheetSection title="Statement">
+              <span className="text-foreground">May 2026 Settlement Details</span>
+            </DocumentSheetSection>
+          </DocumentSheet>
+        </div>),
+        },
+        {
             title: "Custom printing callback",
             description: "Pass onPrint to take over the printing action (such as verifying first and then window.print). By default, the built-in button directly calls window.print().",
             code: `<DocumentSheet
@@ -160,7 +185,7 @@ export const documentSheetShowcase: ShowcaseSpec = {
         { name: "Adaptive width", render: () => <Quotation size="auto"/> },
     ],
     renderWithProps: (p) => <Quotation size={p.size as "a4" | "auto"}/>,
-    toCode: () => `<DocumentSheet size="a4" onPrint={() => window.print()}>
+    toCode: (p) => `<DocumentSheet size="${(p.size as string) ?? "a4"}" onPrint={() => window.print()}>
   <DocumentSheetHeader>
     <div>Hulian Design Studio</div>
     <div>Quotation \u00B7 QT-2026-0604</div>

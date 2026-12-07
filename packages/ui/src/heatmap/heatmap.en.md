@@ -99,8 +99,8 @@ Use deterministic `data`; generating showcase values with `Math.random()` can ma
 - Decimal data now defaults to its actual maximum. Pass `max={1}` if you require the earlier fixed-one behavior.
 - Values at or below the domain minimum use the lightest level, so place min below the lowest meaningful data point.
 - Without `emptyCellTone`, absent data and zero share a color. Set it when those states have different meanings.
-- Test `cell.empty`, not `cell.value === 0`, because absent cells use zero as a compatibility fallback. Custom tooltip logic must make the same distinction. The built-in absent label is the runtime string `"\u65e0\u6570\u636e"` ("No data").
-- The legend accessibility label follows the runtime template `` `\u8272\u9636\uff1a${formatValue(domainMin)} \u81f3 ${formatValue(domainMax)}` `` ("Color scale: minimum to maximum").
+- Test `cell.empty`, not `cell.value === 0`, because absent cells use zero as a compatibility fallback. Custom tooltip logic must make the same distinction. The built-in absent label and default tooltip follow `ConfigProvider` (`useComponentLocale().heatmap`).
+- The legend accessibility label also follows `ConfigProvider` (`useComponentLocale().heatmap.legend`).
 - `buildMatrix(...).get(y, x)` returns `undefined` for an absent point; direct consumers can use `get(y, x) ?? 0` when a numeric fallback is required.
 
 ## Related

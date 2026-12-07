@@ -27,7 +27,7 @@ import { Rating } from "@hulianui/ui"
 |------|------|------|------|
 | value | `number` | - | 受控当前分值 |
 | defaultValue | `number` | - | 非受控初始分值 |
-| max | `number` | - | 星数上限 |
+| max | `number` | `5` | 星数上限 |
 | readOnly | `boolean` | `false` | 只读（不可交互） |
 | disabled | `boolean` | - | 禁用 |
 | size | `"sm" \| "md" \| "lg"` | `"md"` | 尺寸 |

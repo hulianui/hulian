@@ -25,14 +25,16 @@ export const buttonShowcase: ShowcaseSpec = {
     },
     {
       title: "尺寸",
-      description: "xs / sm / md / lg 四档高度：24 / 32 / 40 / 48px。",
+      description: 'xs / "28" / sm / md / lg 五档文字高度：24 / 28 / 32 / 40 / 48px。',
       code: `<Button size="xs">超小</Button>
+<Button size="28">28px</Button>
 <Button size="sm">小</Button>
 <Button size="md">中</Button>
 <Button size="lg">大</Button>`,
       render: () => (
         <>
           <Button size="xs">超小</Button>
+          <Button size="28">28px</Button>
           <Button size="sm">小</Button>
           <Button size="md">中</Button>
           <Button size="lg">大</Button>
@@ -250,7 +252,7 @@ export const buttonShowcase: ShowcaseSpec = {
     {
       title: "muted 层级档",
       description:
-        "静息色降一档到次要灰，hover 回到本 tone 的色。次要文字链接与密集行里的图标按钮要的就是这一档 —— 不传 muted 的 ghost 仍是正文黑，既有调用不受影响。只对 ghost / link 有效。",
+        "静息色降一档到次要灰，hover 回到本 tone 的色。次要文字链接与密集行里的图标按钮要的就是这一档 —— 不传 muted 的 ghost 仍是正文黑，既有调用不受影响。只对 ghost / link / outline 有效。",
       code: `<Button variant="ghost" size="xs" muted>显示日志</Button>
 <Button variant="link" muted>清空</Button>
 <Button variant="link" tone="danger" muted>删除</Button>
@@ -356,13 +358,13 @@ export const buttonShowcase: ShowcaseSpec = {
     {
       prop: "tone",
       type: "select",
-      options: ["brand", "success", "warning", "danger", "neutral"],
+      options: ["brand", "success", "warning", "danger", "neutral", "current"],
       defaultValue: "brand",
     },
     {
       prop: "size",
       type: "select",
-      options: ["xs", "sm", "md", "lg", "icon", "iconSm", "iconLg", "iconXs", "icon24", "icon28"],
+      options: ["xs", "28", "sm", "md", "lg", "icon", "iconSm", "iconLg", "iconXs", "icon24", "icon28"],
       defaultValue: "md",
     },
     { prop: "block", type: "boolean", defaultValue: false, label: "块级铺满" },
@@ -395,10 +397,11 @@ export const buttonShowcase: ShowcaseSpec = {
   renderWithProps: (p) => (
     <Button
       variant={p.variant as "solid" | "soft" | "outline" | "ghost" | "link"}
-      tone={p.tone as "brand" | "success" | "warning" | "danger" | "neutral"}
+      tone={p.tone as "brand" | "success" | "warning" | "danger" | "neutral" | "current"}
       size={
         p.size as
           | "xs"
+          | "28"
           | "sm"
           | "md"
           | "lg"
@@ -417,5 +420,5 @@ export const buttonShowcase: ShowcaseSpec = {
     </Button>
   ),
   toCode: (p) =>
-    `<Button variant="${p.variant}" tone="${p.tone}" size="${p.size}"${p.block ? " block" : ""}${p.loading ? " loading" : ""}>${p.children}</Button>`,
+    `<Button variant="${p.variant}" tone="${p.tone}" size="${p.size}"${p.block ? " block" : ""}${p.dashed ? " dashed" : ""}${p.loading ? " loading" : ""}>${p.children}</Button>`,
 };

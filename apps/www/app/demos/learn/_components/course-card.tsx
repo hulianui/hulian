@@ -75,7 +75,7 @@ export function CourseCard({ course }: { course: Course }) {
         </p>
 
         <div className="flex items-center gap-1.5 text-sm">
-          <span className="font-semibold text-amber-500">{course.rating.toFixed(1)}</span>
+          <span className="font-semibold text-warning">{course.rating.toFixed(1)}</span>
           <Rating value={course.rating} readOnly size="sm" />
           <span className="text-xs text-muted-foreground">({course.ratingCount})</span>
         </div>

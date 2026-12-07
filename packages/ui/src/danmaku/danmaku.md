@@ -41,7 +41,7 @@ import { Danmaku, allocateTrack, densityGap, estimateWidth, leastBusyTrack, scro
 | id * | `string` | - | 去重键：内部按它判断该条是否已上屏，只对未上屏的做入场 |
 | text * | `ReactNode` | - | 弹幕内容 |
 | mode | `"scroll" ｜ "top" ｜ "bottom"` | `"scroll"` | 滚动 / 顶部悬停 / 底部悬停 |
-| color | `string` | 继承前景 token | 文字色 |
+| color | `string` | `"white"` | 文字色 |
 | size | `"sm" ｜ "md" ｜ "lg"` | `"md"` | 字号档 |
 | bold | `boolean` | `false` | 加粗 |
 

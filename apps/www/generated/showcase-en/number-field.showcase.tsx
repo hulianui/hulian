@@ -27,6 +27,18 @@ export const numberFieldShowcase: ShowcaseSpec = {
             render: () => <NumberField aria-label="Step size 5" defaultValue={10} step={5}/>,
         },
         {
+            title: "Decimal Precision (precision)",
+            description: "precision fixes the number of decimal places displayed and emitted (0 for integers), working with decimal step values to avoid floating-point errors.",
+            code: `<NumberField aria-label="Amount" defaultValue={1.5} step={0.1} precision={2} />`,
+            render: () => <NumberField aria-label="Amount" defaultValue={1.5} step={0.1} precision={2}/>,
+        },
+        {
+            title: "Placeholder (placeholder)",
+            description: "Displays placeholder when the value is null, ideal for tri-state fields where blank means \"unlimited / inherit default\".",
+            code: `<NumberField aria-label="Upper Limit" defaultValue={null} placeholder="Unlimited" />`,
+            render: () => <NumberField aria-label="Upper limit" defaultValue={null} placeholder="Unlimited"/>,
+        },
+        {
             title: "Disabled",
             description: "disabled Locks the entire control.",
             code: `<NumberField aria-label="Quantity" defaultValue={3} disabled />`,
@@ -41,5 +53,5 @@ export const numberFieldShowcase: ShowcaseSpec = {
         { name: "disabled", render: () => <NumberField aria-label="Quantity" defaultValue={3} disabled/> },
     ],
     renderWithProps: (p) => <Controlled {...p}/>,
-    toCode: (p) => `<NumberField defaultValue={3}${p.disabled ? " disabled" : ""} />`,
+    toCode: (p) => `<NumberField defaultValue={2} min={0} max={10}${p.disabled ? " disabled" : ""} />`,
 };

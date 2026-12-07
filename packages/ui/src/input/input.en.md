@@ -33,7 +33,7 @@ Inherit the native `<input>` properties (except `size`/`prefix` are overridden b
 | invalid | `boolean` | `false` | Marked red when used independently; automatically driven by Field.Root invalid in hulian Field, no need to repeat the transmission |
 | passwordToggle | `boolean` | `false` | Renders a built-in show/hide password toggle button with a localized `aria-label` when `type="password"` (#438) |
 | clearable | `boolean` | `false` | Shows a one-click clear button when non-empty and enabled, refocusing the input after clearing |
-| showCount | `boolean` | `false` | Shows a character counter on the trailing edge (`length/maxLength` when `maxLength` is set) |
+| showCount | `boolean \| ((info: { count: number; maxLength?: number }) => ReactNode)` | `false` | Shows a character counter on the trailing edge (`length/maxLength` when `maxLength` is set; pass a function to customize the rendered format) |
 | disabled | `boolean` | `false` | Disable |
 | ref | `Ref<HTMLInputElement>` | - | Forward to the inner native `<input>` (not the shell span). `focus()` / `select()` / `register()` from `.value` / react-hook-form all rely on it |
 

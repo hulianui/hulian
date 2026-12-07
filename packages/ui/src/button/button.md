@@ -262,7 +262,7 @@ import { Button, buttonVariants } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- `render` 模式为降低风险**不套 motion**，故无 press 缩放动效（颜色/hover 过渡仍在）；文案优先取 Button 的 children。
+- `render` 模式与原生 `<button>` 分支共用 `BUTTON_BASE_CLASS`（含 `pressableClass`），因此具备相同的按压缩放与颜色过渡反馈；文案优先取 Button 的 `children`，禁用时自动补 `aria-disabled` / `data-disabled` 与禁用态样式。
 - `loading` 会自动禁用按钮，无需再手动加 `disabled`。
 - 按钮文字**不可被选中**（base 带 `select-none`）。按钮文案是控件标签不是内容，连点场景下浏览器会把连续点击识别成双击选词把文字刷成蓝底。要让用户复制的文本请别做成按钮。
 - `tone` 只换语义色，不换形态。想要「浅色底的成功按钮」用 `tone="success" variant="soft"`，别去 `className` 里覆盖背景色。**注意不是 `variant="outline"`**：`outline` 给的是画布同色底 + 语义色描边，底色不会变浅，照着做会发现没效果然后转头去写 `bg-green-50`——那正是这条禁的事。

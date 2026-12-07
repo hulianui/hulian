@@ -1,7 +1,7 @@
 "use client";
 import { copy } from "./page.content";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { GitBranch, Plus, ShieldCheck, ShieldX } from "lucide-react";
 import {
   Button,
@@ -23,7 +23,7 @@ import {
   toast,
   useForm,
 } from "@hulianui/ui";
-import type { FindingType } from "../../_data/types";
+import type { FindingType, GateRule } from "../../_data/types";
 import { GATE_RULES } from "../../_data/rules";
 import { REPOS } from "../../_data/repos";
 import { REVIEWS } from "../../_data/reviews";
@@ -254,6 +254,8 @@ function GateSimulator() {
 }
 
 export default function GatesPage() {
+  const [gates, setGates] = useState<GateRule[]>(GATE_RULES);
+  const nextGateSeq = useRef(1);
   const [open, setOpen] = useState(false);
   const form = useForm<NewGateForm>({ initialValues: EMPTY_GATE });
 
@@ -273,9 +275,23 @@ export default function GatesPage() {
 
   const handleFinish = (values: NewGateForm) => {
     const repo = REPOS.find((r) => r.id === values.repoId);
+    const branch = values.branch.trim() || "main";
+    const newGate: GateRule = {
+      id: `gate-custom-${nextGateSeq.current++}`,
+      repoId: values.repoId,
+      branch,
+      minScore: values.minScore ?? 70,
+      maxCritical: values.maxCritical ?? 0,
+      minCoverage: values.minCoverage ?? 60,
+      rulesets: (Object.keys(RULESET_META) as FindingType[]).map((key) => ({
+        key,
+        enabled: values.rulesets.includes(key),
+      })),
+    };
+    setGates((prev) => [...prev, newGate]);
     toast({
       title: copy("theAccessControlHasBeenEstablished"),
-      description: copy("valueValueMinimumScoreValue", repo?.name ?? values.repoId, values.branch, values.minScore ?? 0),
+      description: copy("valueValueMinimumScoreValue", repo?.name ?? values.repoId, branch, newGate.minScore),
       tone: "success",
     });
   };
@@ -292,7 +308,7 @@ export default function GatesPage() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        {GATE_RULES.map((rule) => (
+        {gates.map((rule) => (
           <GateRuleCard key={rule.id} rule={rule} />
         ))}
       </div>

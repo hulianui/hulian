@@ -2,6 +2,7 @@
 import type { ShowcaseSpec } from "../showcase/types";
 import { Card, CardBody } from "../card";
 import { Avatar } from "./avatar";
+import type { AvatarProps } from "./avatar.types";
 import { demoAsset } from "../lib/demo-asset";
 
 const IMG = demoAsset("/demo/avatar-12.jpg");
@@ -63,7 +64,7 @@ export const avatarShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+    { prop: "size", type: "select", options: ["sm", "md", "lg", "xl", "2xl"], defaultValue: "md" },
     { prop: "src", type: "text", defaultValue: IMG, label: "图片 URL" },
     { prop: "fallback", type: "text", defaultValue: "ZS", label: "fallback" },
   ],
@@ -75,7 +76,7 @@ export const avatarShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Avatar
-      size={p.size as "sm" | "md" | "lg"}
+      size={p.size as AvatarProps["size"]}
       src={(p.src as string) || undefined}
       alt="demo"
       fallback={p.fallback as string}

@@ -33,7 +33,7 @@ export function HeroTerminalBlock({ ctaHref = "#" }: { ctaHref?: string }) {
             className="text-4xl leading-tight text-foreground sm:text-5xl"
           >
             一行命令，
-            <br className="hidden sm:block" />
+            <br className="hidden sm:block" />{" "}
             把应用送上全球边缘
           </Heading>
 

@@ -19,7 +19,7 @@ export interface CodeDiffProps {
   newText: string;
   /** 呈现模式：unified 单栏 / split 双栏对照。@default "unified" */
   mode?: "unified" | "split";
-  /** 头部文件名条；省略则不渲染头部。 */
+  /** 头部文件名条；省略时若仍有增删行，仍会渲染统计头部，无增删且省略时才隐藏头部。 */
   filename?: string;
   /** 显示行号槽。@default true */
   showLineNumbers?: boolean;

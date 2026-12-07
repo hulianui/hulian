@@ -4,7 +4,7 @@ name: TimePicker
 category: forms
 group: datetime
 tags: []
-exports: [TimePicker]
+exports: [TimePicker, buildOptions, clampTime, formatTimeParts, isHourDisabled, isMinuteDisabled, isSecondDisabled, parseTime, snapToStep]
 status: enriched
 ---
 
@@ -20,7 +20,17 @@ Use [TimeField](../time-field/time-field.md) for keyboard-first segmented input,
 
 ## Import
 ```ts
-import { TimePicker } from "@hulianui/ui"
+import {
+  TimePicker,
+  buildOptions,
+  clampTime,
+  formatTimeParts,
+  isHourDisabled,
+  isMinuteDisabled,
+  isSecondDisabled,
+  parseTime,
+  snapToStep,
+} from "@hulianui/ui"
 ```
 
 ## Props

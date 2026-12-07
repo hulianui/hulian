@@ -1,8 +1,55 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Button } from "../button/button";
 import { modal } from "./modal";
 import type { ModalType } from "./modal.types";
+
+function PromptDemo() {
+  const [lastValue, setLastValue] = useState<string | null>(null);
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="outline"
+        onClick={async () => {
+          const val = await modal.prompt({
+            title: "重命名项目",
+            description: "请输入新的项目名称（至少 2 个字符）。",
+            placeholder: "例如：核心交易系统",
+            required: true,
+            maxLength: 30,
+            validate: (v) => (v.trim().length < 2 ? "至少输入 2 个字符" : undefined),
+            onConfirm: () => new Promise((resolve) => setTimeout(resolve, 600)),
+          });
+          if (val != null) setLastValue(val);
+        }}
+      >
+        单行输入
+      </Button>
+      <Button
+        variant="outline"
+        onClick={async () => {
+          const val = await modal.prompt({
+            title: "填写驳回原因",
+            placeholder: "请简述驳回理由",
+            multiline: true,
+            required: true,
+            maxLength: 200,
+            danger: true,
+            okText: "确认驳回",
+            onConfirm: () => new Promise((resolve) => setTimeout(resolve, 600)),
+          });
+          if (val != null) setLastValue(val);
+        }}
+      >
+        多行输入（danger）
+      </Button>
+      {lastValue != null && (
+        <span className="text-xs text-muted-foreground">上次输入：{lastValue}</span>
+      )}
+    </div>
+  );
+}
 
 // imperative 承载：Provider 由 /components 段 layout 单挂（同 Toast 范式），
 // showcase 只放触发按钮，绝不在此挂 Provider（ComponentDoc 双渲染 states[0] 会重复弹）。
@@ -110,6 +157,51 @@ export const modalShowcase: ShowcaseSpec = {
         </Button>
       ),
     },
+    {
+      title: "危险操作确认（danger）",
+      description:
+        "danger: true 让确定键走 tone=\"danger\" 且左侧图标同步转红，与常规「保存 / 继续」明确区分。",
+      code: `modal.confirm({
+  title: "确认删除该记录？",
+  content: "删除后不可恢复，请谨慎操作。",
+  danger: true,
+  okText: "删除",
+  onOk: () => {},
+})`,
+      render: () => (
+        <Button
+          variant="outline"
+          onClick={() =>
+            modal.confirm({
+              title: "确认删除该记录？",
+              content: "删除后不可恢复，请谨慎操作。",
+              danger: true,
+              okText: "删除",
+              onOk: () => {},
+            })
+          }
+        >
+          danger 确认
+        </Button>
+      ),
+    },
+    {
+      title: "单字段输入（modal.prompt）",
+      description:
+        "命令式输入弹窗，支持 multiline、required、maxLength、validate 与异步 onConfirm；取消返回 null，确认返回输入值。",
+      code: `const reason = await modal.prompt({
+  title: "填写驳回原因",
+  placeholder: "请简述驳回理由",
+  multiline: true,
+  required: true,
+  maxLength: 200,
+  validate: (v) => (v.trim().length < 2 ? "至少输入 2 个字符" : undefined),
+  danger: true,
+  okText: "确认驳回",
+  onConfirm: (value) => submitReject(value),
+});`,
+      render: () => <PromptDemo />,
+    },
   ],
   controls: [
     {
@@ -122,6 +214,7 @@ export const modalShowcase: ShowcaseSpec = {
     { prop: "title", type: "text", defaultValue: "确认删除？", label: "标题" },
     { prop: "content", type: "text", defaultValue: "此操作不可撤销，请谨慎操作。", label: "内容" },
     { prop: "okText", type: "text", defaultValue: "确定", label: "确定文案" },
+    { prop: "danger", type: "boolean", defaultValue: false, label: "危险操作" },
   ],
   states: [
     {
@@ -198,6 +291,7 @@ export const modalShowcase: ShowcaseSpec = {
           title: p.title as string,
           content: p.content as string,
           okText: p.okText as string,
+          danger: p.danger as boolean,
         })
       }
     >
@@ -205,5 +299,7 @@ export const modalShowcase: ShowcaseSpec = {
     </Button>
   ),
   toCode: (p) =>
-    `modal.${p.type}({\n  title: "${p.title}",\n  content: "${p.content}",\n  okText: "${p.okText}",\n  onOk: () => {},\n})`,
+    `modal.${p.type}({\n  title: "${p.title}",\n  content: "${p.content}",\n  okText: "${p.okText}",${
+      p.danger ? "\n  danger: true," : ""
+    }\n  onOk: () => {},\n})`,
 };

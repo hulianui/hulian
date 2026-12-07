@@ -27,8 +27,8 @@ export interface GhostCursorProps {
    */
   color?: string;
   /**
-   * 噪声活动半径系数（>0），默认 1。
-   * 越大烟雾团越大越弥散，越小越聚拢成点。
+   * 烟团尺度系数（>0），默认 1。
+   * 越大烟团越聚拢，越小越弥散。
    */
   scale?: number;
   /**

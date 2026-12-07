@@ -48,6 +48,9 @@ describe("TiltedCard", () => {
     );
     expect(container.querySelector("figcaption")).toBeTruthy();
     expect(container.textContent).toContain("角标");
+
+    rerender(<TiltedCard showTooltip captionText="" />);
+    expect(container.querySelector("figcaption")).toBeNull();
   });
 
   it("指针移动/进入/离开不抛错（jsdom 无真实布局也安全）", () => {

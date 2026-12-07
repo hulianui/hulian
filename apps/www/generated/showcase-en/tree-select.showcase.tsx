@@ -123,6 +123,19 @@ export const treeSelectShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Select intermediate nodes (expandTrigger=\"icon\")",
+            description: "Single-select only allows leaf nodes by default; with expandTrigger=\"icon\", the arrow toggles expansion while the rest of the row selects the item, allowing non-leaf nodes like departments or centers to be selected.",
+            code: `<TreeSelect
+  nodes={nodes}
+  expandTrigger="icon"
+  defaultValue="frontend"
+  placeholder="Select department at any level"
+/>`,
+            render: () => (<div className="w-72">
+          <TreeSelect nodes={NODES} expandTrigger="icon" defaultValue="frontend" placeholder="Select department at any level"/>
+        </div>),
+        },
+        {
             title: "Disabled",
             code: `<TreeSelect nodes={nodes} disabled defaultValue="fe-web" />`,
             render: () => (<div className="w-72">
@@ -133,7 +146,7 @@ export const treeSelectShowcase: ShowcaseSpec = {
     controls: [
         { prop: "multiple", type: "boolean", defaultValue: false, label: "multiple (multiple choices)" },
         { prop: "clearable", type: "boolean", defaultValue: false, label: "clearable (clearable)" },
-        { prop: "searchable", type: "boolean", defaultValue: true, label: "searchable" },
+        { prop: "searchable", type: "boolean", defaultValue: false, label: "searchable" },
     ],
     states: [
         { name: "Single selection + search", render: () => <Single /> },

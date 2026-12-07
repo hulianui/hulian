@@ -19,6 +19,6 @@ export interface ToolCallProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
-  /** 自定义面板内容（替代 input/output）。 */
+  /** 自定义面板内容（依次渲染在 input/output 之后，可单独使用或与二者并存）。 */
   children?: ReactNode;
 }

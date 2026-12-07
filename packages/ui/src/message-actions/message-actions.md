@@ -33,7 +33,7 @@ import { MessageActions } from "@hulianui/ui"
 
 | 事件 | 类型 | 说明 |
 |------|------|------|
-| onCopy | `() => void` | 复制后回调（与内置剪贴板并行） |
+| onCopy | `() => void` | 复制后回调（与内置剪贴板并行；单独传入也会显示复制键） |
 | onRegenerate | `() => void` | 提供则显示重新生成键 |
 | onLike | `() => void` | 提供则显示赞键 |
 | onDislike | `() => void` | 提供则显示踩键 |
@@ -65,7 +65,7 @@ import { MessageActions } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- 每个按钮按需渲染：复制键看 `content`，其余看对应回调是否传入——不传就不显示，无需额外开关。
+- 每个按钮按需渲染：复制键看 `content` 或 `onCopy`，其余看对应回调是否传入——不传就不显示，无需额外开关。
 - 复制内置剪贴板写入 + Check 反馈 1.5s，`onCopy` 是并行附加回调（埋点/toast），不需要你自己再写 `navigator.clipboard`。
 - 暂无其它已知坑。
 

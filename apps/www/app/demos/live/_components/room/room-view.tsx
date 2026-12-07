@@ -235,7 +235,7 @@ export function RoomView() {
                 </ChatMessage>
               ) : (
                 <ChatMessage key={m.id} role="assistant" name={copy("hanselectSupport")} avatar={<Avatar size="sm" fallback={copy("han")} />}>
-                  <StreamingText text={m.text} streaming className="text-sm leading-relaxed" />
+                  <StreamingText text={m.text} streaming={false} className="text-sm leading-relaxed" />
                 </ChatMessage>
               ),
             )}

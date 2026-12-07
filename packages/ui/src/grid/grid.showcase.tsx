@@ -53,7 +53,7 @@ export const gridShowcase: ShowcaseSpec = {
     },
     {
       title: "响应式列数",
-      description: "cols 传 {base,sm,md,lg}，按断点切换列数（走静态 Tailwind 类）。",
+      description: "cols 传 {base,sm,md,lg,xl,2xl}，按断点切换列数（走静态 Tailwind 类）。",
       code: `<Grid cols={{ base: 1, sm: 2, md: 3 }} gap={3}>
   {items.map((it) => <Card key={it.id} {...it} />)}
 </Grid>`,

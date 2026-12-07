@@ -43,6 +43,8 @@ import { GridMotion } from "@hulianui/ui"
 ```
 ```tsx
 // Custom text + warm glow
+const WORDS = ["Hulian", "UI Kit", "Enterprise", "Quality", "Native", "Tokens", "Motion"];
+
 <GridMotion
   className="absolute inset-0"
   gradientColor="var(--color-chart-1)"

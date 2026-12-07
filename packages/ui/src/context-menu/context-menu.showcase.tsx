@@ -169,6 +169,43 @@ export const contextMenuShowcase: ShowcaseSpec = {
   renderWithProps: (p) => (
     <Demo withGroup={p.withGroup as boolean} withSub={p.withSub as boolean} />
   ),
-  toCode: () =>
-    `<ContextMenu>\n  <ContextMenuTrigger>右键此区域</ContextMenuTrigger>\n  <ContextMenuContent>\n    <ContextMenuItem>编辑</ContextMenuItem>\n    <ContextMenuSub>\n      <ContextMenuSubTrigger>移动到</ContextMenuSubTrigger>\n      <ContextMenuSubContent>\n        <ContextMenuItem>项目 A</ContextMenuItem>\n      </ContextMenuSubContent>\n    </ContextMenuSub>\n    <ContextMenuSeparator />\n    <ContextMenuItem variant="danger">删除</ContextMenuItem>\n  </ContextMenuContent>\n</ContextMenu>`,
+  toCode: (p) => {
+    const lines = [
+      `<ContextMenu>`,
+      `  <ContextMenuTrigger>右键此区域</ContextMenuTrigger>`,
+      `  <ContextMenuContent>`,
+    ];
+    if (p.withGroup) {
+      lines.push(
+        `    <ContextMenuGroup>`,
+        `      <ContextMenuGroupLabel>操作</ContextMenuGroupLabel>`,
+        `      <ContextMenuItem>编辑</ContextMenuItem>`,
+        `      <ContextMenuItem>复制</ContextMenuItem>`,
+        `    </ContextMenuGroup>`,
+      );
+    } else {
+      lines.push(
+        `    <ContextMenuItem>编辑</ContextMenuItem>`,
+        `    <ContextMenuItem>复制</ContextMenuItem>`,
+        `    <ContextMenuItem disabled>归档（禁用）</ContextMenuItem>`,
+      );
+    }
+    if (p.withSub) {
+      lines.push(
+        `    <ContextMenuSub>`,
+        `      <ContextMenuSubTrigger>移动到</ContextMenuSubTrigger>`,
+        `      <ContextMenuSubContent>`,
+        `        <ContextMenuItem>项目 A</ContextMenuItem>`,
+        `      </ContextMenuSubContent>`,
+        `    </ContextMenuSub>`,
+      );
+    }
+    lines.push(
+      `    <ContextMenuSeparator />`,
+      `    <ContextMenuItem variant="danger">删除</ContextMenuItem>`,
+      `  </ContextMenuContent>`,
+      `</ContextMenu>`,
+    );
+    return lines.join("\n");
+  },
 };

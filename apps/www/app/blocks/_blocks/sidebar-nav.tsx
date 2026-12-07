@@ -56,25 +56,34 @@ export function SidebarNavBlock() {
     // 示意容器：模拟中后台页面背景，让侧栏有上下文
     <div className="flex h-[560px] overflow-hidden rounded-[var(--radius)] border border-border bg-bg">
       <aside
-        className="flex flex-col border-r border-border bg-surface transition-[width] duration-200"
-        style={{ width: collapsed ? 56 : 220 }}
+        className={[
+          "flex flex-col border-r border-border bg-surface transition-[width] duration-200",
+          collapsed ? "w-14" : "w-[220px]",
+        ].join(" ")}
       >
         {/* 顶部：Logo + 折叠切换 */}
-        <div className="flex h-14 items-center gap-2 border-b border-border px-3">
-          <div
-            className="grid size-8 shrink-0 place-items-center rounded-[var(--radius)] text-sm font-bold text-primary-foreground"
-            style={{
-              backgroundImage:
-                "linear-gradient(135deg, var(--color-primary), var(--color-chart-2))",
-            }}
-            aria-hidden
-          >
-            瀚
-          </div>
+        <div
+          className={[
+            "flex h-14 items-center border-b border-border",
+            collapsed ? "justify-center px-2" : "gap-2 px-3",
+          ].join(" ")}
+        >
           {!collapsed && (
-            <span className="flex-1 truncate text-sm font-semibold text-foreground">
-              瀚云控制台
-            </span>
+            <>
+              <div
+                className="grid size-8 shrink-0 place-items-center rounded-[var(--radius)] text-sm font-bold text-primary-foreground"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(135deg, var(--color-primary), var(--color-chart-2))",
+                }}
+                aria-hidden
+              >
+                瀚
+              </div>
+              <span className="flex-1 truncate text-sm font-semibold text-foreground">
+                瀚云控制台
+              </span>
+            </>
           )}
           <Button
             variant="ghost"
@@ -110,6 +119,8 @@ export function SidebarNavBlock() {
                         type="button"
                         onClick={() => setActive(item.key)}
                         title={collapsed ? item.label : undefined}
+                        aria-label={collapsed ? item.label : undefined}
+                        aria-current={isActive ? "page" : undefined}
                         className={[
                           "flex w-full items-center gap-2.5 rounded-[var(--radius)] px-2.5 py-2 text-sm font-medium transition-colors",
                           collapsed ? "justify-center" : "",
@@ -158,7 +169,13 @@ export function SidebarNavBlock() {
                   <div className="truncate text-sm font-medium text-foreground">林晚晴</div>
                   <div className="truncate text-xs text-muted-foreground">管理员</div>
                 </div>
-                <Button variant="ghost" size="iconSm" aria-label="账号设置" className="shrink-0">
+                <Button
+                  variant="ghost"
+                  size="iconSm"
+                  aria-label="账号设置"
+                  onClick={() => setActive("settings")}
+                  className="shrink-0"
+                >
                   <Settings className="size-4" />
                 </Button>
               </>

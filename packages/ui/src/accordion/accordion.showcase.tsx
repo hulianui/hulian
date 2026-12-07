@@ -137,5 +137,5 @@ export const accordionShowcase: ShowcaseSpec = {
     />
   ),
   toCode: (p) =>
-    `<Accordion${p.multiple ? " multiple" : ""} defaultValue={["ship"]}>\n  <AccordionItem value="ship">\n    <AccordionTrigger>瑚琏怎么发版？</AccordionTrigger>\n    <AccordionPanel>本地 master 直接 commit…</AccordionPanel>\n  </AccordionItem>\n  {/* …更多 item */}\n</Accordion>`,
+    `<Accordion${p.multiple ? " multiple" : ""} defaultValue={["ship"]}>\n  <AccordionItem value="ship">\n    <AccordionTrigger>瑚琏怎么发版？</AccordionTrigger>\n    <AccordionPanel>本地 master 直接 commit…</AccordionPanel>\n  </AccordionItem>\n  <AccordionItem value="token"${p.disabledItem ? " disabled" : ""}>\n    <AccordionTrigger>颜色怎么适配明暗？</AccordionTrigger>\n    <AccordionPanel>只消费语义 token…</AccordionPanel>\n  </AccordionItem>\n</Accordion>`,
 };

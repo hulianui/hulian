@@ -1,12 +1,11 @@
 "use client";
-import { useState } from "react";
 import { ChevronRight, MapPin, Settings, ShoppingBag } from "lucide-react";
 import { Avatar, Button, List, ListItem, Progress, Statistic, Tag, Tabs, TabsList, TabsPanel, TabsTab, Text, toast, } from "@hulianui/ui";
 const LEVELS = [
-    { name: "Bronze Member", min: 0, max: 999, color: "#b45309", colorDark: "#7c3a06" },
-    { name: "Silver Member", min: 1000, max: 4999, color: "#6b7280", colorDark: "#4b5563" },
-    { name: "Gold Member", min: 5000, max: 19999, color: "#d97706", colorDark: "#92560a" },
-    { name: "Diamond Member", min: 20000, max: Infinity, color: "#8b5cf6", colorDark: "#6d28d9" },
+    { name: "Bronze Member", min: 0, max: 999, gradient: "from-warning-subtle via-surface to-surface", tone: "warning" as const },
+    { name: "Silver Member", min: 1000, max: 4999, gradient: "from-primary-subtle via-surface to-surface", tone: "neutral" as const },
+    { name: "Gold Member", min: 5000, max: 19999, gradient: "from-warning-subtle via-surface to-surface", tone: "warning" as const },
+    { name: "Diamond Member", min: 20000, max: Infinity, gradient: "from-info-subtle via-surface to-surface", tone: "brand" as const },
 ];
 const MOCK_POINTS = 2680;
 const MOCK_BALANCE = 188.5;
@@ -59,8 +58,8 @@ function formatPrice(n: number) {
 }
 function OrdersTab() {
     return (<List grid={{ cols: 1, gap: 3 }}>
-      {ORDERS.map((order) => (<ListItem key={order.id} className="cursor-pointer rounded-xl p-4 hover:bg-surface-hover transition-colors" onClick={() => toast({ title: `View order ${order.id} (demo)`, tone: "info" })}>
-          <div className="flex items-center gap-3">
+      {ORDERS.map((order) => (<ListItem key={order.id} className="overflow-hidden rounded-xl p-0">
+          <button type="button" onClick={() => toast({ title: `View order ${order.id} (demo)`, tone: "info" })} className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
 
             <div className={`size-14 shrink-0 rounded-lg bg-gradient-to-br ${order.gradient}`} aria-hidden/>
 
@@ -75,7 +74,7 @@ function OrdersTab() {
               </div>
             </div>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden/>
-          </div>
+          </button>
         </ListItem>))}
     </List>);
 }
@@ -119,7 +118,7 @@ function SettingsTab() {
             <Text size="xs" tone="muted">{f.label}</Text>
             <Text size="sm" className="font-medium text-foreground">{f.value}</Text>
           </div>
-          <Button variant="ghost" size="sm" onClick={() => toast({ title: `Edit ${f.label} (demo)`, tone: "info" })}>
+          <Button variant="ghost" size="sm" aria-label={`Edit ${f.label}`} onClick={() => toast({ title: `Edit ${f.label} (demo)`, tone: "info" })}>
             <Settings className="size-4" aria-hidden/>
           </Button>
         </div>))}
@@ -129,22 +128,22 @@ export function UserProfileBlock() {
     const { level, next, progress } = getLevelInfo(MOCK_POINTS);
     return (<div className="mx-auto w-full max-w-2xl">
 
-      <div className="mb-6 overflow-hidden rounded-2xl p-6 text-white shadow-lg" style={{ background: `linear-gradient(135deg, ${level.color}, ${level.colorDark})` }}>
+      <div className={`mb-6 overflow-hidden rounded-2xl border border-border bg-gradient-to-br p-6 text-foreground shadow-sm ${level.gradient}`}>
 
         <div className="flex items-start gap-4">
-          <Avatar fallback="U" size="lg" className="ring-2 ring-white/40"/>
+          <Avatar fallback="U" size="lg" className="ring-2 ring-border"/>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-lg font-bold">HanSelect Member</span>
-              <Tag size="sm" className="border-white/30 bg-white/20 text-white">
+              <span className="text-lg font-bold text-foreground">HanSelect Member</span>
+              <Tag size="sm" tone={level.tone} variant="soft">
                 {level.name}
               </Tag>
             </div>
-            <p className="mt-0.5 text-sm text-white/70">UID: HS10086001</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">UID: HS10086001</p>
 
 
             <div className="mt-3">
-              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-white/70">
+              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground">
                 <span>{level.name}</span>
                 {next ? (<span>Earn another {(next.min - MOCK_POINTS).toLocaleString()} points to reach {next.name}</span>) : (<span>Reached the highest level</span>)}
               </div>
@@ -154,11 +153,11 @@ export function UserProfileBlock() {
         </div>
 
 
-        <div className="mt-5 grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:divide-x sm:divide-white/20">
-          <Statistic align="center" className="px-2" value={MOCK_POINTS} title={<span className="text-xs text-white/60">Points</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }} animate/>
-          <Statistic align="center" className="px-2" value={MOCK_COUPONS} suffix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.7rem" }}>coupons</span>} title={<span className="text-xs text-white/60">Coupons</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
-          <Statistic align="center" className="px-2" value={MOCK_FAVORITES} title={<span className="text-xs text-white/60">Favorites</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
-          <Statistic align="center" className="px-2" value={MOCK_BALANCE} prefix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>¥</span>} precision={2} title={<span className="text-xs text-white/60">Balance</span>} valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}/>
+        <div className="mt-5 grid grid-cols-2 gap-y-4 border-t border-border pt-4 sm:grid-cols-4 sm:divide-x sm:divide-border">
+          <Statistic align="center" className="px-2" value={MOCK_POINTS} title={<span className="text-xs text-muted-foreground">Points</span>} animate/>
+          <Statistic align="center" className="px-2" value={MOCK_COUPONS} suffix={<span className="text-xs text-muted-foreground">coupons</span>} title={<span className="text-xs text-muted-foreground">Coupons</span>}/>
+          <Statistic align="center" className="px-2" value={MOCK_FAVORITES} title={<span className="text-xs text-muted-foreground">Favorites</span>}/>
+          <Statistic align="center" className="px-2" value={MOCK_BALANCE} prefix={<span className="text-sm text-muted-foreground">¥</span>} precision={2} title={<span className="text-xs text-muted-foreground">Balance</span>}/>
         </div>
       </div>
 

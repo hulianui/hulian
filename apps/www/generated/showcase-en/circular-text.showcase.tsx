@@ -1,6 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { CircularText } from "../../../../packages/ui/src/circular-text/circular-text";
+import type { CircularHover } from "../../../../packages/ui/src/circular-text/circular-text.types";
 const DEMO_TEXT = "HULIAN UI \u00B7 Design system \u00B7 ";
 export const circularTextShowcase: ShowcaseSpec = {
     examples: [
@@ -81,7 +82,7 @@ export const circularTextShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => (<div className="flex justify-center py-6">
-      <CircularText text={DEMO_TEXT} spinDuration={p.spinDuration as number} onHover={p.onHover as "speedUp"} radius={p.radius as number} className="text-sm font-semibold tracking-widest text-primary"/>
+      <CircularText text={DEMO_TEXT} spinDuration={p.spinDuration as number} onHover={p.onHover as CircularHover} radius={p.radius as number} className="text-sm font-semibold tracking-widest text-primary"/>
     </div>),
     toCode: (p) => `<CircularText text="HULIAN UI \u00B7 " spinDuration={${p.spinDuration}} onHover="${p.onHover}" radius={${p.radius}} />`,
 };

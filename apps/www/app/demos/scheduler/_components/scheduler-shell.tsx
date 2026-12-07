@@ -6,6 +6,7 @@ import {
   Avatar,
   Button,
   Card,
+  CardBody,
   Checkbox,
   DateRangePicker,
   Drawer,
@@ -195,9 +196,25 @@ export function SchedulerShell() {
       setFormOpen(false);
     });
 
-  // 拖移/拖改时长回写
+  // 拖移/拖改时长回写（仅合并可见医生的变更，保留隐藏医生的排班并同步 doctorId/科室）
   const handleEventsChange = (next: SchedulerEvent[]) => {
-    setRows(next as ClinicAppt[]);
+    const updatedById = new Map(
+      next.map((ev) => {
+        const appt = ev as ClinicAppt;
+        const nextDoctorId = appt.resourceId ?? appt.doctorId;
+        const doc = DOCTORS.find((d) => d.id === nextDoctorId);
+        return [
+          appt.id,
+          {
+            ...appt,
+            doctorId: nextDoctorId,
+            resourceId: nextDoctorId,
+            subtitle: doc?.dept ?? appt.subtitle,
+          },
+        ];
+      }),
+    );
+    setRows((prev) => prev.map((r) => updatedById.get(r.id) ?? r));
     toast({ title: copy("appointmentRescheduled"), tone: "success" });
   };
 
@@ -364,10 +381,12 @@ export function SchedulerShell() {
           </Card>
         ) : visibleDocs.size === 0 ? (
           <Card className="flex flex-1 items-center justify-center">
-            <Empty
-              title={copy("noDoctorSelected")}
-              description={copy("checkAtLeastOneDoctorOnTheLeftToSee")}
-            />
+            <CardBody className="flex flex-1 items-center justify-center">
+              <Empty
+                title={copy("noDoctorSelected")}
+                description={copy("checkAtLeastOneDoctorOnTheLeftToSee")}
+              />
+            </CardBody>
           </Card>
         ) : (
           <Scheduler

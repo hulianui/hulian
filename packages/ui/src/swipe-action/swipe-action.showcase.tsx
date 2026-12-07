@@ -24,7 +24,7 @@ function Row() {
 export const swipeActionShowcase: ShowcaseSpec = {
   examples: [
     {
-      title: "右滑删除",
+      title: "左滑删除",
       description: "right 数组定义右侧动作（内容左移露出），tone 决定背景色调。",
       code: `<SwipeAction right={[{ key: "del", label: "删除", tone: "danger" }]}>
   <div className="bg-surface px-4 py-3">会话项 · 向左滑动试试</div>

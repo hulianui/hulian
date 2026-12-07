@@ -10,9 +10,34 @@ export const shimmerButtonShowcase: ShowcaseSpec = {
         },
         {
             title: "Customized background color",
-            description: "background can be changed to any color (including token), and the spark color defaults to primary-foreground.",
+            description: "Set background to any color (including a CSS token); the shimmer color follows foreground by default (primary-foreground if omitted).",
             code: `<ShimmerButton background="var(--color-danger)">Delete account</ShimmerButton>`,
             render: () => <ShimmerButton background="var(--color-danger)">Delete account</ShimmerButton>,
+        },
+        {
+            title: "Fixed Gradient Background + Foreground",
+            description: "When passing a theme-independent fixed gradient background, pair it with foreground to lock text and shimmer colors and preserve contrast in dark mode.",
+            code: `<ShimmerButton
+  background="linear-gradient(135deg, #0f172a, #1d4ed8)"
+  foreground="#ffffff"
+>
+  Upgrade now
+</ShimmerButton>`,
+            render: () => (<ShimmerButton background="linear-gradient(135deg, #0f172a, #1d4ed8)" foreground="#ffffff">
+          Upgrade now
+        </ShimmerButton>),
+        },
+        {
+            title: "Size",
+            description: "size provides three levels of sm / md (default) / lg.",
+            code: `<ShimmerButton size="sm">Small</ShimmerButton>
+<ShimmerButton size="md">Medium</ShimmerButton>
+<ShimmerButton size="lg">Large</ShimmerButton>`,
+            render: () => (<>
+          <ShimmerButton size="sm">Small</ShimmerButton>
+          <ShimmerButton size="md">Medium</ShimmerButton>
+          <ShimmerButton size="lg">Large size</ShimmerButton>
+        </>),
         },
         {
             title: "Spark Speed",
@@ -25,7 +50,10 @@ export const shimmerButtonShowcase: ShowcaseSpec = {
         </>),
         },
     ],
-    controls: [{ prop: "shimmerDuration", type: "select", options: ["2s", "3s", "5s"], defaultValue: "3s" }],
+    controls: [
+        { prop: "size", type: "select", options: ["sm", "md", "lg"], defaultValue: "md" },
+        { prop: "shimmerDuration", type: "select", options: ["2s", "3s", "5s"], defaultValue: "3s" },
+    ],
     states: [
         {
             name: "default (primary bottom + spark wander)",
@@ -36,6 +64,8 @@ export const shimmerButtonShowcase: ShowcaseSpec = {
             render: () => <ShimmerButton background="var(--color-danger)">Delete</ShimmerButton>,
         },
     ],
-    renderWithProps: (p) => (<ShimmerButton shimmerDuration={p.shimmerDuration as string}>Start using Hulian</ShimmerButton>),
-    toCode: (p) => `<ShimmerButton shimmerDuration="${p.shimmerDuration}">Get started</ShimmerButton>`,
+    renderWithProps: (p) => (<ShimmerButton size={p.size as "sm" | "md" | "lg"} shimmerDuration={p.shimmerDuration as string}>
+      Start using Hulian
+    </ShimmerButton>),
+    toCode: (p) => `<ShimmerButton size="${p.size}" shimmerDuration="${p.shimmerDuration}">Get started</ShimmerButton>`,
 };

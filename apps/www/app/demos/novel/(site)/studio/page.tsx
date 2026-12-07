@@ -35,13 +35,17 @@ export default function NovelStudioPage() {
             [String(totalChapters), copy("unitChapters")],
             [formatWords(totalWords), copy("totalWords")],
           ].map(([value, unit]) => (
-            <div key={unit} className="flex items-baseline gap-1.5">
-              <Text as="span" size="xl" weight="medium" numeric className="novel-serif">
-                {value}
-              </Text>
-              <Text as="span" size="xs" tone="muted">
-                {unit}
-              </Text>
+            <div key={unit} className="flex flex-row-reverse items-baseline gap-1.5">
+              <dt>
+                <Text as="span" size="xs" tone="muted">
+                  {unit}
+                </Text>
+              </dt>
+              <dd>
+                <Text as="span" size="xl" weight="medium" numeric className="novel-serif">
+                  {value}
+                </Text>
+              </dd>
             </div>
           ))}
         </dl>
@@ -55,10 +59,10 @@ export default function NovelStudioPage() {
         <Text size="xs" tone="muted" className="tracking-[0.16em]">
           {copy("colWork")}
         </Text>
-        <Text size="xs" tone="muted" className="w-16 text-right tracking-[0.16em]">
+        <Text size="xs" tone="muted" className="w-24 text-right tracking-[0.16em]">
           {copy("colChapters")}
         </Text>
-        <Text size="xs" tone="muted" className="w-20 text-right tracking-[0.16em]">
+        <Text size="xs" tone="muted" className="w-28 text-right tracking-[0.16em]">
           {copy("colWords")}
         </Text>
         <Text size="xs" tone="muted" className="w-32 text-right tracking-[0.16em]">
@@ -96,13 +100,11 @@ export default function NovelStudioPage() {
               </div>
             </div>
 
-            <Text size="sm" tone="muted" numeric className="md:w-16 md:text-right">
-              {book.chapters.length}
-              {copy("unitChapters")}
+            <Text size="sm" tone="muted" numeric className="md:w-24 md:text-right">
+              {copy("chaptersCount", book.chapters.length)}
             </Text>
-            <Text size="sm" tone="muted" numeric className="md:w-20 md:text-right">
-              {formatWords(bookWordCount(book))}
-              {copy("unitWords")}
+            <Text size="sm" tone="muted" numeric className="md:w-28 md:text-right">
+              {copy("wordsCount", formatWords(bookWordCount(book)))}
             </Text>
 
             <div className="flex items-center gap-1 md:w-32 md:justify-end">

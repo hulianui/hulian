@@ -1,5 +1,20 @@
 import type { ShowcaseSpec } from "../showcase/types";
+import type { ProseSize } from "../prose/prose.types";
 import { Markdown } from "./markdown";
+
+const CODE_BLOCK_OPTIONS = { lineNumbers: true, maxLines: 5 };
+
+const HEADING_IDS_SAMPLE = `## 安装
+
+### 一行接入
+
+## 铁律`;
+
+const CUSTOM_FENCE_SAMPLE = `下面是一个自定义围栏：
+
+\`\`\`callout
+renderCodeBlock 返回非空节点时接管渲染；返回 null 则回落到默认 CodeBlock。
+\`\`\``;
 
 const SAMPLE = `## 快速排序
 
@@ -78,12 +93,76 @@ export const markdownShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "继承父级排版",
+      description: "inheritTypography 让字号与行距跟随外层容器（如阅读器档位），此时 size 不再生效。",
+      code: `<div className="text-lg leading-9">
+  <Markdown inheritTypography>{"外层控制字号与行距，正文 **粗体** 与 \`代码\` 跟随继承。"}</Markdown>
+</div>`,
+      render: () => (
+        <div className="max-w-2xl text-lg leading-9">
+          <Markdown inheritTypography>{"外层控制字号与行距，正文 **粗体** 与 `代码` 跟随继承。"}</Markdown>
+        </div>
+      ),
+    },
+    {
+      title: "标题锚点 ID",
+      description: "headingIds 为标题生成锚点 id，传字符串可追加命名空间前缀，配合 extractHeadings 生成目录。",
+      code: `<Markdown headingIds="doc-">{source}</Markdown>`,
+      render: () => (
+        <div className="max-w-2xl">
+          <Markdown headingIds="doc-">{HEADING_IDS_SAMPLE}</Markdown>
+        </div>
+      ),
+    },
+    {
+      title: "代码块展示选项",
+      description: "codeBlock 透传给内部 CodeBlock（如行号、最大行数折叠）；建议提到模块级常量避免破坏 memo。",
+      code: `const CODE_BLOCK_OPTIONS = { lineNumbers: true, maxLines: 5 };
+
+<Markdown codeBlock={CODE_BLOCK_OPTIONS}>{markdownSource}</Markdown>`,
+      render: () => (
+        <div className="max-w-2xl">
+          <Markdown codeBlock={CODE_BLOCK_OPTIONS}>{SAMPLE}</Markdown>
+        </div>
+      ),
+    },
+    {
+      title: "自定义围栏渲染",
+      description: "renderCodeBlock 拦截指定语言的围栏代码块；返回 null/undefined 时自动回落到默认 CodeBlock。",
+      code: `<Markdown
+  renderCodeBlock={({ lang, code }) =>
+    lang === "callout" ? (
+      <div className="rounded-lg border border-primary/30 bg-primary-subtle px-3.5 py-2.5 text-sm">
+        {code}
+      </div>
+    ) : null
+  }
+>
+  {source}
+</Markdown>`,
+      render: () => (
+        <div className="max-w-2xl">
+          <Markdown
+            renderCodeBlock={({ lang, code }) =>
+              lang === "callout" ? (
+                <div className="rounded-lg border border-primary/30 bg-primary-subtle px-3.5 py-2.5 text-sm text-foreground">
+                  {code}
+                </div>
+              ) : null
+            }
+          >
+            {CUSTOM_FENCE_SAMPLE}
+          </Markdown>
+        </div>
+      ),
+    },
   ],
   controls: [
     {
       prop: "size",
       type: "select",
-      options: ["base", "sm"],
+      options: ["base", "sm", "inherit"],
       defaultValue: "base",
       label: "排版尺寸",
     },
@@ -100,7 +179,7 @@ export const markdownShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <div className="max-w-2xl">
-      <Markdown size={(p.size as "base" | "sm") ?? "base"}>{SAMPLE}</Markdown>
+      <Markdown size={(p.size as ProseSize) ?? "base"}>{SAMPLE}</Markdown>
     </div>
   ),
   toCode: (p) =>
@@ -110,5 +189,5 @@ export const markdownShowcase: ShowcaseSpec = {
       ``,
       `正文 **粗体** 与 \\\`代码\\\``,
       `\`}</Markdown>`,
-    ].join("\\n"),
+    ].join("\n"),
 };

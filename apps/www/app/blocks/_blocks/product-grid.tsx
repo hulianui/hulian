@@ -117,7 +117,7 @@ function formatPrice(n: number) {
 
 function ProductCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
-  const discount = Math.round((product.price / product.originalPrice) * 10 * 10) / 10;
+  const offPercent = Math.round((1 - product.price / product.originalPrice) * 100);
 
   const handleAdd = () => {
     setAdded(true);
@@ -150,7 +150,7 @@ function ProductCard({ product }: { product: Product }) {
         <div className="flex items-center gap-1.5">
           <Rating value={product.rating} readOnly size="sm" />
           <Text size="xs" tone="muted">
-            {product.rating.toFixed(1)} ({product.reviewCount.toLocaleString()})
+            {product.rating.toFixed(1)} ({product.reviewCount.toLocaleString("zh-CN")})
           </Text>
         </div>
 
@@ -159,7 +159,7 @@ function ProductCard({ product }: { product: Product }) {
           <span className="text-lg font-bold text-danger">{formatPrice(product.price)}</span>
           <span className="text-xs text-muted-foreground line-through">{formatPrice(product.originalPrice)}</span>
           <Chip size="sm" tone="danger" variant="soft" className="ml-auto shrink-0">
-            {discount}折
+            -{offPercent}%
           </Chip>
         </div>
 

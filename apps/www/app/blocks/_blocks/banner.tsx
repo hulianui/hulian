@@ -6,7 +6,7 @@ import { Banner, Link } from "@hulianui/ui";
 import { Sparkles, Rocket } from "lucide-react";
 
 // 顶部通栏公告条区块 —— 自包含、可整段复制。
-// 用库里的 Banner 组件，堆叠两种 tone 变体：
+// 用库里的 Banner 组件，堆叠两种 variant 变体：
 //  1) brand soft 信息条（新版本公告 + 行动链接 + 可关闭）
 //  2) brand solid 促销条（限时活动 + 行动链接 + 可关闭）
 // 复制后改：tone / variant / 文案 / action href。各条独立 onClose 状态控制显隐。
@@ -27,7 +27,11 @@ export function BannerBlock() {
           onClose={() => setShowInfo(false)}
           closeLabel="关闭"
           action={
-            <Link href="https://example.com/#changelog" className="text-current underline">
+            <Link
+              href="https://example.com/#changelog"
+              underline="always"
+              className="text-current hover:text-current hover:opacity-80"
+            >
               查看更新日志
             </Link>
           }
@@ -46,7 +50,11 @@ export function BannerBlock() {
           onClose={() => setShowPromo(false)}
           closeLabel="关闭"
           action={
-            <Link href="https://example.com/#upgrade" className="text-current underline">
+            <Link
+              href="https://example.com/#upgrade"
+              underline="always"
+              className="text-current hover:text-current hover:opacity-80"
+            >
               立即领取
             </Link>
           }

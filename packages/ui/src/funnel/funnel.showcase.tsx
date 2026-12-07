@@ -1,7 +1,12 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Funnel } from "./funnel";
-import type { FunnelStage } from "./funnel.types";
+import type {
+  FunnelConversionBase,
+  FunnelScale,
+  FunnelShape,
+  FunnelStage,
+} from "./funnel.types";
 
 const taskStages: FunnelStage[] = [
   { id: "in", label: "涌入", value: 1240, tone: "brand" },
@@ -17,12 +22,37 @@ const conversionStages: FunnelStage[] = [
   { id: "pay", label: "付费", value: 640, tone: "success" },
 ];
 
-function VerticalDemo({ showConversion = true }: { showConversion?: boolean }) {
+const steepStages: FunnelStage[] = [
+  { id: "expose", label: "曝光", value: 100000, tone: "brand" },
+  { id: "click", label: "点击", value: 12000, tone: "brand" },
+  { id: "cart", label: "加购", value: 2400, tone: "warning" },
+  { id: "order", label: "成交", value: 420, tone: "success" },
+];
+
+function VerticalDemo({
+  showConversion = true,
+  shape = "bar",
+  scale = "proportional",
+  minSize,
+  conversionBase = "previous",
+  stages = taskStages,
+}: {
+  showConversion?: boolean;
+  shape?: FunnelShape;
+  scale?: FunnelScale;
+  minSize?: number;
+  conversionBase?: FunnelConversionBase;
+  stages?: FunnelStage[];
+}) {
   return (
     <div className="w-full max-w-md">
       <Funnel
-        stages={taskStages}
+        stages={stages}
         orientation="vertical"
+        shape={shape}
+        scale={scale}
+        minSize={minSize}
+        conversionBase={conversionBase}
         showConversion={showConversion}
         ariaLabel="漏斗图"
         conversionLabel="转化"
@@ -90,6 +120,53 @@ export const funnelShowcase: ShowcaseSpec = {
       render: () => <VerticalDemo showConversion={false} />,
     },
     {
+      title: "连续梯形与相对首层转化",
+      description:
+        "shape=\"trapezoid\" 按上下底宽衔接连续梯形（vertical 生效）；conversionBase=\"first\" 将转化率基准改为相对首层。",
+      code: `<Funnel
+  stages={stages}
+  shape="trapezoid"
+  conversionBase="first"
+  ariaLabel="漏斗图"
+  conversionLabel="总转化"
+/>`,
+      render: () => (
+        <div className="w-full max-w-md">
+          <Funnel
+            stages={conversionStages}
+            shape="trapezoid"
+            conversionBase="first"
+            ariaLabel="漏斗图"
+            conversionLabel="总转化"
+          />
+        </div>
+      ),
+    },
+    {
+      title: "均匀收窄与最小占比（scale / minSize）",
+      description:
+        "指数衰减漏斗用 scale=\"uniform\" 按层级均匀收窄，或配合 minSize（0–1）保底宽度，避免末级文字被挤裂。",
+      code: `<Funnel
+  stages={[
+    { id: "expose", label: "曝光", value: 100000, tone: "brand" },
+    { id: "click", label: "点击", value: 12000, tone: "brand" },
+    { id: "cart", label: "加购", value: 2400, tone: "warning" },
+    { id: "order", label: "成交", value: 420, tone: "success" },
+  ]}
+  shape="trapezoid"
+  scale="uniform"
+  minSize={0.35}
+/>`,
+      render: () => (
+        <VerticalDemo
+          stages={steepStages}
+          shape="trapezoid"
+          scale="uniform"
+          minSize={0.35}
+        />
+      ),
+    },
+    {
       title: "可点击下钻",
       description: "传 onStageClick 后条变为按钮，点击回吐该阶段用于下钻。",
       code: `<Funnel
@@ -118,6 +195,33 @@ export const funnelShowcase: ShowcaseSpec = {
       defaultValue: "vertical",
       label: "方向",
     },
+    {
+      prop: "shape",
+      type: "select",
+      options: ["bar", "trapezoid"],
+      defaultValue: "bar",
+      label: "形状",
+    },
+    {
+      prop: "scale",
+      type: "select",
+      options: ["proportional", "uniform"],
+      defaultValue: "proportional",
+      label: "缩放口径",
+    },
+    {
+      prop: "minSize",
+      type: "number",
+      defaultValue: 0,
+      label: "最小占比（0=默认）",
+    },
+    {
+      prop: "conversionBase",
+      type: "select",
+      options: ["previous", "first"],
+      defaultValue: "previous",
+      label: "转化率基准",
+    },
     { prop: "showConversion", type: "boolean", defaultValue: true, label: "级间转化率" },
   ],
   states: [
@@ -130,18 +234,39 @@ export const funnelShowcase: ShowcaseSpec = {
       render: () => <HorizontalDemo />,
     },
     {
+      name: "连续梯形 + 均匀收窄（trapezoid · uniform · minSize=0.35）",
+      render: () => (
+        <VerticalDemo
+          stages={steepStages}
+          shape="trapezoid"
+          scale="uniform"
+          minSize={0.35}
+          conversionBase="first"
+        />
+      ),
+    },
+    {
       name: "隐藏转化率徽标",
       render: () => <VerticalDemo showConversion={false} />,
     },
   ],
   renderWithProps: (p) => {
     const orientation = (p.orientation as "vertical" | "horizontal") ?? "vertical";
+    const shape = (p.shape as FunnelShape) ?? "bar";
+    const scale = (p.scale as FunnelScale) ?? "proportional";
+    const rawMin = Number(p.minSize);
+    const minSize = Number.isFinite(rawMin) && rawMin > 0 ? Math.min(1, rawMin) : undefined;
+    const conversionBase = (p.conversionBase as FunnelConversionBase) ?? "previous";
     const stages = orientation === "horizontal" ? conversionStages : taskStages;
     return (
       <div className="w-full max-w-lg">
         <Funnel
           stages={stages}
           orientation={orientation}
+          shape={shape}
+          scale={scale}
+          minSize={minSize}
+          conversionBase={conversionBase}
           showConversion={p.showConversion as boolean}
           ariaLabel="漏斗图"
           conversionLabel="转化"
@@ -149,17 +274,33 @@ export const funnelShowcase: ShowcaseSpec = {
       </div>
     );
   },
-  toCode: (p) => `<Funnel
-  stages={[
-    { id: "in", label: "涌入", value: 1240, tone: "brand" },
-    { id: "route", label: "路由", value: 1080, tone: "brand" },
-    { id: "exec", label: "执行", value: 860, tone: "warning" },
-    { id: "done", label: "完成", value: 720, tone: "success" },
-  ]}
-  orientation="${(p.orientation as string) ?? "vertical"}"
-  showConversion={${p.showConversion ?? true}}
-  ariaLabel="漏斗图"
-  conversionLabel="转化"
-  onStageClick={(s) => console.log(s.id)}
-/>`,
+  toCode: (p) => {
+    const orientation = (p.orientation as string) ?? "vertical";
+    const shape = (p.shape as string) ?? "bar";
+    const scale = (p.scale as string) ?? "proportional";
+    const rawMin = Number(p.minSize);
+    const minSize = Number.isFinite(rawMin) && rawMin > 0 ? Math.min(1, rawMin) : undefined;
+    const conversionBase = (p.conversionBase as string) ?? "previous";
+    const showConversion = p.showConversion ?? true;
+    const lines = [
+      "<Funnel",
+      "  stages={[",
+      '    { id: "in", label: "涌入", value: 1240, tone: "brand" },',
+      '    { id: "route", label: "路由", value: 1080, tone: "brand" },',
+      '    { id: "exec", label: "执行", value: 860, tone: "warning" },',
+      '    { id: "done", label: "完成", value: 720, tone: "success" },',
+      "  ]}",
+      `  orientation="${orientation}"`,
+    ];
+    if (shape !== "bar") lines.push(`  shape="${shape}"`);
+    if (scale !== "proportional") lines.push(`  scale="${scale}"`);
+    if (minSize !== undefined) lines.push(`  minSize={${minSize}}`);
+    if (conversionBase !== "previous") lines.push(`  conversionBase="${conversionBase}"`);
+    lines.push(`  showConversion={${showConversion}}`);
+    lines.push('  ariaLabel="漏斗图"');
+    lines.push('  conversionLabel="转化"');
+    lines.push("  onStageClick={(s) => console.log(s.id)}");
+    lines.push("/>");
+    return lines.join("\n");
+  },
 };

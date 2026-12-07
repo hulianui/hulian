@@ -14,9 +14,9 @@ export const content = {
     "break": "小休",
   },
   en: {
-    "coral": "Hulian",
+    "coral": "H",
     "hulianCustomerService": "Hulian Support",
-    "coral2": "Hulian",
+    "coral2": "H",
     "switchToBrightColors": "Switch to light theme",
     "switchToDark": "Switch to dark theme",
     "agentStatus": "Agent status",

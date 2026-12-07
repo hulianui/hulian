@@ -154,6 +154,20 @@ export const stepsFormShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Per-step navigation control",
+            description: "Each step can configure nextDisabled (conditional gate), nextText (override next button label), and showNav={false} (hide built-in navigation when the final step provides its own actions).",
+            code: `<StepsForm
+  current={current}
+  onCurrentChange={setCurrent}
+  steps={[
+    { title: "Confirm agreement", nextDisabled: !agreed, content: <AgreementCheckbox /> },
+    { title: "Run import", nextText: "Start import", content: <ImportNotice /> },
+    { title: "Done", showNav: false, content: <ResultWithRestart /> },
+  ]}
+/>`,
+            render: () => <NavControlDemo />,
+        },
+        {
             title: "Vertical steps",
             description: "direction=vertical Makes step indicators line up vertically to fit into narrow sidebars.",
             code: `<StepsForm direction="vertical" steps={steps} />`,

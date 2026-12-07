@@ -22,13 +22,15 @@ export const buttonShowcase: ShowcaseSpec = {
         },
         {
             title: "Size",
-            description: "xs / sm / md / lg: four heights of 24 / 32 / 40 / 48px.",
+            description: "Five text-based sizes -- xs / \"28\" / sm / md / lg -- corresponding to 24 / 28 / 32 / 40 / 48px.",
             code: `<Button size="xs">Extra small</Button>
+<Button size="28">28px</Button>
 <Button size="sm">small</Button>
 <Button size="md">medium</Button>
 <Button size="lg">Large</Button>`,
             render: () => (<>
           <Button size="xs">Extra small</Button>
+          <Button size="28">28px</Button>
           <Button size="sm">Small</Button>
           <Button size="md">Medium</Button>
           <Button size="lg">Large</Button>
@@ -221,7 +223,7 @@ export const buttonShowcase: ShowcaseSpec = {
         },
         {
             title: "The muted emphasis step",
-            description: "The resting color drops one step to the secondary gray and returns to the tone's own color on hover. Secondary text links and icon buttons in dense rows want exactly this step - a ghost without muted is still body black, so existing call sites are unaffected. Only effective on ghost and link.",
+            description: "Lowers the resting color to muted gray and restores the tone's color on hover. Ideal for secondary text links and icon buttons in dense rows -- ghost without muted remains foreground black, leaving existing usages unaffected. Applies only to ghost / link / outline.",
             code: `<Button variant="ghost" size="xs" muted>Show log</Button>
 <Button variant="link" muted>Clear</Button>
 <Button variant="link" tone="danger" muted>Delete</Button>
@@ -315,13 +317,13 @@ export const buttonShowcase: ShowcaseSpec = {
         {
             prop: "tone",
             type: "select",
-            options: ["brand", "success", "warning", "danger", "neutral"],
+            options: ["brand", "success", "warning", "danger", "neutral", "current"],
             defaultValue: "brand",
         },
         {
             prop: "size",
             type: "select",
-            options: ["xs", "sm", "md", "lg", "icon", "iconSm", "iconLg", "iconXs", "icon24", "icon28"],
+            options: ["xs", "28", "sm", "md", "lg", "icon", "iconSm", "iconLg", "iconXs", "icon24", "icon28"],
             defaultValue: "md",
         },
         { prop: "block", type: "boolean", defaultValue: false, label: "Full width" },
@@ -349,8 +351,8 @@ export const buttonShowcase: ShowcaseSpec = {
         { name: "disabled", render: () => <Button disabled>Disabled</Button> },
         { name: "loading", render: () => <Button loading>Loading</Button> },
     ],
-    renderWithProps: (p) => (<Button variant={p.variant as "solid" | "soft" | "outline" | "ghost" | "link"} tone={p.tone as "brand" | "success" | "warning" | "danger" | "neutral"} size={p.size as "xs" | "sm" | "md" | "lg" | "icon" | "iconSm" | "iconLg" | "iconXs" | "icon24" | "icon28"} block={p.block as boolean} dashed={p.dashed as boolean} loading={p.loading as boolean}>
+    renderWithProps: (p) => (<Button variant={p.variant as "solid" | "soft" | "outline" | "ghost" | "link"} tone={p.tone as "brand" | "success" | "warning" | "danger" | "neutral" | "current"} size={p.size as "xs" | "28" | "sm" | "md" | "lg" | "icon" | "iconSm" | "iconLg" | "iconXs" | "icon24" | "icon28"} block={p.block as boolean} dashed={p.dashed as boolean} loading={p.loading as boolean}>
       {p.children as string}
     </Button>),
-    toCode: (p) => `<Button variant="${p.variant}" tone="${p.tone}" size="${p.size}"${p.block ? " block" : ""}${p.loading ? " loading" : ""}>${p.children}</Button>`,
+    toCode: (p) => `<Button variant="${p.variant}" tone="${p.tone}" size="${p.size}"${p.block ? " block" : ""}${p.dashed ? " dashed" : ""}${p.loading ? " loading" : ""}>${p.children}</Button>`,
 };

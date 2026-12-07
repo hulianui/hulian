@@ -95,6 +95,10 @@ export const listboxShowcase: ShowcaseSpec = {
       <Demo mode={mode} />
     );
   },
-  toCode: (p) =>
-    `<Listbox\n  items={items}\n  selectionMode="${(p.selectionMode as string) ?? "single"}"\n  selectedKeys={keys}\n  onSelectionChange={setKeys}\n/>`,
+  toCode: (p) => {
+    const mode = (p.selectionMode as string) ?? "single";
+    return mode === "none"
+      ? `<Listbox\n  items={items}\n  selectionMode="none"\n  onAction={(key) => console.log(key)}\n  aria-label="动作列表"\n/>`
+      : `<Listbox\n  items={items}\n  selectionMode="${mode}"\n  selectedKeys={keys}\n  onSelectionChange={setKeys}\n/>`;
+  },
 };

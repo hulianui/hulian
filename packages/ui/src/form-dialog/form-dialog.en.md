@@ -23,7 +23,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 
 ## Props
 
-Public (`ModalForm` = `FormDialogBaseProps`; `DrawerForm` plus `side` on this basis):
+Shared (`FormDialogBaseProps`; `ModalForm` adds `size` and `draggable`, and `DrawerForm` adds `side`):
 
 | Name | Type | Default | Description |
 |------|------|------|------|
@@ -47,7 +47,7 @@ Public (`ModalForm` = `FormDialogBaseProps`; `DrawerForm` plus `side` on this ba
 
 | Event | Type | Description |
 |------|------|------|
-| onOpenChange | `(open: boolean) => void` | Switch change callback |
+| onOpenChange | `(open: boolean, details?: FormDialogChangeDetails) => void` | Open-state change callback; `details.reason` distinguishes backdrop, Esc, and close button, and `details.cancel()` can veto the change synchronously |
 | onFinish | `(values: FormValues) => void \| boolean \| Promise<void \| boolean>` | Submit callback; return Promise → button loading; resolve (not false) automatically close; reject or return false to keep it open |
 
 ## Slots

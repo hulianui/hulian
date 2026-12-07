@@ -58,7 +58,7 @@ export const starBorderShowcase: ShowcaseSpec = {
 </StarBorder>`,
       render: () => (
         <Stage>
-          <StarBorder as="a" color="var(--color-chart-2)" className="cursor-pointer">
+          <StarBorder as="a" href="/docs" color="var(--color-chart-2)">
             查看文档 →
           </StarBorder>
         </Stage>
@@ -103,7 +103,7 @@ export const starBorderShowcase: ShowcaseSpec = {
       name: "多态：链接（as=a）",
       render: () => (
         <Stage>
-          <StarBorder as="a" color="var(--color-chart-2)" className="cursor-pointer">
+          <StarBorder as="a" href="/docs" color="var(--color-chart-2)">
             查看文档 →
           </StarBorder>
         </Stage>

@@ -146,5 +146,5 @@ if (isUrlTooLong(url)) {
 - **`control: "markdown"` 会拉入 tiptap。** MarkdownEditor 依赖 `@tiptap/*`，体积不小。内置三套模板刻意全用 `textarea`，需要富文本时自己在模板里把某个字段改成 `markdown`。
 - **不要给它套 `<form>` 期待自动提交。** 组件本体刻意不渲染 `<form>`（它要能塞进 ModalForm 的表单里，嵌套 form 是非法 HTML）。弹层外的独立用法请用内置提交按钮或 `apiRef.submit()`。
 - **模板的 `labels` 与组件的 `text` 别搞混。** 前者是 GitHub 标签（进 `draft.labels` 与 URL 的 `labels` 参数），后者是界面文案覆盖。
-- **界面文案默认跟随 locale。** 不传 `text` 时全部文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理。优先级是 `text` prop > locale > 内置兜底。注意**模板自带的字段 `label` / `placeholder` 不在 locale 覆盖范围内**——它们属于 `templates` 数据，要英文界面请连模板一起替换。
+- **界面文案与内置模板默认跟随 locale。** 不传 `text` 时全部界面文案取 ConfigProvider 的 locale（未包 Provider 回落内置中文），`IssueReporterModal` 的 `modalTitle` 同理，优先级是 `text` prop > locale > 内置兜底。不传 `templates` 时，内置三套模板的选项名、字段 `label` / `placeholder` 与产出的 Markdown 章节标题也会随 `ConfigProvider` locale 自动切换；只有通过 `templates` 自定义传入的模板由调用方自行提供对应语言。
 - **切模板不会清空同名字段。** 值表跨模板共用，`bug` 与 `feature` 若都有 `summary`，切过去内容还在——这是有意的（避免误切模板丢内容），需要清空请调 `apiRef.reset()`。

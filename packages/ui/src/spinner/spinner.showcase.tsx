@@ -9,7 +9,7 @@ export const spinnerShowcase: ShowcaseSpec = {
   examples: [
     {
       title: "基础用法",
-      description: "默认 md 尺寸、primary 色的旋转指示器，纯 CSS 动画，可 RSC。",
+      description: "默认 md 尺寸、primary 色的旋转指示器，纯 CSS 动画，内置本地化读屏文案。",
       code: `<Spinner />`,
       render: () => <Spinner />,
     },

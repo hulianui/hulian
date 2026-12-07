@@ -3,7 +3,7 @@ import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Avatar } from "../../../../packages/ui/src/avatar";
 import { Check } from "../../../../packages/ui/src/_icons";
 import { Badge } from "../../../../packages/ui/src/badge/badge";
-import type { BadgePlacement, BadgeTone } from "../../../../packages/ui/src/badge/badge.types";
+import type { BadgePlacement, BadgeTone, BadgeVariant } from "../../../../packages/ui/src/badge/badge.types";
 function Host() {
     return <span className="block size-10 rounded-xl bg-surface-hover" aria-hidden/>;
 }
@@ -75,6 +75,22 @@ export const badgeShowcase: ShowcaseSpec = {
           </Badge>
         </div>),
         },
+        {
+            title: "Color Variants",
+            description: "variant=\"signal\" (default) keeps solid fill with white text across light and dark themes; \"themed\" adapts to the theme's semantic surface colors.",
+            code: `<>
+  <Badge count={8} tone="danger" variant="signal" />
+  <Badge count={8} tone="danger" variant="themed" />
+  <Badge count={8} tone="warning" variant="signal" />
+  <Badge count={8} tone="warning" variant="themed" />
+</>`,
+            render: () => (<div className="flex items-center gap-3">
+          <Badge count={8} tone="danger" variant="signal"/>
+          <Badge count={8} tone="danger" variant="themed"/>
+          <Badge count={8} tone="warning" variant="signal"/>
+          <Badge count={8} tone="warning" variant="themed"/>
+        </div>),
+        },
     ],
     controls: [
         { prop: "count", type: "number", defaultValue: 5, label: "Count" },
@@ -87,6 +103,7 @@ export const badgeShowcase: ShowcaseSpec = {
             options: ["danger", "brand", "success", "warning", "neutral"],
             defaultValue: "danger",
         },
+        { prop: "variant", type: "select", options: ["signal", "themed"], defaultValue: "signal" },
         { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md" },
         {
             prop: "placement",
@@ -118,10 +135,10 @@ export const badgeShowcase: ShowcaseSpec = {
         </Badge>),
         },
     ],
-    renderWithProps: (p) => (<Badge count={p.count as number} max={p.max as number} dot={p.dot as boolean} showZero={p.showZero as boolean} tone={p.tone as BadgeTone} size={p.size as "sm" | "md"} placement={p.placement as BadgePlacement}>
+    renderWithProps: (p) => (<Badge count={p.count as number} max={p.max as number} dot={p.dot as boolean} showZero={p.showZero as boolean} tone={p.tone as BadgeTone} variant={p.variant as BadgeVariant} size={p.size as "sm" | "md"} placement={p.placement as BadgePlacement}>
       <Host />
     </Badge>),
-    toCode: (p) => `<Badge count={${p.count}} max={${p.max}} tone="${p.tone}" placement="${p.placement}">
+    toCode: (p) => `<Badge count={${p.count}} max={${p.max}}${p.dot ? " dot" : ""}${p.showZero ? " showZero" : ""} tone="${p.tone}" variant="${p.variant}" size="${p.size}" placement="${p.placement}">
   <Icon />
 </Badge>`,
 };

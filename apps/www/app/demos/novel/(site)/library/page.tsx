@@ -82,13 +82,11 @@ function ShelfCard({ book, resumable }: { book: NovelDemoBook; resumable: string
         ) : (
           <div className="mt-4 flex items-center gap-2">
             <Text size="xs" tone="muted" numeric>
-              {book.chapters.length}
-              {copy("unitChapters")}
+              {copy("chaptersCount", book.chapters.length)}
             </Text>
             <span aria-hidden className="size-1 rounded-full bg-border" />
             <Text size="xs" tone="muted" numeric>
-              {formatWords(bookWordCount(book))}
-              {copy("unitWords")}
+              {copy("wordsCount", formatWords(bookWordCount(book)))}
             </Text>
           </div>
         )}
@@ -274,9 +272,8 @@ export default function NovelLibraryPage() {
 
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-hairline pt-6">
           <Text size="xs" tone="muted" className="novel-serif">
-            {copy("finished")} · {totalChapters}
-            {copy("unitChapters")} · {formatWords(totalWords)}
-            {copy("unitWords")}
+            {copy("finished")} · {copy("chaptersCount", totalChapters)} ·{" "}
+            {copy("wordsCount", formatWords(totalWords))}
           </Text>
           <Button variant="ghost" size="sm" muted render={<Link href={`${NOVEL_BASE}/studio`} />}>
             {copy("authorStudio")}

@@ -78,11 +78,11 @@ export const masonryShowcase: ShowcaseSpec = {
     },
   ],
   renderWithProps: (props) => <MasonryDemo columns={Number(props.columns) || 3} />,
-  toCode: () =>
+  toCode: (props) =>
     [
       "<Masonry",
       "  items={photos}",
-      "  columns={{ base: 1, sm: 2, md: 3, lg: 4 }}",
+      `  columns={${Number(props.columns) || 3}}`,
       "  gap={16}",
       "  renderItem={(photo) => <img src={photo.url} alt={photo.alt} />}",
       "/>",

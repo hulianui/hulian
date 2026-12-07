@@ -62,7 +62,7 @@ export function ProductDetailBlock() {
   const [fav, setFav] = useState(false);
 
   const selectedColorObj = COLORS.find((c) => c.hex === selectedColor);
-  const discount = Math.round((PRODUCT.price / PRODUCT.originalPrice) * 10 * 10) / 10;
+  const offPercent = Math.round((1 - PRODUCT.price / PRODUCT.originalPrice) * 100);
 
   const handleAddToCart = () => {
     toast({
@@ -131,9 +131,9 @@ export function ProductDetailBlock() {
             <Rating value={PRODUCT.rating} readOnly size="sm" />
             <span className="font-medium text-foreground">{PRODUCT.rating.toFixed(1)}</span>
             <span>·</span>
-            <span>{PRODUCT.reviewCount.toLocaleString()} 条评价</span>
+            <span>{PRODUCT.reviewCount.toLocaleString("zh-CN")} 条评价</span>
             <span>·</span>
-            <span>月售 {PRODUCT.sales.toLocaleString()}</span>
+            <span>月售 {PRODUCT.sales.toLocaleString("zh-CN")}</span>
           </div>
 
           {/* 价格 */}
@@ -144,7 +144,7 @@ export function ProductDetailBlock() {
                 {formatPrice(PRODUCT.originalPrice)}
               </span>
               <Chip size="sm" tone="danger" variant="soft">
-                {discount}折
+                -{offPercent}%
               </Chip>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">含税 · 全国包邮（偏远地区除外）</p>
@@ -210,11 +210,13 @@ export function ProductDetailBlock() {
               />
             </div>
             <div className="flex-1">
-              <p className="mb-1.5 text-sm font-medium text-foreground">
-                库存
-                <span className="ml-2 text-xs font-normal text-muted-foreground">剩余 {PRODUCT.stock} 件</span>
-              </p>
-              <Meter value={PRODUCT.stock} max={100} />
+              <Meter
+                value={PRODUCT.stock}
+                max={100}
+                label="库存"
+                showValue
+                formatValue={({ value }) => `剩余 ${value} 件`}
+              />
             </div>
           </div>
 

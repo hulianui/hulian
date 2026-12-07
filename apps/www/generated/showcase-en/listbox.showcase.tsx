@@ -80,10 +80,19 @@ export const listboxShowcase: ShowcaseSpec = {
         const mode = (p.selectionMode as "single" | "multiple" | "none") ?? "single";
         return mode === "none" ? (<Listbox items={items} selectionMode="none" aria-label="Action List"/>) : (<Demo mode={mode}/>);
     },
-    toCode: (p) => `<Listbox
+    toCode: (p) => {
+        const mode = (p.selectionMode as string) ?? "single";
+        return mode === "none"
+            ? `<Listbox
   items={items}
-  selectionMode="${(p.selectionMode as string) ?? "single"}"
+  selectionMode="none"
+  onAction={(key) => console.log(key)}
+  aria-label="Action List"
+/>` : `<Listbox
+  items={items}
+  selectionMode="${mode}"
   selectedKeys={keys}
   onSelectionChange={setKeys}
-/>`,
+/>`;
+    },
 };

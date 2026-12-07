@@ -217,12 +217,22 @@ export const menuShowcase: ShowcaseSpec = {
         { name: "top", render: () => <Demo side="top"/> },
     ],
     renderWithProps: (p) => (<Demo side={p.side as Side} align={p.align as Align} withGroup={p.withGroup as boolean}/>),
-    toCode: (p) => `<Menu>
-  <MenuTrigger render={<Button>Menu</Button>} />
+    toCode: (p) => {
+        const body = p.withGroup
+            ? `    <MenuGroup>
+      <MenuGroupLabel>Operation</MenuGroupLabel>
+      <MenuItem>Edit</MenuItem>
+      <MenuItem>Copy</MenuItem>
+    </MenuGroup>` : `    <MenuItem>Edit</MenuItem>
+    <MenuItem>Copy</MenuItem>
+    <MenuItem disabled>Archive (Disabled)</MenuItem>`;
+        return `<Menu>
+  <MenuTrigger render={<Button variant="outline">Menu</Button>} />
   <MenuContent side="${p.side}" align="${p.align}">
-    <MenuItem>Edit</MenuItem>
+${body}
     <MenuSeparator />
     <MenuItem variant="danger">Delete</MenuItem>
   </MenuContent>
-</Menu>`,
+</Menu>`;
+    },
 };

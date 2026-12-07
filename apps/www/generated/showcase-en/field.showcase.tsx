@@ -89,6 +89,7 @@ export const fieldShowcase: ShowcaseSpec = {
         { prop: "description", type: "text", defaultValue: "We will not publish your email address", label: "help" },
         { prop: "error", type: "text", defaultValue: "", label: "error (if it is not empty, it will be marked red + an error will appear)" },
         { prop: "invalid", type: "boolean", defaultValue: false, label: "invalid" },
+        { prop: "required", type: "boolean", defaultValue: false, label: "required" },
         { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
         {
             prop: "orientation",
@@ -130,10 +131,10 @@ export const fieldShowcase: ShowcaseSpec = {
         </Field>),
         },
     ],
-    renderWithProps: (p) => (<Field label={p.label as string} description={(p.description as string) || undefined} error={(p.error as string) || undefined} invalid={p.invalid as boolean} disabled={p.disabled as boolean} orientation={p.orientation as "vertical" | "horizontal"} className={p.orientation === "horizontal" ? "w-96" : "w-72"}>
+    renderWithProps: (p) => (<Field label={p.label as string} description={(p.description as string) || undefined} error={(p.error as string) || undefined} invalid={(p.invalid as boolean) || undefined} required={p.required as boolean} disabled={p.disabled as boolean} orientation={p.orientation as "vertical" | "horizontal"} className={p.orientation === "horizontal" ? "w-96" : "w-72"}>
       <Input placeholder="you@work.com"/>
     </Field>),
-    toCode: (p) => `<Field label="${p.label}"${p.description ? ` description="${p.description}"` : ""}${p.error ? ` error="${p.error}"` : ""}${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""}${p.orientation === "horizontal" ? ` orientation="horizontal"` : ""}>
+    toCode: (p) => `<Field label="${p.label}"${p.description ? ` description="${p.description}"` : ""}${p.error ? ` error="${p.error}"` : ""}${p.invalid ? " invalid" : ""}${p.required ? " required" : ""}${p.disabled ? " disabled" : ""}${p.orientation === "horizontal" ? ` orientation="horizontal"` : ""}>
   <Input placeholder="you@work.com" />
 </Field>`,
 };

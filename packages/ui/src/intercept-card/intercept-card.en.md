@@ -56,6 +56,7 @@ import { InterceptCard } from "@hulianui/ui";
 | `overrideLabel` | `ReactNode` | `"\u653e\u884c\u672c\u6b21"` | Override-button copy. The built-in Chinese text means “Override this time.” |
 | `overridePlaceholder` | `string` | `"\u4e3a\u4ec0\u4e48\u8fd9\u6b21\u53ef\u4ee5\u653e\u884c\uff1f\uff08\u5fc5\u586b\uff0c\u4f1a\u8fdb\u5165\u5ba1\u8ba1\u8bb0\u5f55\uff09"` | Required-reason placeholder. The built-in Chinese copy asks why this override is permitted and notes that the answer enters the audit record. |
 | `overridden` | `{ reason, at? }` | - | Existing override reason and optional time. |
+| `className` | `string` | - | Additional class name. |
 
 ## Design decisions
 

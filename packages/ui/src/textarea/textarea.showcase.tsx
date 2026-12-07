@@ -12,19 +12,27 @@ export const textareaShowcase: ShowcaseSpec = {
     },
     {
       title: "尺寸",
-      description: "size 提供 sm / md（默认）/ lg 三档。",
+      description: "size 提供 xs / sm / md（默认）/ lg 四档。",
       code: `<>
+  <Textarea size="xs" placeholder="xs" className="w-64" />
   <Textarea size="sm" placeholder="sm" className="w-64" />
   <Textarea size="md" placeholder="md" className="w-64" />
   <Textarea size="lg" placeholder="lg" className="w-64" />
 </>`,
       render: () => (
         <div className="flex flex-col gap-3">
+          <Textarea size="xs" placeholder="xs" className="w-64" />
           <Textarea size="sm" placeholder="sm" className="w-64" />
           <Textarea size="md" placeholder="md" className="w-64" />
           <Textarea size="lg" placeholder="lg" className="w-64" />
         </div>
       ),
+    },
+    {
+      title: "字数统计",
+      description: "showCount 在右下角展示字符计数，配合 maxLength 显示当前/上限，也可传函数自定义格式。",
+      code: `<Textarea showCount maxLength={120} placeholder="最多输入 120 字…" className="w-64" />`,
+      render: () => <Textarea showCount maxLength={120} placeholder="最多输入 120 字…" className="w-64" />,
     },
     {
       title: "自适应高度",
@@ -91,7 +99,7 @@ export const textareaShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Textarea
-      size={p.size as "sm" | "md" | "lg"}
+      size={p.size as "xs" | "sm" | "md" | "lg"}
       placeholder={p.placeholder as string}
       rows={p.rows as number}
       autoResize={p.autoResize as boolean}

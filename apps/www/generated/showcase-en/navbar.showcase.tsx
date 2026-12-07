@@ -71,18 +71,26 @@ export const navbarShowcase: ShowcaseSpec = {
         },
         {
             title: "Responsive menu",
-            description: "NavbarMenuToggle controlled expansion and folding menu for narrow screen (view with narrowed window).",
+            description: "On narrow screens, use NavbarMenuToggle to toggle the collapsible NavbarMenu (resize the window to preview).",
             code: `function App() {
   const [open, setOpen] = useState(false);
   return (
-    <Navbar bordered>
-      <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
-      <NavbarBrand>Hulian</NavbarBrand>
-      <NavbarContent justify="end" className="hidden sm:flex">
+    <>
+      <Navbar bordered>
+        <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
+        <NavbarBrand>Hulian</NavbarBrand>
+        <NavbarContent justify="end" className="hidden sm:flex">
+          <NavbarItem isActive>Component</NavbarItem>
+          <NavbarItem>Documentation</NavbarItem>
+          <NavbarItem>Theme</NavbarItem>
+        </NavbarContent>
+      </Navbar>
+      <NavbarMenu isOpen={open}>
         <NavbarItem isActive>Component</NavbarItem>
         <NavbarItem>Documentation</NavbarItem>
-      </NavbarContent>
-    </Navbar>
+        <NavbarItem>Theme</NavbarItem>
+      </NavbarMenu>
+    </>
   );
 }`,
             render: () => <NavbarDemo justify="end"/>,

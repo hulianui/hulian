@@ -37,5 +37,7 @@ export const typingDotsShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => <TypingDots label={p.label as string}/>,
-    toCode: () => `<TypingDots />`,
+    toCode: (p) => p.label && p.label !== "Entering"
+        ? `<TypingDots label=${JSON.stringify(p.label)} />`
+        : `<TypingDots />`,
 };

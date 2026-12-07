@@ -66,6 +66,6 @@ export const codeReviewThreadShowcase: ShowcaseSpec = {
         { name: "Resolved", render: () => <CodeReviewThread comments={aiCritical} status="resolved"/> },
         { name: "Folded state", render: () => <CodeReviewThread comments={conversation} defaultCollapsed/> },
     ],
-    renderWithProps: (p) => (<CodeReviewThread comments={aiCritical} replyable={p.replyable as boolean} defaultCollapsed={p.defaultCollapsed as boolean}/>),
+    renderWithProps: (p) => (<CodeReviewThread key={String(p.defaultCollapsed)} comments={aiCritical} replyable={p.replyable as boolean} defaultCollapsed={p.defaultCollapsed as boolean}/>),
     toCode: (p) => `<CodeReviewThread comments={comments}${p.replyable ? "" : " replyable={false}"}${p.defaultCollapsed ? " defaultCollapsed" : ""} />`,
 };

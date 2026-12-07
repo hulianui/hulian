@@ -15,10 +15,12 @@ const NODE_LOGOS: LogoItem[] = [
     { node: <Zap className="size-7"/>, ariaLabel: "Zap" },
     { node: <Sparkles className="size-7"/>, ariaLabel: "Sparkles" },
 ];
-function Stage({ children }: {
+function Stage({ children, vertical = false }: {
     children: React.ReactNode;
+    vertical?: boolean;
 }) {
-    return (<div className="w-full max-w-xl overflow-hidden rounded-xl border border-border bg-surface py-8">
+    return (<div className={vertical
+            ? "h-56 overflow-hidden rounded-xl border border-border bg-surface px-8" : "w-full max-w-xl overflow-hidden rounded-xl border border-border bg-surface py-8"}>
       {children}
     </div>);
 }
@@ -82,8 +84,8 @@ export const logoLoopShowcase: ShowcaseSpec = {
         },
         { prop: "gap", type: "number", defaultValue: 32, label: "Pitch px" },
         { prop: "logoHeight", type: "number", defaultValue: 28, label: "logo Height px" },
-        { prop: "fadeOut", type: "boolean", defaultValue: true, label: "Fade out at both ends" },
-        { prop: "scaleOnHover", type: "boolean", defaultValue: true, label: "Hover to enlarge" },
+        { prop: "fadeOut", type: "boolean", defaultValue: false, label: "Fade out at both ends" },
+        { prop: "scaleOnHover", type: "boolean", defaultValue: false, label: "Hover to enlarge" },
         { prop: "pauseOnHover", type: "boolean", defaultValue: true, label: "Hover Pause" },
     ],
     states: [
@@ -112,9 +114,13 @@ export const logoLoopShowcase: ShowcaseSpec = {
         </div>),
         },
     ],
-    renderWithProps: (p) => (<Stage>
-      <LogoLoop logos={NODE_LOGOS} speed={p.speed as number} direction={p.direction as "left" | "right" | "up" | "down"} gap={p.gap as number} logoHeight={p.logoHeight as number} fadeOut={p.fadeOut as boolean} scaleOnHover={p.scaleOnHover as boolean} pauseOnHover={p.pauseOnHover as boolean}/>
-    </Stage>),
+    renderWithProps: (p) => {
+        const direction = p.direction as "left" | "right" | "up" | "down";
+        const isVertical = direction === "up" || direction === "down";
+        return (<Stage vertical={isVertical}>
+        <LogoLoop logos={NODE_LOGOS} speed={p.speed as number} direction={direction} gap={p.gap as number} logoHeight={p.logoHeight as number} fadeOut={p.fadeOut as boolean} scaleOnHover={p.scaleOnHover as boolean} pauseOnHover={p.pauseOnHover as boolean}/>
+      </Stage>);
+    },
     toCode: (p) => [
         `<LogoLoop`,
         `  logos={logos}`,

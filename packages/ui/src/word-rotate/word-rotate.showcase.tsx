@@ -43,7 +43,7 @@ export const wordRotateShowcase: ShowcaseSpec = {
       ),
     },
   ],
-  controls: [{ prop: "duration", type: "number", defaultValue: 2000 }],
+  controls: [{ prop: "duration", type: "number", defaultValue: 2500 }],
   states: [
     {
       name: "default（2.5s 轮换）",

@@ -4,7 +4,7 @@ import type { ShowcaseSpec } from "../showcase/types";
 import { demoImage } from "../lib/demo-image";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../select/select";
 import { Table } from "./table";
-import type { ColumnDef } from "./table.types";
+import type { ColumnDef, TableDensity } from "./table.types";
 
 // 内联确定性样例数据（按 index 派生，防 SSR/CSR hydration mismatch）——
 // 刻意不依赖 @hulianui/mocks/faker：demo 数据不该把 dev-only 依赖带进组件库导出图。
@@ -233,8 +233,12 @@ const orgColumns: ColumnDef<OrgNode, any>[] = [
   { accessorKey: "name", header: "姓名" },
   { accessorKey: "title", header: "职位", cell: ({ getValue }) => <span className="text-muted-foreground">{getValue() as string}</span> },
 ];
-function TreeDemo() {
-  return <Table columns={orgColumns} data={org} getSubRows={(r) => r.reports} />;
+function TreeDemo({ treeLine = false }: { treeLine?: boolean }) {
+  return <Table columns={orgColumns} data={org} getSubRows={(r) => r.reports} treeLine={treeLine} />;
+}
+
+function LoadingSkeletonDemo() {
+  return <Table columns={columns} data={[]} loading loadingRows={4} />;
 }
 
 // 行点击：整行可点进详情（toast 示意），行内按钮冒泡隔离不误触
@@ -317,8 +321,27 @@ function VirtualDemo() {
   return <Table columns={columns} data={manyUsers} virtual={{ enabled: true, height: 360, rowHeight: 44 }} />;
 }
 
-function Demo({ enableSorting = true, striped = true }: { enableSorting?: boolean; striped?: boolean }) {
-  return <Table columns={columns} data={users} enableSorting={enableSorting} striped={striped} />;
+function Demo({
+  enableSorting = true,
+  striped = true,
+  density = "default",
+  bordered = true,
+}: {
+  enableSorting?: boolean;
+  striped?: boolean;
+  density?: TableDensity;
+  bordered?: boolean;
+}) {
+  return (
+    <Table
+      columns={columns}
+      data={users}
+      enableSorting={enableSorting}
+      striped={striped}
+      density={density}
+      bordered={bordered}
+    />
+  );
 }
 
 
@@ -622,6 +645,25 @@ export const tableShowcase: ShowcaseSpec = {
       render: () => <GroupedHeaderDemo />,
     },
     {
+      title: "树形结构与连接线（getSubRows / treeLine）",
+      description:
+        "传 getSubRows 启用纯树形模式，展开器与按深度缩进内联在首个数据列；加 treeLine 绘制连续纵向/分支连接线与叶子圆点。",
+      code: `<Table
+  columns={orgColumns}
+  data={org}
+  getSubRows={(r) => r.reports}
+  treeLine
+/>`,
+      render: () => <TreeDemo treeLine />,
+    },
+    {
+      title: "首屏加载骨架行（loading / loadingRows）",
+      description:
+        "data 为空且 loading 为真时渲染骨架行并抑制空态，避免首屏闪现「暂无数据」；loadingRows 控制占位行数。",
+      code: `<Table columns={columns} data={[]} loading loadingRows={4} />`,
+      render: () => <LoadingSkeletonDemo />,
+    },
+    {
       title: "横向滚动条常显（scrollbar=\"always\"）",
       description:
         "macOS overlay 滚动条不滚时完全不可见，宽表右边还有列这件事用户看不出来；scrollbar=\"always\" 让外壳常显经典滚动条，不溢出时浏览器不画。外壳还按真实滚动态打 data-overflow-left / data-overflow-right，冻结列阴影只在对应侧还有内容时出现。",
@@ -632,6 +674,14 @@ export const tableShowcase: ShowcaseSpec = {
   controls: [
     { prop: "enableSorting", type: "boolean", defaultValue: true, label: "可排序" },
     { prop: "striped", type: "boolean", defaultValue: true, label: "斑马纹" },
+    {
+      prop: "density",
+      type: "select",
+      options: ["default", "middle", "compact"],
+      defaultValue: "default",
+      label: "行密度",
+    },
+    { prop: "bordered", type: "boolean", defaultValue: true, label: "外边框" },
   ],
   states: [
     { name: "可排序（点表头切换）", render: () => <Demo /> },
@@ -655,8 +705,24 @@ export const tableShowcase: ShowcaseSpec = {
     { name: "空数据", render: () => <Table columns={columns} data={[]} /> },
   ],
   renderWithProps: (p) => (
-    <Demo enableSorting={p.enableSorting !== false} striped={p.striped !== false} />
+    <Demo
+      enableSorting={p.enableSorting !== false}
+      striped={p.striped !== false}
+      density={(p.density as TableDensity) ?? "default"}
+      bordered={p.bordered !== false}
+    />
   ),
   toCode: (p) =>
-    `<Table\n  columns={columns}\n  data={users}\n  enableSorting={${p.enableSorting !== false}}\n  striped={${p.striped !== false}}\n/>`,
+    [
+      "<Table",
+      "  columns={columns}",
+      "  data={users}",
+      `  enableSorting={${p.enableSorting !== false}}`,
+      `  striped={${p.striped !== false}}`,
+      p.density && p.density !== "default" ? `  density="${p.density}"` : null,
+      p.bordered === false ? "  bordered={false}" : null,
+      "/>",
+    ]
+      .filter(Boolean)
+      .join("\n"),
 };

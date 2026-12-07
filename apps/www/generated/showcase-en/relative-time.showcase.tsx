@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { RelativeTime } from "../../../../packages/ui/src/relative-time/relative-time";
+import type { RelativeTimeLocale } from "../../../../packages/ui/src/relative-time/relative-time.types";
 const BASE = new Date("2026-06-05T12:00:00");
 const ago = (sec: number) => new Date(BASE.getTime() - sec * 1000);
 const after = (sec: number) => new Date(BASE.getTime() + sec * 1000);
@@ -105,6 +106,6 @@ export const relativeTimeShowcase: ShowcaseSpec = {
             render: () => <LiveExample />,
         },
     ],
-    renderWithProps: (p) => <RelativeTime value={ago(20 * 60)} base={BASE} locale={(p.locale === "auto" ? undefined : p.locale) as "zh" | "en" | undefined}/>,
-    toCode: (p) => `<RelativeTime value={publishedAt}${p.locale && p.locale !== "auto" ? ` locale="${p.locale}"` : ""} />`,
+    renderWithProps: (p) => (<RelativeTime value={ago(20 * 60)} base={BASE} locale={p.locale === "zh" || p.locale === "en" ? (p.locale as RelativeTimeLocale) : undefined}/>),
+    toCode: (p) => `<RelativeTime value={publishedAt}${p.locale === "zh" || p.locale === "en" ? ` locale="${p.locale}"` : ""} />`,
 };

@@ -23,7 +23,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 
 ## Props
 
-公共（`ModalForm` = `FormDialogBaseProps`；`DrawerForm` 在此基础上加 `side`）：
+公共（`FormDialogBaseProps`；`ModalForm` 在此基础上加 `size` / `draggable`，`DrawerForm` 在此基础上加 `side`）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
@@ -47,7 +47,7 @@ import { ModalForm, DrawerForm } from "@hulianui/ui"
 
 | 事件 | 类型 | 说明 |
 |------|------|------|
-| onOpenChange | `(open: boolean) => void` | 开关变化回调 |
+| onOpenChange | `(open: boolean, details?: FormDialogChangeDetails) => void` | 开关变化回调；`details.reason` 区分点遮罩 / Esc / 关闭键，`details.cancel()` 可在同步调用栈内否决关闭 |
 | onFinish | `(values: FormValues) => void \| boolean \| Promise<void \| boolean>` | 提交回调；返回 Promise → 按钮 loading；resolve(非 false) 自动关闭；reject 或返回 false 保持打开 |
 
 ## Slots

@@ -82,5 +82,8 @@ export const heroVideoDialogShowcase: ShowcaseSpec = {
       className="w-80"
     />
   ),
-  toCode: () => `<HeroVideoDialog\n  thumbnailSrc="/cover.jpg"\n  videoSrc="/hero.mp4"\n/>`,
+  toCode: (p) => {
+    const typeLine = p.videoType && p.videoType !== "auto" ? `\n  videoType="${p.videoType}"` : "";
+    return `<HeroVideoDialog\n  thumbnailSrc="/cover.jpg"\n  videoSrc="/hero.mp4"${typeLine}\n/>`;
+  },
 };

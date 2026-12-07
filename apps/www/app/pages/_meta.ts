@@ -47,7 +47,7 @@ export const pages: PageMeta[] = [
     tags: ["落地页", "10 区块组合"],
     file: "landing.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: [
         "contact-form",
@@ -84,8 +84,8 @@ export const pages: PageMeta[] = [
     tags: ["联系", "表单"],
     file: "contact.tsx",
     installation: {
-      providers: ["ThemeProvider"],
-      replace: [],
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy"],
       slots: ["contact-form", "cta", "faq"],
     },
   },
@@ -123,15 +123,16 @@ export const pages: PageMeta[] = [
     tags: ["FAQ", "帮助", "Accordion"],
     file: "faq.tsx",
     installation: {
-      providers: ["ThemeProvider"],
-      replace: [],
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy"],
       slots: ["contact-form", "cta", "faq"],
     },
   },
   {
     slug: "about",
     name: "关于页",
-    description: "使命叙事 + 数据背书 + 团队网格 + 口碑 + 转化,讲清「我们是谁」的公司页范式。",
+    description:
+      "使命叙事 + 数据背书 + 发展历程时间线 + 团队网格 + 口碑 + 转化,讲清「我们是谁」的公司页范式。",
     category: "marketing",
     tags: ["关于", "团队", "使命"],
     file: "about.tsx",
@@ -153,7 +154,7 @@ export const pages: PageMeta[] = [
   {
     slug: "blog-post",
     name: "博客文章页",
-    description: "文章头(分类 / 作者 / 日期) + Prose 排版正文 + 订阅转化,单篇阅读(叙事案例)范式。",
+    description: "文章头(分类 / 作者 / 日期) + Prose 排版正文 + 行动号召,单篇阅读(叙事案例)范式。",
     category: "marketing",
     tags: ["文章", "Prose", "阅读"],
     file: "blog-post.tsx",
@@ -163,7 +164,7 @@ export const pages: PageMeta[] = [
     slug: "blog-post-guide",
     name: "博客文章页 · 长文指南",
     description:
-      "左正文 + 右 sticky 目录的长文版式 + 订阅转化,与叙事案例版式并列的博客文章页变体。",
+      "左正文 + 右 sticky 目录的长文版式 + 行动号召,与叙事案例版式并列的博客文章页变体。",
     category: "marketing",
     tags: ["长文", "侧边目录", "指南"],
     file: "blog-post-guide.tsx",
@@ -188,7 +189,7 @@ export const pages: PageMeta[] = [
     tags: ["仪表盘", "KPI", "图表"],
     file: "dashboard.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["chart-grid", "data-table", "kpi-rail", "page-header"],
     },
@@ -196,12 +197,12 @@ export const pages: PageMeta[] = [
   {
     slug: "admin-list",
     name: "中后台列表页",
-    description: "页头 + 数据表格（查询工具栏 + ProTable + 行内操作），资源管理最常见范式。",
+    description: "页头 + KPI 概览横轨 + 数据表格（查询工具栏 + ProTable + 行内操作），资源管理最常见范式。",
     category: "application",
     tags: ["列表页", "ProTable", "查询"],
     file: "admin-list.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["data-table", "kpi-rail", "page-header"],
     },
@@ -214,7 +215,7 @@ export const pages: PageMeta[] = [
     tags: ["设置", "Tabs", "表单"],
     file: "settings.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["page-header", "settings-panel"],
     },
@@ -227,7 +228,7 @@ export const pages: PageMeta[] = [
     tags: ["登录", "分屏", "LoginForm"],
     file: "login.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: ["copy", "event-handlers", "mock-data", "navigation"],
       slots: [],
     },
@@ -251,20 +252,20 @@ export const pages: PageMeta[] = [
     tags: ["商品列表", "网格", "选购"],
     file: "product-list.tsx",
     installation: {
-      providers: ["ThemeProvider"],
-      replace: ["copy", "mock-data"],
+      providers: ["ThemeProvider", "ToastProvider"],
+      replace: ["copy", "event-handlers", "mock-data"],
       slots: ["product-grid"],
     },
   },
   {
     slug: "product-detail",
     name: "商品详情页",
-    description: "商品详情（轮播主图 + 规格 + 加购）+ 评价区，下单转化的核心页范式。",
+    description: "商品详情（轮播主图 + 规格 + 加购）+ 评价区 + 相关推荐商品网格，下单转化的核心页范式。",
     category: "ecommerce",
     tags: ["商品详情", "加购", "评价"],
     file: "product-detail.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["product-detail", "product-grid", "review-section"],
     },
@@ -272,12 +273,12 @@ export const pages: PageMeta[] = [
   {
     slug: "user-center",
     name: "个人中心页",
-    description: "会员资料卡（指标 + 订单 Tabs）+ 近期动态时间线，C 端账户主页范式。",
+    description: "会员资料卡（指标 + 订单 Tabs）+ 近期动态时间线 + 为你推荐商品网格，C 端账户主页范式。",
     category: "ecommerce",
     tags: ["个人中心", "会员", "动态"],
     file: "user-center.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["activity-timeline", "product-grid", "user-profile"],
     },
@@ -288,12 +289,12 @@ export const pages: PageMeta[] = [
     slug: "ai-chat",
     name: "AI 对话页",
     description:
-      "完整对话面板（消息流含推理 / 工具调用 / 引用 + 底部提示输入），AI 助手应用主页范式。",
+      "左侧智能体边栏 + 右侧完整对话面板（消息流含推理 / 工具调用 / 引用 + 底部提示输入），AI 助手应用主页范式。",
     category: "ai",
     tags: ["AI 对话", "流式", "助手"],
     file: "ai-chat.tsx",
     installation: {
-      providers: ["ThemeProvider"],
+      providers: ["ThemeProvider", "ToastProvider"],
       replace: [],
       slots: ["agent-card", "chat-panel"],
     },

@@ -153,7 +153,7 @@ export const tiltShowcase: ShowcaseSpec = {
     { prop: "maxAngleY", type: "number", defaultValue: 12 },
     { prop: "scale", type: "number", defaultValue: 1 },
     { prop: "perspective", type: "number", defaultValue: 1000 },
-    { prop: "glare", type: "boolean", defaultValue: true },
+    { prop: "glare", type: "boolean", defaultValue: false },
     { prop: "reverse", type: "boolean", defaultValue: false },
   ],
   states: [
@@ -184,7 +184,7 @@ export const tiltShowcase: ShowcaseSpec = {
       maxAngleY={Number(p.maxAngleY ?? 12)}
       scale={Number(p.scale ?? 1)}
       perspective={Number(p.perspective ?? 1000)}
-      glare={p.glare !== false}
+      glare={p.glare === true}
       reverse={p.reverse === true}
       glareBorderRadius="calc(var(--radius) + 0.25rem)"
     >
@@ -195,6 +195,6 @@ export const tiltShowcase: ShowcaseSpec = {
     `<Tilt\n  maxAngleX={${p.maxAngleX ?? 12}}\n  maxAngleY={${p.maxAngleY ?? 12}}${
       p.scale && Number(p.scale) !== 1 ? `\n  scale={${p.scale}}` : ""
     }${p.perspective && Number(p.perspective) !== 1000 ? `\n  perspective={${p.perspective}}` : ""}${
-      p.glare !== false ? "\n  glare" : ""
+      p.glare === true ? "\n  glare" : ""
     }${p.reverse === true ? "\n  reverse" : ""}\n>\n  <Card>…</Card>\n</Tilt>`,
 };

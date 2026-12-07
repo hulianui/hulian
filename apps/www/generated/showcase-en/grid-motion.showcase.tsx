@@ -32,10 +32,12 @@ export const gridMotionShowcase: ShowcaseSpec = {
         {
             title: "Custom text + halo color",
             description: "items passes the content array (strings are used as text, the beginning of http is used as pictures), gradientColor changes the center halo.",
-            code: `<GridMotion
+            code: `const WORDS = ["Hulian", "Components", "Enterprise", "High Quality", "Native Fit", "Token", "Motion"];
+
+<GridMotion
   className="absolute inset-0"
   gradientColor="var(--color-chart-1)"
-  items={["Hulian", "Component Library", "Enterprise Level", "High Quality", "Native Adaptation", "Token", "Animation"]}
+  items={Array.from({ length: 28 }, (_, i) => WORDS[i % WORDS.length])}
 />`,
             render: () => (<Stage>
           <GridMotion className="absolute inset-0" gradientColor="var(--color-chart-1)" items={Array.from({ length: 28 }, (_, i) => WORDS[i % WORDS.length])}/>

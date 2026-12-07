@@ -52,7 +52,7 @@ export function CtaCardBlock({
             开始
           </Heading>
 
-          <Text size="lg" className="max-w-xl text-white/85">
+          <Text tone="muted" size="lg" className="max-w-xl">
             一站式云研发平台，从代码到上线全链路托管。注册即领 30 天专业版，额度用完不自动扣费。
           </Text>
 

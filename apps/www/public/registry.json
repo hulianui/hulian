@@ -3088,7 +3088,7 @@
       "name": "calendar",
       "type": "registry:ui",
       "title": "Calendar",
-      "description": "常驻的日历面板，可在日、月、年三层之间下钻",
+      "description": "常驻的日历面板，可在日、周、月、年四种粒度下选择与下钻",
       "categories": [
         "forms"
       ],
@@ -3844,7 +3844,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/月/年三粒度) + min-max/disabledDate/清除",
+      "description": "单日期选择 · 自研零依赖(触发器 + Popover 罩 Calendar 面板·日/周/月/年四粒度) + min-max/disabledDate/清除",
       "categories": [
         "forms"
       ],
@@ -3898,7 +3898,7 @@
       "name": "date-range-picker",
       "type": "registry:ui",
       "title": "DateRangePicker",
-      "description": "日期区间 · 自研零依赖双面板范围日历（日 / 月 / 年三档粒度）+ Popover 引擎 + 快捷预设/min-max/disabledDate · 定宽字符串数组受控",
+      "description": "日期区间 · 自研零依赖双面板范围日历（日 / 周 / 月 / 年四档粒度，支持日期时间区间 `showTime` / `DateTimeRangePicker`）+ Popover 引擎 + 快捷预设/min-max…",
       "categories": [
         "forms"
       ],
@@ -17641,7 +17641,7 @@
       "name": "typing-dots",
       "type": "registry:ui",
       "title": "TypingDots",
-      "description": "打字指示 · 三点交错弹跳(纯CSS·客户端组件) + reduced-motion停 + role=status·配 ChatMessage loading · ai/agent · #animated",
+      "description": "打字指示 · 三点交错弹跳(纯CSS·客户端组件) + reduced-motion停 + role=status·配 ChatMessage loading · ai/conversation · #animated",
       "categories": [
         "ai"
       ],
@@ -19292,7 +19292,7 @@
       "name": "gradual-blur",
       "type": "registry:ui",
       "title": "GradualBlur",
-      "description": "渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 八方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decorat…",
+      "description": "渐进贴边模糊 · 沿容器某一边叠加多层 backdrop-filter 的渐进式模糊贴边 · 四方向/曲线/指数递增 + 悬停增强 + 进场淡入(零依赖·tokens·reduced-motion) · decorat…",
       "categories": [
         "decoration"
       ],
@@ -20694,7 +20694,7 @@
       "name": "orbit-images",
       "type": "registry:ui",
       "title": "OrbitImages",
-      "description": "轨道环绕 · 沿轨道环绕流转的子项编排组件 · 9 种形状预设(椭圆/圆/方/三角/星/心/无穷/波浪+custom path)+等距铺满/鱼贯出发+可倾斜+中心叠层(纯 CSS offset-path·零依赖·客户端…",
+      "description": "轨道环绕 · 沿轨道环绕流转的子项编排组件 · 9 种形状预设(椭圆/圆/方/矩形/三角/星/心/无穷/波浪+custom path)+等距铺满/鱼贯出发+可倾斜+中心叠层(纯 CSS offset-path·零依赖·…",
       "categories": [
         "decoration"
       ],
@@ -21662,11 +21662,10 @@
         ],
         "group": "backdrop",
         "tags": [
-          "animated",
-          "webgl"
+          "animated"
         ],
         "animated": true,
-        "webgl": true,
+        "webgl": false,
         "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/shape-grid/shape-grid.md",
         "docLocal": "packages/ui/src/shape-grid/shape-grid.md",
         "status": "enriched",
@@ -23504,7 +23503,7 @@
       "name": "block-banner",
       "type": "registry:block",
       "title": "通栏公告",
-      "description": "顶部公告条 · 信息 / 促销双 tone + 行动链接 + 可关闭。",
+      "description": "顶部公告条 · 信息 / 促销双变体（soft / solid）+ 行动链接 + 可关闭。",
       "categories": [
         "marketing"
       ],
@@ -23945,7 +23944,7 @@
       "name": "block-integrations",
       "type": "registry:block",
       "title": "集成生态",
-      "description": "第三方服务图标网格 · 展示对接能力。",
+      "description": "双环 OrbitingCircles 生态轨道 + 简介与服务标签列表 · 展示对接能力。",
       "categories": [
         "marketing"
       ],
@@ -24367,7 +24366,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -24685,7 +24685,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -24723,7 +24724,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -24761,10 +24763,13 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
-            "copy"
+            "copy",
+            "event-handlers",
+            "navigation"
           ],
           "slots": []
         },
@@ -24797,7 +24802,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -24835,11 +24841,14 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
-            "mock-data"
+            "event-handlers",
+            "mock-data",
+            "navigation"
           ],
           "slots": []
         },
@@ -24941,7 +24950,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25049,7 +25059,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25086,7 +25097,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25232,7 +25244,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25269,7 +25282,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25306,12 +25320,14 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
             "event-handlers",
-            "mock-data"
+            "mock-data",
+            "navigation"
           ],
           "slots": []
         },
@@ -25380,7 +25396,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25417,7 +25434,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25455,7 +25473,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25492,7 +25511,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -25533,8 +25553,7 @@
           ],
           "replace": [
             "copy",
-            "mock-data",
-            "navigation"
+            "mock-data"
           ],
           "slots": []
         },
@@ -25574,7 +25593,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -25648,7 +25668,9 @@
       "categories": [
         "marketing"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "@hulianui/ui"
+      ],
       "registryDependencies": [
         "https://hulianui.haloritual.com/zh/r/block-contact-form.json",
         "https://hulianui.haloritual.com/zh/r/block-cta.json",
@@ -25659,9 +25681,12 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
-          "replace": [],
+          "replace": [
+            "copy"
+          ],
           "slots": [
             "contact-form",
             "cta",
@@ -25774,7 +25799,9 @@
       "categories": [
         "marketing"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "@hulianui/ui"
+      ],
       "registryDependencies": [
         "https://hulianui.haloritual.com/zh/r/block-contact-form.json",
         "https://hulianui.haloritual.com/zh/r/block-cta.json",
@@ -25785,9 +25812,12 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
-          "replace": [],
+          "replace": [
+            "copy"
+          ],
           "slots": [
             "contact-form",
             "cta",
@@ -25808,7 +25838,7 @@
       "name": "page-about",
       "type": "registry:block",
       "title": "关于页",
-      "description": "使命叙事 + 数据背书 + 团队网格 + 口碑 + 转化,讲清「我们是谁」的公司页范式。",
+      "description": "使命叙事 + 数据背书 + 发展历程时间线 + 团队网格 + 口碑 + 转化,讲清「我们是谁」的公司页范式。",
       "categories": [
         "marketing"
       ],
@@ -25892,7 +25922,7 @@
       "name": "page-blog-post",
       "type": "registry:block",
       "title": "博客文章页",
-      "description": "文章头(分类 / 作者 / 日期) + Prose 排版正文 + 订阅转化,单篇阅读(叙事案例)范式。",
+      "description": "文章头(分类 / 作者 / 日期) + Prose 排版正文 + 行动号召,单篇阅读(叙事案例)范式。",
       "categories": [
         "marketing"
       ],
@@ -25928,7 +25958,7 @@
       "name": "page-blog-post-guide",
       "type": "registry:block",
       "title": "博客文章页 · 长文指南",
-      "description": "左正文 + 右 sticky 目录的长文版式 + 订阅转化,与叙事案例版式并列的博客文章页变体。",
+      "description": "左正文 + 右 sticky 目录的长文版式 + 行动号召,与叙事案例版式并列的博客文章页变体。",
       "categories": [
         "marketing"
       ],
@@ -26018,7 +26048,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -26042,7 +26073,7 @@
       "name": "page-admin-list",
       "type": "registry:block",
       "title": "中后台列表页",
-      "description": "页头 + 数据表格（查询工具栏 + ProTable + 行内操作），资源管理最常见范式。",
+      "description": "页头 + KPI 概览横轨 + 数据表格（查询工具栏 + ProTable + 行内操作），资源管理最常见范式。",
       "categories": [
         "application"
       ],
@@ -26057,7 +26088,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -26094,7 +26126,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -26130,7 +26163,8 @@
         "selfContained": true,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
@@ -26205,10 +26239,12 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [
             "copy",
+            "event-handlers",
             "mock-data"
           ],
           "slots": [
@@ -26229,7 +26265,7 @@
       "name": "page-product-detail",
       "type": "registry:block",
       "title": "商品详情页",
-      "description": "商品详情（轮播主图 + 规格 + 加购）+ 评价区，下单转化的核心页范式。",
+      "description": "商品详情（轮播主图 + 规格 + 加购）+ 评价区 + 相关推荐商品网格，下单转化的核心页范式。",
       "categories": [
         "ecommerce"
       ],
@@ -26244,7 +26280,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -26267,7 +26304,7 @@
       "name": "page-user-center",
       "type": "registry:block",
       "title": "个人中心页",
-      "description": "会员资料卡（指标 + 订单 Tabs）+ 近期动态时间线，C 端账户主页范式。",
+      "description": "会员资料卡（指标 + 订单 Tabs）+ 近期动态时间线 + 为你推荐商品网格，C 端账户主页范式。",
       "categories": [
         "ecommerce"
       ],
@@ -26282,7 +26319,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [
@@ -26305,7 +26343,7 @@
       "name": "page-ai-chat",
       "type": "registry:block",
       "title": "AI 对话页",
-      "description": "完整对话面板（消息流含推理 / 工具调用 / 引用 + 底部提示输入），AI 助手应用主页范式。",
+      "description": "左侧智能体边栏 + 右侧完整对话面板（消息流含推理 / 工具调用 / 引用 + 底部提示输入），AI 助手应用主页范式。",
       "categories": [
         "ai"
       ],
@@ -26319,7 +26357,8 @@
         "selfContained": false,
         "installation": {
           "providers": [
-            "ThemeProvider"
+            "ThemeProvider",
+            "ToastProvider"
           ],
           "replace": [],
           "slots": [

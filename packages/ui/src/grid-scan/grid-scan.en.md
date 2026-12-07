@@ -36,7 +36,7 @@ import { GridScan } from "@hulianui/ui"
 | scanDelay | `number` | `2` | Delay in seconds before each one-way scan; in `pingpong` mode it delays only the initial movement |
 | scanSoftness | `number` | `2` | Scan-band softness; higher values make the band wider and softer |
 | noiseIntensity | `number` | `0.01` | Fine screen-space grain; 0 produces a clean image |
-| parallax | `boolean` | `true` | Tilt the camera slightly toward pointer movement that reaches the root; ignored by the reduced-motion fallback |
+| parallax | `boolean` | `true` | Tilt the camera slightly toward pointer movement on the host parent container; ignored by the reduced-motion fallback |
 | className | `string` | - | Class name forwarded to the live or fallback root |
 
 ## Slots
@@ -66,7 +66,7 @@ import { GridScan } from "@hulianui/ui"
 - GridScan is an `absolute inset-0 z-0` decorative layer. Put it in a `relative` container with an explicit height and `overflow-hidden`, then place necessary, accessible foreground content in a sibling at `relative z-10` or above.
 - Both `children` and `fallback` remain inside GridScan's `aria-hidden` root. Use them only for decoration that does not need to enter the accessibility tree.
 - OGL/WebGL starts on the client. During SSR, the live root has no canvas. After hydration, a canvas is appended before OGL import and scene setup; if either step fails, that uninitialized or blank canvas remains and the component does not switch to the reduced-motion fallback. Reduced motion instead renders the static grid plus decorative `children` and `fallback`.
-- The live root defaults to `pointer-events-none`. Add `pointer-events-auto` through `className` if parallax is required, and make sure covering siblings do not take those pointer hits.
+- The live root uses `pointer-events-none`, while parallax binds `pointermove`/`pointerleave` to the outer host parent container so pointer parallax works without overriding `pointer-events`.
 - An opaque parent in a separate stacking context can cover a full-size background layer. If the canvas exists but is invisible, inspect stacking and background paint; see [[webgl-canvas-rendered-but-invisible-negative-zindex-covered]].
 - CSS variables for `scanColor` and `linesColor` require full token names such as `var(--color-primary)`. Bare values such as `var(--primary)` do not resolve; see [[hulian-token-color-var-needs-color-prefix]].
 

@@ -36,7 +36,7 @@ export const toolbarShowcase: ShowcaseSpec = {
         },
         {
             title: "Switchable button",
-            description: "ToolbarToggle is an uncontrolled switch, and defaultPressed is set to be initially selected. The selected state is filled with the main color, which is different from hover.",
+            description: "ToolbarToggle supports both uncontrolled (defaultPressed) and controlled (pressed / onPressedChange) modes. The pressed state uses a primary fill to distinguish it from hover.",
             code: `<Toolbar aria-label="Text Format">
   <ToolbarToggle aria-label="Bold" defaultPressed><Bold className="size-4" /></ToolbarToggle>
   <ToolbarToggle aria-label="italic"><Italic className="size-4" /></ToolbarToggle>
@@ -72,6 +72,32 @@ export const toolbarShowcase: ShowcaseSpec = {
   <ToolbarButton aria-label="Share"><Share2 className="size-4" />Share</ToolbarButton>
 </Toolbar>`,
             render: () => <Demo />,
+        },
+        {
+            title: "Vertical orientation",
+            description: "orientation=\"vertical\" arranges the toolbar vertically; pair the separator with orientation=\"horizontal\" to render a horizontal divider.",
+            code: `<Toolbar orientation="vertical" aria-label="Vertical toolbar">
+  <ToolbarToggle aria-label="Bold" defaultPressed><Bold className="size-4" /></ToolbarToggle>
+  <ToolbarToggle aria-label="italic"><Italic className="size-4" /></ToolbarToggle>
+  <ToolbarToggle aria-label="underline"><Underline className="size-4" /></ToolbarToggle>
+  <ToolbarSeparator orientation="horizontal" className="mx-0 my-1" />
+  <ToolbarButton aria-label="Share"><Share2 className="size-4" /></ToolbarButton>
+</Toolbar>`,
+            render: () => (<Toolbar orientation="vertical" aria-label="Vertical toolbar">
+          <ToolbarToggle aria-label="Bold" defaultPressed>
+            <Bold className="size-4"/>
+          </ToolbarToggle>
+          <ToolbarToggle aria-label="Italic">
+            <Italic className="size-4"/>
+          </ToolbarToggle>
+          <ToolbarToggle aria-label="Underline">
+            <Underline className="size-4"/>
+          </ToolbarToggle>
+          <ToolbarSeparator orientation="horizontal" className="mx-0 my-1"/>
+          <ToolbarButton aria-label="Share">
+            <Share2 className="size-4"/>
+          </ToolbarButton>
+        </Toolbar>),
         },
     ],
     controls: [],

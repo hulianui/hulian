@@ -66,7 +66,7 @@ export const shuffleShowcase: ShowcaseSpec = {
         {
             prop: "triggerOnHover",
             type: "boolean",
-            defaultValue: true,
+            defaultValue: false,
             label: "Hover to rewash",
         },
     ],

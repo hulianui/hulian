@@ -16,6 +16,8 @@ import { PaperHeader } from "../../../../packages/ui/src/paper/paper-header";
 import { Bibliography, Cite } from "../../../../packages/ui/src/paper/cite";
 import { usePaperTerm } from "../../../../packages/ui/src/paper/paper-term";
 import { PaperEquation } from "../../../../packages/ui/src/paper/paper-equation";
+import { PaperOutline, PaperSection, SecRef } from "../../../../packages/ui/src/paper/paper-section";
+import { usePaperNavigate } from "../../../../packages/ui/src/paper/paper-navigate";
 import type { FigureRasterProps, PaperMode, ProcessStep } from "../../../../packages/ui/src/paper/paper.types";
 const ARCH_STEPS: ProcessStep[] = [
     {
@@ -657,10 +659,59 @@ function PresenterDemo() {
       </Body>
     </Paper>);
 }
+function QuickJumpBar() {
+    const nav = usePaperNavigate();
+    return (<div className="mb-4 flex flex-wrap items-center gap-1.5 font-sans print:hidden">
+      <span className="text-xs text-muted-foreground">Quick Jump: </span>
+      <Button size="xs" variant="outline" onClick={() => nav.section("sec-intro")}>
+        Jump to Section 1
+      </Button>
+      <Button size="xs" variant="outline" onClick={() => nav.section("sec-attention")}>
+        Jump to Section 2.1
+      </Button>
+      <Button size="xs" variant="outline" onClick={() => nav.figure("sec-fig", "raw512")}>
+        Jump to Figure (Unscaled)
+      </Button>
+    </div>);
+}
+function SectionOutlineDemo() {
+    return (<Paper labels={EN_LABELS} className="w-full">
+      <ModeSwitch />
+      <QuickJumpBar />
+      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+        <aside className="md:border-r md:border-border md:pr-4">
+          <PaperOutline />
+        </aside>
+        <Body>
+          <PaperSection id="sec-intro" title="Introduction">
+            <p>
+              Sequence transduction models traditionally rely on recurrence. We detail the architecture in{" "}
+              <SecRef to="sec-arch"/> and analyze scaling behavior in <SecRef to="sec-attention"/>.
+            </p>
+          </PaperSection>
+          <PaperSection id="sec-arch" title="Model Architecture">
+            <p>
+              The Transformer follows an encoder–decoder layout built entirely on stacked attention and point-wise
+              feed-forward layers.
+            </p>
+            <PaperSection id="sec-attention" title="Scaled Dot-Product Attention">
+              <AttentionSection id="sec-fig"/>
+            </PaperSection>
+            <PaperSection id="sec-summary" title="Summary" numbered={false}>
+              <p>
+                Unnumbered sections remain reachable via <SecRef to="sec-summary"/> and appear in{" "}
+                <code>PaperOutline</code> without a numeric prefix.
+              </p>
+            </PaperSection>
+          </PaperSection>
+        </Body>
+      </div>
+    </Paper>);
+}
 const archCode = `<Paper>
   <p>
     \u2026 a multi-head self-attention sub-layer
-    <FigRef to={id} state="b">Figure 1(b)</FigRef> \u2026
+    <FigRef to="transformer" state="b">Figure 1(b)</FigRef> \u2026
   </p>
   <ProcessFigure
     id="transformer"
@@ -812,6 +863,33 @@ const drawEncoding = (ctx, { width, height, color }) => {
     </svg>
   )}
 </PaperFigure>`;
+const sectionCode = `function QuickJumpBar() {
+  const nav = usePaperNavigate(); // Imperative navigation for interactive controls like buttons or menus
+  return (
+    <div className="flex gap-2">
+      <Button size="xs" onClick={() => nav.section("sec-attention")}>Jump to Section 2.1</Button>
+      <Button size="xs" onClick={() => nav.figure("sec-fig", "raw512")}>Jump to Figure (Unscaled)</Button>
+    </div>
+  );
+}
+
+<Paper>
+  <QuickJumpBar />
+  <PaperOutline />
+  <PaperSection id="sec-intro" title="Introduction">
+    <p>See <SecRef to="sec-arch" /> and <SecRef to="sec-attention" />.</p>
+  </PaperSection>
+  <PaperSection id="sec-arch" title="Model Architecture">
+    <PaperSection id="sec-attention" title="Scaled Dot-Product Attention">
+      <PaperFigure id="sec-fig" states={ATTENTION_STATES} caption="\u2026">
+        {(state) => <AttentionBars state={state} />}
+      </PaperFigure>
+    </PaperSection>
+    <PaperSection id="sec-summary" title="Summary" numbered={false}>
+      <p>\u2026</p>
+    </PaperSection>
+  </PaperSection>
+</Paper>`;
 const printCode = `<Paper mode="print">
   <ProcessFigure
     id="transformer"
@@ -866,6 +944,12 @@ export const paperShowcase: ShowcaseSpec = {
             description: "PaperHeader lays out the title, authors, a line of details and the abstract, with the title between a thick rule above and a thin rule below. Bibliography numbers its entries in order, and Cite in the text takes numbers by id: several citations are sorted and deduplicated, and three or more in a row collapse to 1\u20133. Clicking a number scrolls to that entry and outlines it. The Abstract and References headings follow the paper language set on Paper.",
             code: headerCode,
             render: () => <HeaderDemo />,
+        },
+        {
+            title: "Section Numbering, Outline & Imperative Navigation",
+            description: "PaperSection supports automatic nested numbering (1, 2, 2.1) and unnumbered sections via numbered={false}; SecRef generates inline references from section numbers; PaperOutline collects the outline automatically and hides when printing; usePaperNavigate lets buttons or menus jump imperatively to sections, figures, or equations.",
+            code: sectionCode,
+            render: () => <SectionOutlineDemo />,
         },
         {
             title: "Print form",

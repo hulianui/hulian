@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectGroup, SelectGroupLabel, } from "../../../../packages/ui/src/select/select";
 type Side = "top" | "bottom";
-type Size = "sm" | "md" | "lg";
+type Size = "xs" | "sm" | "md" | "lg";
 const FONTS = [
     { value: "sans", label: "Sans serif Sans" },
     { value: "serif", label: "Serif" },
@@ -217,12 +217,31 @@ export const selectShowcase: ShowcaseSpec = {
         },
         {
             title: "Size",
-            description: "size of SelectTrigger offers sm / md / lg.",
-            code: `<Select items={fonts} defaultValue="mono">
-  <SelectTrigger size="sm" />
-  <SelectContent>{/* SelectItem\u2026 */}</SelectContent>
-</Select>`,
-            render: () => <Demo size="sm" defaultValue="mono"/>,
+            description: "SelectTrigger size supports four tiers: xs, sm, md (default), and lg.",
+            code: `<div className="flex flex-col gap-3">
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="xs" />
+    <SelectContent>{/* SelectItem\u2026 */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="sm" />
+    <SelectContent>{/* SelectItem\u2026 */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="md" />
+    <SelectContent>{/* SelectItem\u2026 */}</SelectContent>
+  </Select>
+  <Select items={fonts} defaultValue="mono">
+    <SelectTrigger size="lg" />
+    <SelectContent>{/* SelectItem\u2026 */}</SelectContent>
+  </Select>
+</div>`,
+            render: () => (<div className="flex flex-col gap-3">
+          <Demo size="xs" defaultValue="mono"/>
+          <Demo size="sm" defaultValue="mono"/>
+          <Demo size="md" defaultValue="mono"/>
+          <Demo size="lg" defaultValue="mono"/>
+        </div>),
         },
         {
             title: "Invalid state",

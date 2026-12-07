@@ -72,7 +72,7 @@ import { Upload, useUpload, matchesAccept, moveUploadFile } from "@hulianui/ui"
 | buttonLabel | `ReactNode` | button 形态的按钮文案（默认 `"选择文件"`） |
 | children | `ReactNode` | 自定义落区内容（覆盖 label/hint） |
 
-> `UploadFile`：`{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw? }`
+> `UploadFile`：`{ id; name; size?; status?: "ready"\|"uploading"\|"success"\|"error"; progress?; error?; url?; raw?; badge? }`
 > · `progress` 仅 `status="uploading"` 时展示进度条 + 百分比（内部 clamp 到 0-100）
 > · `url` / `raw` 都是**纯附加字段**，不参与组件内部逻辑，只供 `renderPreview` 与你自己回读；`onSelect` 仍然给 `File[]`，File 语义没被替换
 
@@ -146,9 +146,10 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
   });
 ```
 
-图片墙：缩略图 + 拖拽调序
+图片墙：缩略图 + 角标 + 拖拽调序
 ```tsx
 <Upload
+  variant="picture-card"
   multiple
   accept="image/*"
   limit={6}
@@ -157,7 +158,7 @@ const request: UploadRequest = (file, { onProgress, signal }) =>
   onSelect={up.add}
   onRemove={up.remove}
   onSort={up.reorder}
-  renderPreview={(f) => <img src={f.url ?? objectUrl(f.raw)} alt={f.name} />}
+  renderBadge={(_, i) => (i === 0 ? "封面" : null)}
 />
 ```
 

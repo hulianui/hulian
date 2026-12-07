@@ -28,7 +28,7 @@ import { CodeDiff, diffLines, diffStat } from "@hulianui/ui"
 | oldText* | `string` | - | 旧文本 |
 | newText* | `string` | - | 新文本 |
 | mode | `"unified" ｜ "split"` | `"unified"` | unified 单栏 / split 双栏对照 |
-| filename | `string` | - | 头部文件名条；省略则不渲染头部 |
+| filename | `string` | - | 头部文件名条；省略时若仍有增删行，仍会显示统计头部，无增删且省略时才隐藏头部 |
 | showLineNumbers | `boolean` | `true` | 显示行号槽 |
 | annotations | `CodeDiffAnnotation[]` | - | 行锚定批注：在匹配行渲染 gutter 标记 + 行下方插入整宽 content 槽（仅 unified 模式插 content） |
 | className | `string` | - | 容器类名 |

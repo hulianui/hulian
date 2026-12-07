@@ -23,6 +23,7 @@ function CheckboxPlayground(p: Record<string, unknown>) {
         setIndeterminate(false); // 半选点一下消解为确定态
       }}
       disabled={p.disabled as boolean}
+      size={(p.size as "sm" | "md") ?? "md"}
       label={p.label as string}
     />
   );
@@ -59,6 +60,22 @@ export const checkboxShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "尺寸与标签样式",
+      description: "size=\"sm\" 同步缩小方盒、勾号与字号；labelClassName 可覆盖右侧文案样式。",
+      code: `<>
+  <Checkbox defaultChecked size="sm" label="紧凑尺寸 (sm)" />
+  <Checkbox defaultChecked size="md" label="默认尺寸 (md)" />
+  <Checkbox defaultChecked size="sm" label="次要说明" labelClassName="text-muted-foreground" />
+</>`,
+      render: () => (
+        <div className="flex flex-wrap items-center gap-4">
+          <Checkbox defaultChecked size="sm" label="紧凑尺寸 (sm)" />
+          <Checkbox defaultChecked size="md" label="默认尺寸 (md)" />
+          <Checkbox defaultChecked size="sm" label="次要说明" labelClassName="text-muted-foreground" />
+        </div>
+      ),
+    },
+    {
       title: "禁用态",
       description: "disabled 降透明度并屏蔽交互（选中态同样可禁用）。",
       code: `<>
@@ -87,6 +104,7 @@ export const checkboxShowcase: ShowcaseSpec = {
   ],
   controls: [
     { prop: "state", type: "select", options: ["未选", "已选", "半选"], defaultValue: "未选", label: "初始态" },
+    { prop: "size", type: "select", options: ["sm", "md"], defaultValue: "md", label: "size" },
     { prop: "label", type: "text", defaultValue: "同意条款", label: "label" },
     { prop: "disabled", type: "boolean", defaultValue: false, label: "disabled" },
   ],
@@ -126,6 +144,7 @@ export const checkboxShowcase: ShowcaseSpec = {
   toCode: (p) => {
     const s = p.state as string;
     const tri = s === "已选" ? " defaultChecked" : s === "半选" ? " indeterminate" : "";
-    return `<Checkbox${tri}${p.disabled ? " disabled" : ""} label="${p.label}" />`;
+    const size = p.size && p.size !== "md" ? ` size="${p.size}"` : "";
+    return `<Checkbox${tri}${size}${p.disabled ? " disabled" : ""} label="${p.label}" />`;
   },
 };

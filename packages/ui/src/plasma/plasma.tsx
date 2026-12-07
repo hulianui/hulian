@@ -135,8 +135,13 @@ export function Plasma({
       const renderer = new Renderer({ webgl: 2, canvas, alpha: true, antialias: false, dpr });
       const gl = renderer.gl;
 
-      // 解析主色：显式 color 优先；否则读 chart token；都无 → 不染色（用 shader 原生彩）。
-      const resolved = color ? cssColorToRgb01OrNull(color, canvas) : resolveChartToken(canvas);
+      // 解析主色：传 null 显式禁用染色（用 shader 原生彩）；显式 color 优先；否则读 chart token；解析失败也退回原生彩。
+      const resolved =
+        color === null
+          ? null
+          : color
+            ? cssColorToRgb01OrNull(color, canvas)
+            : resolveChartToken(canvas);
       const useCustomColor = resolved ? 1.0 : 0.0;
       const rgb = resolved ?? [1, 1, 1];
 

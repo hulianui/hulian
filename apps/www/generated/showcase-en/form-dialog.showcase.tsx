@@ -85,6 +85,36 @@ export const formDialogShowcase: ShowcaseSpec = {
             render: () => <DismissGuardDemo />,
         },
         {
+            title: "Wide Modal & Draggable",
+            description: "ModalForm supports size (defaults to \"md\", \"lg\" recommended for two-column forms) and draggable (drag by the title bar).",
+            code: `<ModalForm
+  title="Batch Configuration"
+  size="lg"
+  draggable
+  trigger={<Button variant="outline">Wide Modal \u00B7 Draggable</Button>}
+  onFinish={() => {}}
+>
+  <div className="grid grid-cols-2 gap-4">
+    <Field label="Name">
+      <Input placeholder="Enter name" />
+    </Field>
+    <Field label="Code">
+      <Input placeholder="Enter code" />
+    </Field>
+  </div>
+</ModalForm>`,
+            render: () => (<ModalForm title="Batch Configuration" size="lg" draggable trigger={<Button variant="outline">Wide Modal · Draggable</Button>} onFinish={() => { }}>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="Name">
+              <Input placeholder="Enter name"/>
+            </Field>
+            <Field label="Code">
+              <Input placeholder="Enter code"/>
+            </Field>
+          </div>
+        </ModalForm>),
+        },
+        {
             title: "Drawer form",
             description: "DrawerForm reuses the same arrangement and slides out from the right edge, suitable for editing scenarios with many fields.",
             code: `<DrawerForm
@@ -110,7 +140,7 @@ export const formDialogShowcase: ShowcaseSpec = {
         },
         {
             title: "Drawer welt direction",
-            description: "DrawerForm controls the welt direction through side (left / right).",
+            description: "DrawerForm uses side to control placement (left / right / top / bottom), defaulting to right.",
             code: `<DrawerForm title="Filter" side="left" trigger={<Button variant="outline">Left drawer</Button>}>
   <Field label="Keywords">
     <Input />

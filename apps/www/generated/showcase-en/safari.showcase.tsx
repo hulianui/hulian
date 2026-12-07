@@ -35,6 +35,29 @@ export const safariShowcase: ShowcaseSpec = {
           <Demo />
         </Safari>),
         },
+        {
+            title: "Top-Right Toolbar Actions",
+            description: "Place share, download, or other action controls on the right side of the header via headerExtra; keeps a balanced spacer when omitted.",
+            code: `<Safari
+  url="hulian.design"
+  style={{ width: 375 }}
+  headerExtra={
+    <button
+      type="button"
+      className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-surface hover:text-foreground"
+    >
+      Share
+    </button>
+  }
+>
+  <img src="/screenshot.png" alt="" />
+</Safari>`,
+            render: () => (<Safari url="hulian.design" style={{ width: 375 }} headerExtra={<button type="button" className="rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:bg-surface hover:text-foreground">
+              Share
+            </button>}>
+          <Demo />
+        </Safari>),
+        },
     ],
     controls: [{ prop: "url", type: "text", defaultValue: "hulian.design" }],
     states: [

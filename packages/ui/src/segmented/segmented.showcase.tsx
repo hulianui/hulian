@@ -4,7 +4,7 @@ import { LayoutGrid, List, Map } from "lucide-react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Tag } from "../tag/tag";
 import { Segmented } from "./segmented";
-import type { SegmentedItem, SegmentedTone } from "./segmented.types";
+import type { SegmentedIndicator, SegmentedItem, SegmentedTone } from "./segmented.types";
 
 const periodItems: SegmentedItem[] = [
   { value: "day", label: "日" },
@@ -20,7 +20,10 @@ function Demo(p: Record<string, unknown>) {
       value={v}
       onValueChange={setV}
       size={(p.size as "sm" | "md") ?? "md"}
-      tone={(p.tone as SegmentedTone) ?? "neutral"}
+      tone={(p.tone as SegmentedTone) ?? "brand"}
+      shape={(p.shape as "rounded" | "pill") ?? "rounded"}
+      indicator={(p.indicator as SegmentedIndicator) ?? "text"}
+      equalWidth={(p.equalWidth as boolean) ?? true}
       disabled={p.disabled as boolean}
       aria-label="周期"
     />
@@ -112,19 +115,68 @@ export const segmentedShowcase: ShowcaseSpec = {
     {
       title: "语义色档（tone）",
       description:
-        "tone 与 TabsList 同名同取值，选中段的文字带上语义色，滑块仍是白药丸。默认 neutral 保持库既有的中性选中态，不传就不变。",
+        "tone 与 TabsList 同名同取值，选中段的文字带上语义色，滑块仍是白药丸。默认 brand，需要中性选中态时显式传 tone=\"neutral\"。",
+      code: `<>
+  <Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="品牌色" />
+  <Segmented items={periodItems} defaultValue="week" tone="success" aria-label="成功色" />
+  <Segmented items={periodItems} defaultValue="week" tone="neutral" aria-label="中性色" />
+</>`,
+      render: () => (
+        <div className="flex flex-wrap items-center gap-3">
+          <Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="品牌色" />
+          <Segmented items={periodItems} defaultValue="week" tone="success" aria-label="成功色" />
+          <Segmented items={periodItems} defaultValue="week" tone="neutral" aria-label="中性色" />
+        </div>
+      ),
+    },
+    {
+      title: "圆点指示器（indicator）",
+      description:
+        "indicator=\"dot\" 时选中段保持高对比正文色并在前置一颗 6px 语义色圆点，未选中段降级为次要文字色。",
       code: `<Segmented
+  indicator="dot"
+  tone="brand"
   items={[
     { value: "day", label: "日" },
     { value: "week", label: "周" },
     { value: "month", label: "月" },
   ]}
   defaultValue="week"
-  tone="brand"
   aria-label="周期"
 />`,
       render: () => (
-        <Segmented items={periodItems} defaultValue="week" tone="brand" aria-label="周期" />
+        <Segmented
+          indicator="dot"
+          tone="brand"
+          items={periodItems}
+          defaultValue="week"
+          aria-label="周期"
+        />
+      ),
+    },
+    {
+      title: "自适应段宽（equalWidth）",
+      description:
+        "默认 equalWidth=true 各段等宽平分；设为 false 按各段内容自适应宽度，适合字数不等的紧凑场景。",
+      code: `<Segmented
+  equalWidth={false}
+  items={[
+    { value: "dine-in", label: "到店" },
+    { value: "delivery", label: "外卖配送" },
+  ]}
+  defaultValue="dine-in"
+  aria-label="履约方式"
+/>`,
+      render: () => (
+        <Segmented
+          equalWidth={false}
+          items={[
+            { value: "dine-in", label: "到店" },
+            { value: "delivery", label: "外卖配送" },
+          ]}
+          defaultValue="dine-in"
+          aria-label="履约方式"
+        />
       ),
     },
     {
@@ -207,9 +259,12 @@ export const segmentedShowcase: ShowcaseSpec = {
     {
       prop: "tone",
       type: "select",
-      options: ["neutral", "brand", "success", "warning", "danger"],
-      defaultValue: "neutral",
+      options: ["brand", "success", "warning", "danger", "neutral"],
+      defaultValue: "brand",
     },
+    { prop: "shape", type: "select", options: ["rounded", "pill"], defaultValue: "rounded" },
+    { prop: "indicator", type: "select", options: ["text", "dot"], defaultValue: "text" },
+    { prop: "equalWidth", type: "boolean", defaultValue: true },
     { prop: "disabled", type: "boolean", defaultValue: false },
   ],
   states: [
@@ -302,6 +357,8 @@ export const segmentedShowcase: ShowcaseSpec = {
   renderWithProps: (p) => <Demo {...p} />,
   toCode: (p) =>
     `<Segmented\n  items={[{ value: "day", label: "日" }, { value: "week", label: "周" }, { value: "month", label: "月" }]}\n  defaultValue="week"${p.size && p.size !== "md" ? `\n  size="${p.size}"` : ""}${
-      p.tone && p.tone !== "neutral" ? `\n  tone="${p.tone}"` : ""
-    }${p.disabled ? "\n  disabled" : ""}\n/>`,
+      p.tone && p.tone !== "brand" ? `\n  tone="${p.tone}"` : ""
+    }${p.shape && p.shape !== "rounded" ? `\n  shape="${p.shape}"` : ""}${
+      p.indicator && p.indicator !== "text" ? `\n  indicator="${p.indicator}"` : ""
+    }${p.equalWidth === false ? "\n  equalWidth={false}" : ""}${p.disabled ? "\n  disabled" : ""}\n/>`,
 };

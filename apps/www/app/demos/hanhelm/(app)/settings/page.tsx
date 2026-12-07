@@ -38,6 +38,7 @@ import {
 } from "@hulianui/ui";
 import type { ChannelStatus } from "@hulianui/ui";
 import { MEMBERS } from "../../_data/members";
+import type { MemberRoleKey } from "../../_data/types";
 
 const MOCK_TOKEN = "whk_hanhelm_live_8c1f4a92e7d6b035af18cd24ef60ab73";
 
@@ -57,13 +58,13 @@ const SOURCES: Source[] = [
 ];
 
 // 角色 → Tag 语义色。
-const ROLE_TONE: Record<string, "brand" | "warning" | "neutral"> = {
-  调度平台负责人: "brand",
-  "路由策略工程师": "neutral",
-  "执行器运维 SRE": "warning",
-  "成本治理分析师": "neutral",
-  "SLA 与告警值班": "warning",
-  "Agent 编排开发": "neutral",
+const ROLE_TONE: Record<MemberRoleKey, "brand" | "warning" | "neutral"> = {
+  lead: "brand",
+  routing: "neutral",
+  sre: "warning",
+  cost: "neutral",
+  sla: "warning",
+  agent: "neutral",
 };
 
 /** 区块容器：标题 + 描述 + 内容。 */
@@ -193,7 +194,7 @@ export default function SettingsPage() {
               <ListItem
                 key={m.id}
                 actions={[
-                  <Tag key="role" tone={ROLE_TONE[m.role] ?? "neutral"} size="sm" variant="soft">
+                  <Tag key="role" tone={ROLE_TONE[m.roleKey] ?? "neutral"} size="sm" variant="soft">
                     {m.role}
                   </Tag>,
                   <StatusDot

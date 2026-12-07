@@ -61,8 +61,8 @@ export const textRevealShowcase: ShowcaseSpec = {
   ],
   controls: [
     { prop: "duration", type: "number", defaultValue: 2 },
-    { prop: "repeat", type: "boolean", defaultValue: true },
-    { prop: "startOnView", type: "boolean", defaultValue: false },
+    { prop: "repeat", type: "boolean", defaultValue: false },
+    { prop: "startOnView", type: "boolean", defaultValue: true },
   ],
   states: [
     {

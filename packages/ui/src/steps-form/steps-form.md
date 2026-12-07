@@ -27,8 +27,8 @@ import { StepsForm } from "@hulianui/ui"
 |------|------|------|------|
 | steps* | `StepsFormStep[]` | - | 步骤数组，每项含 `title`/`description`/`content`/`nextDisabled`/`nextText`/`showNav` |
 | current | `number` | - | 受控当前步（0 起） |
-| defaultCurrent | `number` | - | 非受控初始步 |
-| direction | `"horizontal" \| "vertical"` | - | Steps 指示器方向 |
+| defaultCurrent | `number` | `0` | 非受控初始步 |
+| direction | `"horizontal" \| "vertical"` | `"horizontal"` | Steps 指示器方向 |
 | className | `string` | - | 根节点类名 |
 
 ## Events

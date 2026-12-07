@@ -70,7 +70,8 @@ export const conversationListShowcase: ShowcaseSpec = {
         {
             title: "Empty & Loading States",
             description: "Supports loading skeletons and custom empty states.",
-            code: `<ConversationList items={[]} empty="No online customers" />`,
+            code: `<ConversationList items={[]} empty="No online customers" />
+<ConversationList items={[]} loading />`,
             render: () => (<div className="grid w-full max-w-xl grid-cols-2 gap-4">
           <div className="h-56">
             <ConversationList items={[]} empty="No online customers"/>

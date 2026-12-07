@@ -6,12 +6,15 @@ import { Progress } from "../../../../packages/ui/src/progress";
 import { Text } from "../../../../packages/ui/src/text";
 import { ChevronRight } from "../../../../packages/ui/src/_icons";
 import { Card, CardHeader, CardBody, CardFooter } from "../../../../packages/ui/src/card/card";
-type CardVariant = "outline" | "elevated" | "featured" | "plain";
+type CardVariant = "outline" | "elevated" | "featured" | "primary" | "plain";
 function Demo(props: {
     variant?: CardVariant;
+    size?: "sm" | "md";
+    divided?: boolean;
+    interactive?: boolean;
     withFooter?: boolean;
 }) {
-    return (<Card variant={props.variant} className="w-64">
+    return (<Card variant={props.variant} size={props.size} divided={props.divided} interactive={props.interactive} className="w-64">
       <CardHeader>Hulian Card</CardHeader>
       <CardBody>The jades from the ancestral temple are both beautiful and useful. Appearance + ease of use are the primary productivity.</CardBody>
       {props.withFooter && <CardFooter>footer area</CardFooter>}
@@ -187,6 +190,9 @@ export const cardShowcase: ShowcaseSpec = {
             options: ["outline", "elevated", "featured", "primary", "plain"],
             defaultValue: "outline",
         },
+        { prop: "size", type: "select", options: ["md", "sm"], defaultValue: "md", label: "Density" },
+        { prop: "divided", type: "boolean", defaultValue: true, label: "Divider line" },
+        { prop: "interactive", type: "boolean", defaultValue: false, label: "Clickable" },
         { prop: "withFooter", type: "boolean", defaultValue: true, label: "Show footer" },
     ],
     states: [
@@ -232,9 +238,19 @@ export const cardShowcase: ShowcaseSpec = {
         </Card>),
         },
     ],
-    renderWithProps: (p) => (<Demo variant={p.variant as CardVariant} withFooter={p.withFooter as boolean}/>),
-    toCode: (p) => `<Card variant="${p.variant}">
+    renderWithProps: (p) => (<Demo variant={p.variant as CardVariant} size={(p.size as "sm" | "md") ?? "md"} divided={p.divided !== false} interactive={Boolean(p.interactive)} withFooter={p.withFooter as boolean}/>),
+    toCode: (p) => {
+        const attrs = [
+            `variant="${p.variant}"`,
+            p.size && p.size !== "md" ? `size="${p.size}"` : null,
+            p.divided === false ? "divided={false}" : null,
+            p.interactive ? "interactive" : null,
+        ]
+            .filter(Boolean)
+            .join(" ");
+        return `<Card ${attrs}>
   <CardHeader>Hulian Card</CardHeader>
   <CardBody>...</CardBody>${p.withFooter ? "\n  <CardFooter>footer District</CardFooter>" : ""}
-</Card>`,
+</Card>`;
+    },
 };

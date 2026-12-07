@@ -88,7 +88,8 @@ export const conversationListShowcase: ShowcaseSpec = {
     {
       title: "空态与加载态",
       description: "支持 loading 骨架与自定义空态。",
-      code: `<ConversationList items={[]} empty="暂无在线客户" />`,
+      code: `<ConversationList items={[]} empty="暂无在线客户" />
+<ConversationList items={[]} loading />`,
       render: () => (
         <div className="grid w-full max-w-xl grid-cols-2 gap-4">
           <div className="h-56">

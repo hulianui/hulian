@@ -67,7 +67,7 @@ export const resultShowcase: ShowcaseSpec = {
         },
     ],
     controls: [
-        { prop: "status", type: "select", options: STATUSES, defaultValue: "success" },
+        { prop: "status", type: "select", options: STATUSES, defaultValue: "info" },
         { prop: "title", type: "text", defaultValue: "Action completed" },
         { prop: "subTitle", type: "text", defaultValue: "Your submission has been saved and you can continue with subsequent operations." },
     ],
@@ -110,9 +110,9 @@ export const resultShowcase: ShowcaseSpec = {
         </Result>),
         },
     ],
-    renderWithProps: (p) => (<Result status={(p.status as ResultStatus) ?? "success"} title={(p.title as string) || undefined} subTitle={(p.subTitle as string) || undefined}/>),
+    renderWithProps: (p) => (<Result status={(p.status as ResultStatus) ?? "info"} title={(p.title as string) || undefined} subTitle={(p.subTitle as string) || undefined}/>),
     toCode: (p) => `<Result
-  status="${(p.status as string) ?? "success"}"
+  status="${(p.status as string) ?? "info"}"
   title="${(p.title as string) ?? ""}"
   subTitle="${(p.subTitle as string) ?? ""}"
 >

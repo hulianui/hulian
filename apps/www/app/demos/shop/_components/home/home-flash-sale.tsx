@@ -35,12 +35,14 @@ export function HomeFlashSale({ products, deadline, loading }: Props) {
 
               {copy("endsIn")}
             </Text>
-            {deadline > 0 && (
+            {!loading && deadline > 0 ? (
               <Statistic.Countdown
                 deadline={deadline}
                 format="HH:mm:ss"
                 valueStyle={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--color-danger)" }}
               />
+            ) : (
+              <Skeleton className="h-4 w-16" />
             )}
           </div>
         </div>

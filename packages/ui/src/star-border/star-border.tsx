@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ElementType } from "react";
 import { cn } from "../lib/cn";
 import type { StarBorderProps } from "./star-border.types";
 
@@ -9,8 +9,8 @@ import type { StarBorderProps } from "./star-border.types";
 // 下带 animation-direction: alternate 正放（右→左→右），上带 alternate-reverse 倒放起步（左→右→左），形成上下反向流光。
 // 注意：CSS animation 简写里方向关键字只能出现一个，"alternate reverse" 两个词是非法值（整条声明被丢弃），必须用连字符的 alternate-reverse。
 // reduced-motion 自动停（motion-reduce:[animation:none]）。
-export function StarBorder({
-  as: Component = "button",
+export function StarBorder<T extends ElementType = "button">({
+  as,
   color = "var(--color-primary)",
   speed = 6,
   thickness = 1,
@@ -18,7 +18,8 @@ export function StarBorder({
   style,
   children,
   ...props
-}: StarBorderProps) {
+}: StarBorderProps<T>) {
+  const Component = (as ?? "button") as ElementType;
   const gradient = `radial-gradient(ellipse 35% 65% at center, ${color} 0%, ${color} 22%, transparent 72%)`;
   const duration = `${speed}s`;
 

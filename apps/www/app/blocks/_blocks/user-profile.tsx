@@ -5,7 +5,6 @@
 // Tabs 含：我的订单/收货地址/账户设置，订单列表用 List/ListItem 展示。
 // 所有数据内联，复制即独立运行，无任何外部依赖。
 
-import { useState } from "react";
 import { ChevronRight, MapPin, Settings, ShoppingBag } from "lucide-react";
 import {
   Avatar,
@@ -25,10 +24,10 @@ import {
 
 // ---- 等级配置 ----
 const LEVELS = [
-  { name: "铜牌会员", min: 0, max: 999, color: "#b45309", colorDark: "#7c3a06" },
-  { name: "银牌会员", min: 1000, max: 4999, color: "#6b7280", colorDark: "#4b5563" },
-  { name: "金牌会员", min: 5000, max: 19999, color: "#d97706", colorDark: "#92560a" },
-  { name: "钻石会员", min: 20000, max: Infinity, color: "#8b5cf6", colorDark: "#6d28d9" },
+  { name: "铜牌会员", min: 0, max: 999, gradient: "from-warning-subtle via-surface to-surface", tone: "warning" as const },
+  { name: "银牌会员", min: 1000, max: 4999, gradient: "from-primary-subtle via-surface to-surface", tone: "neutral" as const },
+  { name: "金牌会员", min: 5000, max: 19999, gradient: "from-warning-subtle via-surface to-surface", tone: "warning" as const },
+  { name: "钻石会员", min: 20000, max: Infinity, gradient: "from-info-subtle via-surface to-surface", tone: "brand" as const },
 ];
 
 const MOCK_POINTS = 2680;
@@ -94,10 +93,13 @@ function OrdersTab() {
       {ORDERS.map((order) => (
         <ListItem
           key={order.id}
-          className="cursor-pointer rounded-xl p-4 hover:bg-surface-hover transition-colors"
-          onClick={() => toast({ title: `查看订单 ${order.id}（演示）`, tone: "info" })}
+          className="overflow-hidden rounded-xl p-0"
         >
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => toast({ title: `查看订单 ${order.id}（演示）`, tone: "info" })}
+            className="flex w-full items-center gap-3 p-4 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          >
             {/* 缩略图 */}
             <div
               className={`size-14 shrink-0 rounded-lg bg-gradient-to-br ${order.gradient}`}
@@ -115,7 +117,7 @@ function OrdersTab() {
               </div>
             </div>
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          </div>
+          </button>
         </ListItem>
       ))}
     </List>
@@ -188,6 +190,7 @@ function SettingsTab() {
           <Button
             variant="ghost"
             size="sm"
+            aria-label={`修改${f.label}`}
             onClick={() => toast({ title: `修改${f.label}（演示）`, tone: "info" })}
           >
             <Settings className="size-4" aria-hidden />
@@ -206,31 +209,27 @@ export function UserProfileBlock() {
     <div className="mx-auto w-full max-w-2xl">
       {/* 会员卡 */}
       <div
-        className="mb-6 overflow-hidden rounded-2xl p-6 text-white shadow-lg"
-        style={{ background: `linear-gradient(135deg, ${level.color}, ${level.colorDark})` }}
+        className={`mb-6 overflow-hidden rounded-2xl border border-border bg-gradient-to-br p-6 text-foreground shadow-sm ${level.gradient}`}
       >
         {/* 头像 + 昵称 + 等级 */}
         <div className="flex items-start gap-4">
           <Avatar
             fallback="用"
             size="lg"
-            className="ring-2 ring-white/40"
+            className="ring-2 ring-border"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-lg font-bold">瀚选用户</span>
-              <Tag
-                size="sm"
-                className="border-white/30 bg-white/20 text-white"
-              >
+              <span className="text-lg font-bold text-foreground">瀚选用户</span>
+              <Tag size="sm" tone={level.tone} variant="soft">
                 {level.name}
               </Tag>
             </div>
-            <p className="mt-0.5 text-sm text-white/70">UID：HS10086001</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">UID：HS10086001</p>
 
             {/* 等级进度条 */}
             <div className="mt-3">
-              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-white/70">
+              <div className="mb-1.5 flex flex-wrap justify-between gap-x-2 text-xs text-muted-foreground">
                 <span>{level.name}</span>
                 {next ? (
                   <span>再获得 {(next.min - MOCK_POINTS).toLocaleString()} 积分即可升级至 {next.name}</span>
@@ -244,38 +243,34 @@ export function UserProfileBlock() {
         </div>
 
         {/* 核心数据 Statistic */}
-        <div className="mt-5 grid grid-cols-2 gap-y-4 sm:grid-cols-4 sm:divide-x sm:divide-white/20">
+        <div className="mt-5 grid grid-cols-2 gap-y-4 border-t border-border pt-4 sm:grid-cols-4 sm:divide-x sm:divide-border">
           <Statistic
             align="center"
             className="px-2"
             value={MOCK_POINTS}
-            title={<span className="text-xs text-white/60">积分</span>}
-            valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
+            title={<span className="text-xs text-muted-foreground">积分</span>}
             animate
           />
           <Statistic
             align="center"
             className="px-2"
             value={MOCK_COUPONS}
-            suffix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.7rem" }}>张优惠券</span>}
-            title={<span className="text-xs text-white/60">优惠券</span>}
-            valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
+            suffix={<span className="text-xs text-muted-foreground">张优惠券</span>}
+            title={<span className="text-xs text-muted-foreground">优惠券</span>}
           />
           <Statistic
             align="center"
             className="px-2"
             value={MOCK_FAVORITES}
-            title={<span className="text-xs text-white/60">收藏</span>}
-            valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
+            title={<span className="text-xs text-muted-foreground">收藏</span>}
           />
           <Statistic
             align="center"
             className="px-2"
             value={MOCK_BALANCE}
-            prefix={<span style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.85rem" }}>¥</span>}
+            prefix={<span className="text-sm text-muted-foreground">¥</span>}
             precision={2}
-            title={<span className="text-xs text-white/60">余额</span>}
-            valueStyle={{ color: "white", fontSize: "1.25rem", fontWeight: 700 }}
+            title={<span className="text-xs text-muted-foreground">余额</span>}
           />
         </div>
       </div>

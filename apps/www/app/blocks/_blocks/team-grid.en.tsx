@@ -1,8 +1,8 @@
-import { Avatar, Card, Heading, Tag, Text } from "@hulianui/ui";
+import { Avatar, Card, CardBody, Heading, Tag, Text } from "@hulianui/ui";
 const MEMBERS = [
     {
         name: "Chen Hang",
-        fallback: "Chen",
+        fallback: "C",
         role: "Co-Founder & CEO",
         bio: "Former distributed systems architect who believes infrastructure should be invisible.",
     },
@@ -14,7 +14,7 @@ const MEMBERS = [
     },
     {
         name: "Lin Zhihua",
-        fallback: "Lin",
+        fallback: "L",
         role: "Chief Designer",
         bio: "Leads the console and documentation systems, with a sharp eye for focused information density.",
     },
@@ -26,7 +26,7 @@ const MEMBERS = [
     },
     {
         name: "Zhou Mubai",
-        fallback: "Zhou",
+        fallback: "Z",
         role: "Head of Elastic Compute",
         bio: "Turned multi-second cold starts into millisecond startup times.",
     },
@@ -38,7 +38,7 @@ const MEMBERS = [
     },
     {
         name: "Su Wan",
-        fallback: "Su",
+        fallback: "S",
         role: "Head of Security Engineering",
         bio: "Guards multi-tenant isolation boundaries and applies zero-trust principles to every line of configuration.",
     },
@@ -54,7 +54,7 @@ export function TeamGridBlock() {
       <div className="mx-auto w-full max-w-6xl">
         <div className="mb-12 flex flex-col items-center gap-3 text-center">
           <Tag variant="soft" tone="brand" size="sm">
-            team
+            Team
           </Tag>
           <Heading level={2} size="3xl" weight="bold" balance className="text-foreground">
             The people building HanCloud
@@ -64,19 +64,21 @@ export function TeamGridBlock() {
           </Text>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {MEMBERS.map((m) => (<Card key={m.name} variant="outline" className="flex flex-col items-center gap-3 p-6 text-center">
-              <Avatar size="lg" fallback={m.fallback}/>
-              <div className="flex flex-col gap-1">
-                <Text weight="medium" className="text-foreground">
-                  {m.name}
+          {MEMBERS.map((m) => (<Card key={m.name} variant="outline">
+              <CardBody className="flex flex-col items-center gap-3 text-center">
+                <Avatar size="lg" fallback={m.fallback}/>
+                <div className="flex flex-col gap-1">
+                  <Text weight="medium" className="text-foreground">
+                    {m.name}
+                  </Text>
+                  <Text size="xs" tone="muted">
+                    {m.role}
+                  </Text>
+                </div>
+                <Text size="sm" tone="muted">
+                  {m.bio}
                 </Text>
-                <Text size="xs" tone="muted">
-                  {m.role}
-                </Text>
-              </div>
-              <Text size="sm" tone="muted">
-                {m.bio}
-              </Text>
+              </CardBody>
             </Card>))}
         </div>
       </div>

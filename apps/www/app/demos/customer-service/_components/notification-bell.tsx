@@ -3,7 +3,7 @@ import { copy } from "./notification-bell.content";
 
 import { useState } from "react";
 import { Bell, MessageSquarePlus, Ticket, Star, CheckCheck } from "lucide-react";
-import { Badge, Button, Popover, PopoverContent, PopoverTrigger } from "@hulianui/ui";
+import { Badge, Button, Popover, PopoverContent, PopoverTrigger, toast } from "@hulianui/ui";
 
 interface Notice {
   id: string;
@@ -52,6 +52,7 @@ const TONE_BG: Record<Notice["tone"], string> = {
 };
 
 export function NotificationBell() {
+  const [open, setOpen] = useState(false);
   const [notices, setNotices] = useState<Notice[]>(SEED);
   const unread = notices.filter((n) => !n.read).length;
 
@@ -60,7 +61,7 @@ export function NotificationBell() {
     setNotices((ns) => ns.map((n) => (n.id === id ? { ...n, read: true } : n)));
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -117,7 +118,21 @@ export function NotificationBell() {
         </ul>
 
         <div className="border-t border-border px-4 py-2 text-center">
-          <Button variant="ghost" size="sm" className="h-7 w-full text-xs text-muted-foreground">{copy("viewAllNotifications")}</Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-full text-xs text-muted-foreground"
+            onClick={() => {
+              setOpen(false);
+              toast({
+                title: copy("viewAllNotifications"),
+                description: copy("allNotificationsShown"),
+                tone: "neutral",
+              });
+            }}
+          >
+            {copy("viewAllNotifications")}
+          </Button>
         </div>
       </PopoverContent>
     </Popover>

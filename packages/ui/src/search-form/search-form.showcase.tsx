@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { SearchForm } from "./search-form";
-import type { SearchField } from "./search-form.types";
+import type { SearchField, SearchFormVariant } from "./search-form.types";
 
 const fields: SearchField[] = [
   { name: "keyword", label: "关键词", placeholder: "订单号 / 客户名" },
@@ -54,13 +54,20 @@ const pathFields: SearchField[] = [
   { name: "area", label: "地区", type: "region" },
 ];
 
-function Demo({ collapsible = true }: { collapsible?: boolean }) {
+function Demo({
+  collapsible = true,
+  variant = "card",
+}: {
+  collapsible?: boolean;
+  variant?: SearchFormVariant;
+}) {
   const [values, setValues] = useState<Record<string, unknown>>({});
   const [searched, setSearched] = useState<string | null>(null);
   return (
     <div className="w-[44rem] max-w-full space-y-3">
       <SearchForm
         fields={collapsible ? fields : fields.slice(0, 3)}
+        variant={variant}
         values={values}
         onChange={setValues}
         onSearch={(v) => setSearched(JSON.stringify(v))}
@@ -152,13 +159,52 @@ export const searchFormShowcase: ShowcaseSpec = {
         </div>
       ),
     },
+    {
+      title: "内嵌变体（embedded）",
+      description:
+        "variant=\"embedded\" 为无阴影、同心圆角的浅底面板，适合嵌在 Card 或 ProTable 内部，消除浮卡套浮卡的双重阴影。",
+      code: `<div className="rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm">
+  <SearchForm
+    variant="embedded"
+    fields={fields.slice(0, 3)}
+    onSearch={(v) => console.log(v)}
+  />
+</div>`,
+      render: () => (
+        <div className="w-[44rem] max-w-full rounded-[var(--radius)] border border-hairline bg-surface p-4 shadow-sm">
+          <SearchForm
+            variant="embedded"
+            fields={fields.slice(0, 3)}
+            onSearch={() => {}}
+            onReset={() => {}}
+          />
+        </div>
+      ),
+    },
   ],
-  controls: [{ prop: "collapsible", type: "boolean", defaultValue: true }],
+  controls: [
+    {
+      prop: "variant",
+      type: "select",
+      options: ["card", "embedded"],
+      defaultValue: "card",
+      label: "外观变体",
+    },
+    { prop: "collapsible", type: "boolean", defaultValue: true },
+  ],
   states: [
     { name: "默认折叠", render: () => <Demo /> },
     { name: "少字段(不可折叠)", render: () => <Demo collapsible={false} /> },
+    { name: "内嵌变体(embedded)", render: () => <Demo variant="embedded" /> },
   ],
-  renderWithProps: (p) => <Demo collapsible={Boolean(p.collapsible)} />,
-  toCode: () =>
-    `<SearchForm\n  fields={fields}\n  values={values}\n  onChange={setValues}\n  onSearch={(v) => console.log(v)}\n  onReset={() => {}}\n/>`,
+  renderWithProps: (p) => (
+    <Demo
+      collapsible={Boolean(p.collapsible)}
+      variant={(p.variant as SearchFormVariant) ?? "card"}
+    />
+  ),
+  toCode: (p) =>
+    `<SearchForm\n  fields={fields}${p.variant === "embedded" ? `\n  variant="embedded"` : ""}${
+      p.collapsible === false ? "\n  collapsible={false}" : ""
+    }\n  values={values}\n  onChange={setValues}\n  onSearch={(v) => console.log(v)}\n  onReset={(v) => console.log(v)}\n/>`,
 };

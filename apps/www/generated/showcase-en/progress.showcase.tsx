@@ -2,6 +2,7 @@
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Card, CardBody } from "../../../../packages/ui/src/card";
 import { Progress } from "../../../../packages/ui/src/progress/progress";
+import type { ProgressProps } from "../../../../packages/ui/src/progress/progress.types";
 export const progressShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -18,7 +19,7 @@ export const progressShowcase: ShowcaseSpec = {
         },
         {
             title: "Hue",
-            description: "tone switches primary / success / warning / danger four semantic colors.",
+            description: "tone switches between four semantic colors (primary / success / warning / danger), plus an inverse variant (see colored card examples below).",
             code: `<>
   <Progress value={40} tone="primary" showValue className="w-64" />
   <Progress value={70} tone="success" showValue className="w-64" />
@@ -111,13 +112,14 @@ export const progressShowcase: ShowcaseSpec = {
     ],
     renderWithProps: (p) => {
         const indeterminate = p.indeterminate as boolean;
-        return (<Progress value={indeterminate ? undefined : (p.value as number)} max={p.max as number} variant={p.variant as "linear" | "circular"} tone={p.tone as "primary" | "danger" | "success" | "warning"} showValue={p.showValue as boolean} className={p.variant === "circular" ? undefined : "w-64"}/>);
+        return (<Progress value={indeterminate ? undefined : (p.value as number)} max={p.max as number} variant={p.variant as ProgressProps["variant"]} tone={p.tone as ProgressProps["tone"]} showValue={p.showValue as boolean} className={p.variant === "circular" ? undefined : "w-64"}/>);
     },
     toCode: (p) => {
         const indeterminate = p.indeterminate as boolean;
         const valueAttr = indeterminate ? "" : ` value={${p.value}}`;
+        const maxAttr = p.max !== undefined && p.max !== 100 ? ` max={${p.max}}` : "";
         const variantAttr = p.variant === "circular" ? ` variant="circular"` : "";
         const toneAttr = p.tone && p.tone !== "primary" ? ` tone="${p.tone}"` : "";
-        return `<Progress${variantAttr}${valueAttr}${toneAttr}${p.showValue ? " showValue" : ""} />`;
+        return `<Progress${variantAttr}${valueAttr}${maxAttr}${toneAttr}${p.showValue ? " showValue" : ""} />`;
     },
 };

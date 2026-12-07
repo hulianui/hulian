@@ -14,6 +14,21 @@ function SampleBox() {
   );
 }
 
+// delay 防闪烁演示
+function DelayDemo() {
+  const [loading, setLoading] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <Button variant="outline" size="sm" onClick={() => setLoading((v) => !v)}>
+        {loading ? "停止加载" : "触发加载（延迟 500ms）"}
+      </Button>
+      <Spin spinning={loading} delay={500} tip="加载中…">
+        <SampleBox />
+      </Spin>
+    </div>
+  );
+}
+
 // fullscreen 需要本地 state 切换 → 局部组件承载（showcase state 渲染函数本身无状态）
 function FullscreenDemo() {
   const [on, setOn] = useState(false);
@@ -80,6 +95,20 @@ export const spinShowcase: ShowcaseSpec = {
           <Spin spinning size="lg" />
         </div>
       ),
+    },
+    {
+      title: "延迟显示（防闪烁）",
+      description: "delay 指定毫秒数，spinning 持续超过该时长才显示遮罩，避免快速请求闪烁。",
+      code: `<Spin spinning={loading} delay={500} tip="加载中…">
+  <YourContent />
+</Spin>`,
+      render: () => <DelayDemo />,
+    },
+    {
+      title: "整页遮罩",
+      description: "fullscreen 以 fixed 覆盖整个视口并忽略 children，适合阻断式全局加载。",
+      code: `{busy && <Spin fullscreen tip="加载中…" />}`,
+      render: () => <FullscreenDemo />,
     },
   ],
   controls: [

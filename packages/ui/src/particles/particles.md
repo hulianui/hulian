@@ -29,7 +29,7 @@ import { Particles } from "@hulianui/ui"
 | staticity | number | 50 | 静止系数，越大越不跟鼠标（位移 = mouseOffset / (staticity/magnetism)） |
 | ease | number | 50 | 缓动系数，越大越迟钝（translateX += (target-current)/ease） |
 | size | number | 0.4 | 粒子基础半径（px），最终在 [size, size+2] 随机 |
-| color | string | `--color-foreground` | 粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受 `#rrggbb`/`#rgb`/`rgb(r,g,b)` |
+| color | string | `--color-foreground` | 粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受任意 CSS 颜色值（`#rrggbb`/`#rgb`/`rgb()`/`hsl()`/`oklch()` 等，不含 `var(--token)`） |
 | vx | number | 0 | X 轴常量漂移速度（px/帧） |
 | vy | number | 0 | Y 轴常量漂移速度（px/帧） |
 | refresh | boolean \| number \| string | - | 刷新信号——值变化时强制重绘粒子（等价 MagicUI refresh） |
@@ -49,7 +49,7 @@ import { Particles } from "@hulianui/ui"
 
 ## 禁忌 / 坑
 
-- canvas 颜色 prop 只接受 `#rrggbb`/`#rgb`/`rgb()` 解析格式，**不能直接传 `var(--token)` 或 oklch 字符串**——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先解析成 rgb 再传（参见 [[oklch-css-var-color-must-parse-via-offscreen-canvas]]）。
+- `color` 通过离屏 1×1 canvas 解析，支持 hex / `rgb()` / `hsl()` / `oklch()` 等 CSS 颜色字符串，但**不能直接传 `var(--token)`**（离屏 canvas 无法解析 CSS 变量）——若要主题色，不传 `color` 让它内部读 `--color-foreground`，或自行先 `getComputedStyle` 解析后再传（参见 [[oklch-css-var-color-must-parse-via-offscreen-canvas]]）。
 - 基于 canvas，须客户端渲染；父容器需 `relative` + `overflow-hidden`。
 - 数量过大（quantity 数百以上）逐帧重绘有性能成本，背景层酌情控制。
 

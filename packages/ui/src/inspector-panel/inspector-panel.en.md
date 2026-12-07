@@ -48,7 +48,7 @@ Field types form the `InspectorField` discriminated union, narrowed by `kind`:
 | spacing | Four numeric inputs plus a link toggle | `sides?` to override derived paths, `min` / `max` / `step` / `unit` |
 | color | Swatch that opens ColorPicker, a text input, and a token palette | `tokenGroup?` |
 | length | Slider plus numeric input | `min` / `max` / `step` / `unit` |
-| number | Numeric input | `min` / `max` / `step` / `unit` |
+| number | Numeric input | `min` / `max` / `step` / `unit` / `inlineLabel?` |
 | enum | Segmented up to four options, Select beyond that | `options`*, `display?: "segmented" \| "select"` |
 | toggle | Switch | - |
 | text | Text input | `placeholder?` |
@@ -145,7 +145,7 @@ readInspectorValue({ style: { color: "red" } }, "style.color"); // "red"
 - Clearing a numeric input emits `null`, not `0`. Treat `null` as "delete this property" so that "unset" stays distinct from "set to zero".
 - The panel holds no domain value. If `props` is not written back, the control will not move, apart from the draft in `commit` mode and the slider mid-drag. It is a controlled component, not a self-contained editor.
 - The panel chrome (`title`, empty state, `mixed`, `linkSides`, the four side names, the two color control names) follows the ConfigProvider locale, so wrapping the tree in `<ConfigProvider locale={enUS}>` turns it English. Priority is `labels` / `title` / `emptyText` prop first, then the locale, then the built-in Chinese fallback.
-- **Built-in preset field labels are still Chinese** and are not covered by the locale: they live in the `sections` data, not in the panel. For a fully English surface, pass your own `sections`.
+- Built-in preset section titles, field labels, and enum option labels also follow the `ConfigProvider` locale (via `localeLabels.presets`); only custom schemas passed through `sections` remain in whatever language the caller supplies.
 
 ## Related
 [Form](../form/form.md) · [ProForm](../pro-form/pro-form.md) · [ColorPicker](../colorpicker/colorpicker.md) · [ColorSwatchPicker](../color-swatch-picker/color-swatch-picker.md) · [Slider](../slider/slider.md) · [Segmented](../segmented/segmented.md) · [Collapsible](../collapsible/collapsible.md) · [Flow](../flow/flow.md)

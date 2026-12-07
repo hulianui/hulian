@@ -1,7 +1,7 @@
 "use client";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Skeleton } from "../../../../packages/ui/src/skeleton/skeleton";
-import { CardSkeleton, ListSkeleton } from "../../../../packages/ui/src/skeleton/skeleton-presets";
+import { CardSkeleton, ListSkeleton, TableSkeleton } from "../../../../packages/ui/src/skeleton/skeleton-presets";
 export const skeletonShowcase: ShowcaseSpec = {
     examples: [
         {
@@ -52,6 +52,14 @@ export const skeletonShowcase: ShowcaseSpec = {
           <CardSkeleton count={2}/>
         </div>),
         },
+        {
+            title: "Table Preset",
+            description: "TableSkeleton renders placeholder rows based on rows x cols, ideal for pairing with Table or ProTable.",
+            code: `<TableSkeleton rows={4} cols={4} />`,
+            render: () => (<div className="w-full max-w-md">
+          <TableSkeleton rows={4} cols={4}/>
+        </div>),
+        },
     ],
     controls: [
         { prop: "shape", type: "select", options: ["text", "circle", "rect"], defaultValue: "text" },
@@ -70,6 +78,12 @@ export const skeletonShowcase: ShowcaseSpec = {
             name: "CardSkeleton Card Grid",
             render: () => (<div className="w-full max-w-md">
           <CardSkeleton count={2}/>
+        </div>),
+        },
+        {
+            name: "TableSkeleton Table",
+            render: () => (<div className="w-full max-w-md">
+          <TableSkeleton rows={4} cols={4}/>
         </div>),
         },
     ],

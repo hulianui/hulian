@@ -46,7 +46,7 @@ import { Tilt } from "@hulianui/ui"
 | glareMaxOpacity | `number` | `0.35` | Maximum glare opacity. |
 | glareColor | `string` | `"#ffffff"` | Glare color. |
 | glareReverse | `boolean` | `false` | Reverses the glare direction. |
-| glareBorderRadius | `string` | - | Border radius for the glare layer. Match the wrapped content. |
+| glareBorderRadius | `string \| number` | - | Border radius for the glare layer. Match the wrapped content. |
 | onTiltMove / onTiltEnter / onTiltLeave | callbacks | - | Reports per-frame angles and glare, pointer entry, and pointer leave. |
 
 ### Exported pure functions

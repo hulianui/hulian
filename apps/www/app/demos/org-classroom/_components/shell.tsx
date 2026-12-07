@@ -3,7 +3,7 @@ import { copy } from "./shell.content";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LogOut, Moon, Settings, Sun, UserRound } from "lucide-react";
+import { CircleHelp, LogOut, Moon, Settings, Sun } from "lucide-react";
 import {
   AdminLayout,
   Avatar,
@@ -14,6 +14,7 @@ import {
   MenuSeparator,
   MenuTrigger,
   StatusDot,
+  toast,
   useTheme,
   type AdminTab,
   type NavMenuItem,
@@ -73,11 +74,19 @@ function UserMenu() {
         </div>
         <MenuSeparator />
         <MenuItem onClick={() => router.push(hrefFromKey("settings"))}>
-          <UserRound className="size-4" />
+          <Settings className="size-4" />
           {copy("settings")}
         </MenuItem>
-        <MenuItem onClick={() => router.push(hrefFromKey("settings"))}>
-          <Settings className="size-4" />
+        <MenuItem
+          onClick={() =>
+            toast({
+              tone: "info",
+              title: copy("helpCenter"),
+              description: copy("helpHint"),
+            })
+          }
+        >
+          <CircleHelp className="size-4" />
           {copy("helpCenter")}
         </MenuItem>
         <MenuSeparator />

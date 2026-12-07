@@ -19,21 +19,36 @@ const initialFields: Field[] = [
   { id: "created-at", label: "创建时间", hint: "可排序" },
 ];
 
-function ColumnSettingDemo({ handle = true }: { handle?: boolean }) {
+function ColumnSettingDemo({
+  handle = false,
+  orientation = "vertical",
+}: {
+  handle?: boolean;
+  orientation?: "vertical" | "horizontal";
+}) {
   const [fields, setFields] = useState(initialFields);
   return (
-    <div className="w-80">
-      <p className="mb-2 text-xs text-muted-foreground">拖拽调整列顺序（手柄拖动 / 聚焦手柄后 Space 抓起 · 方向键移动 · Space 放下）</p>
+    <div className={orientation === "horizontal" ? "max-w-lg" : "w-80"}>
+      <p className="mb-2 text-xs text-muted-foreground">
+        {handle
+          ? "拖拽调整列顺序（手柄拖动 / 聚焦手柄后 Space 抓起 · 方向键移动 · Space 放下）"
+          : "拖拽调整列顺序（整项可拖 / 聚焦项目后 Space 抓起 · 方向键移动 · Space 放下）"}
+      </p>
       <Sortable
         items={fields}
         onChange={setFields}
         handle={handle}
-        renderItem={(f) => (
-          <div className="flex items-center justify-between gap-3">
+        orientation={orientation}
+        renderItem={(f) =>
+          orientation === "horizontal" ? (
             <span className="font-medium text-foreground">{f.label}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{f.hint}</span>
-          </div>
-        )}
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-medium text-foreground">{f.label}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{f.hint}</span>
+            </div>
+          )
+        }
       />
       <p className="mt-2 truncate text-xs text-muted-foreground">当前顺序：{fields.map((f) => f.label).join(" → ")}</p>
     </div>
@@ -140,7 +155,7 @@ export const sortableShowcase: ShowcaseSpec = {
     },
     {
       title: "整项可拖（无手柄）",
-      description: "handle={false} 时整行可拖，适合行内无交互元素的简单列表。",
+      description: "默认 handle={false}，整行可拖；内置传感器守卫会自动放行行内交互元素，无需为防误触而强行开启手柄。",
       code: `const [fields, setFields] = useState(initialFields);
 
 <Sortable
@@ -183,14 +198,28 @@ export const sortableShowcase: ShowcaseSpec = {
       render: () => <TagSortDemo />,
     },
   ],
-  controls: [{ prop: "handle", type: "boolean", defaultValue: true, label: "仅手柄可拖" }],
+  controls: [
+    { prop: "handle", type: "boolean", defaultValue: false, label: "仅手柄可拖" },
+    {
+      prop: "orientation",
+      type: "select",
+      options: ["vertical", "horizontal"],
+      defaultValue: "vertical",
+      label: "排列方向",
+    },
+  ],
   states: [
     { name: "列设置 · 手柄拖拽（垂直 · 键盘可达）", render: () => <ColumnSettingDemo handle /> },
     { name: "整项可拖（无手柄）", render: () => <ColumnSettingDemo handle={false} /> },
     { name: "行内交互元素不劫持拖拽 + 序号（state.index）", render: () => <QuestionSortDemo /> },
     { name: "横向排序（看板列 / 标签）", render: () => <TagSortDemo /> },
   ],
-  renderWithProps: (p) => <ColumnSettingDemo handle={Boolean(p.handle)} />,
+  renderWithProps: (p) => (
+    <ColumnSettingDemo
+      handle={Boolean(p.handle)}
+      orientation={(p.orientation as "vertical" | "horizontal") ?? "vertical"}
+    />
+  ),
   toCode: (p) =>
     [
       "const [items, setItems] = useState(fields);",
@@ -198,7 +227,8 @@ export const sortableShowcase: ShowcaseSpec = {
       "<Sortable",
       "  items={items}",
       "  onChange={setItems}",
-      `  handle={${Boolean(p.handle)}}`,
+      ...(p.handle ? ["  handle"] : []),
+      ...(p.orientation === "horizontal" ? ['  orientation="horizontal"'] : []),
       "  renderItem={(f) => <span>{f.label}</span>}",
       "/>",
     ].join("\n"),

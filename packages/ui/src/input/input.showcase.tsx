@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Table } from "../table";
 import type { ColumnDef } from "../table/table.types";
@@ -32,6 +33,20 @@ const cellColumns: ColumnDef<SeedRow, any>[] = [
   },
 ];
 
+function ClearableDemo() {
+  const [value, setValue] = useState("可一键清空的内容");
+  return (
+    <Input
+      value={value}
+      onChange={(e) => setValue(e.target.value)}
+      clearable
+      onClear={() => setValue("")}
+      placeholder="输入内容后显示清空按钮"
+      className="w-64"
+    />
+  );
+}
+
 export const inputShowcase: ShowcaseSpec = {
   examples: [
     {
@@ -48,19 +63,48 @@ export const inputShowcase: ShowcaseSpec = {
     },
     {
       title: "尺寸",
-      description: "size 提供 sm / md（默认）/ lg 三档。",
+      description: "size 提供 xs / sm / md（默认）/ lg 四档。",
       code: `<>
+  <Input size="xs" placeholder="xs" className="w-64" />
   <Input size="sm" placeholder="sm" className="w-64" />
   <Input size="md" placeholder="md" className="w-64" />
   <Input size="lg" placeholder="lg" className="w-64" />
 </>`,
       render: () => (
         <div className="flex flex-col gap-3">
+          <Input size="xs" placeholder="xs" className="w-64" />
           <Input size="sm" placeholder="sm" className="w-64" />
           <Input size="md" placeholder="md" className="w-64" />
           <Input size="lg" placeholder="lg" className="w-64" />
         </div>
       ),
+    },
+    {
+      title: "密码显隐切换",
+      description: 'type="password" 配合 passwordToggle 在右侧内建显隐明文按钮。',
+      code: `<Input type="password" passwordToggle defaultValue="hulian2026" className="w-64" />`,
+      render: () => <Input type="password" passwordToggle defaultValue="hulian2026" className="w-64" />,
+    },
+    {
+      title: "一键清空",
+      description: "clearable 在值非空且未禁用时显示清空按钮，点击触发 onClear。",
+      code: `const [value, setValue] = useState("可一键清空的内容");
+
+<Input
+  value={value}
+  onChange={(e) => setValue(e.target.value)}
+  clearable
+  onClear={() => setValue("")}
+  placeholder="输入内容后显示清空按钮"
+  className="w-64"
+/>`,
+      render: () => <ClearableDemo />,
+    },
+    {
+      title: "字数统计",
+      description: "showCount 在右侧展示字符计数，配合 maxLength 显示当前/上限，也可传函数自定义格式。",
+      code: `<Input showCount maxLength={20} defaultValue="瑚琏组件库" className="w-64" />`,
+      render: () => <Input showCount maxLength={20} defaultValue="瑚琏组件库" className="w-64" />,
     },
     {
       title: "单元格内联编辑",
@@ -114,7 +158,7 @@ export const inputShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <Input
-      size={p.size as "sm" | "md" | "lg"}
+      size={p.size as "xs" | "sm" | "md" | "lg"}
       placeholder={p.placeholder as string}
       invalid={p.invalid as boolean}
       disabled={p.disabled as boolean}

@@ -175,6 +175,36 @@ export const loginFormShowcase: ShowcaseSpec = {
         </div>),
         },
         {
+            title: "Password-only gate (mode=\"password-only\")",
+            description: "mode=\"password-only\" (or explicit showUsername={false}) hides the username field and skips its required check, pairing with submitLabel for shared docs or prototype unlock.",
+            code: `<LoginForm
+  mode="password-only"
+  title="Enter access password"
+  subtitle="This prototype is restricted to invited guests"
+  submitLabel="Verify & View"
+  showRemember={false}
+  fields={{ password: { placeholder: "Enter access password" } }}
+  onFinish={({ password }) => unlock(password)}
+/>`,
+            render: () => (<div className="w-full max-w-md">
+          <LoginForm mode="password-only" title="Enter access password" subtitle="This prototype is restricted to invited guests" submitLabel="Verify & View" showRemember={false} fields={{ password: { placeholder: "Enter access password" } }} onFinish={() => { }}/>
+        </div>),
+        },
+        {
+            title: "Disable password toggle",
+            description: "passwordToggle is enabled by default (unless fields.password.suffix is set); pass passwordToggle={false} in sensitive contexts, or showUsername={false} to override mode and hide the username field.",
+            code: `<LoginForm
+  showUsername={false}
+  passwordToggle={false}
+  submitLabel="Unlock"
+  showRemember={false}
+  onFinish={() => {}}
+/>`,
+            render: () => (<div className="w-full max-w-md">
+          <LoginForm showUsername={false} passwordToggle={false} submitLabel="Unlock" showRemember={false} onFinish={() => { }}/>
+        </div>),
+        },
+        {
             title: "HideRemember Me",
             description: "showRemember={false} Remove the \"Remember Me\" check (if persistent sessions are not supported).",
             code: `<LoginForm showRemember={false} onFinish={() => {}} />`,

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { demoImage } from "../lib/demo-image";
-import { ImageViewer } from "./image-viewer";
+import { ImageViewer, type ImageViewerLensConfig } from "./image-viewer";
 
 const IMAGES = [1, 2, 3, 4, 5, 6].map((i) => ({
   src: demoImage(`hulian-${i}`, 1200, 800),
@@ -10,7 +10,15 @@ const IMAGES = [1, 2, 3, 4, 5, 6].map((i) => ({
   caption: `瑚琏 ImageViewer · 示例图 ${i}（滚轮缩放 / 双击 / ← → 翻页）`,
 }));
 
-function Demo({ images = IMAGES, label = "打开查看器" }: { images?: typeof IMAGES; label?: string }) {
+function Demo({
+  images = IMAGES,
+  label = "打开查看器",
+  lens = false,
+}: {
+  images?: typeof IMAGES;
+  label?: string;
+  lens?: boolean | ImageViewerLensConfig;
+}) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
 
@@ -32,6 +40,7 @@ function Demo({ images = IMAGES, label = "打开查看器" }: { images?: typeof 
         images={images}
         index={index}
         onIndexChange={setIndex}
+        lens={lens}
       />
     </>
   );
@@ -76,12 +85,37 @@ const [index, setIndex] = useState(0);
 />`,
       render: () => <Demo images={[IMAGES[0]]} label="查看大图" />,
     },
+    {
+      title: "悬停放大镜（lens）",
+      description:
+        "传 lens={true} 或配置对象 { zoom, size, defaultEnabled }，在 1x 视图下悬停大图呈现圆形放大镜，可通过顶栏按钮或按 L 键切换。",
+      code: `<ImageViewer
+  open={open}
+  onOpenChange={setOpen}
+  images={images}
+  index={index}
+  onIndexChange={setIndex}
+  lens={{ zoom: 2.5, size: 180, defaultEnabled: true }}
+/>`,
+      render: () => (
+        <Demo
+          label="打开查看器（含放大镜）"
+          lens={{ zoom: 2.5, size: 180, defaultEnabled: true }}
+        />
+      ),
+    },
   ],
-  controls: [],
-  states: [{ name: "default", render: () => <Demo /> }],
-  renderWithProps: () => <Demo />,
-  toCode: () =>
-    [
+  controls: [
+    { prop: "lens", type: "boolean", defaultValue: false, label: "悬停放大镜" },
+  ],
+  states: [
+    { name: "default", render: () => <Demo /> },
+    { name: "悬停放大镜（lens）", render: () => <Demo lens label="打开查看器（含放大镜）" /> },
+  ],
+  renderWithProps: (p) => <Demo lens={Boolean(p.lens)} />,
+  toCode: (p) => {
+    const lens = Boolean(p.lens);
+    const lines = [
       "const [open, setOpen] = useState(false);",
       "const [index, setIndex] = useState(0);",
       "",
@@ -91,6 +125,9 @@ const [index, setIndex] = useState(0);
       "  images={[{ src: '/a.jpg', alt: 'A', caption: '说明' }, /* … */]}",
       "  index={index}",
       "  onIndexChange={setIndex}",
-      "/>",
-    ].join("\n"),
+    ];
+    if (lens) lines.push("  lens");
+    lines.push("/>");
+    return lines.join("\n");
+  },
 };

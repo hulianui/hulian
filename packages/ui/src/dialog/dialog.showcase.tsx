@@ -1,13 +1,15 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
 import { Dialog, DialogTrigger, DialogClose, DialogContent } from "./dialog";
+import type { DialogSize } from "./dialog.types";
 import { Button } from "../button/button";
 
-function Demo() {
+function Demo({ size = "sm" }: { size?: DialogSize }) {
   return (
     <Dialog>
       <DialogTrigger render={<Button variant="outline">打开对话框</Button>} />
       <DialogContent
+        size={size}
         title="瑚琏对话框"
         description="Portal + focus trap 验证：Tab 不出框，Esc 关闭，焦点归还触发按钮。"
       >
@@ -124,10 +126,55 @@ export const dialogShowcase: ShowcaseSpec = {
         </Dialog>
       ),
     },
+    {
+      title: "尺寸档位",
+      description:
+        "size 控制弹窗宽度档位：sm（默认 28rem）、md（34rem）、lg（42rem，双列表单首选）、xl（52rem，复杂配置或数据预览）。",
+      code: `<>
+  {(["sm", "md", "lg", "xl"] as const).map((size) => (
+    <Dialog key={size}>
+      <DialogTrigger render={<Button variant="outline">{size}</Button>} />
+      <DialogContent
+        size={size}
+        title={\`尺寸：\${size}\`}
+        description="各档位均带视口宽度上限，窄屏下不会溢出。"
+        footer={<DialogClose render={<Button>关闭</Button>} />}
+      >
+        <p className="text-sm text-muted-foreground">当前弹窗宽度档位为 {size}。</p>
+      </DialogContent>
+    </Dialog>
+  ))}
+</>`,
+      render: () => (
+        <div className="flex flex-wrap gap-2">
+          {(["sm", "md", "lg", "xl"] as const).map((size) => (
+            <Dialog key={size}>
+              <DialogTrigger render={<Button variant="outline">{size}</Button>} />
+              <DialogContent
+                size={size}
+                title={`尺寸：${size}`}
+                description="各档位均带视口宽度上限，窄屏下不会溢出。"
+                footer={<DialogClose render={<Button>关闭</Button>} />}
+              >
+                <p className="text-sm text-muted-foreground">当前弹窗宽度档位为 {size}。</p>
+              </DialogContent>
+            </Dialog>
+          ))}
+        </div>
+      ),
+    },
   ],
-  controls: [],
+  controls: [
+    {
+      prop: "size",
+      type: "select",
+      options: ["sm", "md", "lg", "xl"],
+      defaultValue: "sm",
+      label: "尺寸",
+    },
+  ],
   states: [{ name: "default", render: () => <Demo /> }],
-  renderWithProps: () => <Demo />,
-  toCode: () =>
-    `<Dialog>\n  <DialogTrigger render={<Button>打开</Button>} />\n  <DialogContent title="标题" description="…">\n    {/* 内容 */}\n  </DialogContent>\n</Dialog>`,
+  renderWithProps: (p) => <Demo size={(p.size as DialogSize) ?? "sm"} />,
+  toCode: (p) =>
+    `<Dialog>\n  <DialogTrigger render={<Button>打开</Button>} />\n  <DialogContent size="${p.size}" title="标题" description="…">\n    {/* 内容 */}\n  </DialogContent>\n</Dialog>`,
 };

@@ -31,6 +31,16 @@ function findAnno(annos: CodeDiffAnnotation[] | undefined, r: DiffRow): CodeDiff
   return annos.find((a) => ((a.side ?? "new") === "new" ? r.newNo === a.line : r.oldNo === a.line));
 }
 
+// split 模式下按单侧行号匹配 annotation，避免把另一侧的 gutter 挂到错误列。
+function findSideAnno(
+  annos: CodeDiffAnnotation[] | undefined,
+  side: "old" | "new",
+  lineNo: number | null,
+): CodeDiffAnnotation | undefined {
+  if (!annos || lineNo == null) return undefined;
+  return annos.find((a) => (a.side ?? "new") === side && a.line === lineNo);
+}
+
 function CodeDiffImpl({
   oldText,
   newText,
@@ -43,6 +53,8 @@ function CodeDiffImpl({
   const rows = diffLines(oldText, newText);
   const { added, removed } = diffStat(rows);
   const hasGutterSlot = annotations?.some((a) => a.gutter != null) ?? false;
+  const hasOldGutterSlot = annotations?.some((a) => a.gutter != null && a.side === "old") ?? false;
+  const hasNewGutterSlot = annotations?.some((a) => a.gutter != null && (a.side ?? "new") === "new") ?? false;
 
   return (
     <div
@@ -113,10 +125,17 @@ function CodeDiffImpl({
             {rows.map((r, i) => {
               const left = r.type === "add" ? null : r;
               const right = r.type === "del" ? null : r;
+              const leftAnno = findSideAnno(annotations, "old", left?.oldNo ?? null);
+              const rightAnno = findSideAnno(annotations, "new", right?.newNo ?? null);
               return (
                 <div key={i} className="grid grid-cols-2 leading-relaxed">
                   <div className={cn("flex whitespace-pre border-r border-border px-2", left ? ROW_BG[left.type] : "")}>
                     {showLineNumbers && <Gutter no={left?.oldNo ?? null} />}
+                    {hasOldGutterSlot && (
+                      <span className="inline-flex w-4 shrink-0 select-none items-center justify-center">
+                        {leftAnno?.gutter}
+                      </span>
+                    )}
                     {left && (
                       <span className={cn("w-4 shrink-0 select-none text-center", SIGN_COLOR[left.type])}>
                         {left.type === "del" ? "-" : " "}
@@ -126,6 +145,11 @@ function CodeDiffImpl({
                   </div>
                   <div className={cn("flex whitespace-pre px-2", right ? ROW_BG[right.type] : "")}>
                     {showLineNumbers && <Gutter no={right?.newNo ?? null} />}
+                    {hasNewGutterSlot && (
+                      <span className="inline-flex w-4 shrink-0 select-none items-center justify-center">
+                        {rightAnno?.gutter}
+                      </span>
+                    )}
                     {right && (
                       <span className={cn("w-4 shrink-0 select-none text-center", SIGN_COLOR[right.type])}>
                         {right.type === "add" ? "+" : " "}

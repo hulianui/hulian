@@ -52,10 +52,21 @@ import {
 | 时序与流程 (`flow-time`) | 6 | `sequence`、`gantt`、`sankey`、`kanban`、`timeline`、`steps` |
 | 等距轴测 (`axonometric`) | 2 | `exploded-axonometric`、`axonometric-plan` |
 
-## 公共 Props（`DiagramCommonProps`）
+## Props
+
+### `DiagramProps`（统一入口 `<Diagram>`）
+
+`<Diagram>` 接受 `{ spec: DiagramSpec }` 包装形态，或直接平铺 `DiagramSpec`（按 `type: DiagramType` 判别联合，继承 `DiagramCommonProps` 及对应类型的节点/边/数据字段）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |---|---|---|---|
+| spec | `DiagramSpec` | - | 声明式图示规范对象（含 `type` 与对应图示字段）；也可不包 `spec`，直接平铺传入 `DiagramSpec` 属性 |
+
+### 公共 Props（`DiagramCommonProps`）
+
+| 名称 | 类型 | 默认 | 说明 |
+|---|---|---|---|
+| slug | `string` | 自动生成 | 稳定标识，用于生成唯一的 `<slug>-title` / `<slug>-desc` 无障碍 ID |
 | title * | `string` | - | 图示标题，同时写入 SVG `<title>` 无障碍标签 |
 | eyebrow | `string` | 按类型自动生成 | 顶部等宽眉标 |
 | description | `string` | 自动生成 | 写入 SVG `<desc>` 供读屏与校验 |
@@ -70,8 +81,52 @@ import {
 | dimOthers | `boolean` | `true` | 存在聚焦高亮目标时是否淡化其余非高亮节点/连线 |
 | adaptPaperPrint | `boolean` | `true` | 置于 `<Paper>` 内且处于 `print` 打印态时，自动切 `light` 纸面并隐藏交互步进条 |
 | sizePreset | `DiagramSizePreset` | `"fit"` | 常用画幅预设（`doc-inline`、`doc-wide`、`slide-16x9`、`print-a4-landscape` 等） |
+| semanticPattern | `SemanticPattern` | - | 可选语义行为模式标注（9 种内置模式之一） |
 | showHeader | `boolean` | `true` | 嵌入 `PaperFigure` 等自带图注容器时可设为 `false` |
-| legend / callouts / summaryCards | 数组 | - | 底部图例、编辑风斜体批注、非等宽摘要卡 |
+| width | `number` | 自动计算 | 可选固定 viewBox 宽度（自动 4px 对齐） |
+| height | `number` | 自动计算 | 可选固定 viewBox 高度（自动 4px 对齐） |
+| legend | `DiagramLegendItem[]` | - | 底部横向图例 |
+| callouts | `DiagramCalloutItem[]` | - | 编辑风斜体批注（建议最多 2 条） |
+| summaryCards | `DiagramSummaryCard[]` | - | 底部非等宽摘要卡片 |
+| actions | `ReactNode` | - | 顶栏额外操作槽（如自定义导出按钮） |
+| className | `string` | - | 外层容器自定义类名 |
+| style | `CSSProperties` | - | 外层容器行内样式 |
+
+## 示例
+
+```tsx
+import { Diagram, ArchitectureDiagram } from "@hulianui/ui/diagram";
+
+// 1. 统一入口：传入强类型 DiagramSpec
+<Diagram
+  spec={{
+    type: "architecture",
+    title: "Payment Core Topology",
+    skin: "editorial",
+    variant: "dots",
+    nodes: [
+      { id: "gw", label: "API Gateway", tag: "EDGE", icon: "gateway" },
+      { id: "ledger", label: "Ledger Core", tag: "CORE", treatment: "focal", icon: "database" },
+    ],
+    edges: [{ from: "gw", to: "ledger", label: "COMMIT", tone: "accent" }],
+  }}
+/>
+
+// 2. 具名组件：直接传递平铺 Props
+<ArchitectureDiagram
+  title="Transaction Pipeline"
+  highlightNodes={["auth"]}
+  nodes={[
+    { id: "gw", label: "API Gateway", tag: "EDGE" },
+    { id: "auth", label: "Policy Guard", tag: "SEC", treatment: "security" },
+    { id: "ledger", label: "Ledger Store", tag: "STORE", treatment: "focal" },
+  ]}
+  edges={[
+    { from: "gw", to: "auth", label: "VERIFY" },
+    { from: "auth", to: "ledger", label: "COMMIT", tone: "accent" },
+  ]}
+/>
+```
 
 ## 生态联动
 

@@ -63,8 +63,8 @@ import { Select, SelectTrigger, SelectContent, SelectItem, SelectGroup, SelectGr
 | Name | Type | Default | Description |
 |------|------|------|------|
 | side | `"top" \| "bottom"` | `"bottom"` | Side on which the popup opens. |
-| align | `"start" \| "center" \| "end"` | - | Popup alignment relative to the trigger. |
-| sideOffset | `number` | - | Distance between the popup and trigger. |
+| align | `"start" \| "center" \| "end"` | `"start"` | Popup alignment relative to the trigger. |
+| sideOffset | `number` | `6` | Distance between the popup and trigger. |
 
 ### SelectItem
 | Name | Type | Default | Description |

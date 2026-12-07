@@ -46,7 +46,7 @@ export const sparklesTextShowcase: ShowcaseSpec = {
       ),
     },
   ],
-  controls: [{ prop: "sparklesCount", type: "number", defaultValue: 10 }],
+  controls: [{ prop: "sparklesCount", type: "number", defaultValue: 8 }],
   states: [
     {
       name: "default（primary/chart 星闪）",

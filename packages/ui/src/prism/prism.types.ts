@@ -56,7 +56,7 @@ export interface PrismProps {
 
   /**
    * 色相旋转（弧度），默认从主题 `--color-chart-1` 自动推导，使棱镜分光偏向主题强调色。
-   * 显式传值会在自动推导的基础上叠加偏移。
+   * 显式传值会替代自动推导的色相。
    */
   hueShift?: number;
 

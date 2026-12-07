@@ -117,9 +117,9 @@ export const glassSurfaceShowcase: ShowcaseSpec = {
   ],
 
   controls: [
-    { prop: "width", type: "number", defaultValue: 220, label: "宽度 px" },
-    { prop: "height", type: "number", defaultValue: 90, label: "高度 px" },
-    { prop: "borderRadius", type: "number", defaultValue: 24, label: "圆角 px" },
+    { prop: "width", type: "number", defaultValue: 200, label: "宽度 px" },
+    { prop: "height", type: "number", defaultValue: 80, label: "高度 px" },
+    { prop: "borderRadius", type: "number", defaultValue: 20, label: "圆角 px" },
     {
       prop: "distortionScale",
       type: "number",

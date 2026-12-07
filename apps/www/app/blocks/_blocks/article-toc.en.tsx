@@ -24,7 +24,7 @@ export function ArticleTocBlock() {
             From Zero to Production: 6 Checkpoints Before Go-Live
           </Heading>
           <div className="flex flex-wrap items-center gap-2">
-            <Avatar size="sm" fallback="Lin"/>
+            <Avatar size="sm" fallback="L"/>
             <Text size="sm" className="text-foreground">
               Lin Zhiyuan
             </Text>

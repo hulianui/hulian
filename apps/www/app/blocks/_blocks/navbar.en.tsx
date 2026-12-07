@@ -5,12 +5,12 @@ import { Navbar, NavbarBrand, NavbarContent, NavbarItem, NavbarMenuToggle, Navig
 import { Cloud } from "lucide-react";
 const products = [
     { title: "Elastic deployment", desc: "Deploy on git push and scale to zero when idle" },
-    { title: "edge network", desc: "Serve users from more than 300 global edge nodes" },
+    { title: "Edge network", desc: "Serve users from more than 300 global edge nodes" },
     { title: "Observability", desc: "End-to-end logs, metrics, and traces" },
     { title: "Compute marketplace", desc: "GPU/CPU instances billed per second" },
 ];
 const navItems = [
-    { label: "Plan", href: "https://example.com/#solutions" },
+    { label: "Solutions", href: "https://example.com/#solutions" },
     { label: "Pricing", href: "https://example.com/#pricing" },
     { label: "Documentation", href: "https://example.com/#docs" },
     { label: "Blog", href: "https://example.com/#blog" },
@@ -19,7 +19,7 @@ export function NavbarBlock() {
     const [open, setOpen] = useState(false);
     return (<Navbar sticky bordered>
 
-      <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"}/>
+      <NavbarMenuToggle breakpoint="md" isOpen={open} onToggle={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"}/>
 
 
       <NavbarBrand>
@@ -33,24 +33,26 @@ export function NavbarBlock() {
 
 
       <NavbarContent justify="center" className="hidden md:flex">
-        <NavigationMenu>
-          <NavigationMenuList>
-            <NavigationMenuItem value="products">
-              <NavigationMenuTrigger>Products</NavigationMenuTrigger>
-              <NavigationMenuContent>
-                <div className="grid w-[30rem] grid-cols-2 gap-1">
-                  {products.map((p) => (<NavigationMenuLink key={p.title} href="#" className="block px-3 py-2">
-                      <div className="font-medium text-foreground">{p.title}</div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">{p.desc}</div>
-                    </NavigationMenuLink>))}
-                </div>
-              </NavigationMenuContent>
-            </NavigationMenuItem>
-            {navItems.map((it) => (<NavigationMenuItem key={it.label} value={it.label}>
-                <NavigationMenuLink href={it.href}>{it.label}</NavigationMenuLink>
-              </NavigationMenuItem>))}
-          </NavigationMenuList>
-        </NavigationMenu>
+        <li>
+          <NavigationMenu>
+            <NavigationMenuList>
+              <NavigationMenuItem value="products">
+                <NavigationMenuTrigger>Products</NavigationMenuTrigger>
+                <NavigationMenuContent>
+                  <div className="grid w-[30rem] grid-cols-2 gap-1">
+                    {products.map((p) => (<NavigationMenuLink key={p.title} href="#" className="block px-3 py-2">
+                        <div className="font-medium text-foreground">{p.title}</div>
+                        <div className="mt-0.5 text-xs text-muted-foreground">{p.desc}</div>
+                      </NavigationMenuLink>))}
+                  </div>
+                </NavigationMenuContent>
+              </NavigationMenuItem>
+              {navItems.map((it) => (<NavigationMenuItem key={it.label} value={it.label}>
+                  <NavigationMenuLink href={it.href}>{it.label}</NavigationMenuLink>
+                </NavigationMenuItem>))}
+            </NavigationMenuList>
+          </NavigationMenu>
+        </li>
       </NavbarContent>
 
 

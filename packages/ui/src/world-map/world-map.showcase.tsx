@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { WorldMap } from "./world-map";
 import type { WorldMapDot, WorldMapNode } from "./world-map.types";
@@ -37,6 +38,18 @@ const NODES: WorldMapNode[] = [
 
 function Frame({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto w-full max-w-2xl rounded-lg border border-border bg-surface p-4">{children}</div>;
+}
+
+function ClickableNodesDemo() {
+  const [selected, setSelected] = useState<WorldMapNode | null>(null);
+  return (
+    <Frame>
+      <WorldMap points={NODES} showLabels onPointClick={(node) => setSelected(node)} />
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        {selected ? `已选中：${selected.label}（权重 ${selected.value}）` : "点击任意节点查看下钻信息"}
+      </p>
+    </Frame>
+  );
 }
 
 export const worldMapShowcase: ShowcaseSpec = {
@@ -110,6 +123,16 @@ export const worldMapShowcase: ShowcaseSpec = {
           <WorldMap dots={radial} flyingMarker="plane" />
         </Frame>
       ),
+    },
+    {
+      title: "可点击下钻",
+      description: "传入 onPointClick 后节点支持点击与键盘 Enter/Space 聚焦触发，同时放开 aria-hidden。",
+      code: `<WorldMap
+  points={nodes}
+  showLabels
+  onPointClick={(node) => setSelected(node)}
+/>`,
+      render: () => <ClickableNodesDemo />,
     },
   ],
   controls: [],

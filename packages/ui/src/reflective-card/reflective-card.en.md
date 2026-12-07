@@ -37,11 +37,11 @@ import { ReflectiveCard } from "@hulianui/ui"
 
 | Slot | Type | Description |
 |------|------|------|
-| title | `ReactNode` | Large primary name or card title. |
-| subtitle | `ReactNode` | Smaller role or tier below the title. |
-| badge | `ReactNode` | Header badge beside the lock icon; `null` removes the entire badge region. |
-| footerLabel | `ReactNode` | Small lower-left label such as `"ID NUMBER"`. |
-| footerValue | `ReactNode` | Monospaced lower-left value. |
+| title | `ReactNode` | Large primary name or card title. Defaults to `"ALEXANDER DOE"`; pass `null` to hide the title row. |
+| subtitle | `ReactNode` | Smaller role or tier below the title. Defaults to `"SENIOR DEVELOPER"`; pass `null` to hide. |
+| badge | `ReactNode` | Header badge beside the lock icon. Defaults to `"SECURE ACCESS"`; pass `null` to hide the entire badge region. |
+| footerLabel | `ReactNode` | Small lower-left label. Defaults to `"ID NUMBER"`; pass `null` to hide. |
+| footerValue | `ReactNode` | Monospaced lower-left value. Defaults to `"8901-2345-6789"`; pass `null` to hide. |
 | children | `ReactNode` | Replaces the entire built-in ID layout while retaining the reflective surface and border. |
 
 ## Examples

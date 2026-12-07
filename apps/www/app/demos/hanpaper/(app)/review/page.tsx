@@ -39,6 +39,7 @@ import { GIT_FIGURES } from "../../_components/git-figures";
 import { GitPaperBody, GitPaperHeader, ManuscriptBody } from "../../_components/git-paper";
 import { ROOT } from "../../_components/nav-config";
 
+const DEMO_NOW = Date.parse("2026-04-15T10:00:00Z");
 const FIGURE_META = new Map(GIT_FIGURES.map((f, i) => [f.id, { number: i + 1, keys: f.keys }]));
 
 const SECTION_LABEL: Record<string, string> = {
@@ -305,7 +306,8 @@ function ReviewWorkspace() {
                         </div>
                         <Text size="xs" tone="muted">
                           <RelativeTime
-                            value={Date.now() - comment.createdHoursAgo * 3_600_000}
+                            value={DEMO_NOW - comment.createdHoursAgo * 3_600_000}
+                            base={DEMO_NOW}
                             locale={DEMO_RELATIVE_TIME_LOCALE}
                           />
                         </Text>

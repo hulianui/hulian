@@ -148,17 +148,19 @@ export const orbitImagesShowcase: ShowcaseSpec = {
         "ellipse",
         "circle",
         "square",
+        "rectangle",
         "triangle",
         "star",
         "heart",
         "infinity",
         "wave",
+        "custom",
       ],
       defaultValue: "ellipse",
       label: "轨道形状",
     },
-    { prop: "duration", type: "number", defaultValue: 24, label: "一圈秒数" },
-    { prop: "itemSize", type: "number", defaultValue: 48, label: "子项尺寸 px" },
+    { prop: "duration", type: "number", defaultValue: 40, label: "一圈秒数" },
+    { prop: "itemSize", type: "number", defaultValue: 64, label: "子项尺寸 px" },
     { prop: "rotation", type: "number", defaultValue: -8, label: "倾斜角 deg" },
     { prop: "showPath", type: "boolean", defaultValue: false, label: "描出轨道" },
     { prop: "fill", type: "boolean", defaultValue: true, label: "等距铺满" },
@@ -236,6 +238,11 @@ export const orbitImagesShowcase: ShowcaseSpec = {
       <OrbitImages
         items={chips(6)}
         shape={p.shape as OrbitShape}
+        customPath={
+          p.shape === "custom"
+            ? "M 700 320 L 1080 700 L 700 1080 L 320 700 Z"
+            : undefined
+        }
         duration={p.duration as number}
         itemSize={p.itemSize as number}
         rotation={p.rotation as number}
@@ -252,6 +259,9 @@ export const orbitImagesShowcase: ShowcaseSpec = {
       `    <img key={src} src={src} alt="" className="h-full w-full rounded-full object-cover" />`,
       `  ))}`,
       `  shape="${p.shape}"`,
+      ...(p.shape === "custom"
+        ? [`  customPath="M 700 320 L 1080 700 L 700 1080 L 320 700 Z"`]
+        : []),
       `  duration={${p.duration}}`,
       `  itemSize={${p.itemSize}}`,
       `  rotation={${p.rotation}}`,

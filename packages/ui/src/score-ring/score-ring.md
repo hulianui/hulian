@@ -33,7 +33,7 @@ import { ScoreRing, resolveGrade, DEFAULT_GRADES } from "@hulianui/ui"
 | max | `number` | `100` | 满分 |
 | grades | `Grade[]` | - | 等级带（不传用默认 A-F，即 `DEFAULT_GRADES`） |
 | size | `number` | `96` | 直径 px |
-| thickness | `number` | `8` | 环宽 px |
+| thickness | `number` | 随 `size` 缩放（`size=96` 时为 `8`） | 环宽 px；未传时按 `Math.max(4, Math.round(size / 12))` 等比计算 |
 | showGrade | `boolean` | `true` | 是否显示等级字 |
 | decimals | `number` | - | 默认数值展示的小数位数（未传 `formatValue` 时生效；省略沿用 `Math.round(value)`） |
 | suffix | `ReactNode` | - | 默认数值后缀（如 `"%"`；未传 `formatValue` 时生效） |

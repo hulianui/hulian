@@ -10,13 +10,8 @@ import { Plus, Pencil, Trash2, Eye } from "lucide-react";
 import {
   Avatar,
   Button,
-  Input,
   Popconfirm,
   ProTable,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   Tag,
   Tooltip,
   TooltipContent,
@@ -92,7 +87,9 @@ export function DataTableBlock() {
   }, [rows, keyword, status, department]);
 
   const total = filtered.length;
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const maxPage = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const safePage = Math.min(page, maxPage);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const columns: ColumnDef<WorkOrder>[] = [
     {
@@ -180,25 +177,22 @@ export function DataTableBlock() {
             danger
             okText="删除"
             onConfirm={() => {
+              const nextTotal = Math.max(0, total - 1);
+              const nextMaxPage = Math.max(1, Math.ceil(nextTotal / PAGE_SIZE));
               setRows((rs) => rs.filter((r) => r.id !== row.original.id));
+              setPage((p) => Math.min(p, nextMaxPage));
               toast({ title: "已删除工单", description: row.original.id, tone: "danger" });
             }}
           >
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="iconSm"
-                    tone="danger"
-                    aria-label={`删除工单 ${row.original.id}`}
-                  >
-                    <Trash2 className="size-3.5" />
-                  </Button>
-                }
-              />
-              <TooltipContent>删除</TooltipContent>
-            </Tooltip>
+            <Button
+              variant="ghost"
+              size="iconSm"
+              tone="danger"
+              title="删除"
+              aria-label={`删除工单 ${row.original.id}`}
+            >
+              <Trash2 className="size-3.5" />
+            </Button>
           </Popconfirm>
         </div>
       ),
@@ -240,7 +234,7 @@ export function DataTableBlock() {
             setPage(1);
           },
         }}
-        pagination={{ page, pageSize: PAGE_SIZE, total, onPageChange: setPage }}
+        pagination={{ page: safePage, pageSize: PAGE_SIZE, total, onPageChange: setPage }}
       />
     </div>
   );

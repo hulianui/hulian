@@ -130,7 +130,7 @@ export const commentShowcase: ShowcaseSpec = {
       defaultValue: "comment",
       label: "类型",
     },
-    { prop: "connector", type: "boolean", defaultValue: true, label: "连接线" },
+    { prop: "connector", type: "boolean", defaultValue: false, label: "连接线" },
   ],
   states: [
     {

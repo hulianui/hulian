@@ -2,7 +2,7 @@
 import { Brand } from "../brand/brand";
 import { LoginForm } from "../login-form/login-form";
 import type { ShowcaseSpec } from "../showcase/types";
-import { AuthPanel } from "./auth-panel";
+import { AuthLayout, AuthPanel } from "./auth-panel";
 
 const HIGHLIGHTS = ["免费开始，闲时算力自动归零", "从 git push 到全球边缘上线", "端到端可观测，故障定位以秒计"];
 
@@ -12,30 +12,67 @@ const BOX = "h-80 overflow-hidden rounded-[var(--radius)] border border-border";
 export const authPanelShowcase: ShowcaseSpec = {
   examples: [
     {
-      title: "分屏登录页",
+      title: "分屏登录页（AuthLayout）",
       description:
-        "左面板 + 右表单是登录/注册/找回密码的标准版式。右半边配 LoginForm surface={false} —— 视觉重量已由左侧面板承担，再套一张卡就是卡中卡。",
-      code: `<div className="grid md:grid-cols-2">
-  <AuthPanel
-    brand={<Brand name="瀚云" description="全球边缘计算" />}
-    title="把想法送上全球边缘"
-    description="五分钟创建账号，开启第一个项目。无需信用卡。"
-    highlights={["免费开始，闲时算力自动归零", "从 git push 到全球边缘上线"]}
-  />
-  <div className="grid place-items-center p-8">
-    <LoginForm surface={false} />
-  </div>
-</div>`,
+        "用 AuthLayout 搭左面板 + 右表单的标准分屏认证页（窄屏自动隐藏左侧面板）。右半边配 LoginForm surface={false} —— 视觉重量已由左侧面板承担，再套一张卡就是卡中卡。",
+      code: `<AuthLayout
+  splitBreakpoint="md"
+  panel={
+    <AuthPanel
+      brand={<Brand name="瀚云" description="全球边缘计算" />}
+      title="把想法送上全球边缘"
+      description="五分钟创建账号，开启第一个项目。无需信用卡。"
+      highlights={["免费开始，闲时算力自动归零", "从 git push 到全球边缘上线"]}
+    />
+  }
+>
+  <LoginForm surface={false} />
+</AuthLayout>`,
       render: () => (
-        <div className={`grid md:grid-cols-2 ${BOX}`}>
-          <AuthPanel
-            brand={<Brand name="瀚云" description="全球边缘计算" />}
-            title="把想法送上全球边缘"
-            description="五分钟创建账号，开启第一个项目。"
-            highlights={HIGHLIGHTS.slice(0, 2)}
-          />
-          <div className="hidden place-items-center overflow-auto p-6 md:grid">
-            <LoginForm surface={false} showRemember={false} />
+        <AuthLayout
+          splitBreakpoint="md"
+          className="h-80 min-h-0 overflow-hidden rounded-[var(--radius)] border border-border"
+          panel={
+            <AuthPanel
+              brand={<Brand name="瀚云" description="全球边缘计算" />}
+              title="把想法送上全球边缘"
+              description="五分钟创建账号，开启第一个项目。"
+              highlights={HIGHLIGHTS.slice(0, 2)}
+            />
+          }
+          mainClassName="overflow-auto p-6"
+        >
+          <LoginForm surface={false} showRemember={false} />
+        </AuthLayout>
+      ),
+    },
+    {
+      title: "中部内容对齐（contentAlign）",
+      description:
+        "contentAlign=\"center\" 让标语与描述相对整块面板垂直居中，与右侧居中的表单齐平；brand 仍贴顶、highlights / footer 仍贴底。",
+      code: `<>
+  <AuthPanel contentAlign="start" brand={<Brand name="瀚云" />} title="贴顶对齐（默认）" footer="© 2026 瀚云" />
+  <AuthPanel contentAlign="center" brand={<Brand name="瀚云" />} title="垂直居中" footer="© 2026 瀚云" />
+</>`,
+      render: () => (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className={BOX}>
+            <AuthPanel
+              contentAlign="start"
+              brand={<Brand name="瀚云" />}
+              title="贴顶对齐"
+              description="contentAlign='start'（默认）"
+              footer="© 2026 瀚云"
+            />
+          </div>
+          <div className={BOX}>
+            <AuthPanel
+              contentAlign="center"
+              brand={<Brand name="瀚云" />}
+              title="垂直居中"
+              description="contentAlign='center'"
+              footer="© 2026 瀚云"
+            />
           </div>
         </div>
       ),
@@ -121,6 +158,13 @@ export const authPanelShowcase: ShowcaseSpec = {
       defaultValue: "primary",
       label: "品牌色",
     },
+    {
+      prop: "contentAlign",
+      type: "select",
+      options: ["start", "center"],
+      defaultValue: "start",
+      label: "内容对齐",
+    },
     { prop: "title", type: "text", defaultValue: "把想法送上全球边缘" },
     { prop: "description", type: "text", defaultValue: "五分钟创建账号，开启第一个项目。" },
   ],
@@ -156,6 +200,7 @@ export const authPanelShowcase: ShowcaseSpec = {
         brand={<Brand name="瀚云" />}
         gradient={p.gradient as "radial" | "linear" | "mesh" | "none"}
         color={p.color as string}
+        contentAlign={p.contentAlign as "start" | "center"}
         title={p.title as string}
         description={p.description as string}
         highlights={HIGHLIGHTS.slice(0, 2)}
@@ -163,5 +208,5 @@ export const authPanelShowcase: ShowcaseSpec = {
     </div>
   ),
   toCode: (p) =>
-    `<AuthPanel\n  gradient="${p.gradient}"\n  color="${p.color}"\n  title="${p.title}"\n  description="${p.description}"\n/>`,
+    `<AuthPanel\n  gradient="${p.gradient}"\n  color="${p.color}"${p.contentAlign !== "start" ? `\n  contentAlign="${p.contentAlign}"` : ""}\n  title="${p.title}"\n  description="${p.description}"\n/>`,
 };

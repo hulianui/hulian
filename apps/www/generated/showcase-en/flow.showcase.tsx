@@ -34,9 +34,10 @@ function getHandles(node: FlowNode<NodeData>): FlowHandleSpec[] {
         hs.push({ id: "out", type: "source", label: "Output" });
     return hs;
 }
-function FlowDemo({ controls = true, animated = false }: {
+function FlowDemo({ controls = true, animated = false, background = true, }: {
     controls?: boolean;
     animated?: boolean;
+    background?: boolean;
 }) {
     const [nodes, setNodes] = useState(initialNodes);
     const [edges, setEdges] = useState(initialEdges);
@@ -50,7 +51,7 @@ function FlowDemo({ controls = true, animated = false }: {
         });
     };
     return (<div className="h-[420px] w-full overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border">
-      <Flow<NodeData> nodes={nodes} edges={edges} getHandles={getHandles} apiRef={api} controls={controls} selectedId={selected} onSelectNode={setSelected} onNodesChange={setNodes} onConnect={onConnect} onEdgesDelete={(ids) => setEdges((prev) => prev.filter((e) => !ids.includes(e.id)))} onNodeDelete={(id) => {
+      <Flow<NodeData> nodes={nodes} edges={edges} getHandles={getHandles} apiRef={api} controls={controls} background={background ? undefined : false} selectedId={selected} onSelectNode={setSelected} onNodesChange={setNodes} onConnect={onConnect} onEdgesDelete={(ids) => setEdges((prev) => prev.filter((e) => !ids.includes(e.id)))} onNodeDelete={(id) => {
             setNodes((prev) => prev.filter((n) => n.id !== id));
             setEdges((prev) => prev.filter((e) => e.source !== id && e.target !== id));
             setSelected(null);
@@ -60,6 +61,39 @@ function FlowDemo({ controls = true, animated = false }: {
               <div className="mt-0.5 text-xs text-muted-foreground">{n.data.subtitle}</div>
             </div>
           </div>)}/>
+    </div>);
+}
+function FlowApiDemo() {
+    const [nodes, setNodes] = useState(initialNodes);
+    const [edges, setEdges] = useState(initialEdges);
+    const api = useRef<FlowApi | null>(null);
+    const btnCls = "rounded-[var(--radius)] border border-border bg-surface px-2.5 py-1 text-xs font-medium text-foreground hover:bg-subtle transition-colors";
+    return (<div className="w-full space-y-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={btnCls} onClick={() => api.current?.autoLayout()}>
+          Auto Layout
+        </button>
+        <button type="button" className={btnCls} onClick={() => api.current?.fitView()}>
+          Fit View
+        </button>
+        <button type="button" className={btnCls} onClick={() => api.current?.zoomIn()}>
+          Enlarge
+        </button>
+        <button type="button" className={btnCls} onClick={() => api.current?.zoomOut()}>
+          Zoom out
+        </button>
+        <button type="button" className={btnCls} onClick={() => api.current?.reset()}>
+          Reset Viewport
+        </button>
+      </div>
+      <div className="h-[360px] w-full overflow-hidden rounded-[calc(var(--radius)+0.25rem)] border border-border">
+        <Flow<NodeData> nodes={nodes} edges={edges} getHandles={getHandles} apiRef={api} onNodesChange={setNodes} onEdgesDelete={(ids) => setEdges((prev) => prev.filter((e) => !ids.includes(e.id)))} renderNode={(n) => (<div className={`relative overflow-hidden rounded-[calc(var(--radius)+0.25rem)] before:absolute before:inset-y-0 before:left-0 before:w-1 ${TONE[n.data.tone]}`}>
+              <div className="px-3.5 py-2.5">
+                <div className="text-[13px] font-semibold text-foreground">{n.data.title}</div>
+                <div className="mt-0.5 text-xs text-muted-foreground">{n.data.subtitle}</div>
+              </div>
+            </div>)}/>
+      </div>
     </div>);
 }
 const labelNodes: FlowNode<NodeData>[] = [
@@ -248,6 +282,40 @@ const [edges, setEdges] = useState(initialEdges);
 />`,
             render: () => <FlowDemo controls={false}/>,
         },
+        {
+            title: "No Background Pattern",
+            description: "background={false} disables the default dot grid, or pass a custom ReactNode to replace the background layer.",
+            code: `<Flow
+  nodes={nodes}
+  edges={edges}
+  getHandles={getHandles}
+  background={false}
+  renderNode={(n) => <NodeCard data={n.data} />}
+/>`,
+            render: () => <FlowDemo background={false}/>,
+        },
+        {
+            title: "Imperative Handle (apiRef)",
+            description: "Control the canvas from an external toolbar by calling autoLayout / fitView / zoomIn / zoomOut / reset on apiRef.",
+            code: `const api = useRef<FlowApi | null>(null);
+
+<div className="flex gap-2">
+  <button onClick={() => api.current?.autoLayout()}>Auto Layout</button>
+  <button onClick={() => api.current?.fitView()}>Fit View</button>
+  <button onClick={() => api.current?.zoomIn()}>Zoom In</button>
+  <button onClick={() => api.current?.zoomOut()}>Zoom Out</button>
+  <button onClick={() => api.current?.reset()}>Reset Viewport</button>
+</div>
+<Flow
+  nodes={nodes}
+  edges={edges}
+  getHandles={getHandles}
+  apiRef={api}
+  onNodesChange={setNodes}
+  renderNode={(n) => <NodeCard data={n.data} />}
+/>`,
+            render: () => <FlowApiDemo />,
+        },
     ],
     controls: [
         { prop: "controls", type: "boolean", defaultValue: true, label: "Zoom control bar" },
@@ -264,12 +332,21 @@ const [edges, setEdges] = useState(initialEdges);
         },
     ],
     renderWithProps: (p) => <FlowDemo controls={p.controls as boolean} animated={p.animated as boolean}/>,
-    toCode: () => `<Flow
+    toCode: (p) => {
+        const extra: string[] = [];
+        if (p.controls === false)
+            extra.push("  controls={false}");
+        if (p.animated)
+            extra.push("  isEdgeAnimated={() => true}");
+        const extraBlock = extra.length ? `
+${extra.join("\n")}` : "";
+        return `<Flow
   nodes={nodes}
   edges={edges}
-  getHandles={(n) => [{ id: "in", type: "target" }, { id: "out", type: "source" }]}
+  getHandles={(n) => [{ id: "in", type: "target" }, { id: "out", type: "source" }]}${extraBlock}
   onNodesChange={setNodes}
   onConnect={(c) => setEdges((e) => [...e, { id: uid(), ...c }])}
   renderNode={(n) => <NodeCard data={n.data} />}
-/>`,
+/>`;
+    },
 };

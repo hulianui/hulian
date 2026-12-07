@@ -162,7 +162,7 @@ export const questionAnswerShowcase: ShowcaseSpec = {
     {
       title: "回看",
       description: "已作答：value 与 result 一并传入，控件锁定，按钮变「已提交」。",
-      code: `<QuestionAnswer question={question} value="B" result={{ correct: false, correctAnswer: "A", analysis }} onSubmit={submit} />`,
+      code: `<QuestionAnswer question={question} value="B" onChange={() => {}} result={{ correct: false, correctAnswer: "A", analysis }} onSubmit={submit} />`,
       render: () => (
         <QuestionAnswer
           question={{ type: SINGLE.type, stem: SINGLE.stem, options: SINGLE.options, difficulty: SINGLE.difficulty }}
@@ -176,7 +176,7 @@ export const questionAnswerShowcase: ShowcaseSpec = {
     {
       title: "来源说明与页眉",
       description: "reason 是题干上方那行推荐理由；header 放题号或计时。",
-      code: `<QuestionAnswer question={question} reason="上次这类题错了" header={<span>第 3 题</span>} />`,
+      code: `<QuestionAnswer question={question} value={value} onChange={setValue} onSubmit={submit} reason="上次这类题错了" header={<span>第 3 题</span>} />`,
       render: () => (
         <Demo question={SINGLE} reason="上次这类题错了" header={<span className="text-xs text-muted-foreground">第 3 题</span>} />
       ),

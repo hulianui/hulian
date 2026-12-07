@@ -265,7 +265,7 @@ hides; pairing `iconXs` with `sm` or larger opens a gap past 12px, and so does `
 
 ## Usage guidelines
 
-- To avoid unsafe element animation, `render` mode **does not apply Motion**, so it has no press-scale effect. Color and hover transitions remain, and Button's `children` take precedence as the visible content.
+- `render` mode shares `BUTTON_BASE_CLASS` (including `pressableClass`) with the native `<button>` branch, so it has the same press-scale feedback and color transitions. Button's `children` take precedence as the visible content, and disabled state applies `aria-disabled`, `data-disabled`, and disabled styling automatically.
 - `loading` disables the button automatically; do not add `disabled` solely for the loading state.
 - Button text **cannot be selected** (the base class carries `select-none`). A button label is a control affordance, not content, and rapid clicking would otherwise make the browser select the word or the whole line. Do not turn text people need to copy into a button.
 - `tone` changes meaning, never shape. For a light-background success button use `tone="success" variant="soft"` instead of overriding the background through `className`. **It is not `variant="outline"`**: `outline` keeps the canvas background and only adds a semantic border, so nothing appears to change and the next move is usually to write `bg-green-50`, exactly what this rule forbids.

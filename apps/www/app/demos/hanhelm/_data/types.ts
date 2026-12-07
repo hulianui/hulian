@@ -236,11 +236,14 @@ export interface AlertEvent {
 }
 
 /** 团队成员。 */
+export type MemberRoleKey = "lead" | "routing" | "sre" | "cost" | "sla" | "agent";
+
 export interface Member {
   id: string;
   name: string;
   /** 头像：用首字（@hulianui/ui Avatar 走文字兜底，无远程图）。 */
   avatar: string;
+  roleKey: MemberRoleKey;
   role: string;
   /** 在线状态。 */
   online: boolean;

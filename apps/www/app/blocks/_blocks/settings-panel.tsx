@@ -15,7 +15,9 @@ import {
   Separator,
   Switch,
   Tabs,
+  TabsList,
   TabsPanel,
+  TabsTab,
   Text,
   toast,
 } from "../../../lib/fixture-ui";
@@ -50,6 +52,17 @@ export function SettingsPanelBlock() {
   const [name, setName] = useState("林晚晴");
   const [email, setEmail] = useState("lin@hulian.com");
   const [phone, setPhone] = useState("138-0000-8888");
+  const [profileErrors, setProfileErrors] = useState<{ name?: string; email?: string }>({});
+
+  // 账号安全表单
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [securityErrors, setSecurityErrors] = useState<{
+    current?: string;
+    next?: string;
+    confirm?: string;
+  }>({});
 
   // 通知开关
   const [notif, setNotif] = useState<Record<NotifKey, boolean>>({
@@ -67,37 +80,49 @@ export function SettingsPanelBlock() {
   const [saving, setSaving] = useState(false);
 
   const handleSaveProfile = () => {
+    const errors: { name?: string; email?: string } = {};
+    if (!name.trim()) errors.name = "请输入姓名";
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errors.email = "请输入有效的邮箱地址";
+    }
+    setProfileErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setSaving(true);
     setTimeout(() => {
       setSaving(false);
-      toast({ title: "个人资料已保存", description: `姓名：${name}`, tone: "success" });
+      toast({ title: "个人资料已保存", description: `姓名：${name.trim()}`, tone: "success" });
     }, 600);
+  };
+
+  const handleUpdatePassword = () => {
+    const errors: { current?: string; next?: string; confirm?: string } = {};
+    if (!currentPassword) errors.current = "请输入当前密码";
+    if (newPassword.length < 8) errors.next = "新密码至少需要 8 位字符";
+    if (confirmPassword !== newPassword) errors.confirm = "两次输入的新密码不一致";
+    setSecurityErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    toast({ title: "密码已更新（demo）", description: "真实场景需接后端校验接口", tone: "success" });
   };
 
   return (
     <div className="mx-auto w-full max-w-4xl">
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      <Tabs orientation="vertical" value={activeTab} onValueChange={(v) => setActiveTab(v as NavValue)}>
         <div className="flex gap-6">
-          {/* 左侧导航：普通按钮列表，受控驱动 Tabs value */}
+          {/* 左侧导航：垂直 TabsList + TabsTab，具备完整键盘导航与 ARIA 语义 */}
           <aside className="w-44 shrink-0">
-            <nav className="flex flex-col gap-0.5">
+            <TabsList variant="pill" className="w-full">
               {NAV_ITEMS.map((n) => (
-                <button
-                  key={n.value}
-                  type="button"
-                  onClick={() => setActiveTab(n.value)}
-                  className={[
-                    "flex items-center gap-2 rounded-[var(--radius)] px-3 py-2 text-sm font-medium transition-colors",
-                    activeTab === n.value
-                      ? "bg-surface-hover text-foreground"
-                      : "text-muted-foreground hover:bg-surface-hover/60 hover:text-foreground",
-                  ].join(" ")}
-                >
-                  <n.icon className="size-4 shrink-0" />
+                <TabsTab key={n.value} value={n.value} className="gap-2">
+                  <n.icon className="size-4 shrink-0" aria-hidden />
                   {n.label}
-                </button>
+                </TabsTab>
               ))}
-            </nav>
+            </TabsList>
           </aside>
 
           <Separator orientation="vertical" className="h-auto" />
@@ -105,7 +130,7 @@ export function SettingsPanelBlock() {
           {/* 右侧内容 */}
           <div className="min-w-0 flex-1">
             {/* 个人资料 */}
-            <TabsPanel value="profile">
+            <TabsPanel value="profile" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 个人资料
               </Heading>
@@ -131,11 +156,26 @@ export function SettingsPanelBlock() {
               </div>
 
               <div className="flex flex-col gap-4">
-                <Field label="姓名">
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="你的姓名" />
+                <Field label="姓名" required error={profileErrors.name}>
+                  <Input
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (profileErrors.name) setProfileErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                    placeholder="你的姓名"
+                  />
                 </Field>
-                <Field label="邮箱" description="用于登录与接收通知">
-                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+                <Field label="邮箱" required description="用于登录与接收通知" error={profileErrors.email}>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (profileErrors.email) setProfileErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    placeholder="you@company.com"
+                  />
                 </Field>
                 <Field label="手机号" description="选填">
                   <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="138-0000-0000" />
@@ -146,14 +186,22 @@ export function SettingsPanelBlock() {
                 <Button loading={saving} onClick={handleSaveProfile}>
                   保存修改
                 </Button>
-                <Button variant="outline" onClick={() => { setName("林晚晴"); setEmail("lin@hulian.com"); setPhone("138-0000-8888"); }}>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setName("林晚晴");
+                    setEmail("lin@hulian.com");
+                    setPhone("138-0000-8888");
+                    setProfileErrors({});
+                  }}
+                >
                   重置
                 </Button>
               </div>
             </TabsPanel>
 
             {/* 通知设置 */}
-            <TabsPanel value="notify">
+            <TabsPanel value="notify" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 通知设置
               </Heading>
@@ -191,7 +239,7 @@ export function SettingsPanelBlock() {
             </TabsPanel>
 
             {/* 外观偏好 */}
-            <TabsPanel value="appearance">
+            <TabsPanel value="appearance" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 外观偏好
               </Heading>
@@ -246,7 +294,7 @@ export function SettingsPanelBlock() {
             </TabsPanel>
 
             {/* 账号安全 */}
-            <TabsPanel value="security">
+            <TabsPanel value="security" className="mt-0">
               <Heading level={2} size="lg" weight="semibold" className="mb-1">
                 账号安全
               </Heading>
@@ -255,21 +303,42 @@ export function SettingsPanelBlock() {
               </Text>
 
               <div className="flex flex-col gap-4">
-                <Field label="当前密码">
-                  <Input type="password" placeholder="输入当前密码" />
+                <Field label="当前密码" required error={securityErrors.current}>
+                  <Input
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => {
+                      setCurrentPassword(e.target.value);
+                      if (securityErrors.current) setSecurityErrors((prev) => ({ ...prev, current: undefined }));
+                    }}
+                    placeholder="输入当前密码"
+                  />
                 </Field>
-                <Field label="新密码" description="至少 8 位，含大小写字母与数字">
-                  <Input type="password" placeholder="输入新密码" />
+                <Field label="新密码" required description="至少 8 位，含大小写字母与数字" error={securityErrors.next}>
+                  <Input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (securityErrors.next) setSecurityErrors((prev) => ({ ...prev, next: undefined }));
+                    }}
+                    placeholder="输入新密码"
+                  />
                 </Field>
-                <Field label="确认新密码">
-                  <Input type="password" placeholder="再次输入新密码" />
+                <Field label="确认新密码" required error={securityErrors.confirm}>
+                  <Input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (securityErrors.confirm) setSecurityErrors((prev) => ({ ...prev, confirm: undefined }));
+                    }}
+                    placeholder="再次输入新密码"
+                  />
                 </Field>
               </div>
 
-              <Button
-                className="mt-5"
-                onClick={() => toast({ title: "密码已更新（demo）", description: "真实场景需接后端校验接口", tone: "success" })}
-              >
+              <Button className="mt-5" onClick={handleUpdatePassword}>
                 更新密码
               </Button>
             </TabsPanel>

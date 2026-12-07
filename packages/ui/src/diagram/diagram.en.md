@@ -52,10 +52,21 @@ Fine-grained subpaths are also available: `@hulianui/ui/diagram/importers`, `@hu
 | Flow & Time (`flow-time`) | 6 | `sequence`, `gantt`, `sankey`, `kanban`, `timeline`, `steps` |
 | Axonometric (`axonometric`) | 2 | `exploded-axonometric`, `axonometric-plan` |
 
-## Common props (`DiagramCommonProps`)
+## Props
+
+### `DiagramProps` (Unified `<Diagram>` entry)
+
+`<Diagram>` accepts either `{ spec: DiagramSpec }` or a flat `DiagramSpec` discriminated union (keyed by `type: DiagramType`, extending `DiagramCommonProps` plus the fields of that diagram type):
 
 | Name | Type | Default | Description |
 |---|---|---|---|
+| spec | `DiagramSpec` | - | Declarative diagram specification object (containing `type` and type-specific fields); alternatively pass `DiagramSpec` props directly |
+
+### Common props (`DiagramCommonProps`)
+
+| Name | Type | Default | Description |
+|---|---|---|---|
+| slug | `string` | Auto-generated | Stable identifier used for unique `<slug>-title` and `<slug>-desc` accessibility IDs |
 | title * | `string` | - | Diagram title shown in header and written into SVG `<title>` |
 | eyebrow | `string` | Derived from type | Monospace eyebrow label above the title |
 | description | `string` | Auto-generated | Written into SVG `<desc>` for screen readers and verification |
@@ -70,8 +81,52 @@ Fine-grained subpaths are also available: `@hulianui/ui/diagram/importers`, `@hu
 | dimOthers | `boolean` | `true` | Dim non-highlighted elements when focus arrays are provided |
 | adaptPaperPrint | `boolean` | `true` | Automatically switches `editorial` to `light` paper and hides step controls when inside `<Paper mode="print">` |
 | sizePreset | `DiagramSizePreset` | `"fit"` | Canvas aspect presets (`doc-inline`, `doc-wide`, `slide-16x9`, `print-a4-landscape`, etc.) |
+| semanticPattern | `SemanticPattern` | - | Optional semantic behavior pattern annotation (one of 9 built-in patterns) |
 | showHeader | `boolean` | `true` | Set to `false` when nested inside a captioned container like `PaperFigure` |
-| legend / callouts / summaryCards | arrays | - | Bottom horizontal legend, editorial italic callouts, and asymmetric summary cards |
+| width | `number` | Auto-computed | Optional fixed viewBox width (snapped to 4px grid) |
+| height | `number` | Auto-computed | Optional fixed viewBox height (snapped to 4px grid) |
+| legend | `DiagramLegendItem[]` | - | Bottom horizontal legend items |
+| callouts | `DiagramCalloutItem[]` | - | Editorial italic callout annotations (up to 2 recommended) |
+| summaryCards | `DiagramSummaryCard[]` | - | Bottom asymmetric summary cards |
+| actions | `ReactNode` | - | Optional header action slot (e.g., custom export button) |
+| className | `string` | - | Custom class name for the outer wrapper |
+| style | `CSSProperties` | - | Inline styles for the outer wrapper |
+
+## Examples
+
+```tsx
+import { Diagram, ArchitectureDiagram } from "@hulianui/ui/diagram";
+
+// 1. Unified entry with a typed DiagramSpec
+<Diagram
+  spec={{
+    type: "architecture",
+    title: "Payment Core Topology",
+    skin: "editorial",
+    variant: "dots",
+    nodes: [
+      { id: "gw", label: "API Gateway", tag: "EDGE", icon: "gateway" },
+      { id: "ledger", label: "Ledger Core", tag: "CORE", treatment: "focal", icon: "database" },
+    ],
+    edges: [{ from: "gw", to: "ledger", label: "COMMIT", tone: "accent" }],
+  }}
+/>
+
+// 2. Named diagram component with flat props
+<ArchitectureDiagram
+  title="Transaction Pipeline"
+  highlightNodes={["auth"]}
+  nodes={[
+    { id: "gw", label: "API Gateway", tag: "EDGE" },
+    { id: "auth", label: "Policy Guard", tag: "SEC", treatment: "security" },
+    { id: "ledger", label: "Ledger Store", tag: "STORE", treatment: "focal" },
+  ]}
+  edges={[
+    { from: "gw", to: "auth", label: "VERIFY" },
+    { from: "auth", to: "ledger", label: "COMMIT", tone: "accent" },
+  ]}
+/>
+```
 
 ## Ecosystem integrations
 

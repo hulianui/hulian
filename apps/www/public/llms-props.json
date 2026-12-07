@@ -2477,7 +2477,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "非受控初始折叠态。"
         },
         {
@@ -2660,7 +2660,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "子元素（通常 img/video），自动铺满容器。"
+          "description": "子元素；直接子元素为 `<img>` 或 `<video>` 时会自动铺满容器并 `object-cover`，其他自定义元素需自行设置宽高。"
         }
       ]
     },
@@ -4067,7 +4067,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "1",
           "description": "水平间距（× 0.25rem，同 Tailwind spacing 刻度）"
         },
         {
@@ -4075,7 +4075,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "1",
           "description": "垂直间距（× 0.25rem）"
         },
         {
@@ -4891,7 +4891,7 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "头部文件名条；省略则不渲染头部"
+          "description": "头部文件名条；省略时若仍有增删行，仍会显示统计头部，无增删且省略时才隐藏头部"
         },
         {
           "name": "showLineNumbers",
@@ -4941,7 +4941,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"瑚琏 · HULIAN · \"",
           "description": "跑马灯文案，内部去尾部空白并补不间断空格作词间隔，首尾无缝拼接铺满曲线"
         },
         {
@@ -5771,14 +5771,15 @@
           "name": "size",
           "required": false,
           "kind": "enum",
-          "type": "\"sm\" | \"base\"",
+          "type": "\"sm\" | \"base\" | \"inherit\"",
           "values": [
             "sm",
-            "base"
+            "base",
+            "inherit"
           ],
           "valueType": "string",
           "default": "\"base\"",
-          "description": "排版尺寸基准，透传给内部 Prose。`inheritTypography` 打开时不生效"
+          "description": "排版尺寸基准，透传给内部 Prose。`inherit` 不钉字号和行距、跟父级走；`inheritTypography` 打开时不生效"
         },
         {
           "name": "inheritTypography",
@@ -6948,7 +6949,7 @@
           "kind": "string",
           "type": "string",
           "default": "系统无衬线栈",
-          "description": "字体族；系统字体下用 scaleX+font-weight+opacity 模拟压感，传入真可变字体则驱动 font-variation-settings"
+          "description": "字体族；系统字体下用 scaleX+skewX+font-weight+opacity 模拟压感，传入真可变字体则驱动 font-variation-settings"
         },
         {
           "name": "fontUrl",
@@ -6980,7 +6981,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "true",
-          "description": "是否驱动 ital 轴（仅可变字体生效）"
+          "description": "是否驱动 ital 轴；系统字体下通过 skewX 模拟倾斜"
         },
         {
           "name": "alpha",
@@ -7947,7 +7948,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "true",
-          "description": "底部跟随 locale 的「今天 / 本月 / 今年」快捷"
+          "description": "底部跟随 locale 的「今天 / 本周 / 本月 / 今年」快捷"
         },
         {
           "name": "disabled",
@@ -8033,7 +8034,7 @@
           "required": false,
           "kind": "array",
           "type": "string[]",
-          "default": null,
+          "default": "[]",
           "description": "非受控初始路径"
         },
         {
@@ -8062,7 +8063,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "浮层顶部出搜索框：扁平成叶子路径模糊匹配，命中行选中即提交全路径"
         },
         {
@@ -8070,7 +8071,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"搜索…\"",
           "description": "搜索框占位符"
         },
         {
@@ -8078,7 +8079,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"请选择\"",
           "description": "触发器占位符"
         },
         {
@@ -8108,7 +8109,7 @@
             "lg"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"md\"",
           "description": "触发器尺寸"
         },
         {
@@ -9552,7 +9553,7 @@
             "bottom"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"bottom\"",
           "description": "浮层方位"
         },
         {
@@ -9566,7 +9567,7 @@
             "end"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"start\"",
           "description": "浮层对齐"
         },
         {
@@ -9574,7 +9575,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "6",
           "description": "偏移"
         },
         {
@@ -9663,7 +9664,7 @@
         {
           "name": "emptyMessage",
           "type": "ReactNode",
-          "description": "无匹配时文案"
+          "description": "无匹配时文案（默认 `\"无匹配项\"`）"
         },
         {
           "name": "children",
@@ -9937,7 +9938,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "true",
-          "description": "面板底部「今天 / 本月 / 今年」快捷"
+          "description": "面板底部「今天 / 本周 / 本月 / 今年」快捷"
         },
         {
           "name": "disabled",
@@ -10123,7 +10124,7 @@
           "kind": "array",
           "type": "boolean | DateRangePreset[]",
           "default": "true",
-          "description": "快捷预设：`true`/省略 = 该粒度的默认档（日：今天/最近 7 天/最近 30 天/本月；月：本月/最近 3 个月/最近 6 个月/今年；年：今年/最近 3 年/最近 5 年）；数组 = 自定义；`false` = 隐藏"
+          "description": "快捷预设：`true`/省略 = 该粒度的默认档（日：今天/最近 7 天/最近 30 天/本月；周：本周/最近 4 周/最近 12 周；月：本月/最近 3 个月/最近 6 个月/今年；年：今年/最近 3 年/最近 5 年）；数组 = 自定义；`false` = 隐藏"
         },
         {
           "name": "placeholder",
@@ -10131,15 +10132,15 @@
           "kind": "other",
           "type": "[string, string]",
           "default": "随 `picker`",
-          "description": "占位文案 [开始, 结束]，默认「开始日期 / 开始月份 / 开始年份」"
+          "description": "占位文案 [开始, 结束]，默认「开始日期 / 开始周 / 开始月份 / 开始年份」"
         },
         {
           "name": "displayFormat",
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "随 `picker`",
-          "description": "展示格式（dayjs format），默认 `YYYY-MM-DD` / `YYYY-MM` / `YYYY`；对外受控值的形状不受它影响"
+          "default": "随 `picker` 与 `showTime`",
+          "description": "展示格式（dayjs format），默认 `YYYY-MM-DD` / `YYYY-MM-DD HH:mm[:ss]` / `YYYY-Www` / `YYYY-MM` / `YYYY`；对外受控值的形状不受它影响"
         },
         {
           "name": "disabled",
@@ -10726,6 +10727,54 @@
           "type": "string",
           "default": null,
           "description": "容器类名"
+        },
+        {
+          "name": "title",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "分段小标题"
+        },
+        {
+          "name": "description",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "分段说明文案"
+        },
+        {
+          "name": "extra",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "标题右侧扩展区（如状态标签、快捷操作）"
+        },
+        {
+          "name": "divided",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "false",
+          "description": "是否在段首渲染顶部分隔线"
+        },
+        {
+          "name": "children",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "分段内字段内容"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "容器类名"
         }
       ],
       "events": [
@@ -11121,10 +11170,10 @@
         {
           "name": "showCount",
           "required": false,
-          "kind": "boolean",
-          "type": "boolean",
+          "kind": "function",
+          "type": "boolean | ((info: { count: number; maxLength?: number }) => ReactNode)",
           "default": "false",
-          "description": "在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`）"
+          "description": "在输入框右侧展示当前字数统计（配合 `maxLength` 显示 `当前/上限`；传函数可自定义渲染格式）"
         },
         {
           "name": "disabled",
@@ -11210,7 +11259,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"\"",
           "description": "非受控初始值"
         },
         {
@@ -11231,7 +11280,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "禁用"
         },
         {
@@ -11247,7 +11296,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "中间插入横线分隔符（3-3 分组视觉，如 XXX-XXX）"
         },
         {
@@ -11271,7 +11320,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"验证码\"",
           "description": "无障碍标签"
         }
       ],
@@ -11495,7 +11544,7 @@
           "kind": "other",
           "type": "数字框",
           "default": null,
-          "description": "`min` / `max` / `step` / `unit`"
+          "description": "`min` / `max` / `step` / `unit` / `inlineLabel?`"
         },
         {
           "name": "enum",
@@ -12873,8 +12922,9 @@
           "name": "size",
           "required": false,
           "kind": "enum",
-          "type": "\"sm\" | \"md\" | \"lg\"",
+          "type": "\"xs\" | \"sm\" | \"md\" | \"lg\"",
           "values": [
+            "xs",
             "sm",
             "md",
             "lg"
@@ -12904,7 +12954,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "3",
           "description": "文本域行数（透传 textarea）"
         },
         {
@@ -12930,6 +12980,33 @@
           "type": "string",
           "default": null,
           "description": "候选浮层额外类名"
+        },
+        {
+          "name": "text",
+          "owner": "MentionText Props",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "含提及片段的纯文本"
+        },
+        {
+          "name": "prefix",
+          "owner": "MentionText Props",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "\"@\"",
+          "description": "触发符，需与输入端口径一致"
+        },
+        {
+          "name": "markClassName",
+          "owner": "MentionText Props",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "透传到每个提及高亮 `<mark>` 的额外类名"
         }
       ],
       "events": [
@@ -13120,9 +13197,9 @@
           "name": "onOpenChange",
           "required": false,
           "kind": "function",
-          "type": "(open: boolean) => void",
+          "type": "(open: boolean, details?: FormDialogChangeDetails) => void",
           "default": null,
-          "description": "开关变化回调"
+          "description": "开关变化回调；`details.reason` 区分点遮罩 / Esc / 关闭键，`details.cancel()` 可在同步调用栈内否决关闭"
         },
         {
           "name": "onFinish",
@@ -14519,7 +14596,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "5",
           "description": "星数上限"
         },
         {
@@ -14651,7 +14728,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "允许选到中间级即提交（不必到末级）"
         },
         {
@@ -14659,8 +14736,8 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
-          "description": "触发器占位文案"
+          "default": "随 `level` 变化",
+          "description": "触发器占位文案（3 级默认 `\"请选择省/市/区\"`，2 级默认 `\"请选择省/市\"`）"
         },
         {
           "name": "size",
@@ -16189,7 +16266,7 @@
             "end"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"start\"",
           "description": "对齐"
         },
         {
@@ -16198,7 +16275,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "6",
           "description": "偏移量"
         },
         {
@@ -16654,7 +16731,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0",
           "description": "非受控初始步"
         },
         {
@@ -16667,7 +16744,7 @@
             "vertical"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"horizontal\"",
           "description": "Steps 指示器方向"
         },
         {
@@ -16903,10 +16980,10 @@
         {
           "name": "showCount",
           "required": false,
-          "kind": "boolean",
-          "type": "boolean",
+          "kind": "function",
+          "type": "boolean | ((info: { count: number; maxLength?: number }) => ReactNode)",
           "default": "false",
-          "description": "右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；不传时保持原 DOM 结构零包裹）"
+          "description": "右下角展示字数统计（配合 `maxLength` 显示 `当前/上限`；传函数可自定义渲染格式；不传时保持原 DOM 结构零包裹）"
         },
         {
           "name": "disabled",
@@ -17429,7 +17506,7 @@
           "required": false,
           "kind": "array",
           "type": "string[]",
-          "default": null,
+          "default": "[]",
           "description": "非受控初始目标键"
         },
         {
@@ -17591,7 +17668,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"请选择\"",
           "description": "触发器占位文案"
         },
         {
@@ -17658,7 +17735,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "显示树连接线"
         },
         {
@@ -17985,9 +18062,10 @@
           "name": "onToggle",
           "required": false,
           "kind": "function",
-          "type": "(status) => void",
+          "type": "(status: VoiceRecordStatus) => void",
+          "resolvedType": "(status: \"idle\" | \"recording\" | \"processing\" | \"disabled\") => void",
           "default": null,
-          "description": "状态切换回调"
+          "description": "状态切换回调：无论 `pressAndHold` 为 `true` 或 `false` 均会触发（按下/空闲点击传 `\"idle\"`，松开/录音点击传 `\"recording\"`）"
         },
         {
           "name": "levels",
@@ -18040,8 +18118,8 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": "false",
-          "description": "按住说话模式（GPT-Live 风格）：按下开始、松开结束，走 `onPress` / `onRelease`；`false` 时是点击切换，走 `onToggle`。松手、指针移出、以及 iOS 上手势被系统打断派发的 `pointercancel`，三条路径都会走 `onRelease`——少接一条就会卡在录音态下不来"
+          "default": "true",
+          "description": "按住说话模式（GPT-Live 风格）：`true` 时按下触发 `onPress` 与 `onToggle(\"idle\")`，松开、指针移出或 iOS `pointercancel` 时触发 `onRelease` 与 `onToggle(\"recording\")`（避免卡在录音态）；`false` 时改为点击切换，仅走 `onToggle`"
         },
         {
           "name": "onPress",
@@ -18058,6 +18136,22 @@
           "type": "() => void",
           "default": null,
           "description": "recording 态松开回调（仅 `pressAndHold` 为真时）"
+        },
+        {
+          "name": "disabled",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": null,
+          "description": "禁用按钮（与 `status=\"disabled\"` 等效）"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层容器类名"
         }
       ],
       "events": [],
@@ -18083,7 +18177,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0.15",
           "description": "相邻子项入场间隔（秒）"
         },
         {
@@ -19601,7 +19695,7 @@
           "kind": "boolean",
           "type": "boolean",
           "default": "false",
-          "description": "多序列堆叠（Area/Bar 生效）"
+          "description": "多序列堆叠（AreaChart / BarChart / ComposedChart 生效）"
         },
         {
           "name": "legend",
@@ -20159,7 +20253,7 @@
           "kind": "number",
           "type": "number",
           "default": "3",
-          "description": "栅格列数（桌面端），窄屏自动回落单列"
+          "description": "栅格列数"
         },
         {
           "name": "damping",
@@ -20223,7 +20317,7 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "句柄（如 `@name`），渲染在副标题同行左侧"
+          "description": "句柄（如 `@name`），渲染在标题同行右侧"
         },
         {
           "name": "location",
@@ -20840,9 +20934,9 @@
           "name": "onSelect",
           "required": false,
           "kind": "function",
-          "type": "(slug: string) => void",
+          "type": "(slug: string, props: Record<string, unknown>) => void",
           "default": null,
-          "description": "选中某项"
+          "description": "选中某项（第二参同 `ComponentPicker`，由 `defaultPropsOf` 派生）"
         },
         {
           "name": "placeholder",
@@ -20883,6 +20977,14 @@
           "type": "boolean",
           "default": "false",
           "description": "内置 ⌘K / Ctrl+K 开合"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "面板外层自定义类名"
         },
         {
           "name": "aria-label",
@@ -21524,7 +21626,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "继承前景 token",
+          "default": "\"white\"",
           "description": "文字色"
         },
         {
@@ -22572,7 +22674,262 @@
         "MarkdownDiagramOptions"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/diagram/diagram.md",
-      "props": [],
+      "props": [
+        {
+          "name": "spec",
+          "owner": "`DiagramProps`（统一入口 `<Diagram>`）",
+          "required": false,
+          "kind": "other",
+          "type": "DiagramSpec",
+          "default": null,
+          "description": "声明式图示规范对象（含 `type` 与对应图示字段）；也可不包 `spec`，直接平铺传入 `DiagramSpec` 属性"
+        },
+        {
+          "name": "slug",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "自动生成",
+          "description": "稳定标识，用于生成唯一的 `<slug>-title` / `<slug>-desc` 无障碍 ID"
+        },
+        {
+          "name": "title",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": true,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "图示标题，同时写入 SVG `<title>` 无障碍标签"
+        },
+        {
+          "name": "eyebrow",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "按类型自动生成",
+          "description": "顶部等宽眉标"
+        },
+        {
+          "name": "description",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "自动生成",
+          "description": "写入 SVG `<desc>` 供读屏与校验"
+        },
+        {
+          "name": "skin",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "enum",
+          "type": "\"editorial\" | \"light\" | \"dark\" | \"terminal\"",
+          "values": [
+            "editorial",
+            "light",
+            "dark",
+            "terminal"
+          ],
+          "valueType": "string",
+          "default": "\"editorial\"",
+          "description": "默认直连 `@hulianui/tokens` OKLCH 语义色，随暗色主题零闪烁切换"
+        },
+        {
+          "name": "variant",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "enum",
+          "type": "\"clean\" | \"dots\" | \"sketchy\"",
+          "values": [
+            "clean",
+            "dots",
+            "sketchy"
+          ],
+          "valueType": "string",
+          "default": "\"clean\"",
+          "description": "画布纸面质感：纯纸面、点阵纸、手绘轻抖动"
+        },
+        {
+          "name": "motion",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "enum",
+          "type": "\"none\" | \"reveal\" | \"step\" | \"loop\"",
+          "values": [
+            "none",
+            "reveal",
+            "step",
+            "loop"
+          ],
+          "valueType": "string",
+          "default": "\"none\"",
+          "description": "步进演示控制，遵守 `prefers-reduced-motion`"
+        },
+        {
+          "name": "activeStep",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "other",
+          "type": "number | null",
+          "default": null,
+          "description": "受控当前步进（0-based，`null` 为全量），用于和 [Paper](../paper/paper.md) / [SlideDeck](../slide-deck/slide-deck.md) 同步"
+        },
+        {
+          "name": "defaultActiveStep",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "other",
+          "type": "number | null",
+          "default": "null",
+          "description": "非受控初始步进"
+        },
+        {
+          "name": "onActiveStepChange",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "function",
+          "type": "(step: number | null) => void",
+          "default": null,
+          "description": "步进切换回调"
+        },
+        {
+          "name": "highlightNodes",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "array",
+          "type": "readonly string[]",
+          "default": null,
+          "description": "聚焦高亮的节点 ID 列表（支持与正文 `<FigRef>` 联动）"
+        },
+        {
+          "name": "highlightEdges",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "array",
+          "type": "readonly string[]",
+          "default": null,
+          "description": "聚焦高亮的连线 ID 或 `\"from->to\"` 列表"
+        },
+        {
+          "name": "dimOthers",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "存在聚焦高亮目标时是否淡化其余非高亮节点/连线"
+        },
+        {
+          "name": "adaptPaperPrint",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "置于 `<Paper>` 内且处于 `print` 打印态时，自动切 `light` 纸面并隐藏交互步进条"
+        },
+        {
+          "name": "sizePreset",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "other",
+          "type": "DiagramSizePreset",
+          "default": "\"fit\"",
+          "description": "常用画幅预设（`doc-inline`、`doc-wide`、`slide-16x9`、`print-a4-landscape` 等）"
+        },
+        {
+          "name": "semanticPattern",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "other",
+          "type": "SemanticPattern",
+          "default": null,
+          "description": "可选语义行为模式标注（9 种内置模式之一）"
+        },
+        {
+          "name": "showHeader",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "boolean",
+          "type": "boolean",
+          "default": "true",
+          "description": "嵌入 `PaperFigure` 等自带图注容器时可设为 `false`"
+        },
+        {
+          "name": "width",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "自动计算",
+          "description": "可选固定 viewBox 宽度（自动 4px 对齐）"
+        },
+        {
+          "name": "height",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "自动计算",
+          "description": "可选固定 viewBox 高度（自动 4px 对齐）"
+        },
+        {
+          "name": "legend",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "array",
+          "type": "DiagramLegendItem[]",
+          "default": null,
+          "description": "底部横向图例"
+        },
+        {
+          "name": "callouts",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "array",
+          "type": "DiagramCalloutItem[]",
+          "default": null,
+          "description": "编辑风斜体批注（建议最多 2 条）"
+        },
+        {
+          "name": "summaryCards",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "array",
+          "type": "DiagramSummaryCard[]",
+          "default": null,
+          "description": "底部非等宽摘要卡片"
+        },
+        {
+          "name": "actions",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "node",
+          "type": "ReactNode",
+          "default": null,
+          "description": "顶栏额外操作槽（如自定义导出按钮）"
+        },
+        {
+          "name": "className",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "外层容器自定义类名"
+        },
+        {
+          "name": "style",
+          "owner": "公共 Props（`DiagramCommonProps`）",
+          "required": false,
+          "kind": "other",
+          "type": "CSSProperties",
+          "default": null,
+          "description": "外层容器行内样式"
+        }
+      ],
       "events": [],
       "slots": []
     },
@@ -23232,6 +23589,14 @@
           "type": "boolean",
           "default": "false",
           "description": "是否默认展开 `detail`"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "容器自定义类"
         },
         {
           "name": "id",
@@ -24716,6 +25081,14 @@
           "description": "开启预览大图内的悬停圆形放大镜（1x 视图下生效，支持顶部按钮或按 `L` 键切换；可配 `{ zoom?: number; size?: number; defaultEnabled?: boolean }`）"
         },
         {
+          "name": "sourceRef",
+          "required": false,
+          "kind": "other",
+          "type": "RefObject<HTMLElement | null>",
+          "default": null,
+          "description": "源缩略图 ref：打开时从缩略图矩形平滑 FLIP 展开至居中大图，关闭或下拉时原路缩回"
+        },
+        {
           "name": "className",
           "required": false,
           "kind": "string",
@@ -25653,12 +26026,13 @@
           "name": "type",
           "required": true,
           "kind": "enum",
-          "type": "\"message\" | \"gift\" | \"system\" | \"enter\"",
+          "type": "\"message\" | \"enter\" | \"gift\" | \"follow\" | \"system\"",
           "values": [
             "message",
+            "enter",
             "gift",
-            "system",
-            "enter"
+            "follow",
+            "system"
           ],
           "valueType": "string",
           "default": null,
@@ -25694,7 +26068,7 @@
           "kind": "string",
           "type": "string",
           "default": null,
-          "description": "时间戳文本（原样展示，不做格式化）"
+          "description": "时间戳文本（默认行不渲染，仅供自定义 `renderItem` 使用）"
         }
       ],
       "events": [],
@@ -28379,27 +28753,27 @@
         {
           "name": "title",
           "type": "ReactNode",
-          "description": "大字号主标题（人名/卡名），留空不渲染标题行"
+          "description": "大字号主标题（人名/卡名），默认 `\"ALEXANDER DOE\"`，传 `null` 隐藏标题行"
         },
         {
           "name": "subtitle",
           "type": "ReactNode",
-          "description": "标题下方小字说明（职位/等级）"
+          "description": "标题下方小字说明（职位/等级），默认 `\"SENIOR DEVELOPER\"`，传 `null` 隐藏"
         },
         {
           "name": "badge",
           "type": "ReactNode",
-          "description": "卡头左侧徽标文案（默认配锁图标），传 `null` 隐藏整个卡头徽标区"
+          "description": "卡头左侧徽标文案（默认配锁图标），默认 `\"SECURE ACCESS\"`，传 `null` 隐藏整个卡头徽标区"
         },
         {
           "name": "footerLabel",
           "type": "ReactNode",
-          "description": "卡尾左侧标注小灰字（如 \"ID NUMBER\"）"
+          "description": "卡尾左侧标注小灰字，默认 `\"ID NUMBER\"`，传 `null` 隐藏"
         },
         {
           "name": "footerValue",
           "type": "ReactNode",
-          "description": "卡尾左侧的值（等宽字体，如 \"8901-2345-6789\"）"
+          "description": "卡尾左侧的值（等宽字体），默认 `\"8901-2345-6789\"`，传 `null` 隐藏"
         },
         {
           "name": "children",
@@ -28460,8 +28834,8 @@
             "en"
           ],
           "valueType": "string",
-          "default": "\"zh\"",
-          "description": "语言。"
+          "default": "跟随 `ConfigProvider`（兜底 `\"zh\"`）",
+          "description": "语言；省略时优先跟随 `ConfigProvider locale`，未配置时回退 `\"zh\"`。"
         },
         {
           "name": "withTitle",
@@ -29053,8 +29427,8 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": "8",
-          "description": "环宽 px"
+          "default": "随 `size` 缩放（`size=96` 时为 `8`）",
+          "description": "环宽 px；未传时按 `Math.max(4, Math.round(size / 12))` 等比计算"
         },
         {
           "name": "showGrade",
@@ -29700,6 +30074,7 @@
       "props": [
         {
           "name": "shape",
+          "owner": "Skeleton",
           "required": false,
           "kind": "enum",
           "type": "\"text\" | \"circle\" | \"rect\"",
@@ -29711,6 +30086,69 @@
           "valueType": "string",
           "default": "\"text\"",
           "description": "占位形状"
+        },
+        {
+          "name": "rows",
+          "owner": "TableSkeleton",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "6",
+          "description": "表格占位行数"
+        },
+        {
+          "name": "cols",
+          "owner": "TableSkeleton",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "4",
+          "description": "每行列数"
+        },
+        {
+          "name": "label",
+          "owner": "TableSkeleton",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "跟随 `ConfigProvider`",
+          "description": "无障碍加载文案（`aria-label`），未传时默认中文 `\"加载中\"`"
+        },
+        {
+          "name": "count",
+          "owner": "CardSkeleton",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "3",
+          "description": "卡片占位数量"
+        },
+        {
+          "name": "label",
+          "owner": "CardSkeleton",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "跟随 `ConfigProvider`",
+          "description": "无障碍加载文案（`aria-label`），未传时默认中文 `\"加载中\"`"
+        },
+        {
+          "name": "rows",
+          "owner": "ListSkeleton",
+          "required": false,
+          "kind": "number",
+          "type": "number",
+          "default": "5",
+          "description": "列表占位行数"
+        },
+        {
+          "name": "label",
+          "owner": "ListSkeleton",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": "跟随 `ConfigProvider`",
+          "description": "无障碍加载文案（`aria-label`），未传时默认中文 `\"加载中\"`"
         }
       ],
       "events": [],
@@ -30775,6 +31213,32 @@
           "description": "环比百分比，>=0 升(text-primary) / <0 降(text-danger)；不传则不渲染趋势"
         },
         {
+          "name": "deltaPlacement",
+          "required": false,
+          "kind": "enum",
+          "type": "\"below\" | \"inline\"",
+          "values": [
+            "below",
+            "inline"
+          ],
+          "valueType": "string",
+          "default": "\"below\"",
+          "description": "趋势放在哪：`\"below\"` 数值下方（默认），`\"inline\"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `\"inline\"`"
+        },
+        {
+          "name": "hintPlacement",
+          "required": false,
+          "kind": "enum",
+          "type": "\"below\" | \"inline\"",
+          "values": [
+            "below",
+            "inline"
+          ],
+          "valueType": "string",
+          "default": "\"below\"",
+          "description": "注脚放在哪：`\"below\"` 卡片底部（默认），`\"inline\"` 数值（与 inline 趋势）同一行右侧基线对齐"
+        },
+        {
           "name": "tone",
           "required": false,
           "kind": "enum",
@@ -30818,19 +31282,9 @@
           "description": "趋势旁说明文案（如「较上月」）。**依附于 delta**，不传 delta 则不渲染"
         },
         {
-          "name": "deltaPlacement",
-          "type": "\"below\" | \"inline\"",
-          "description": "趋势放在哪：`\"below\"` 数值下方（默认），`\"inline\"` 数值同一行右侧、图表独占卡底；带 `chart` 时推荐 `\"inline\"`"
-        },
-        {
           "name": "hint",
           "type": "ReactNode",
           "description": "与趋势无关的一行注脚（如「上限 200 题」），独立于 delta 渲染，默认位于趋势行下方"
-        },
-        {
-          "name": "hintPlacement",
-          "type": "\"below\" | \"inline\"",
-          "description": "注脚放在哪：`\"below\"` 卡片底部（默认），`\"inline\"` 数值（与 inline 趋势）同一行右侧基线对齐"
         },
         {
           "name": "icon",
@@ -31879,7 +32333,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"Tilted card\"",
           "description": "图片 alt 文案（无障碍）"
         },
         {
@@ -32049,7 +32503,7 @@
           ],
           "valueType": "string",
           "default": "\"default\"",
-          "description": "默认圆点的语气色；自定义 dot 时忽略"
+          "description": "节点语气色；默认圆点用其背景色，自定义 dot 容器会挂对应文字色（使用 `currentColor` 的 SVG 图标可自动继承）"
         },
         {
           "name": "pending",
@@ -32057,7 +32511,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "标记进行中：默认圆点变加载态（旋转环）；连入此项的竖线由 Timeline 自动转虚线"
         },
         {
@@ -32912,7 +33366,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "1",
           "description": "单条弧线画入时长（秒）"
         },
         {
@@ -34031,7 +34485,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "`bg-surface` 令牌",
+          "default": "`bg-subtle` 令牌",
           "description": "卡片底色，任意 CSS 颜色串。建议用 `var(--color-chart-1)`~`var(--color-chart-5)` 做品牌色块"
         },
         {
@@ -34221,7 +34675,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"输入命令或搜索…\"",
           "description": "搜索框占位符。"
         },
         {
@@ -34299,8 +34753,8 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
-          "description": "-"
+          "default": "\"命令面板\"",
+          "description": "无障碍标签。"
         }
       ],
       "events": [
@@ -34702,7 +35156,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "64",
           "description": "鼠标靠近时图标放大到的峰值尺寸(px)"
         },
         {
@@ -34711,7 +35165,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "140",
           "description": "放大影响范围半径(px)"
         },
         {
@@ -34720,7 +35174,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "40",
           "description": "静息图标尺寸(px)"
         },
         {
@@ -35162,7 +35616,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "6",
           "description": "与触发器的间距(px)"
         },
         {
@@ -35647,7 +36101,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "是否 sticky 吸顶"
         },
         {
@@ -35655,7 +36109,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "true",
           "description": "是否显示底部分隔边框"
         },
         {
@@ -35732,7 +36186,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "false",
           "description": "受控展开态"
         },
         {
@@ -36043,7 +36497,7 @@
           "name": "children",
           "required": false,
           "kind": "array",
-          "type": "NavMenuNode[]",
+          "type": "NavMenuItem[]",
           "default": null,
           "description": "子项；有它即为可展开父项"
         }
@@ -38853,7 +39307,7 @@
             "end"
           ],
           "valueType": "string",
-          "default": null,
+          "default": "\"center\"",
           "description": "对齐"
         },
         {
@@ -39041,7 +39495,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "8",
           "description": "与触发器的间距"
         },
         {
@@ -39177,6 +39631,14 @@
           "type": "{ reason, at? }",
           "default": null,
           "description": "已放行，展示既有理由"
+        },
+        {
+          "name": "className",
+          "required": false,
+          "kind": "string",
+          "type": "string",
+          "default": null,
+          "description": "额外类名"
         }
       ],
       "events": [],
@@ -39225,22 +39687,6 @@
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/notification/notification.md",
       "props": [
-        {
-          "name": "type",
-          "required": false,
-          "kind": "enum",
-          "type": "\"open\" | \"success\" | \"error\" | \"info\" | \"warning\"",
-          "values": [
-            "open",
-            "success",
-            "error",
-            "info",
-            "warning"
-          ],
-          "valueType": "string",
-          "default": null,
-          "description": "经方法名隐含（`open` 为中性无图标）；派生左侧色条 + 默认图标，token 取值同 Alert（`info` 走 `--color-info`，0.8.0 前借主色）"
-        },
         {
           "name": "duration",
           "required": false,
@@ -40070,7 +40516,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "8",
           "description": "与触发器的间距"
         },
         {
@@ -40997,7 +41443,7 @@
           "required": false,
           "kind": "node",
           "type": "ReactNode",
-          "default": "取自 locale",
+          "default": "\"已归档\"",
           "description": "自动进度前缀。服务端渲染场景可显式传入本地化文案"
         },
         {
@@ -41005,7 +41451,7 @@
           "required": false,
           "kind": "node",
           "type": "ReactNode",
-          "default": "取自 locale",
+          "default": "\"可选\"",
           "description": "可选域标记。服务端渲染场景可显式传入本地化文案"
         }
       ],
@@ -41084,7 +41530,7 @@
           "kind": "function",
           "type": "() => void",
           "default": null,
-          "description": "复制后回调（与内置剪贴板并行）"
+          "description": "复制后回调（与内置剪贴板并行；单独传入也会显示复制键）"
         },
         {
           "name": "onRegenerate",
@@ -41715,7 +42161,7 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "自定义面板内容（替代 input/output）"
+          "description": "自定义面板内容（依次渲染在 `input`/`output` 之后，可单独使用或与二者并存）"
         }
       ]
     },
@@ -41806,7 +42252,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "4",
           "description": "一趟时长(s)"
         },
         {
@@ -41814,7 +42260,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0",
           "description": "起始延迟"
         },
         {
@@ -41822,7 +42268,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "border token",
+          "default": "var(--color-border)",
           "description": "底线颜色"
         },
         {
@@ -41830,7 +42276,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "2",
           "description": "底线宽度"
         },
         {
@@ -41838,7 +42284,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0.2",
           "description": "底线不透明度"
         },
         {
@@ -41846,7 +42292,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "chart token",
+          "default": "var(--color-chart-1)",
           "description": "流光渐变起色"
         },
         {
@@ -41854,7 +42300,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "chart token",
+          "default": "var(--color-chart-2)",
           "description": "流光渐变止色"
         },
         {
@@ -41862,7 +42308,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0",
           "description": "起点偏移"
         },
         {
@@ -41870,7 +42316,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0",
           "description": "终点偏移"
         },
         {
@@ -44676,7 +45122,7 @@
           "kind": "number",
           "type": "number",
           "default": "1",
-          "description": "噪声活动半径系数 >0，越大烟团越弥散，越小越聚拢"
+          "description": "烟团尺度系数 >0，越大烟团越聚拢，越小越弥散"
         },
         {
           "name": "mixBlendMode",
@@ -45306,7 +45752,7 @@
           "kind": "string",
           "type": "string",
           "default": "\"0.3s\"",
-          "description": "淡入过渡时长，仅 `revealOnScroll` 时生效"
+          "description": "过渡时长，作用于 `revealOnScroll` 淡入与 `hoverIntensity` 悬停模糊过渡"
         },
         {
           "name": "zIndex",
@@ -46425,7 +46871,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": "1.8",
+          "default": "1.6",
           "description": "放大倍数"
         },
         {
@@ -46433,7 +46879,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "140",
           "description": "镜片直径 px"
         },
         {
@@ -48410,7 +48856,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "150",
           "description": "轨道半径 px"
         },
         {
@@ -48418,7 +48864,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "20",
           "description": "一圈时长 s"
         },
         {
@@ -48434,7 +48880,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "40",
           "description": "子元素方框尺寸 px"
         },
         {
@@ -48442,7 +48888,7 @@
           "required": false,
           "kind": "boolean",
           "type": "boolean",
-          "default": null,
+          "default": "true",
           "description": "是否画出轨道虚线圆环"
         },
         {
@@ -48516,7 +48962,7 @@
           "kind": "string",
           "type": "string",
           "default": "--color-foreground",
-          "description": "粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受 `#rrggbb`/`#rgb`/`rgb(r,g,b)`"
+          "description": "粒子颜色。不传则读主题 token 并随 data-theme 切换；传入接受任意 CSS 颜色值（`#rrggbb`/`#rgb`/`rgb()`/`hsl()`/`oklch()` 等，不含 `var(--token)`）"
         },
         {
           "name": "vx",
@@ -48989,8 +49435,8 @@
         {
           "name": "color",
           "required": false,
-          "kind": "string",
-          "type": "string",
+          "kind": "other",
+          "type": "string | null",
           "default": "--color-chart-1",
           "description": "等离子主色，CSS 颜色串；默认取 chart token；传 `null`/解析失败退回 shader 原生彩色（不染色）"
         },
@@ -49262,7 +49708,7 @@
           "kind": "number",
           "type": "number",
           "default": "主题推导（`--color-chart-1`）",
-          "description": "色相旋转（弧度）；显式传值在自动推导基础上叠加偏移"
+          "description": "色相旋转（弧度）；显式传值替代自动推导的色相"
         },
         {
           "name": "colorFrequency",
@@ -49468,7 +49914,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "5",
           "description": "分层数，越多过渡越平滑。"
         },
         {
@@ -49476,7 +49922,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "1",
           "description": "基础模糊量(px)，逐层翻倍。"
         },
         {
@@ -49764,7 +50210,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0",
           "description": "延迟秒数(独立块错峰用；Stagger 内由容器编排无需 delay)"
         },
         {
@@ -51426,8 +51872,8 @@
         {
           "name": "glareBorderRadius",
           "required": false,
-          "kind": "string",
-          "type": "string",
+          "kind": "other",
+          "type": "string | number",
           "default": null,
           "description": "反光层圆角"
         },
@@ -51576,8 +52022,8 @@
             "galaxy-s24"
           ],
           "valueType": "string",
-          "default": "`\"pixel-9-pro\"`(showcase)",
-          "description": "预设机型，决定默认宽度。"
+          "default": "-（showcase 用 `\"pixel-9-pro\"`）",
+          "description": "预设机型，决定默认宽度；组件本身无默认 model。"
         },
         {
           "name": "width",
@@ -51744,8 +52190,8 @@
             "13-mini"
           ],
           "valueType": "string",
-          "default": "`\"15-pro\"`(showcase)",
-          "description": "预设机型，决定默认宽度。"
+          "default": null,
+          "description": "预设机型，决定默认宽度；缺省时竖屏宽度回退 `280`。"
         },
         {
           "name": "width",
@@ -51903,8 +52349,8 @@
             "ipad-mini"
           ],
           "valueType": "string",
-          "default": "`\"ipad-pro-11\"`(showcase)",
-          "description": "预设机型，决定默认宽度与机身比例。"
+          "default": "-（showcase 用 `\"ipad-pro-11\"`）",
+          "description": "预设机型，决定默认宽度与机身比例；组件本身无默认 model。"
         },
         {
           "name": "width",
@@ -51974,7 +52420,7 @@
           "required": false,
           "kind": "number",
           "type": "number",
-          "default": null,
+          "default": "0.4",
           "description": "相邻行揭示间隔(s)。"
         },
         {
@@ -51982,7 +52428,7 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": null,
+          "default": "\"bash\"",
           "description": "标题栏文字。"
         },
         {
@@ -52064,8 +52510,8 @@
             "series-41"
           ],
           "valueType": "string",
-          "default": "`\"se-44\"`（无 width 且无 model 时按 184px）",
-          "description": "预设机型，决定默认表壳宽度"
+          "default": null,
+          "description": "预设机型，决定默认表壳宽度；组件本身无默认 model，无 width 且无 model 时按 184px"
         },
         {
           "name": "width",
@@ -52280,8 +52726,8 @@
           "required": false,
           "kind": "string",
           "type": "string",
-          "default": "\"操作\"",
-          "description": "主按钮无障碍标签"
+          "default": "`label` ?? locale `fab.action`（缺省 `\"操作\"`）",
+          "description": "主按钮无障碍标签；依次回退到 `label`、`ConfigProvider` locale `fab.action`、`\"操作\"`"
         },
         {
           "name": "className",

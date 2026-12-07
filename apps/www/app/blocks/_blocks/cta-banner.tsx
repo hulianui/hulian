@@ -23,7 +23,7 @@ export function CtaBannerBlock({
           <Heading level={2} size="xl" weight="bold" balance>
             准备好把项目搬上瀚云了吗？
           </Heading>
-          <Text size="base" className="text-white/85">
+          <Text tone="muted" size="base">
             几分钟完成接入，按量计费、随时扩缩，团队协作开箱即用。
           </Text>
         </div>
@@ -31,7 +31,7 @@ export function CtaBannerBlock({
         <div className="flex shrink-0 flex-wrap items-center justify-center gap-3">
           <Button
             size="lg"
-            className="bg-white text-primary shadow-sm hover:bg-white/90"
+            className="bg-primary-foreground text-primary shadow-sm hover:bg-primary-foreground/90"
             render={<Link href={ctaHref} />}
           >
             免费开始

@@ -55,7 +55,7 @@ import { Avatar } from "@hulianui/ui"
 ## 禁忌 / 坑
 
 - 基于 Base UI Avatar，`src` 失败时才显示 `fallback`；务必给 `fallback` 否则失败/无图时空白。
-- `size` 是受限档位（sm/md/lg），自定义尺寸用 `className` 覆盖。
+- `size` 是受限档位（sm/md/lg/xl/2xl），自定义尺寸用 `className` 覆盖。
 
 ## 相关
 [Sparkline](../sparkline/sparkline.md) · [ImageViewer](../image-viewer/image-viewer.md) · [LiveProductCard](../live-product-card/live-product-card.md) · [DiffStat](../diff-stat/diff-stat.md) · [ScoreRing](../score-ring/score-ring.md) · [Badge](../badge/badge.md)

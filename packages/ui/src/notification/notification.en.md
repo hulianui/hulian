@@ -23,17 +23,16 @@ import { notification, NotificationProvider, hulianNotificationManager } from "@
 
 ## Props
 
-`notification.success/error/info/warning/open(options)` accepts `NotificationOptions`:
+`notification.success/error/info/warning/open(options)` accepts `NotificationOptions` (the tone is implied by the method name: `open` is neutral without a default icon; other methods derive the accent border and icon from Alert-aligned tokens):
 
 | Name | Type | Default | Description |
 |------|------|------|------|
-| type | `"open"\|"success"\|"error"\|"info"\|"warning"` | - | Implied by the method. `open` is neutral without a default icon; other types derive the accent and icon from Alert-aligned tokens. |
 | duration | `number` | `4500` | Automatic dismissal in milliseconds. `0` remains open. |
 | placement | `"topRight"\|"topLeft"\|"bottomRight"\|"bottomLeft"` | `"topRight"` | Screen corner. |
 
 The returned `NotificationInstance` provides `destroy(): void` for immediate programmatic dismissal.
 
-The notification close control uses the built-in Chinese `aria-label` `"\u5173\u95ed"`, meaning “Close.”
+The notification close control's `aria-label` follows the nearest `ConfigProvider` locale (defaulting to `"\u5173\u95ed"`, meaning "Close").
 
 ## Events
 

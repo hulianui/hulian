@@ -23,11 +23,10 @@ import { notification, NotificationProvider, hulianNotificationManager } from "@
 
 ## Props
 
-`notification.success/error/info/warning/open(options)` 接收 `NotificationOptions`：
+`notification.success/error/info/warning/open(options)` 接收 `NotificationOptions`（语调由方法名决定：`open` 为中性无默认图标，其余类型派生左侧色条 + 默认图标，token 取值同 Alert，`info` 走 `--color-info`）：
 
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
-| type | `"open"｜"success"｜"error"｜"info"｜"warning"` | - | 经方法名隐含（`open` 为中性无图标）；派生左侧色条 + 默认图标，token 取值同 Alert（`info` 走 `--color-info`，0.8.0 前借主色） |
 | duration | `number` | `4500` | 自动关闭毫秒数；`0` = 不自动关（常驻） |
 | placement | `"topRight"｜"topLeft"｜"bottomRight"｜"bottomLeft"` | `"topRight"` | 弹出位置（四角） |
 

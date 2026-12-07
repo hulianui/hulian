@@ -48,7 +48,7 @@ import { JsonViewer, valueType, jsonPath } from "@hulianui/ui"
 
 - JsonViewer is read-only. `onCopyPath` reports copying and never changes `data`.
 - Objects with more than `maxAutoExpandKeys` children start collapsed for performance; expand them manually.
-- The copy control uses built-in Chinese `"\u590d\u5236"` (“Copy”) and changes to `"\u5df2\u590d\u5236"` (“Copied”).
+- The copy button's accessible label reads from `ConfigProvider` (`useComponentLocale().jsonViewer`) and falls back to Chinese copy/copied labels when no locale is provided.
 
 ## Related
 [Table](../table/table.md) · [Book3D](../book-3d/book-3d.md) · [ProTable](../pro-table/pro-table.md) · [PricingTable](../pricing-table/pricing-table.md) · [EditableTable](../editable-table/editable-table.md) · [List](../list/list.md)

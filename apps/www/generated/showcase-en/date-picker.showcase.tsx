@@ -2,9 +2,10 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { DatePicker } from "../../../../packages/ui/src/date-picker/date-picker";
-import type { CalendarPicker } from "../../../../packages/ui/src/calendar/calendar.types";
-function Demo({ picker = "date", size = "md", disabled, readOnly, clearable = true, showToday = true, initial = null, }: {
+import type { CalendarPicker, CalendarWeekStartsOn } from "../../../../packages/ui/src/calendar/calendar.types";
+function Demo({ picker = "date", weekStartsOn, size = "md", disabled, readOnly, clearable = true, showToday = true, initial = null, }: {
     picker?: CalendarPicker;
+    weekStartsOn?: CalendarWeekStartsOn;
     size?: "sm" | "md" | "lg";
     disabled?: boolean;
     readOnly?: boolean;
@@ -13,7 +14,7 @@ function Demo({ picker = "date", size = "md", disabled, readOnly, clearable = tr
     initial?: string | null;
 }) {
     const [v, setV] = useState<string | null>(initial);
-    return (<DatePicker value={v} onValueChange={setV} picker={picker} size={size} disabled={disabled} readOnly={readOnly} clearable={clearable} showToday={showToday} aria-label="Select date"/>);
+    return (<DatePicker value={v} onValueChange={setV} picker={picker} weekStartsOn={weekStartsOn} size={size} disabled={disabled} readOnly={readOnly} clearable={clearable} showToday={showToday} aria-label="Select date"/>);
 }
 export const datePickerShowcase: ShowcaseSpec = {
     examples: [
@@ -22,6 +23,16 @@ export const datePickerShowcase: ShowcaseSpec = {
             description: "Click the trigger to pop up a single-month calendar, select a day to submit and close. The external value is ISO date string YYYY-MM-DD.",
             code: `<DatePicker defaultValue="2026-06-08" />`,
             render: () => <DatePicker defaultValue="2026-06-08" aria-label="Select date"/>,
+        },
+        {
+            title: "Week Picker / Start of Week",
+            description: "picker=\"week\" selects a full week and submits an ISO week string YYYY-Www (starts on Monday by default); you can also set weekStartsOn={1} on day-level panels to start weeks on Monday.",
+            code: `<DatePicker picker="week" defaultValue="2026-W24" />
+<DatePicker weekStartsOn={1} defaultValue="2026-06-08" />`,
+            render: () => (<div className="flex flex-wrap gap-3">
+          <DatePicker picker="week" defaultValue="2026-W24" aria-label="Select week"/>
+          <DatePicker weekStartsOn={1} defaultValue="2026-06-08" aria-label="Select dates starting Monday"/>
+        </div>),
         },
         {
             title: "Select month / select year",
@@ -83,7 +94,7 @@ export const datePickerShowcase: ShowcaseSpec = {
         {
             prop: "picker",
             type: "select",
-            options: ["date", "month", "year"],
+            options: ["date", "week", "month", "year"],
             defaultValue: "date",
             label: "Granularity",
         },
@@ -102,6 +113,8 @@ export const datePickerShowcase: ShowcaseSpec = {
     states: [
         { name: "default", render: () => <Demo /> },
         { name: "With default value", render: () => <Demo initial="2026-06-08"/> },
+        { name: "Week Picker", render: () => <Demo picker="week" initial="2026-W24"/> },
+        { name: "Monday Start", render: () => <Demo weekStartsOn={1} initial="2026-06-08"/> },
         { name: "Select month", render: () => <Demo picker="month" initial="2026-06"/> },
         { name: "Select year", render: () => <Demo picker="year" initial="2026"/> },
         {

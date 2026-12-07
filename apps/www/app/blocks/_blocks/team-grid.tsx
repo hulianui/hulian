@@ -1,5 +1,5 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
-import { Avatar, Card, Heading, Tag, Text } from "@hulianui/ui";
+import { Avatar, Card, CardBody, Heading, Tag, Text } from "@hulianui/ui";
 
 const MEMBERS = [
   {
@@ -69,23 +69,21 @@ export function TeamGridBlock() {
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {MEMBERS.map((m) => (
-            <Card
-              key={m.name}
-              variant="outline"
-              className="flex flex-col items-center gap-3 p-6 text-center"
-            >
-              <Avatar size="lg" fallback={m.fallback} />
-              <div className="flex flex-col gap-1">
-                <Text weight="medium" className="text-foreground">
-                  {m.name}
+            <Card key={m.name} variant="outline">
+              <CardBody className="flex flex-col items-center gap-3 text-center">
+                <Avatar size="lg" fallback={m.fallback} />
+                <div className="flex flex-col gap-1">
+                  <Text weight="medium" className="text-foreground">
+                    {m.name}
+                  </Text>
+                  <Text size="xs" tone="muted">
+                    {m.role}
+                  </Text>
+                </div>
+                <Text size="sm" tone="muted">
+                  {m.bio}
                 </Text>
-                <Text size="xs" tone="muted">
-                  {m.role}
-                </Text>
-              </div>
-              <Text size="sm" tone="muted">
-                {m.bio}
-              </Text>
+              </CardBody>
             </Card>
           ))}
         </div>

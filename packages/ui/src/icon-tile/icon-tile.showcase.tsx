@@ -23,7 +23,7 @@ export const iconTileShowcase: ShowcaseSpec = {
     {
       title: "基础用法",
       description: "功能列表 / 通知流里「图标 + 文字」最左边那一格，默认主色浅底；图标尺寸随档，不必自己写。",
-      code: `<IconTile><Plug /></IconTile>
+      code: `<IconTile size="lg"><Plug /></IconTile>
 <div>
   <Text weight="semibold">MCP 服务</Text>
   <Text size="sm" tone="muted">一行命令装上，助手查 props 而不是猜 props。</Text>

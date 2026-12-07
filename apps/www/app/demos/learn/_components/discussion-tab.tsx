@@ -29,12 +29,12 @@ export function DiscussionTab({ course }: { course: Course }) {
       description: copy("instructor"),
     },
     {
-      value: "助教-小研",
+      value: copy("assistantTeacherXiaoyan"),
       label: copy("assistantTeacherXiaoyan"),
       description: copy("courseAssistant"),
     },
-    { value: "夏小满", label: copy("xiaXiaoman"), description: copy("classmates") },
-    { value: "陈起", label: copy("chenQi"), description: copy("classmates") },
+    { value: copy("xiaXiaoman"), label: copy("xiaXiaoman"), description: copy("classmates") },
+    { value: copy("chenQi"), label: copy("chenQi"), description: copy("classmates") },
   ];
 
   const publish = () => {

@@ -71,7 +71,8 @@ const [cards, setCards] = useState(initial);
 
 ## 禁忌 / 坑
 
-- 受控且组件**不替你改卡片**：`onMove` 只回吐事件，你要在回调里改卡片的列字段并按 `toIndex` 插回（可用导出的 `resolveKanbanMove` 辅助）。这是有意为之——避免组件越界写你的业务字段。
+- 受控且组件**不替你改卡片**：`onMove` 只回吐 `KanbanMoveEvent`，你要在回调里自行更新卡片的列字段并按 `toIndex` 插回目标列。这是有意为之——避免组件越界写你的业务字段。
+- 导出的 `resolveKanbanMove(activeId, overId, columns, items, getId, getColumnId)` 是纯函数辅助工具，用于把 dnd-kit 的拖拽 `activeId`/`overId` 解析为 `KanbanMoveEvent | null`（便于单测或自定义 dnd 集成），**不会**直接修改或重排 `items`。
 - `toIndex` 是「剔除被拖卡片后」目标列的插入下标，落库逻辑要照此剔除再插入，否则跨列同列重排会算偏。
 - `getId` 须全局唯一且稳定（不仅列内唯一）；卡片含交互子元素时同样要防拖拽拦截点击（[[dnd-kit-draggable-container-guard-interactive-children]]）。
 

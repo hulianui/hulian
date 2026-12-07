@@ -1,5 +1,6 @@
 "use client";
 import type { ShowcaseSpec } from "../showcase/types";
+import { demoImage } from "../lib/demo-image";
 import { Book3D } from "./book-3d";
 
 export const book3dShowcase: ShowcaseSpec = {
@@ -55,6 +56,68 @@ export const book3dShowcase: ShowcaseSpec = {
           <Book3D title="CSS" subtitle="转换" ribbon="NEW" coverColor={{ from: "#f7b733", to: "#e0992b" }} />
           <Book3D title="JS" subtitle="FUNCTION" coverColor={{ from: "#5aa6e0", to: "#3f7fc0" }} />
           <Book3D title="TS" subtitle="TYPES" ribbonTone="brand" />
+        </div>
+      ),
+    },
+    {
+      title: "翻开露内页（inside）",
+      description: "传入 inside 后，悬停时前封绕书脊翻开 150°，露出印着内页内容的白纸。",
+      code: `<Book3D
+  title="瑚琏"
+  subtitle="hulianui"
+  inside={
+    <>
+      <span className="text-xs font-semibold uppercase tracking-widest text-primary">HULIAN</span>
+      <span className="text-sm font-medium text-foreground">宗庙玉器，至美又大用</span>
+    </>
+  }
+/>`,
+      render: () => (
+        <div className="py-2 ps-12">
+          <Book3D
+            title="瑚琏"
+            subtitle="hulianui"
+            inside={
+              <>
+                <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+                  HULIAN
+                </span>
+                <span className="text-sm font-medium text-foreground">宗庙玉器，至美又大用</span>
+              </>
+            }
+          />
+        </div>
+      ),
+    },
+    {
+      title: "封面图与中心 Logo（cover / logo）",
+      description: "logo 在渐变封面上居中展示应用图标、标题落底；cover 用整张图片替代默认渐变背景。",
+      code: `<div className="flex flex-wrap gap-8">
+  <Book3D
+    title="Hulian"
+    subtitle="DESIGN SYSTEM"
+    logo="/logo.png"
+    coverColor={{ from: "#2d3a4b", to: "#151c24" }}
+  />
+  <Book3D
+    title="年鉴"
+    subtitle="2026"
+    cover="/cover.jpg"
+  />
+</div>`,
+      render: () => (
+        <div className="flex flex-wrap gap-8 py-2">
+          <Book3D
+            title="Hulian"
+            subtitle="DESIGN SYSTEM"
+            logo={demoImage("book-logo", 128, 128)}
+            coverColor={{ from: "#2d3a4b", to: "#151c24" }}
+          />
+          <Book3D
+            title="年鉴"
+            subtitle="2026"
+            cover={demoImage("book-cover", 360, 480)}
+          />
         </div>
       ),
     },

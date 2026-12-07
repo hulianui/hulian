@@ -54,6 +54,7 @@ import { EventStream } from "@hulianui/ui";
 | `live` | `boolean` | `false` | Fades newly appended items in once. |
 | `side` | `"left" \| "right"` | `"left"` | Timeline side. |
 | `defaultExpanded` | `boolean` | `false` | Initially expands detail content. |
+| `className` | `string` | - | Root container class name. |
 
 ### EventStreamItem
 

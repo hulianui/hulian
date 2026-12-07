@@ -69,7 +69,32 @@ import { AuthLayout, AuthPanel } from "@hulianui/ui"
 
 ## 示例
 ```tsx
-// 分屏登录页：右半边关掉卡面，避免卡中卡
+// 使用 AuthLayout 搭分屏登录页：窄屏自动退回单栏居中，右半边关掉卡面避免卡中卡
+<AuthLayout
+  toolbar={<ThemeToggle />}
+  panel={
+    <AuthPanel
+      brand={<Brand name="瀚云" description="全球边缘计算" />}
+      title="把想法送上全球边缘"
+      description="五分钟创建账号，开启第一个项目。无需信用卡。"
+      highlights={["免费开始，闲时算力自动归零", "从 git push 到全球边缘上线"]}
+      footer="© 2026 瀚云 · 京ICP备 000000 号"
+      contentAlign="center"
+    />
+  }
+>
+  <LoginForm
+    surface={false}
+    fields={{
+      username: { label: "管理员账号", placeholder: "请输入账号", prefix: <UserRound /> },
+      password: { placeholder: "请输入密码", prefix: <KeyRound /> },
+    }}
+  />
+</AuthLayout>
+```
+
+```tsx
+// 也可以自己用栅格组合 AuthPanel
 <div className="grid min-h-dvh xl:grid-cols-2">
   <AuthPanel
     brand={<Brand name="瀚云" description="全球边缘计算" />}

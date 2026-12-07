@@ -12,7 +12,7 @@ export const diffStatShowcase: ShowcaseSpec = {
     },
     {
       title: "状态徽标",
-      description: "status 渲染 新增/修改/删除/重命名 徽标（renamed 借 primary 蓝区别 modified）。",
+      description: "status 渲染 新增/修改/删除/重命名 徽标（renamed 借 info 语义色区别 modified）。",
       code: `<>
   <DiffStat additions={142} deletions={0} status="added" />
   <DiffStat additions={24} deletions={6} status="modified" />

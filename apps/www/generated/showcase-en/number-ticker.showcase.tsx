@@ -43,5 +43,10 @@ export const numberTickerShowcase: ShowcaseSpec = {
         { name: "Count down", render: () => <NumberTicker startValue={100} value={0} className="text-4xl font-semibold"/> },
     ],
     renderWithProps: (p) => (<NumberTicker value={p.value as number} startValue={p.startValue as number} decimalPlaces={p.decimalPlaces as number} duration={p.duration as number} className="text-4xl font-semibold"/>),
-    toCode: (p) => `<NumberTicker value={${p.value}} decimalPlaces={${p.decimalPlaces}} />`,
+    toCode: (p) => {
+        const start = p.startValue !== 0 ? ` startValue={${p.startValue}}` : "";
+        const decimals = p.decimalPlaces !== 0 ? ` decimalPlaces={${p.decimalPlaces}}` : "";
+        const duration = p.duration !== 1.2 ? ` duration={${p.duration}}` : "";
+        return `<NumberTicker value={${p.value}}${start}${decimals}${duration} />`;
+    },
 };

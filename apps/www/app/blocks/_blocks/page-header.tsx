@@ -1,9 +1,10 @@
 /** @jsxImportSource ../../../lib/fixture-jsx */
-// 中后台页头区块 —— 面包屑 + 大标题 + 副标题 + 右侧操作区（主按钮 + 次按钮 + 状态 Tag）。
-// 复制后改：breadcrumbs 路径、title/description 文案、操作按钮 onClick。
-// 可选 tag：传 null 则不显示过滤标签；leftActions 槽位可放搜索、筛选等扩展元素。
+"use client";
 
-import { Breadcrumb, Button, Heading, Tag, Text } from "@hulianui/ui";
+// 中后台页头区块 —— 基于 PageHeader 组件，含面包屑 + 大标题 + 副标题 + 状态 Tag + 右侧操作区。
+// 复制后改：breadcrumbs 路径、title/subTitle 文案、操作按钮 onClick。
+
+import { Breadcrumb, Button, PageHeader, Tag, toast } from "@hulianui/ui";
 import { Download, Plus } from "lucide-react";
 
 const breadcrumbs = [
@@ -15,35 +16,37 @@ const breadcrumbs = [
 export function PageHeaderBlock() {
   return (
     <div className="mx-auto w-full max-w-7xl">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        {/* 左侧：面包屑 + 标题行 */}
-        <div className="min-w-0 flex-1">
-          <Breadcrumb items={breadcrumbs} className="mb-2" />
-          <div className="flex flex-wrap items-center gap-2">
-            <Heading level={1} size="2xl" weight="bold" className="text-foreground">
-              客户列表
-            </Heading>
-            <Tag tone="brand" variant="soft" size="sm" dot>
-              跟进中 · 24
-            </Tag>
-          </div>
-          <Text tone="muted" size="sm" className="mt-1">
-            管理全部客户档案，跟进商机进展与成交记录。
-          </Text>
-        </div>
-
-        {/* 右侧：操作按钮组 */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm">
-            <Download className="size-4" />
-            导出
-          </Button>
-          <Button size="sm">
-            <Plus className="size-4" />
-            新建客户
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={<Breadcrumb items={breadcrumbs} />}
+        title="客户列表"
+        subTitle="管理全部客户档案，跟进商机进展与成交记录。"
+        tags={
+          <Tag tone="brand" variant="soft" size="sm" dot>
+            跟进中 · 24
+          </Tag>
+        }
+        extra={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => toast({ title: "正在导出客户列表（演示）", tone: "info" })}
+            >
+              <Download className="size-4" aria-hidden />
+              导出
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => toast({ title: "打开新建客户表单（演示）", tone: "info" })}
+            >
+              <Plus className="size-4" aria-hidden />
+              新建客户
+            </Button>
+          </>
+        }
+      />
     </div>
   );
 }

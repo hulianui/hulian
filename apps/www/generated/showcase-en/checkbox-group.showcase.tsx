@@ -90,8 +90,13 @@ export const checkboxGroupShowcase: ShowcaseSpec = {
         },
     ],
     renderWithProps: (p) => <Controlled {...p}/>,
-    toCode: () => `<CheckboxGroup defaultValue={["apple"]}>
+    toCode: (p) => {
+        const orient = p.orientation === "horizontal" ? ` orientation="horizontal"` : "";
+        const dis = p.disabled ? " disabled" : "";
+        return `<CheckboxGroup defaultValue={["apple"]}${orient}${dis}>
   <Checkbox value="apple" label="Apple" />
   <Checkbox value="banana" label="Banana" />
-</CheckboxGroup>`,
+  <Checkbox value="cherry" label="Cherry" />
+</CheckboxGroup>`;
+    },
 };

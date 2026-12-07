@@ -57,7 +57,7 @@ const HISTORY: TimelineItemProps[] = [
         color: "primary",
         label: "09:35",
         children: (<div className="text-sm">
-        <span className="font-medium text-foreground">system</span>
+        <span className="font-medium text-foreground">System</span>
         <span className="text-muted-foreground"> Automatically assigned to </span>
         <span className="font-medium text-foreground">Wang Lei</span>
       </div>),
@@ -111,7 +111,7 @@ export function DetailDrawerBlock() {
 
 
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent side="right" title={`Ticket details \u00B7 ${ticket.id}`} description={ticket.title} className="w-[min(520px,92vw)]">
+        <DrawerContent side="right" size="lg" title={`Ticket details \u00B7 ${ticket.id}`} description={ticket.title}>
           <div className="flex flex-col gap-6">
 
             <Descriptions bordered column={2} layout="horizontal">
@@ -119,14 +119,11 @@ export function DetailDrawerBlock() {
                 <span className="font-mono text-sm">{ticket.id}</span>
               </DescriptionsItem>
               <DescriptionsItem label="Status">
-                <span className="inline-flex items-center gap-2">
-                  <StatusDot status={dotMeta.dot} label={dotMeta.label}/>
-                  <Tag tone={STATUS_TAG_TONE[ticket.status]} size="sm" variant="soft">
-                    {dotMeta.label}
-                  </Tag>
-                </span>
+                <Tag tone={STATUS_TAG_TONE[ticket.status]} size="sm" variant="soft" dot>
+                  {dotMeta.label}
+                </Tag>
               </DescriptionsItem>
-              <DescriptionsItem label="priority">
+              <DescriptionsItem label="Priority">
                 <Tag tone={PRIORITY_TONE[ticket.priority]} size="sm">
                   {ticket.priority}
                 </Tag>

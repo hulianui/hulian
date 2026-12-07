@@ -40,9 +40,9 @@ const PACKS: CreditPack[] = [
   { value: "p4", credits: 30000, bonus: 6000, price: 2299 },
 ];
 
-/** 单价：售价 ÷ (基础 + 赠送) 积分，分 / 积分。 */
-function unitPriceFen(pack: CreditPack) {
-  return ((pack.price / (pack.credits + pack.bonus)) * 100).toFixed(2);
+/** 单价：售价 ÷ (基础 + 赠送) 积分，元 / 积分。 */
+function unitPriceYuan(pack: CreditPack) {
+  return (pack.price / (pack.credits + pack.bonus)).toFixed(3);
 }
 
 export function PricingCreditsBlock({ ctaHref = "#" }: { ctaHref?: string }) {
@@ -92,7 +92,7 @@ export function PricingCreditsBlock({ ctaHref = "#" }: { ctaHref?: string }) {
                   )}
                 </span>
               }
-              description={`约 ¥${unitPriceFen(pack)} / 积分`}
+              description={`约 ¥${unitPriceYuan(pack)} / 积分`}
             >
               <div className="mt-2 flex items-baseline gap-1.5">
                 <span className="text-2xl font-bold tracking-tight text-foreground">

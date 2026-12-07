@@ -4,13 +4,13 @@ name: Calendar
 category: forms
 group: datetime
 tags: []
-exports: [Calendar]
+exports: [Calendar, getWeekRange, parseISOWeek, toISOWeek]
 status: enriched
 ---
 
 # Calendar
 
-> Displays a navigable day, month, or year calendar with limits and disabled-date rules. · forms/datetime
+> Displays a navigable day, week, month, or year calendar with limits and disabled-date rules. · forms/datetime
 
 ## When to use
 
@@ -22,7 +22,7 @@ For an input that opens a calendar on click, use [DatePicker](../date-picker/dat
 
 ## Import
 ```ts
-import { Calendar } from "@hulianui/ui"
+import { Calendar, getWeekRange, parseISOWeek, toISOWeek } from "@hulianui/ui"
 ```
 
 ## Props
@@ -37,7 +37,7 @@ import { Calendar } from "@hulianui/ui"
 | minDate | `string` | - | Earliest selectable date as any parseable date string; normalized internally. |
 | maxDate | `string` | - | Latest selectable date. |
 | disabledDate | `(isoDate: string) => boolean` | - | Determines whether a date is disabled. The argument is always `"YYYY-MM-DD"`; month/year pickers pass the first day of that month/year. |
-| showToday | `boolean` | `true` | Shows the locale-aware Today, This month, or This year shortcut for the active `picker`. |
+| showToday | `boolean` | `true` | Shows the locale-aware Today, This week, This month, or This year shortcut for the active `picker`. |
 | disabled | `boolean` | `false` | Disables the entire panel, including navigation. |
 | readOnly | `boolean` | `false` | Allows navigation but prevents selection. |
 | aria-label | `string` | From `ConfigProvider` | Accessible name for the panel. An explicit value takes precedence. |
@@ -57,6 +57,9 @@ import { Calendar } from "@hulianui/ui"
 // Controlled
 const [date, setDate] = useState<string | null>(null);
 <Calendar value={date} onValueChange={setDate} />
+
+// Week picker returns an ISO week string (YYYY-Www); use getWeekRange to derive bounds
+<Calendar picker="week" defaultValue="2026-W24" />
 
 // Month and year pickers return YYYY-MM and YYYY respectively
 <Calendar picker="month" defaultValue="2026-06" />

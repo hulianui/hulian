@@ -21,8 +21,8 @@ test("all canonical fixture values pass the English editorial gate", () => {
   const blocks = readJson("apps/www/app/blocks/block-fixtures.en.json");
   const pages = readJson("apps/www/app/pages/page-fixtures.en.json");
 
-  assert.equal(Object.keys(blocks).length, 1056);
-  assert.equal(Object.keys(pages).length, 58);
+  assert.equal(Object.keys(blocks).length, 1092);
+  assert.equal(Object.keys(pages).length, 69);
   assert.deepEqual(auditFixtureEnglish(blocks), []);
   assert.deepEqual(auditFixtureEnglish(pages), []);
 });

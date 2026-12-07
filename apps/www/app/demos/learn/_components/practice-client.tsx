@@ -1,7 +1,7 @@
 "use client";
 import { copy } from "./practice-client.content";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Card, Empty, Heading, Progress, Result, Skeleton, Text, toast } from "@hulianui/ui";
+import { Button, Card, CardBody, Empty, Heading, Progress, Result, Skeleton, Text, toast } from "@hulianui/ui";
 import { createCasComparator, MathField } from "@hulianui/ui/math-field";
 import {
   QuestionAnswer,
@@ -92,41 +92,43 @@ export function PracticeClient() {
           <Button onClick={again}>{copy("again")}</Button>
         </Result>
       ) : (
-        <Card className="space-y-4 p-4">
-          <div className="space-y-1">
-            <Text size="sm" tone="muted">
-              {copy("progress", index + 1, rows.length)}
-            </Text>
-            <Progress value={((index + (result ? 1 : 0)) / rows.length) * 100} />
-          </div>
-          <QuestionAnswer
-            question={{
-              type: current.question.type,
-              stem: current.question.stem,
-              options: current.question.options,
-              blankCount: current.question.type === "blank" && Array.isArray(current.question.answer) ? current.question.answer.length : undefined,
-              difficulty: current.question.difficulty,
-            }}
-            value={value}
-            onChange={setValue}
-            result={result}
-            pending={pending}
-            onSubmit={subjective ? undefined : submit}
-            blankInput="math"
-            mathField={MathField}
-            reason={copy("reason")}
-            correctHint={copy("correctHint")}
-          />
-          {subjective && (
-            <Text size="sm" tone="muted">
-              {copy("subjectiveNote")}
-            </Text>
-          )}
-          {(result !== null || subjective) && (
-            <div className="flex justify-end">
-              <Button onClick={next}>{copy("next")}</Button>
+        <Card>
+          <CardBody className="space-y-4 p-4">
+            <div className="space-y-1">
+              <Text size="sm" tone="muted">
+                {copy("progress", index + 1, rows.length)}
+              </Text>
+              <Progress value={((index + (result ? 1 : 0)) / rows.length) * 100} />
             </div>
-          )}
+            <QuestionAnswer
+              question={{
+                type: current.question.type,
+                stem: current.question.stem,
+                options: current.question.options,
+                blankCount: current.question.type === "blank" && Array.isArray(current.question.answer) ? current.question.answer.length : undefined,
+                difficulty: current.question.difficulty,
+              }}
+              value={value}
+              onChange={setValue}
+              result={result}
+              pending={pending}
+              onSubmit={subjective ? undefined : submit}
+              blankInput="math"
+              mathField={MathField}
+              reason={copy("reason")}
+              correctHint={copy("correctHint")}
+            />
+            {subjective && (
+              <Text size="sm" tone="muted">
+                {copy("subjectiveNote")}
+              </Text>
+            )}
+            {(result !== null || subjective) && (
+              <div className="flex justify-end">
+                <Button onClick={next}>{copy("next")}</Button>
+              </div>
+            )}
+          </CardBody>
         </Card>
       )}
     </div>

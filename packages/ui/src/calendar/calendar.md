@@ -4,13 +4,13 @@ name: Calendar
 category: forms
 group: datetime
 tags: []
-exports: [Calendar]
+exports: [Calendar, getWeekRange, parseISOWeek, toISOWeek]
 status: enriched
 ---
 
 # Calendar
 
-> 常驻的日历面板，可在日、月、年三层之间下钻 · forms/datetime
+> 常驻的日历面板，可在日、周、月、年四种粒度下选择与下钻 · forms/datetime
 
 ## 何时用
 
@@ -27,7 +27,7 @@ status: enriched
 
 ## 导入
 ```ts
-import { Calendar } from "@hulianui/ui"
+import { Calendar, getWeekRange, parseISOWeek, toISOWeek } from "@hulianui/ui"
 ```
 
 ## Props
@@ -42,7 +42,7 @@ import { Calendar } from "@hulianui/ui"
 | minDate | `string` | - | 最早可选日期（任意可解析日期串，内部规范化） |
 | maxDate | `string` | - | 最晚可选日期 |
 | disabledDate | `(isoDate: string) => boolean` | - | 逐日禁用判定，入参恒为 `"YYYY-MM-DD"`（月/年粒度传该月/该年首日） |
-| showToday | `boolean` | `true` | 底部跟随 locale 的「今天 / 本月 / 今年」快捷 |
+| showToday | `boolean` | `true` | 底部跟随 locale 的「今天 / 本周 / 本月 / 今年」快捷 |
 | disabled | `boolean` | `false` | 整块置灰，连翻页都停掉 |
 | readOnly | `boolean` | `false` | 可翻页浏览，但选不动 |
 | aria-label | `string` | 来自 `ConfigProvider` | 面板无障碍名；显式值优先 |
@@ -62,6 +62,9 @@ import { Calendar } from "@hulianui/ui"
 // 受控
 const [date, setDate] = useState<string | null>(null);
 <Calendar value={date} onValueChange={setDate} />
+
+// 选周（值为 ISO 周串 YYYY-Www，可用 getWeekRange 换算起止日）
+<Calendar picker="week" defaultValue="2026-W24" />
 
 // 选月份 / 选年份（值形状随之变成 YYYY-MM / YYYY）
 <Calendar picker="month" defaultValue="2026-06" />

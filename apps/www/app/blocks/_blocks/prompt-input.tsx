@@ -5,7 +5,7 @@
 // PromptInput 多行输入 + PromptSuggestions 建议 chips（点击填入）+ 字数统计 + 模型角标。
 // 点击建议自动填入输入框并聚焦；发送触发 toast 反馈。
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Button,
   PromptInput,
@@ -40,7 +40,13 @@ export function PromptInputBlock() {
   const [webSearch, setWebSearch] = useState(false);
   const [modelIdx, setModelIdx] = useState(0);
   const [loading, setLoading] = useState(false);
-  const stopRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const charCount = value.length;
   const overLimit = charCount > MAX_CHARS;
@@ -52,27 +58,29 @@ export function PromptInputBlock() {
 
   const handleSubmit = (text: string) => {
     if (overLimit || !text.trim()) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
     setLoading(true);
-    stopRef.current = false;
-    const timer = setTimeout(() => {
-      if (!stopRef.current) {
-        setLoading(false);
-        toast({ title: "已发送（演示）", description: text.slice(0, 40) + (text.length > 40 ? "…" : ""), tone: "info" });
-        setValue("");
-      }
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      setLoading(false);
+      toast({ title: "已发送（演示）", description: text.slice(0, 40) + (text.length > 40 ? "…" : ""), tone: "info" });
+      setValue("");
     }, 1800);
-    return () => clearTimeout(timer);
   };
 
   const handleStop = () => {
-    stopRef.current = true;
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
     setLoading(false);
     toast({ title: "已停止生成", tone: "neutral" });
   };
 
   const cycleModel = () => {
-    setModelIdx((i) => (i + 1) % MODELS.length);
-    toast({ title: `已切换到 ${MODELS[(modelIdx + 1) % MODELS.length].label}`, tone: "info" });
+    const nextIdx = (modelIdx + 1) % MODELS.length;
+    setModelIdx(nextIdx);
+    toast({ title: `已切换到 ${MODELS[nextIdx].label}`, tone: "info" });
   };
 
   return (
@@ -132,9 +140,10 @@ export function PromptInputBlock() {
               variant="ghost"
               size="iconSm"
               aria-label="添加附件"
+              onClick={() => toast({ title: "添加附件（演示）", tone: "info" })}
               className="shrink-0 text-muted-foreground hover:text-foreground"
             >
-              <Paperclip className="size-4" />
+              <Paperclip className="size-4" aria-hidden />
             </Button>
           }
         />

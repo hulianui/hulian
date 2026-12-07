@@ -55,7 +55,7 @@ import { Avatar } from "@hulianui/ui"
 ## Pitfalls
 
 - Base UI reveals `fallback` after a missing or failed `src`; provide it to avoid an empty avatar.
-- `size` accepts only sm, md, and lg. Override dimensions through `className` for a custom size.
+- `size` accepts preset steps (`sm`, `md`, `lg`, `xl`, `2xl`). Override dimensions through `className` for a custom size.
 
 ## Related
 [Sparkline](../sparkline/sparkline.md) · [ImageViewer](../image-viewer/image-viewer.md) · [LiveProductCard](../live-product-card/live-product-card.md) · [DiffStat](../diff-stat/diff-stat.md) · [ScoreRing](../score-ring/score-ring.md) · [Badge](../badge/badge.md)

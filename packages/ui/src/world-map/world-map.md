@@ -33,7 +33,7 @@ import { WorldMap } from "@hulianui/ui"
 | showLabels | `boolean` | `false` | 是否渲染节点标签文字 |
 | lineColor | `string` | chart token | 弧线颜色（CSS 颜色）。逐条可用 `dot.color` 覆盖 |
 | dotColor | `string` | border token | 点阵颜色（CSS 颜色） |
-| duration | `number` | - | 单条弧线画入时长（秒） |
+| duration | `number` | `1` | 单条弧线画入时长（秒） |
 | className | `string` | - | 容器类名 |
 
 ## Events

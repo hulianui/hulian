@@ -38,7 +38,7 @@ export function ProductDetailBlock() {
     const [qty, setQty] = useState(1);
     const [fav, setFav] = useState(false);
     const selectedColorObj = COLORS.find((c) => c.hex === selectedColor);
-    const discount = Math.round((PRODUCT.price / PRODUCT.originalPrice) * 10 * 10) / 10;
+    const offPercent = Math.round((1 - PRODUCT.price / PRODUCT.originalPrice) * 100);
     const handleAddToCart = () => {
         toast({
             title: `Added to cart: ${PRODUCT.name} (${selectedColorObj?.name} \u00B7 ${selectedSize} \u00D7 ${qty})`,
@@ -86,9 +86,9 @@ export function ProductDetailBlock() {
             <Rating value={PRODUCT.rating} readOnly size="sm"/>
             <span className="font-medium text-foreground">{PRODUCT.rating.toFixed(1)}</span>
             <span>·</span>
-            <span>{PRODUCT.reviewCount.toLocaleString()} reviews</span>
+            <span>{PRODUCT.reviewCount.toLocaleString("zh-CN")} reviews</span>
             <span>·</span>
-            <span>sold this month {PRODUCT.sales.toLocaleString()}</span>
+            <span>sold this month {PRODUCT.sales.toLocaleString("zh-CN")}</span>
           </div>
 
 
@@ -99,7 +99,7 @@ export function ProductDetailBlock() {
                 {formatPrice(PRODUCT.originalPrice)}
               </span>
               <Chip size="sm" tone="danger" variant="soft">
-                {discount}% of list price
+                -{offPercent}%
               </Chip>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Tax included · Free shipping nationwide (except remote areas)</p>
@@ -140,11 +140,7 @@ export function ProductDetailBlock() {
               <NumberField value={qty} min={1} max={PRODUCT.stock} onValueChange={(v) => setQty(v ?? 1)} aria-label="Product quantity"/>
             </div>
             <div className="flex-1">
-              <p className="mb-1.5 text-sm font-medium text-foreground">
-                Inventory
-                <span className="ml-2 text-xs font-normal text-muted-foreground">Remaining {PRODUCT.stock} items</span>
-              </p>
-              <Meter value={PRODUCT.stock} max={100}/>
+              <Meter value={PRODUCT.stock} max={100} label="Inventory" showValue formatValue={({ value }) => `Remaining ${value} items`}/>
             </div>
           </div>
 

@@ -18,11 +18,11 @@ const KIND_META: Record<NodeKind, {
         Icon: FileText,
         chipCls: "bg-blue-500/10 text-blue-500",
         tagTone: "neutral",
-        tagLabel: "input",
+        tagLabel: "Input",
     },
     prompt: {
         Icon: Sparkles,
-        chipCls: "bg-brand/10 text-primary",
+        chipCls: "bg-primary/10 text-primary",
         tagTone: "brand",
         tagLabel: "Prompt",
     },
@@ -42,7 +42,7 @@ const KIND_META: Record<NodeKind, {
         Icon: Download,
         chipCls: "bg-success/10 text-success",
         tagTone: "success",
-        tagLabel: "output",
+        tagLabel: "Output",
     },
 };
 const NODES: FlowNode<NodeData>[] = [
@@ -50,7 +50,7 @@ const NODES: FlowNode<NodeData>[] = [
         id: "n-input",
         position: { x: 40, y: 120 },
         width: 200,
-        data: { kind: "input", title: "user input", subtitle: "Text / images / files" },
+        data: { kind: "input", title: "User input", subtitle: "Text / images / files" },
     },
     {
         id: "n-prompt",
@@ -105,7 +105,7 @@ function NodeCard({ node }: {
             "grid size-7 shrink-0 place-items-center rounded-[var(--radius)]",
             meta.chipCls,
         ].join(" ")}>
-          <Icon className="size-4"/>
+          <Icon className="size-4" aria-hidden/>
         </span>
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">
           {title}

@@ -29,14 +29,14 @@ import { InputOTP } from "@hulianui/ui"
 |------|------|------|------|
 | length | `number` | `6` | 分段数量 |
 | value | `string` | - | 受控值 |
-| defaultValue | `string` | - | 非受控初始值 |
+| defaultValue | `string` | `""` | 非受控初始值 |
 | type | `"numeric" \| "text"` | `"numeric"` | 仅数字（默认）或任意字符 |
-| disabled | `boolean` | - | 禁用 |
+| disabled | `boolean` | `false` | 禁用 |
 | invalid | `boolean` | `false` | 校验失败态 |
-| groupGap | `boolean` | - | 中间插入横线分隔符（3-3 分组视觉，如 XXX-XXX） |
+| groupGap | `boolean` | `false` | 中间插入横线分隔符（3-3 分组视觉，如 XXX-XXX） |
 | name | `string` | - | 提交标识。额外渲染一个持有**完整值**的隐藏 input（槽位各持一位，同名会提交出 N 个字段） |
 | className | `string` | - | 容器类名 |
-| aria-label | `string` | - | 无障碍标签 |
+| aria-label | `string` | `"验证码"` | 无障碍标签 |
 
 ## Events
 

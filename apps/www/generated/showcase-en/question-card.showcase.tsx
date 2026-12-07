@@ -40,6 +40,7 @@ export const questionCardShowcase: ShowcaseSpec = {
   type="blank"
   stem="The profit requirement is positive. A company lost 30,000 yuan last year, which can be recorded as ____ million yuan."
   parts={["(1) The number b represented by point B on the number axis is ____.", "(2) The number represented by point P is ____."]}
+  chapter="Chapter 1: Rational Numbers"
 />`,
             render: () => (<div className="w-full max-w-2xl">
           <QuestionCard number="11" type="blank" stem="Profit is stipulated to be positive. A company lost 30,000 yuan last year, which can be recorded as ____ million yuan." parts={["(1) The number b represented by the point B on the number axis is ____.", "(2) The number represented by point P is ____."]} chapter="Chapter 1 Rational Numbers"/>
@@ -52,6 +53,7 @@ export const questionCardShowcase: ShowcaseSpec = {
   number="7"
   type="single"
   stem="Among the following formulas, the correct one is ( )."
+  options={[{ key: "A", text: "-|-16|>0" }]}
   issues={[{ label: "Less than 4 options" }, { label: "Question numbers are not consecutive" }]}
 When
   actions={<Button size="sm" variant="ghost">Go to proofreading</Button>}
@@ -60,6 +62,33 @@ When
           <QuestionCard number="7" type="single" stem="Among the following formulas, the correct one is ( )." options={[{ key: "A", text: "-|-16|>0" }]} issues={[{ label: "Less than 4 options" }, { label: "Question numbers are not consecutive" }]} actions={<Button size="sm" variant="ghost">
                 Go to proofreading
               </Button>}/>
+        </div>),
+        },
+        {
+            title: "Show Answer & Explanation",
+            description: "When showAnswer is enabled, renders the answer and explanation section with LaTeX support; kept off by default before students submit.",
+            code: `<QuestionCard
+  number="2"
+  type="single"
+  difficulty="Basic"
+  stem="Convert \\\\frac{3}{8} into a decimal: ( )."
+  options={[
+    { key: "A", text: "0.125" },
+    { key: "B", text: "0.250" },
+    { key: "C", text: "0.375" },
+    { key: "D", text: "0.625" },
+  ]}
+  showAnswer
+  answer="C"
+  analysis="Since \\\\frac{3}{8} = 3 \\\\div 8 = 0.375, the answer is C."
+/>`,
+            render: () => (<div className="w-full max-w-2xl">
+          <QuestionCard number="2" type="single" difficulty="Basics" stem="Convert \frac{3}{8} into a decimal ( )." options={[
+                    { key: "A", text: "0.125" },
+                    { key: "B", text: "0.250" },
+                    { key: "C", text: "0.375" },
+                    { key: "D", text: "0.625" },
+                ]} showAnswer answer="C" analysis="Since \frac{3}{8} = 3 \div 8 = 0.375, the answer is C."/>
         </div>),
         },
     ],
@@ -104,5 +133,15 @@ When
         },
     ],
     renderWithProps: (p) => (<QuestionCard number={String(p.number ?? "")} type={(p.type as QuestionType) ?? "single"} difficulty={String(p.difficulty ?? "")} stem={String(p.stem ?? "")} compact={Boolean(p.compact)}/>),
-    toCode: (p) => `<QuestionCard number="${String(p.number ?? "")}" type="${String(p.type ?? "single")}" stem={${JSON.stringify(String(p.stem ?? ""))}} />`,
+    toCode: (p) => [
+        "<QuestionCard",
+        `  number="${String(p.number ?? "")}"`,
+        `  type="${String(p.type ?? "single")}"`,
+        p.difficulty ? `  difficulty="${String(p.difficulty)}"` : null,
+        `  stem={${JSON.stringify(String(p.stem ?? ""))}}`,
+        p.compact ? "  compact" : null,
+        "/>",
+    ]
+        .filter(Boolean)
+        .join("\n"),
 };

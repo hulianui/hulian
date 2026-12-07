@@ -240,7 +240,7 @@ function ShopNavbar() {
           </li>
           <HeaderActions />
           <li className="flex md:hidden">
-            <NavbarMenuToggle isOpen={open} onToggle={() => setOpen((v) => !v)} />
+            <NavbarMenuToggle breakpoint="md" isOpen={open} onToggle={() => setOpen((v) => !v)} />
           </li>
         </NavbarContent>
       </Navbar>

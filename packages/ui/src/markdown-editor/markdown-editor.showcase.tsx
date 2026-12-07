@@ -2,6 +2,7 @@
 import { useState } from "react";
 import type { ShowcaseSpec } from "../showcase/types";
 import { MarkdownEditor } from "./markdown-editor";
+import type { MarkdownEditorMode } from "./markdown-editor.types";
 import { Field } from "../field";
 
 const SAMPLE =
@@ -36,6 +37,44 @@ export const markdownEditorShowcase: ShowcaseSpec = {
       ),
     },
     {
+      title: "编辑模式与全屏",
+      description:
+        "支持 wysiwyg（所见即所得）/ split（分栏实时预览）/ source（纯源码）三档模式；allowModeSwitch 展示模式切换按钮，allowFullscreen 开启全屏编辑。",
+      code: `<MarkdownEditor
+  defaultValue={sample}
+  defaultMode="split"
+  allowModeSwitch
+  allowFullscreen
+  className="w-[36rem] max-w-full"
+/>`,
+      render: () => (
+        <MarkdownEditor
+          defaultValue={SAMPLE}
+          defaultMode="split"
+          allowModeSwitch
+          allowFullscreen
+          className="w-[36rem] max-w-full"
+        />
+      ),
+    },
+    {
+      title: "图片上传",
+      description:
+        "传入 onUploadImage 后工具栏出现图片按钮，同时支持粘贴或拖入本地图片自动上传并插入 Markdown 图片语法。",
+      code: `<MarkdownEditor
+  placeholder="点工具栏图片按钮，或粘贴/拖入本地图片"
+  onUploadImage={async (file) => ({ url: URL.createObjectURL(file) })}
+  className="w-[32rem]"
+/>`,
+      render: () => (
+        <MarkdownEditor
+          placeholder="点工具栏图片按钮，或粘贴/拖入本地图片"
+          onUploadImage={async (file) => ({ url: URL.createObjectURL(file) })}
+          className="w-[32rem]"
+        />
+      ),
+    },
+    {
       title: "表单内（Field）",
       description: "配 Field 用，invalid 触发 danger 外壳，name 桥接原生表单。",
       code: `<Field label="订单详情（必填）" error="详情不能为空" className="w-[32rem]">
@@ -55,6 +94,15 @@ export const markdownEditorShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
+    {
+      prop: "mode",
+      type: "select",
+      options: ["wysiwyg", "split", "source"],
+      defaultValue: "wysiwyg",
+      label: "编辑模式",
+    },
+    { prop: "allowModeSwitch", type: "boolean", defaultValue: false, label: "模式切换按钮" },
+    { prop: "allowFullscreen", type: "boolean", defaultValue: false, label: "全屏开关" },
     { prop: "placeholder", type: "text", defaultValue: "输入 markdown…", label: "占位符" },
     { prop: "minRows", type: "number", defaultValue: 6, label: "最小行数" },
     { prop: "invalid", type: "boolean", defaultValue: false, label: "invalid" },
@@ -64,6 +112,18 @@ export const markdownEditorShowcase: ShowcaseSpec = {
     {
       name: "default",
       render: () => <MarkdownEditor defaultValue={SAMPLE} className="w-[32rem]" />,
+    },
+    {
+      name: "split + 全屏",
+      render: () => (
+        <MarkdownEditor
+          defaultValue={SAMPLE}
+          defaultMode="split"
+          allowModeSwitch
+          allowFullscreen
+          className="w-[36rem] max-w-full"
+        />
+      ),
     },
     {
       name: "inField",
@@ -84,6 +144,9 @@ export const markdownEditorShowcase: ShowcaseSpec = {
   ],
   renderWithProps: (p) => (
     <MarkdownEditor
+      mode={(p.mode as MarkdownEditorMode) ?? "wysiwyg"}
+      allowModeSwitch={p.allowModeSwitch as boolean}
+      allowFullscreen={p.allowFullscreen as boolean}
       placeholder={p.placeholder as string}
       minRows={p.minRows as number}
       invalid={p.invalid as boolean}
@@ -93,5 +156,5 @@ export const markdownEditorShowcase: ShowcaseSpec = {
     />
   ),
   toCode: (p) =>
-    `<MarkdownEditor${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""} placeholder="${p.placeholder}" minRows={${p.minRows}} />`,
+    `<MarkdownEditor${p.mode && p.mode !== "wysiwyg" ? ` mode="${p.mode}"` : ""}${p.allowModeSwitch ? " allowModeSwitch" : ""}${p.allowFullscreen ? " allowFullscreen" : ""}${p.invalid ? " invalid" : ""}${p.disabled ? " disabled" : ""} placeholder="${p.placeholder}" minRows={${p.minRows}} />`,
 };

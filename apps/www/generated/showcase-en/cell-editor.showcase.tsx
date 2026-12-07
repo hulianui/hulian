@@ -90,6 +90,25 @@ function AsyncDemo() {
       </p>
     </div>);
 }
+function ValidateDemo() {
+    const [value, setValue] = useState("13800138000");
+    const [log, setLog] = useState<string[]>([]);
+    return (<div className="w-full max-w-md space-y-3">
+      <div className="rounded-[var(--radius)] border border-border bg-surface px-3 py-2">
+        <CellEditor aria-label="Phone Number" value={value} placeholder="Enter 11-digit phone number" validate={(next) => (/^1\d{10}$/.test(next.trim()) ? undefined : "Please enter a valid 11-digit phone number")} onCommit={(next) => {
+            setValue(next.trim());
+            setLog((prev) => [...prev, `Saved: ${next.trim()}`]);
+        }}/>
+      </div>
+      <CommitLog entries={log}/>
+    </div>);
+}
+function BorderedDemo() {
+    const [value, setValue] = useState("Standard Order");
+    return (<div className="w-64">
+      <CellEditor aria-label="Order Type" variant="default" size="sm" value={value} placeholder="Enter value" onCommit={setValue}/>
+    </div>);
+}
 function PlaygroundCell({ initial, missing, multiline, disabled, placeholder, }: {
     initial: string;
     missing: boolean;
@@ -139,6 +158,28 @@ export const cellEditorShowcase: ShowcaseSpec = {
   }}
 />`,
             render: () => <AsyncDemo />,
+        },
+        {
+            title: "Pre-Commit Validation",
+            description: "Returning a string from validate blocks onCommit and displays the error inline without reverting the draft for easy editing; pressing Esc reverts the value and clears the error.",
+            code: `<CellEditor
+  value={value}
+  validate={(next) => (/^1\\d{10}$/.test(next.trim()) ? undefined : "Please enter a valid 11-digit phone number")}
+  onCommit={(next) => setValue(next.trim())}
+/>`,
+            render: () => <ValidateDemo />,
+        },
+        {
+            title: "Bordered Mode (variant=default)",
+            description: "variant=\"default\" keeps a standard input border for tables where other columns in the same row are bordered controls, while preserving blur/Enter commit and Esc revert behavior.",
+            code: `<CellEditor
+  variant="default"
+  size="sm"
+  value={value}
+  placeholder="Enter value"
+  onCommit={setValue}
+/>`,
+            render: () => <BorderedDemo />,
         },
     ],
     controls: [

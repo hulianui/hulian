@@ -24,9 +24,9 @@ const CARDS: SpotlightCard[] = [
         cta: "View the performance white paper",
         color: "var(--color-chart-1)",
         stats: [
-            { label: "edge node", value: "320+" },
+            { label: "Edge nodes", value: "320+" },
             { label: "Cold start P95", value: "18 ms" },
-            { label: "Autoscaling limit", value: "unlimited" },
+            { label: "Autoscaling limit", value: "Unlimited" },
         ],
     },
     {
@@ -48,7 +48,7 @@ function SpotlightFeatureCard({ card }: {
     card: SpotlightCard;
 }) {
     const Icon = card.icon;
-    return (<CardSpotlight color={card.color} radius={320} className="h-full p-8">
+    return (<CardSpotlight color={card.color} radius={320} className="h-full p-8 [&>div:last-child]:h-full">
       <div className="flex h-full flex-col gap-5">
         <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-surface">
           <Icon className="size-6 text-primary" aria-hidden/>
@@ -85,7 +85,7 @@ export function FeatureSpotlightBlock() {
       <div className="mx-auto w-full max-w-5xl">
         <div className="mb-12 flex flex-col items-center gap-3 text-center">
           <Tag variant="soft" tone="brand" size="sm">
-            Why choose Hulian Cloud
+            Why choose HanCloud
           </Tag>
           <Heading level={2} size="3xl" weight="bold" balance className="text-foreground">
             Fast, reliable, and secure by default

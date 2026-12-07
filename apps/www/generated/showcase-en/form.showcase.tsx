@@ -4,6 +4,7 @@ import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { Form } from "../../../../packages/ui/src/form/form";
 import { useForm } from "../../../../packages/ui/src/form/use-form";
 import { FormList } from "../../../../packages/ui/src/form/form-list";
+import { FormSection } from "../../../../packages/ui/src/form/form-section";
 import { Field } from "../../../../packages/ui/src/field";
 import { Input } from "../../../../packages/ui/src/input";
 import { Button } from "../../../../packages/ui/src/button";
@@ -76,6 +77,20 @@ function FormListDemo() {
           </>)}
       </FormList>
     </div>);
+}
+function FormSectionDemo() {
+    return (<Form className="w-80" onFormSubmit={() => { }}>
+      <FormSection title="Basic information" description="Basic team profile for public display">
+        <Field label="Team Name" name="teamName">
+          <Input name="teamName" placeholder="Hulian Design Team"/>
+        </Field>
+      </FormSection>
+      <FormSection title="Notification Settings" description="Alerts and review results will be sent to this email" extra={<span className="text-xs text-muted-foreground">Optional</span>} divided>
+        <Field label="Notification Email" name="notifyEmail">
+          <Input name="notifyEmail" type="email" placeholder="ops@example.com"/>
+        </Field>
+      </FormSection>
+    </Form>);
 }
 export const formShowcase: ShowcaseSpec = {
     examples: [
@@ -174,12 +189,35 @@ When
 </FormList>`,
             render: () => <FormListDemo />,
         },
+        {
+            title: "Form Sections (FormSection)",
+            description: "FormSection provides a title, description, right-side extra slot, and optional top divider to group long and modal forms.",
+            code: `<Form className="w-80" onFormSubmit={(v) => console.log(v)}>
+  <FormSection title="Basic Info" description="Basic team profile for public display">
+    <Field label="Team Name" name="teamName">
+      <Input name="teamName" placeholder="Hulian Design Team" />
+    </Field>
+  </FormSection>
+  <FormSection
+    title="Notification Settings"
+    description="Alerts and review results will be sent to this email"
+    extra={<span className="text-xs text-muted-foreground">Optional</span>}
+    divided
+  >
+    <Field label="Notification Email" name="notifyEmail">
+      <Input name="notifyEmail" type="email" placeholder="ops@example.com" />
+    </Field>
+  </FormSection>
+</Form>`,
+            render: () => <FormSectionDemo />,
+        },
     ],
     controls: [],
     states: [
         { name: "Basics(Base UI submitted)", render: () => <Demo /> },
         { name: "Verification rules + field linkage", render: () => <ValidationDemo /> },
         { name: "FormList dynamic list", render: () => <FormListDemo /> },
+        { name: "FormSection Form Sections", render: () => <FormSectionDemo /> },
     ],
     renderWithProps: () => <Demo />,
     toCode: () => `const form = useForm({ initialValues: { email: "" } });

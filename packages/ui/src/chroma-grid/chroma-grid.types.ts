@@ -43,7 +43,7 @@ export interface ChromaGridProps {
    */
   radius?: number;
   /**
-   * 栅格列数（桌面端）。默认 3。窄屏自动回落为单列。
+   * 栅格列数。默认 3。
    */
   columns?: number;
   /**

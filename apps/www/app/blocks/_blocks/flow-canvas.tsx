@@ -43,7 +43,7 @@ const KIND_META: Record<
   },
   prompt: {
     Icon: Sparkles,
-    chipCls: "bg-brand/10 text-primary",
+    chipCls: "bg-primary/10 text-primary",
     tagTone: "brand",
     tagLabel: "提示词",
   },
@@ -135,7 +135,7 @@ function NodeCard({ node }: { node: FlowNode<NodeData> }) {
             meta.chipCls,
           ].join(" ")}
         >
-          <Icon className="size-4" />
+          <Icon className="size-4" aria-hidden />
         </span>
         <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">
           {title}

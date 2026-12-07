@@ -21,7 +21,7 @@ export const gridPatternShowcase: ShowcaseSpec = {
         },
         {
             title: "Dashed grid",
-            description: "strokeDasharray Pass \"4 2\", which means replacing the solid lines with dotted lines, to create a detailed blueprint feel with smaller units.",
+            description: "Pass \"3 2\" to strokeDasharray to switch solid lines to dashed, paired with a smaller cell size for a fine blueprint look.",
             code: `<div className="relative h-48 w-full overflow-hidden rounded-xl border border-border bg-surface">
   <GridPattern width={24} height={24} strokeDasharray="3 2" />
 </div>`,
@@ -72,6 +72,6 @@ export const gridPatternShowcase: ShowcaseSpec = {
       <GridPattern width={p.width as number} height={p.width as number} strokeDasharray={p.dashed ? "4 2" : 0}/>
     </Frame>),
     toCode: (p) => `<div className="relative">
-  <GridPattern width={${p.width}}${p.dashed ? " strokeDasharray=\"4 2\"" : ""} />
+  <GridPattern width={${p.width}} height={${p.width}}${p.dashed ? " strokeDasharray=\"4 2\"" : ""} />
 </div>`,
 };

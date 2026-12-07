@@ -1,6 +1,7 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
-import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem } from "../../../../packages/ui/src/combobox/combobox";
+import { Combobox, ComboboxInput, ComboboxTrigger, ComboboxContent, ComboboxItem, ComboboxChips, ComboboxChip, } from "../../../../packages/ui/src/combobox/combobox";
 import type { ComboboxItemData } from "../../../../packages/ui/src/combobox/combobox.types";
 import { Link, Plus } from "../../../../packages/ui/src/_icons";
 type Size = "sm" | "md" | "lg";
@@ -72,6 +73,51 @@ function IconTriggerDemo() {
           </ComboboxItem>)}
       </ComboboxContent>
     </Combobox>);
+}
+function MultipleDemo() {
+    const [selected, setSelected] = useState<ComboboxItemData[]>([FRUITS[0], FRUITS[2]]);
+    return (<div className="w-80">
+      <Combobox multiple items={FRUITS} value={selected} onValueChange={setSelected}>
+        <ComboboxChips placeholder={selected.length === 0 ? "Select multiple fruits..." : ""}>
+          {selected.map((item) => (<ComboboxChip key={item.value}>{item.label}</ComboboxChip>))}
+        </ComboboxChips>
+        <ComboboxContent>
+          {(item) => (<ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>)}
+        </ComboboxContent>
+      </Combobox>
+    </div>);
+}
+function CreatableDemo() {
+    const [items, setItems] = useState<ComboboxItemData[]>(FRUITS.slice(0, 5));
+    const [value, setValue] = useState<ComboboxItemData | null>(null);
+    return (<div className="w-64">
+      <Combobox items={items} value={value} onValueChange={setValue} creatable createLabel={(input) => `Add fruit "${input}\u201D`} onCreate={(input) => setItems((prev) => [...prev, { value: input, label: input }])}>
+        <ComboboxInput placeholder="Select or type a new fruit..." aria-label="Select or create fruit" clearable/>
+        <ComboboxContent>
+          {(item) => (<ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>)}
+        </ComboboxContent>
+      </Combobox>
+    </div>);
+}
+function HeaderFooterDemo() {
+    return (<div className="w-64">
+      <Combobox items={FRUITS}>
+        <ComboboxTrigger placeholder="Select fruit"/>
+        <ComboboxContent searchPlaceholder="Search for fruits..." header={<p className="px-2 py-1 text-xs text-muted-foreground">
+              Supports Chinese & English keyword filtering
+            </p>} footer={<p className="px-2 py-1 text-xs text-muted-foreground">
+              Total {FRUITS.length} options
+            </p>}>
+          {(item) => (<ComboboxItem key={item.value} value={item}>
+              {item.label}
+            </ComboboxItem>)}
+        </ComboboxContent>
+      </Combobox>
+    </div>);
 }
 export const comboboxShowcase: ShowcaseSpec = {
     examples: [
@@ -207,6 +253,71 @@ export const comboboxShowcase: ShowcaseSpec = {
 </Combobox>`,
             render: () => <Demo size="sm"/>,
         },
+        {
+            title: "Multiple Selection (ComboboxChips)",
+            description: "Enable multiple and use ComboboxChips with ComboboxChip to render selected tags.",
+            code: `const [selected, setSelected] = useState([fruits[0], fruits[2]]);
+
+<Combobox multiple items={fruits} value={selected} onValueChange={setSelected}>
+  <ComboboxChips placeholder={selected.length === 0 ? "Select multiple fruits..." : ""}>
+    {selected.map((item) => (
+      <ComboboxChip key={item.value}>{item.label}</ComboboxChip>
+    ))}
+  </ComboboxChips>
+  <ComboboxContent>
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+            render: () => <MultipleDemo />,
+        },
+        {
+            title: "Creatable Input (creatable)",
+            description: "When the input does not match any option, a create item appears at the top; persist it via onCreate and customize its label with createLabel.",
+            code: `const [items, setItems] = useState(fruits);
+const [value, setValue] = useState<ComboboxItemData | null>(null);
+
+<Combobox
+  items={items}
+  value={value}
+  onValueChange={setValue}
+  creatable
+  createLabel={(input) => \`Add fruit "\${input}"\`}
+  onCreate={(input) => setItems((prev) => [...prev, { value: input, label: input }])}
+>
+  <ComboboxInput placeholder="Select or type a new fruit..." aria-label="Select or create fruit" clearable />
+  <ComboboxContent>
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+            render: () => <CreatableDemo />,
+        },
+        {
+            title: "Sticky Header & Footer (header / footer)",
+            description: "The header and footer of ComboboxContent stay pinned above and below the list without scrolling with options.",
+            code: `<Combobox items={fruits}>
+  <ComboboxTrigger placeholder="Select Fruit" />
+  <ComboboxContent
+    searchPlaceholder="Search fruits..."
+    header={<p className="px-2 py-1 text-xs text-muted-foreground">Supports Chinese & English keyword filtering</p>}
+    footer={<p className="px-2 py-1 text-xs text-muted-foreground">{fruits.length} options in total</p>}
+  >
+    {(item) => (
+      <ComboboxItem key={item.value} value={item}>
+        {item.label}
+      </ComboboxItem>
+    )}
+  </ComboboxContent>
+</Combobox>`,
+            render: () => <HeaderFooterDemo />,
+        },
     ],
     controls: [
         { prop: "placeholder", type: "text", defaultValue: "Select fruit", label: "Placeholder copywriting" },
@@ -224,10 +335,20 @@ export const comboboxShowcase: ShowcaseSpec = {
         { name: "Search-field form", render: () => <SearchDemo /> },
     ],
     renderWithProps: (p) => (<Demo placeholder={p.placeholder as string} size={p.size as Size} disabled={p.disabled as boolean} invalid={p.invalid as boolean}/>),
-    toCode: (p) => `<Combobox items={items} defaultValue={items[0]}>
-  <ComboboxTrigger size="${p.size}" placeholder="${p.placeholder}" />
+    toCode: (p) => {
+        const rootAttrs = [`items={items}`, p.disabled && "disabled"].filter(Boolean).join(" ");
+        const triggerAttrs = [
+            p.size !== "md" && `size="${p.size}"`,
+            `placeholder="${p.placeholder}"`,
+            p.invalid && "invalid",
+        ]
+            .filter(Boolean)
+            .join(" ");
+        return `<Combobox ${rootAttrs}>
+  <ComboboxTrigger ${triggerAttrs} />
   <ComboboxContent searchPlaceholder="Search for fruits...">
     {(item) => <ComboboxItem key={item.value} value={item}>{item.label}</ComboboxItem>}
   </ComboboxContent>
-</Combobox>`,
+</Combobox>`;
+    },
 };

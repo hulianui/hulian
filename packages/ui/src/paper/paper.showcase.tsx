@@ -16,6 +16,8 @@ import { PaperHeader } from "./paper-header";
 import { Bibliography, Cite } from "./cite";
 import { usePaperTerm } from "./paper-term";
 import { PaperEquation } from "./paper-equation";
+import { PaperOutline, PaperSection, SecRef } from "./paper-section";
+import { usePaperNavigate } from "./paper-navigate";
 import type { FigureRasterProps, PaperMode, ProcessStep } from "./paper.types";
 
 // 素材：Vaswani et al., "Attention Is All You Need"（arXiv:1706.03762）。
@@ -872,10 +874,67 @@ function PresenterDemo() {
   );
 }
 
+// ── 章节、目录与命令式跳转 ──
+
+function QuickJumpBar() {
+  const nav = usePaperNavigate();
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-1.5 font-sans print:hidden">
+      <span className="text-xs text-muted-foreground">快捷跳转：</span>
+      <Button size="xs" variant="outline" onClick={() => nav.section("sec-intro")}>
+        跳到第 1 节
+      </Button>
+      <Button size="xs" variant="outline" onClick={() => nav.section("sec-attention")}>
+        跳到第 2.1 节
+      </Button>
+      <Button size="xs" variant="outline" onClick={() => nav.figure("sec-fig", "raw512")}>
+        跳到图（未缩放）
+      </Button>
+    </div>
+  );
+}
+
+function SectionOutlineDemo() {
+  return (
+    <Paper labels={EN_LABELS} className="w-full">
+      <ModeSwitch />
+      <QuickJumpBar />
+      <div className="grid gap-6 md:grid-cols-[180px_1fr]">
+        <aside className="md:border-r md:border-border md:pr-4">
+          <PaperOutline />
+        </aside>
+        <Body>
+          <PaperSection id="sec-intro" title="Introduction">
+            <p>
+              Sequence transduction models traditionally rely on recurrence. We detail the architecture in{" "}
+              <SecRef to="sec-arch" /> and analyze scaling behavior in <SecRef to="sec-attention" />.
+            </p>
+          </PaperSection>
+          <PaperSection id="sec-arch" title="Model Architecture">
+            <p>
+              The Transformer follows an encoder–decoder layout built entirely on stacked attention and point-wise
+              feed-forward layers.
+            </p>
+            <PaperSection id="sec-attention" title="Scaled Dot-Product Attention">
+              <AttentionSection id="sec-fig" />
+            </PaperSection>
+            <PaperSection id="sec-summary" title="Summary" numbered={false}>
+              <p>
+                Unnumbered sections remain reachable via <SecRef to="sec-summary" /> and appear in{" "}
+                <code>PaperOutline</code> without a numeric prefix.
+              </p>
+            </PaperSection>
+          </PaperSection>
+        </Body>
+      </div>
+    </Paper>
+  );
+}
+
 const archCode = `<Paper>
   <p>
     … a multi-head self-attention sub-layer
-    <FigRef to={id} state="b">Figure 1(b)</FigRef> …
+    <FigRef to="transformer" state="b">Figure 1(b)</FigRef> …
   </p>
   <ProcessFigure
     id="transformer"
@@ -1034,6 +1093,34 @@ const drawEncoding = (ctx, { width, height, color }) => {
   )}
 </PaperFigure>`;
 
+const sectionCode = `function QuickJumpBar() {
+  const nav = usePaperNavigate(); // 给按钮/菜单等交互控件命令式跳转
+  return (
+    <div className="flex gap-2">
+      <Button size="xs" onClick={() => nav.section("sec-attention")}>跳到第 2.1 节</Button>
+      <Button size="xs" onClick={() => nav.figure("sec-fig", "raw512")}>跳到图（未缩放）</Button>
+    </div>
+  );
+}
+
+<Paper>
+  <QuickJumpBar />
+  <PaperOutline />
+  <PaperSection id="sec-intro" title="Introduction">
+    <p>See <SecRef to="sec-arch" /> and <SecRef to="sec-attention" />.</p>
+  </PaperSection>
+  <PaperSection id="sec-arch" title="Model Architecture">
+    <PaperSection id="sec-attention" title="Scaled Dot-Product Attention">
+      <PaperFigure id="sec-fig" states={ATTENTION_STATES} caption="…">
+        {(state) => <AttentionBars state={state} />}
+      </PaperFigure>
+    </PaperSection>
+    <PaperSection id="sec-summary" title="Summary" numbered={false}>
+      <p>…</p>
+    </PaperSection>
+  </PaperSection>
+</Paper>`;
+
 const printCode = `<Paper mode="print">
   <ProcessFigure
     id="transformer"
@@ -1096,6 +1183,13 @@ export const paperShowcase: ShowcaseSpec = {
         "PaperHeader 排题目、作者、说明行和摘要，题目夹在上粗下细两条线之间。Bibliography 按条目顺序编号，正文里的 Cite 按 id 取号：引几条时排序去重，连续三条及以上压成 1–3。点编号滚到那条文献并描边一下。「摘要」「参考文献」两个标题跟随 Paper 的论文语言。",
       code: headerCode,
       render: () => <HeaderDemo />,
+    },
+    {
+      title: "章节编号、目录与命令式导航",
+      description:
+        "PaperSection 支持嵌套层级自动编号（1、2、2.1）及 numbered={false} 无编号节；SecRef 自动按章节号生成正文引用；PaperOutline 自动收集目录并在打印态隐藏；usePaperNavigate 供按钮或菜单等交互控件命令式跳转到章节、图或公式。",
+      code: sectionCode,
+      render: () => <SectionOutlineDemo />,
     },
     {
       title: "打印形态",

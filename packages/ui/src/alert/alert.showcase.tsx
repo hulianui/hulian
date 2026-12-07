@@ -43,9 +43,10 @@ const DangerIcon = (
   </svg>
 );
 
-type Tone = "neutral" | "info" | "success" | "warning" | "danger";
+type Tone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
 const iconByTone: Record<Tone, ReactNode> = {
   neutral: InfoIcon,
+  brand: InfoIcon,
   info: InfoIcon,
   success: SuccessIcon,
   warning: WarningIcon,
@@ -55,9 +56,11 @@ const iconByTone: Record<Tone, ReactNode> = {
 export const alertShowcase: ShowcaseSpec = {
   examples: [
     {
-      title: "五语气",
-      description: "tone 提供 neutral / info / success / warning / danger，配 icon 槽。",
+      title: "六语气",
+      description: "tone 提供 neutral / brand / info / success / warning / danger，配 icon 槽。",
       code: `<>
+  <Alert tone="neutral" icon={<InfoIcon />} title="中性提示">这是一条中性背景的提示。</Alert>
+  <Alert tone="brand" icon={<InfoIcon />} title="品牌提示">与产品或主操作相关的提示。</Alert>
   <Alert tone="info" icon={<InfoIcon />} title="信息提示">这是一条普通信息提示。</Alert>
   <Alert tone="success" icon={<SuccessIcon />} title="操作成功">个人资料已保存。</Alert>
   <Alert tone="warning" icon={<WarningIcon />} title="计划内维护">服务将于周日维护。</Alert>
@@ -65,6 +68,12 @@ export const alertShowcase: ShowcaseSpec = {
 </>`,
       render: () => (
         <div className="flex w-96 flex-col gap-3">
+          <Alert tone="neutral" icon={InfoIcon} title="中性提示">
+            这是一条中性背景的提示。
+          </Alert>
+          <Alert tone="brand" icon={InfoIcon} title="品牌提示">
+            与产品或主操作相关的提示。
+          </Alert>
           <Alert tone="info" icon={InfoIcon} title="信息提示">
             这是一条普通信息提示。
           </Alert>
@@ -132,7 +141,7 @@ export const alertShowcase: ShowcaseSpec = {
     },
   ],
   controls: [
-    { prop: "tone", type: "select", options: ["neutral", "info", "success", "warning", "danger"], defaultValue: "info" },
+    { prop: "tone", type: "select", options: ["neutral", "brand", "info", "success", "warning", "danger"], defaultValue: "info" },
     { prop: "variant", type: "select", options: ["soft", "outline"], defaultValue: "soft" },
     { prop: "title", type: "text", defaultValue: "提示标题", label: "标题" },
     { prop: "description", type: "text", defaultValue: "这是一条提示信息。", label: "正文" },
@@ -142,11 +151,14 @@ export const alertShowcase: ShowcaseSpec = {
   ],
   states: [
     {
-      name: "五语气一览",
+      name: "六语气一览",
       render: () => (
         <div className="flex w-96 flex-col gap-3">
           <Alert tone="neutral" icon={InfoIcon} title="中性提示">
             这是一条中性背景的提示。
+          </Alert>
+          <Alert tone="brand" icon={InfoIcon} title="品牌提示">
+            与产品或主操作相关的提示。
           </Alert>
           <Alert tone="info" icon={InfoIcon} title="信息提示">
             这是一条普通信息提示。

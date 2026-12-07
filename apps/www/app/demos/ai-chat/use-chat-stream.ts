@@ -45,7 +45,7 @@ function englishScript(id: ChatScript["id"]): ChatScript {
             index: 1,
             title: "Closures - MDN Web Docs",
             source: "developer.mozilla.org",
-            href: "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Closures",
+            href: "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures",
           },
         ],
       };

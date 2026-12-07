@@ -42,6 +42,18 @@ status: enriched
 
 `blankWidth`（填空槽宽度）原样保留。视觉上会有两处变化，都是**改对了**而不是回归：变量按 TeX 规矩显示为斜体；公式比周围正文约大 1.21 倍（见「禁忌 / 坑」）。
 
+## 导入
+
+```ts
+import { Formula, formulaToPlain, splitMathSegments } from "@hulianui/ui/math"
+// QuestionCard 也住这条路径：它的题干与选项内部就是 Formula
+import { QuestionCard } from "@hulianui/ui/math"
+```
+
+**独立 subpath 是刻意的。** KaTeX 只打包进引入这条路径的页面，主入口 `@hulianui/ui` 的消费者不付任何体积。不要把 Formula 加进主 barrel。[QuestionCard](../question-card/question-card.md) 同住此路径也是同一个原因：它的题干和选项内部就是 Formula，留在主 barrel 会把 KaTeX 拖进每一个消费者的包里。
+
+样式无需额外操作：组件自身引入了 `katex/dist/katex.min.css`，构建工具会自动带上字体。应用入口不需要手动引 CSS，也不需要加 CDN `<link>`。
+
 ## 用法
 
 ```tsx

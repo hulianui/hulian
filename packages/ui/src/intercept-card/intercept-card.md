@@ -56,6 +56,7 @@ import { InterceptCard } from "@hulianui/ui";
 | `overrideLabel` | `ReactNode` | `"放行本次"` | 放行按钮文案 |
 | `overridePlaceholder` | `string` | 见默认值 | 理由输入占位符 |
 | `overridden` | `{ reason, at? }` | - | 已放行，展示既有理由 |
+| `className` | `string` | - | 额外类名 |
 
 ## 设计取舍
 

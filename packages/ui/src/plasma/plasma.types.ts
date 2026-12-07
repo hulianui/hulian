@@ -9,7 +9,7 @@ export interface PlasmaProps {
    * 默认从 CSS 变量 `--color-chart-1` 取主题色，实现明暗自适应；
    * 传 `null`（或不传且 token 解析失败）时退回 shader 原生彩色（不染色）。
    */
-  color?: string;
+  color?: string | null;
 
   /**
    * 流动速度因子，越大越快，默认 1。

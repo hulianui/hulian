@@ -29,7 +29,7 @@ import { Particles } from "@hulianui/ui"
 | staticity | number | 50 | Static coefficient, the larger it is, the less likely it is to follow the mouse (displacement = mouseOffset / (staticity/magnetism)) |
 | ease | number | 50 | Easing coefficient, the larger it is, the slower it is (translateX += (target-current)/ease) |
 | size | number | 0.4 | Particle base radius (px), finally random in [size, size+2] |
-| color | string | `--color-foreground` | Particle color. When omitted, the component reads the theme token and responds to `data-theme`; explicit values accept `#rrggbb`, `#rgb`, or `rgb(r,g,b)` |
+| color | string | `--color-foreground` | Particle color. When omitted, the component reads the theme token and responds to `data-theme`; explicit values accept any CSS color string (`#rrggbb`, `#rgb`, `rgb()`, `hsl()`, `oklch()`, etc., except `var(--token)`) |
 | vx | number | 0 | X-axis constant drift speed (px/frame) |
 | vy | number | 0 | Y-axis constant drift speed (px/frame) |
 | refresh | boolean \| number \| string | - | Refresh signal - force redrawing of particles when the value changes (equivalent to MagicUI refresh) |
@@ -49,7 +49,7 @@ import { Particles } from "@hulianui/ui"
 
 ## Usage Guidelines
 
-- Canvas color prop only accepts `#rrggbb`/`#rgb`/`rgb()` parsing format, **cannot directly pass `var(--token)` or oklch string** - if you want a theme color, do not pass `color` and let it read `--color-foreground` internally, or parse it into rgb first and then pass it (see [[oklch-css-var-color-must-parse-via-offscreen-canvas]]).
+- `color` is parsed via an offscreen 1×1 canvas, so CSS color strings like hex, `rgb()`, `hsl()`, and `oklch()` work, but **`var(--token)` cannot be passed directly** (a detached canvas cannot resolve CSS custom properties). Omit `color` to read `--color-foreground` automatically, or resolve the CSS variable with `getComputedStyle` first (see [[oklch-css-var-color-must-parse-via-offscreen-canvas]]).
 - Based on canvas, client rendering is required; the parent container requires `relative` + `overflow-hidden`.
 - There is a performance cost to redrawing frame by frame if the quantity is too large (quantity is hundreds or more), and the background layer should be controlled as appropriate.
 

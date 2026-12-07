@@ -62,8 +62,23 @@ const rows = [
         </div>
       ),
     },
+    {
+      title: "无外框（bordered={false}）",
+      description: "嵌入已有边框的容器时关闭外框避免双层描边，表格仍自带 surface 底色。",
+      code: `<div className="overflow-hidden rounded-[var(--radius)] border border-border">
+  <PricingTable columns={columns} rows={rows} bordered={false} />
+</div>`,
+      render: () => (
+        <div className="w-full max-w-2xl overflow-hidden rounded-[var(--radius)] border border-border">
+          <PricingTable columns={columns} rows={rows} bordered={false} />
+        </div>
+      ),
+    },
   ],
-  controls: [{ prop: "stickyHeader", type: "boolean", defaultValue: true, label: "表头吸顶" }],
+  controls: [
+    { prop: "stickyHeader", type: "boolean", defaultValue: true, label: "表头吸顶" },
+    { prop: "bordered", type: "boolean", defaultValue: true, label: "外边框" },
+  ],
   states: [
     {
       name: "模型定价对比",
@@ -76,8 +91,21 @@ const rows = [
   ],
   renderWithProps: (p) => (
     <div className="w-full max-w-2xl">
-      <PricingTable columns={columns} rows={rows} stickyHeader={p.stickyHeader as boolean} />
+      <PricingTable
+        columns={columns}
+        rows={rows}
+        stickyHeader={p.stickyHeader !== false}
+        bordered={p.bordered !== false}
+      />
     </div>
   ),
-  toCode: () => `<PricingTable columns={columns} rows={rows} />`,
+  toCode: (p) => {
+    const extra = [
+      p.stickyHeader === false ? "stickyHeader={false}" : null,
+      p.bordered === false ? "bordered={false}" : null,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    return `<PricingTable columns={columns} rows={rows}${extra ? ` ${extra}` : ""} />`;
+  },
 };

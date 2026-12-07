@@ -57,7 +57,7 @@ const CARDS: SpotlightCard[] = [
 function SpotlightFeatureCard({ card }: { card: SpotlightCard }) {
   const Icon = card.icon;
   return (
-    <CardSpotlight color={card.color} radius={320} className="h-full p-8">
+    <CardSpotlight color={card.color} radius={320} className="h-full p-8 [&>div:last-child]:h-full">
       <div className="flex h-full flex-col gap-5">
         <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-surface">
           <Icon className="size-6 text-primary" aria-hidden />
@@ -102,7 +102,7 @@ export function FeatureSpotlightBlock() {
       <div className="mx-auto w-full max-w-5xl">
         <div className="mb-12 flex flex-col items-center gap-3 text-center">
           <Tag variant="soft" tone="brand" size="sm">
-            为什么选瑚云
+            为什么选瀚云
           </Tag>
           <Heading level={2} size="3xl" weight="bold" balance className="text-foreground">
             又快，又稳，且默认安全

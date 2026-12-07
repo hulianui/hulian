@@ -28,7 +28,7 @@ import { Menu, MenuTrigger, MenuContent, MenuItem, MenuCheckboxItem, MenuRadioGr
 |------|------|------|------|
 | side | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | 弹出方位 |
 | align | `"start" \| "center" \| "end"` | `"start"` | 沿触发器的对齐 |
-| sideOffset | `number` | - | 与触发器的间距(px) |
+| sideOffset | `number` | `6` | 与触发器的间距(px) |
 | className | `string` | - | - |
 
 ### MenuItem

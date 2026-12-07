@@ -1,4 +1,5 @@
 "use client";
+import { useState } from "react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
 import { WorldMap } from "../../../../packages/ui/src/world-map/world-map";
 import type { WorldMapDot, WorldMapNode } from "../../../../packages/ui/src/world-map/world-map.types";
@@ -29,6 +30,15 @@ function Frame({ children }: {
     children: React.ReactNode;
 }) {
     return <div className="mx-auto w-full max-w-2xl rounded-lg border border-border bg-surface p-4">{children}</div>;
+}
+function ClickableNodesDemo() {
+    const [selected, setSelected] = useState<WorldMapNode | null>(null);
+    return (<Frame>
+      <WorldMap points={NODES} showLabels onPointClick={(node) => setSelected(node)}/>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        {selected ? `Selected: ${selected.label} (weight ${selected.value})` : "Click any node to view drill-down details"}
+      </p>
+    </Frame>);
 }
 export const worldMapShowcase: ShowcaseSpec = {
     examples: [
@@ -91,6 +101,16 @@ export const worldMapShowcase: ShowcaseSpec = {
             render: () => (<Frame>
           <WorldMap dots={radial} flyingMarker="plane"/>
         </Frame>),
+        },
+        {
+            title: "Click to drill down",
+            description: "When onPointClick is provided, nodes support click and keyboard Enter/Space activation with focus, and aria-hidden is removed.",
+            code: `<WorldMap
+  points={nodes}
+  showLabels
+  onPointClick={(node) => setSelected(node)}
+/>`,
+            render: () => <ClickableNodesDemo />,
         },
     ],
     controls: [],

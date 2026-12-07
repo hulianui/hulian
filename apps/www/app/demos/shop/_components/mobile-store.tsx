@@ -68,7 +68,14 @@ const colorColumn = {
 
 // ─── 首页 Tab ───────────────────────────────────────────────────────────────
 
-function HomeTab() {
+const CATEGORY_BADGE_TONES = [
+  "bg-primary/10 text-primary",
+  "bg-success/10 text-success",
+  "bg-warning/10 text-warning",
+  "bg-danger/10 text-danger",
+] as const;
+
+function HomeTab({ onSelectCategory }: { onSelectCategory: (name: string) => void }) {
   const { addToCart } = useShop();
   const [displayProducts, setDisplayProducts] = useState(homeProducts);
 
@@ -122,15 +129,15 @@ function HomeTab() {
 
         {/* 分类导航 */}
         <div className="mx-3 mt-3 grid grid-cols-4 gap-2">
-          {categories.slice(0, 8).map((cat) => (
+          {categories.slice(0, 8).map((cat, idx) => (
             <button
               key={cat.key}
-              className="flex flex-col items-center gap-1 rounded-lg bg-surface p-2"
-              style={{ "--cat-hue": cat.hue } as React.CSSProperties}
+              type="button"
+              onClick={() => onSelectCategory(cat.name)}
+              className="flex flex-col items-center gap-1 rounded-lg bg-surface p-2 transition-colors hover:bg-surface-hover"
             >
               <span
-                className="flex h-9 w-9 items-center justify-center rounded-full text-sm"
-                style={{ background: `hsl(${cat.hue} 70% 92%)`, color: `hsl(${cat.hue} 70% 35%)` }}
+                className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-medium ${CATEGORY_BADGE_TONES[idx % CATEGORY_BADGE_TONES.length]}`}
               >
                 {cat.name[0]}
               </span>
@@ -459,7 +466,7 @@ function MeTab() {
             {copy("myFavorites")}
             <span className="ml-1 text-[10px] text-muted-foreground">({favorites.length})</span>
           </span>
-          <Heart className="size-4 text-rose-400" />
+          <Heart className="size-4 text-danger" />
         </div>
         {favorites.length === 0 ? (
           <p className="text-center text-[10px] text-muted-foreground">{copy("noFavoritesYet")}</p>
@@ -567,7 +574,12 @@ export function MobileStore() {
       {/* 主内容区（flex-1 撑满，各 tab 内部自行管理滚动）*/}
       <div className="relative flex-1 overflow-hidden">
         <div className={tab === "home" ? "h-full" : "hidden"}>
-          <HomeTab />
+          <HomeTab
+            onSelectCategory={(name) => {
+              setTab("category");
+              toast({ title: name, tone: "info" });
+            }}
+          />
         </div>
         <div className={tab === "category" ? "h-full" : "hidden"}>
           <CategoryTab />

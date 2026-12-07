@@ -1,6 +1,7 @@
 "use client";
 import { Activity, AlertTriangle, Archive, Bell, RefreshCw, ShoppingCart, Users, } from "lucide-react";
 import type { ShowcaseSpec } from "../../../../packages/ui/src/showcase/types";
+import { Sparkline } from "../../../../packages/ui/src/sparkline";
 import { Stat } from "../../../../packages/ui/src/stat/stat";
 export const statShowcase: ShowcaseSpec = {
     examples: [
@@ -64,6 +65,32 @@ export const statShowcase: ShowcaseSpec = {
             render: () => (<div className="flex flex-wrap gap-4">
           <Stat label="Number of questions in the question basket" value="12" hint="Maximum of 200 questions" className="w-64"/>
           <Stat label="Examinees" value="38" delta={6.4} deltaLabel="More advanced" hint="2 people have not submitted their papers" className="w-64"/>
+        </div>),
+        },
+        {
+            title: "Inline trend / hint and chart slot",
+            description: "Embed a trend chart via chart; deltaPlacement=\"inline\" and hintPlacement=\"inline\" align the delta or hint to the right of the value on the same line, leaving the card bottom for the chart.",
+            code: `<div className="flex flex-wrap gap-4">
+  <Stat
+    label="Weekly active"
+    value="12,480"
+    delta={8.2}
+    deltaLabel="vs last week"
+    deltaPlacement="inline"
+    chart={<Sparkline data={[32, 38, 35, 44, 52, 58, 72]} variant="area" width={220} height={40} />}
+    className="w-72"
+  />
+  <Stat
+    label="Questions in basket"
+    value="12"
+    hint="Max 200"
+    hintPlacement="inline"
+    className="w-64"
+  />
+</div>`,
+            render: () => (<div className="flex flex-wrap gap-4">
+          <Stat label="Weekly active" value="12,480" delta={8.2} deltaLabel="vs last week" deltaPlacement="inline" chart={<Sparkline data={[32, 38, 35, 44, 52, 58, 72]} variant="area" width={220} height={40}/>} className="w-72"/>
+          <Stat label="Number of questions in the question basket" value="12" hint="Maximum of 200 questions" hintPlacement="inline" className="w-64"/>
         </div>),
         },
         {

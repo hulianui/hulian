@@ -28,9 +28,9 @@ import { CodeDiff, diffLines, diffStat } from "@hulianui/ui"
 | oldText* | `string` | - | old text |
 | newText* | `string` | - | new text |
 | mode | `"unified" \| "split"` | `"unified"` | Unified single-column or split side-by-side comparison. |
-| filename | `string` | - | Header file name bar; if omitted, the header will not be rendered. |
+| filename | `string` | - | Header filename bar. When omitted, the header still renders the `+/-` summary if there are additions or removals, and is hidden only when there are no changes. |
 | showLineNumbers | `boolean` | `true` | Show line number slot |
-| annotations | `CodeDiffAnnotation[]` | - | Row-anchored annotations: Insert full-width content slot below matching row rendering gutter tag + row (unified mode inserts content only) |
+| annotations | `CodeDiffAnnotation[]` | - | Line-anchored annotations: renders a gutter marker on matching lines and inserts a full-width `content` slot below the line (`content` is inserted in unified mode only). |
 | className | `string` | - | Container class name |
 
 `CodeDiffAnnotation` has the shape `{ side?: "old"\|"new"(default "new"); line: number(1-based); gutter?: ReactNode; content?: ReactNode }`.
