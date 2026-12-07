@@ -1,5 +1,11 @@
 # @hulianui/guard
 
+## 0.6.1
+
+### Patch Changes
+
+- 同步全量 414 个组件审计后的最新 `conventions.json` 约定库。
+
 ## 0.6.0
 
 ### Minor Changes
