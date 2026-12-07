@@ -1,16 +1,5 @@
 # @hulianui/guard
 
-## 0.6.1
-
-### Patch Changes
-
-- 全量核对并修复 414 个组件的文档与 Showcase 用法（覆盖 214 个组件），同步更新约定库，并修复 7 处组件源码 bug（`CodeDiff` 分栏模式 `annotations` gutter 标记、`FlickeringGrid` / `Iridescence` 解析 `var(--*)` 主题色、`StarBorder` 多态元素属性类型、`Plasma` `color={null}` 彩虹回落、`Prism` `timeScale={0}` 冻结、`TiltedCard` 空字幕节点）。
-
-  <!-- changelog-en:start -->
-
-  Audited and aligned documentation and showcase usage across all 414 components (updating 214 components and syncing conventions), and fixed 7 component source bugs (`CodeDiff` split-mode annotation gutter markers, `FlickeringGrid` and `Iridescence` CSS `var(--*)` color resolution, `StarBorder` polymorphic element prop types, `Plasma` `color={null}` rainbow fallback, `Prism` `timeScale={0}` static frame freeze, and `TiltedCard` empty figcaption gating).
-  <!-- changelog-en:end -->
-
 ## 0.6.0
 
 ### Minor Changes
