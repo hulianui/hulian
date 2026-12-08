@@ -5031,7 +5031,7 @@ export const scenarioMetadata = {
     category: "animation",
     categories: ["backdrop", "decoration"],
     animated: true,
-    webgl: true,
+    webgl: false,
     source: "packages/ui/src/shape-grid/index.ts",
   },
   "shield-badge": {

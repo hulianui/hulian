@@ -1038,6 +1038,7 @@ export interface ComponentLocale {
   input?: {
     showPassword: string;
     hidePassword: string;
+    clear?: string;
   };
   /** Optional so existing custom component dictionaries remain source-compatible. */
   previewSandbox?: {
@@ -1986,6 +1987,7 @@ const zhComponents: ComponentLocale = {
   input: {
     showPassword: "显示密码",
     hidePassword: "隐藏密码",
+    clear: "清空",
   },
   previewSandbox: {
     title: "预览沙箱",
@@ -3066,6 +3068,7 @@ const enComponents: ComponentLocale = {
   input: {
     showPassword: "Show password",
     hidePassword: "Hide password",
+    clear: "Clear",
   },
   previewSandbox: {
     title: "Preview sandbox",

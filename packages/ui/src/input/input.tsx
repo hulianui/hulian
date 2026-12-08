@@ -121,6 +121,34 @@ function PasswordToggleButton({
   );
 }
 
+/** 一键清空按钮：仅在 `canClear` 为真时挂载，避免普通 Input 触发无用的 locale 读取。 */
+function ClearButton({ onClear }: { onClear: () => void }) {
+  const clearLabel = useComponentLocale().input?.clear ?? "清空";
+  return (
+    <button
+      type="button"
+      data-slot="input-clear"
+      aria-label={clearLabel}
+      onClick={onClear}
+      className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-3.5"
+        aria-hidden="true"
+      >
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+  );
+}
+
 // ref 转发到真正的 <input>（不是外壳 span）：focus()/select()/取 .value、以及 react-hook-form
 // 的 register() 都指望拿到原生控件。此前不转发，消费方只能「受控值 + 包一层容器查询 DOM」绕。
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
@@ -196,29 +224,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         {...(invalid && { "data-invalid": "", "aria-invalid": true })}
         className="w-full bg-transparent text-foreground outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
       />
-      {canClear && (
-        <button
-          type="button"
-          data-slot="input-clear"
-          aria-label="清空"
-          onClick={handleClear}
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-3.5"
-            aria-hidden="true"
-          >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
-      )}
+      {canClear && <ClearButton onClear={handleClear} />}
       {countNode != null && (
         <span
           data-slot="input-count"
