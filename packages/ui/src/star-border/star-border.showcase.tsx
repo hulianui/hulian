@@ -53,12 +53,12 @@ export const starBorderShowcase: ShowcaseSpec = {
     {
       title: "多态渲染（as）",
       description: 'as="a" 渲染为链接，DOM 属性透传到该元素。',
-      code: `<StarBorder as="a" href="#sec-usage" color="var(--color-chart-2)">
+      code: `<StarBorder as="a" href="#" color="var(--color-chart-2)">
   查看文档 →
 </StarBorder>`,
       render: () => (
         <Stage>
-          <StarBorder as="a" href="#sec-usage" color="var(--color-chart-2)">
+          <StarBorder as="a" href="#" color="var(--color-chart-2)">
             查看文档 →
           </StarBorder>
         </Stage>
