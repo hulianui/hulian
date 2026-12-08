@@ -40,11 +40,11 @@ export const starBorderShowcase: ShowcaseSpec = {
         {
             title: "Polymorphic rendering (as)",
             description: "as=\"a\" is rendered as a link, and the DOM attribute is transparently passed to the element.",
-            code: `<StarBorder as="a" href="/docs" color="var(--color-chart-2)">
+            code: `<StarBorder as="a" href="#sec-usage" color="var(--color-chart-2)">
   View document \u2192
 </StarBorder>`,
             render: () => (<Stage>
-          <StarBorder as="a" href="/docs" color="var(--color-chart-2)">
+          <StarBorder as="a" href="#sec-usage" color="var(--color-chart-2)">
             View document →
           </StarBorder>
         </Stage>),

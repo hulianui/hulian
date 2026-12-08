@@ -4,6 +4,7 @@ import { copy } from "./page.content";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, GitPullRequest, Sparkles } from "lucide-react";
 import { Button, Heading, Link, LoginForm, Meteors, Text, toast } from "@hulianui/ui";
+import { withDocsBasePath } from "../../../../lib/docs-locale";
 
 const FEATURES = [
   { icon: GitPullRequest, title: copy("fileByFileAiReview"), desc: copy("prEntersAndAutomaticallyReviewsEachFile") },
@@ -75,7 +76,7 @@ export default function HanReviewLoginPage() {
                 >
                   {copy("forgotThePassword")}
                 </Button>
-                <Link href="/demos/hanreview/settings">{copy("connectToYourWarehouse")}</Link>
+                <Link href={withDocsBasePath("/demos/hanreview/settings")}>{copy("connectToYourWarehouse")}</Link>
               </div>
             }
           />
