@@ -1,6 +1,6 @@
 {
   "name": "hulianui",
-  "version": "0.94.1",
+  "version": "0.95.0",
   "description": "颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion）",
   "typeAliases": {
     "AgentTaskStatus": [
@@ -28175,7 +28175,15 @@
           "kind": "other",
           "type": "Record<string, boolean>",
           "default": null,
-          "description": "受控列显隐（`列 id → 是否可见`，**缺省的键视为可见**）。与 `rowSelection` / `sorting` 同口径：传了就受控、必须配 `onColumnVisibilityChange`，不传才内部自持。列 id 取 `ColumnDef.id`，没有则取 `accessorKey`。带 `meta.lockVisible` 的列恒可见，对它写 `false` 不生效"
+          "description": "受控列显隐（`列 id → 是否可见`，**缺省的键视为可见**）。与 `rowSelection` / `sorting` 同口径：传了就受控、必须配 `onColumnVisibilityChange`，不传则优先走 `ConfigProvider.proTable`（按 `persistenceKey` 托管），仍未接入才内部自持。列 id 取 `ColumnDef.id`，没有则取 `accessorKey`。带 `meta.lockVisible` 的列恒可见，对它写 `false` 不生效"
+        },
+        {
+          "name": "persistenceKey",
+          "required": false,
+          "kind": "other",
+          "type": "string | false",
+          "default": null,
+          "description": "表格偏好持久化唯一键（配合 `ConfigProvider.proTable` 托管列显隐）：传字符串显式指定键；不传回退取 `ConfigProvider.proTable.defaultPersistenceKey`；传 `false` 显式豁免持久化"
         },
         {
           "name": "rootClassName",
@@ -28209,7 +28217,16 @@
           "kind": "function",
           "type": "(next: Record<string, boolean>) => void",
           "default": null,
-          "description": "列显隐变化。回传的是**完整的下一份**映射（不是 patch），直接落 localStorage / PATCH 回服务端即可"
+          "description": "列显隐变化（含浮层点击「重置」回传 `{}`）。回传的是**完整的下一份**映射（不是 patch），直接落 localStorage / PATCH 回服务端即可"
+        },
+        {
+          "name": "onDensityChange",
+          "required": false,
+          "kind": "function",
+          "type": "(next: TableDensity) => void",
+          "resolvedType": "(next: \"default\" | \"middle\" | \"compact\") => void",
+          "default": null,
+          "description": "点击工具栏密度按钮切换行高时触发；配合 `density` prop 构成单表受控，不传 `density` 时可走 `ConfigProvider.proTable` 全站统一接管"
         }
       ],
       "slots": [
@@ -53260,6 +53277,7 @@
       ],
       "types": [
         "ConfigProviderProps",
+        "ProTableConfig",
         "Locale"
       ],
       "doc": "https://github.com/hulianui/hulian/blob/master/packages/ui/src/config/config.md",
@@ -53271,6 +53289,14 @@
           "type": "Locale",
           "default": "zhCN",
           "description": "全局 Locale（用导出的 zhCN/enUS 或 spread 自定义）"
+        },
+        {
+          "name": "proTable",
+          "required": false,
+          "kind": "other",
+          "type": "ProTableConfig",
+          "default": null,
+          "description": "全局 ProTable 偏好与持久化桥接：`{ density?, onDensityChange?, defaultPersistenceKey?, columnVisibilityMap?, onColumnVisibilityChange? }`"
         }
       ],
       "events": [],

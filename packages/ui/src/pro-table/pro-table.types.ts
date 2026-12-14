@@ -1,6 +1,6 @@
 import type { ReactNode, Ref } from "react";
 import type { SortingState } from "@tanstack/react-table";
-import type { TableProps } from "../table/table.types";
+import type { TableDensity, TableProps } from "../table/table.types";
 import type { SearchField, SearchFormProps } from "../search-form/search-form.types";
 
 /** 内置工具栏功能开关（默认全开）。 */
@@ -222,4 +222,16 @@ export interface ProTableProps<TData> extends Omit<TableProps<TData>, "data"> {
    * 直接落 localStorage / PATCH 回服务端即可。
    */
   onColumnVisibilityChange?: (next: Record<string, boolean>) => void;
+  /**
+   * 行密度变化回调。配合 `density` prop 时构成单表受控密度；
+   * 不传 `density` prop 时可接入 `ConfigProvider.proTable` 实现全站账号级密度同步。
+   */
+  onDensityChange?: (next: TableDensity) => void;
+  /**
+   * 表格偏好持久化唯一键（配合 `ConfigProvider.proTable` 托管列显隐）。
+   * - 传字符串：显式指定当前表的键（同路由多表、多 Tab 子表、弹窗表必填以防串键）；
+   * - 不传：回退取 `ConfigProvider.proTable.defaultPersistenceKey`（如当前路由模板）；
+   * - 传 `false`：显式豁免，当前表不读写全局列显隐偏好。
+   */
+  persistenceKey?: string | false;
 }

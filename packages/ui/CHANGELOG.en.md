@@ -1,5 +1,11 @@
 # @hulianui/ui
 
+## 0.95.0
+
+### Minor Changes
+
+- Support global account-bound `ProTable` row density and per-table column visibility persistence via `ConfigProvider.proTable`, add `onDensityChange` and `persistenceKey` props, and add a reset action in the column settings popover. <!-- parity-id: hulianui-ui-0.95.0-1 -->
+
 ## 0.94.1
 
 ### Patch Changes

@@ -53,6 +53,8 @@ export interface Locale {
     exitFullscreen: string;
     /** 列设置浮层标题。 */
     columnsTitle: string;
+    /** 列设置浮层：重置为全列可见。 */
+    resetColumns: string;
     /** 批量条：已选 N 项（参数化）。 */
     selected: (count: number) => string;
     /** 批量条：清空选择。 */
@@ -3234,6 +3236,7 @@ export const zhCN: Locale = {
     fullscreen: "全屏",
     exitFullscreen: "退出全屏",
     columnsTitle: "列展示",
+    resetColumns: "重置",
     selected: (n) => `已选 ${n} 项`,
     clearSelection: "清空",
     pageSize: (n) => `${n} 条/页`,
@@ -3359,6 +3362,7 @@ export const enUS: Locale = {
     fullscreen: "Fullscreen",
     exitFullscreen: "Exit fullscreen",
     columnsTitle: "Columns",
+    resetColumns: "Reset",
     selected: (n) => `${n} selected`,
     clearSelection: "Clear",
     pageSize: (n) => `${n} / page`,

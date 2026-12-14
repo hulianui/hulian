@@ -1,6 +1,20 @@
 [
   {
     "pkg": "@hulianui/ui",
+    "version": "0.95.0",
+    "date": null,
+    "entries": [
+      {
+        "sha": null,
+        "bump": "minor",
+        "breaking": false,
+        "body": "Support global account-bound `ProTable` row density and per-table column visibility persistence via `ConfigProvider.proTable`, add `onDensityChange` and `persistenceKey` props, and add a reset action in the column settings popover.",
+        "parityId": "hulianui-ui-0.95.0-1"
+      }
+    ]
+  },
+  {
+    "pkg": "@hulianui/ui",
     "version": "0.94.1",
     "date": "2026-12-07",
     "entries": [

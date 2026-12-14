@@ -50,7 +50,8 @@ import { ProTable } from "@hulianui/ui"
 | loading | `boolean` | - | 加载态（展示模式；托管模式由 `request` 自管，此项忽略）。刷新图标旋转，并按有无数据分两档：已有行时盖一层半透明遮罩（保留上一批内容），**一行都没有时**改由内部 `Table` 渲染骨架行、不出遮罩 —— 遮罩底下透出「暂无数据」等于同时说「正在加载」和「没有数据」 |
 | loadingRows | `number` | 每页条数 | 首轮骨架行数（透传 `Table`）。默认取当前 `pagination.pageSize`，不传分页时取托管模式的每页条数；显式传值可覆盖 |
 | actionRef | `Ref<ProTableActions>` | - | 命令式句柄：`reload()` 重新请求 / `clearSelection()` 清选 / `getFilters()` 读取筛选 / `setFilters()` 设置筛选 / `removeFilter(name)` 移除单项 / `resetFilters()` 重置全部筛选 |
-| columnVisibility | `Record<string, boolean>` | - | 受控列显隐（`列 id → 是否可见`，**缺省的键视为可见**）。与 `rowSelection` / `sorting` 同口径：传了就受控、必须配 `onColumnVisibilityChange`，不传才内部自持。列 id 取 `ColumnDef.id`，没有则取 `accessorKey`。带 `meta.lockVisible` 的列恒可见，对它写 `false` 不生效 |
+| columnVisibility | `Record<string, boolean>` | - | 受控列显隐（`列 id → 是否可见`，**缺省的键视为可见**）。与 `rowSelection` / `sorting` 同口径：传了就受控、必须配 `onColumnVisibilityChange`，不传则优先走 `ConfigProvider.proTable`（按 `persistenceKey` 托管），仍未接入才内部自持。列 id 取 `ColumnDef.id`，没有则取 `accessorKey`。带 `meta.lockVisible` 的列恒可见，对它写 `false` 不生效 |
+| persistenceKey | `string \| false` | - | 表格偏好持久化唯一键（配合 `ConfigProvider.proTable` 托管列显隐）：传字符串显式指定键；不传回退取 `ConfigProvider.proTable.defaultPersistenceKey`；传 `false` 显式豁免持久化 |
 | rootClassName | `string` | - | 外层容器类名（区别透传 Table 的 className）；外层根节点带 `data-slot="pro-table"`，内边距与块间距消费 `--hl-pro-table-pad`（默认 `1rem`）与 `--hl-pro-table-gap`（默认 `1rem`），可在 `:root` 统一覆盖 |
 
 ## Events
@@ -61,7 +62,8 @@ import { ProTable } from "@hulianui/ui"
 |------|------|------|
 | onReload | `() => void` | 点工具栏刷新图标触发 |
 | onRequestError | `(error: unknown) => void` | 托管 request 失败回调（默认 `console.error`）；失败时 loading 复位、保留上次数据 |
-| onColumnVisibilityChange | `(next: Record<string, boolean>) => void` | 列显隐变化。回传的是**完整的下一份**映射（不是 patch），直接落 localStorage / PATCH 回服务端即可 |
+| onColumnVisibilityChange | `(next: Record<string, boolean>) => void` | 列显隐变化（含浮层点击「重置」回传 `{}`）。回传的是**完整的下一份**映射（不是 patch），直接落 localStorage / PATCH 回服务端即可 |
+| onDensityChange | `(next: TableDensity) => void` | 点击工具栏密度按钮切换行高时触发；配合 `density` prop 构成单表受控，不传 `density` 时可走 `ConfigProvider.proTable` 全站统一接管 |
 
 ## Slots
 

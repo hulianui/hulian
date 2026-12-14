@@ -1,5 +1,11 @@
 # @hulianui/ui
 
+## 0.95.0
+
+### Minor Changes
+
+- 支持通过 `ConfigProvider.proTable` 统一托管全站 `ProTable` 行高密度与按表列显隐持久化，新增 `onDensityChange` 与 `persistenceKey` 属性，并在「列展示」浮层增加一键「重置」按钮。 <!-- parity-id: hulianui-ui-0.95.0-1 -->
+
 ## 0.94.1
 
 ### Patch Changes

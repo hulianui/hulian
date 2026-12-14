@@ -1,6 +1,6 @@
 # 瑚琏 Hulian (`@hulianui/ui`)
 
-> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 417 个组件 · v0.94.1
+> 颜值 + 好用的 React 设计系统（Base UI + Tailwind v4 + Motion） · 417 个组件 · v0.95.0
 
 AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（自包含）或各组件源码旁 `<slug>.md`。
 安装 `npm i @hulianui/ui`，默认从根 barrel 导入：`import { X } from "@hulianui/ui"`；只用少数几个组件时可改子路径 `@hulianui/ui/<slug>`（见 docs/consuming.md §3）。
@@ -443,5 +443,5 @@ AI agent 索引。完整逐组件用法见 [llms-full.txt](./llms-full.txt)（�
 
 ## uncatalogued uncatalogued（3）
 - [Access](https://github.com/hulianui/hulian/blob/master/packages/ui/src/access/access.md): 声明式权限门禁：有权限渲染 children，否则渲染 fallback（默认隐藏）。 · uncatalogued
-- [Config](https://github.com/hulianui/hulian/blob/master/packages/ui/src/config/config.md): 全局配置根：当前承载 i18n（locale），后续渐进扩展默认尺寸/主题等全局项。 · uncatalogued
+- [Config](https://github.com/hulianui/hulian/blob/master/packages/ui/src/config/config.md): 全局配置根：承载 i18n（locale）与跨页面组件偏好桥接（proTable）。 · uncatalogued
 - [Theme](https://github.com/hulianui/hulian/blob/master/packages/ui/src/theme/theme.md): · uncatalogued

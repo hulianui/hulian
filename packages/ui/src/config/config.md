@@ -10,11 +10,11 @@ status: enriched
 
 # Config
 
-> 全局配置根：当前承载 i18n（locale），后续渐进扩展默认尺寸/主题等全局项。 · uncatalogued
+> 全局配置根：承载 i18n（locale）与跨页面组件偏好桥接（proTable）。 · uncatalogued
 
 ## 何时用
 
-应用最外层注入全局 Locale（i18n 文案），裹在与 ThemeProvider 同层。组件级文案覆盖请就近传 prop，不用为单点改 Provider；主题/暗色由 ThemeProvider 负责，Config 当前只管 locale。
+应用最外层注入全局 Locale（i18n 文案）或跨页面表格偏好（`proTable`：全站行密度同步 + 按 `persistenceKey` 持久化列展示），裹在与 ThemeProvider 同层。组件级文案或单表特例覆盖请就近传 prop，不用为单点改 Provider；主题/暗色由 ThemeProvider 负责。
 
 ## 导入
 ```ts
@@ -26,6 +26,7 @@ import { ConfigProvider } from "@hulianui/ui"
 | 名称 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | locale | `Locale` | `zhCN` | 全局 Locale（用导出的 zhCN/enUS 或 spread 自定义） |
+| proTable | `ProTableConfig` | - | 全局 ProTable 偏好与持久化桥接：`{ density?, onDensityChange?, defaultPersistenceKey?, columnVisibilityMap?, onColumnVisibilityChange? }` |
 
 ## Slots
 
@@ -51,8 +52,9 @@ import { ConfigProvider } from "@hulianui/ui";
 
 ## 禁忌 / 坑
 
-- 当前仅承载 locale；不要期望它接管尺寸/主题（按设计后续在同一 Provider 渐进扩展）。
+- 主题/暗色切换由 `ThemeProvider` 负责，不归 `ConfigProvider`。
 - 自定义 locale 建议 spread 内置 `zhCN`/`enUS` 再覆盖，避免漏键。
+- 用 `proTable.defaultPersistenceKey`（如当前路由模板）自动接管全站列表时，同页面内挂载多张 `ProTable` 须各自显式传 `persistenceKey`（或对临时表传 `persistenceKey={false}`），否则开发期会触发键冲突告警。
 
 ## 相关
 —

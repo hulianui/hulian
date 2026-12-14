@@ -10,11 +10,11 @@ status: enriched
 
 # Config
 
-> Global configuration root · Currently supplies the i18n locale and leaves room for future global defaults · uncatalogued
+> Global configuration root · Supplies the i18n locale and cross-page ProTable preference bridging · uncatalogued
 
 ## When to Use
 
-Place it near the application root alongside ThemeProvider to supply the global locale. Override one component's copy through that component's props instead of changing the provider. ThemeProvider owns color mode and themes; Config currently owns only locale data.
+Place it near the application root alongside ThemeProvider to supply the global locale or account-level ProTable preferences (`proTable` for global density and per-table column visibility persistence). Override one component's copy or a single table's behavior through props instead of changing the provider. ThemeProvider owns color mode and themes.
 
 ## Import
 ```ts
@@ -26,6 +26,7 @@ import { ConfigProvider } from "@hulianui/ui"
 | Name | Type | Default | Description |
 |------|------|------|------|
 | locale | `Locale` | `zhCN` | Global Locale (customized with exported zhCN/enUS or spread) |
+| proTable | `ProTableConfig` | - | Global ProTable preference bridge: `{ density?, onDensityChange?, defaultPersistenceKey?, columnVisibilityMap?, onColumnVisibilityChange? }` |
 
 ## Slots
 
@@ -51,8 +52,9 @@ import { ConfigProvider } from "@hulianui/ui";
 
 ## Usage Guidelines
 
-- Config currently supplies only the locale; it does not control component size or themes.
+- Color mode and themes belong to `ThemeProvider`, not `ConfigProvider`.
 - Build a custom locale by spreading `zhCN` or `enUS` before overriding individual keys, so new or omitted keys retain a fallback.
+- When `proTable.defaultPersistenceKey` is derived from the active route, give sibling `ProTable` instances on the same route distinct `persistenceKey` props (or `persistenceKey={false}` for transient tables) to prevent key collisions.
 
 ## Related
 None.

@@ -49,7 +49,8 @@ Inherits `Omit<TableProps<TData>, "data">`, including columns, sorting, selectio
 | loading | `boolean` | - | Display-mode loading state (managed mode drives its own via `request` and ignores this). It spins the refresh icon and splits into two cases: with rows on screen it lays a translucent overlay over them (the previous batch stays readable), and **with no rows at all** the inner `Table` renders skeleton rows and no overlay — an overlay with "No data" showing through says "loading" and "nothing here" at the same time. |
 | loadingRows | `number` | Page size | Skeleton row count for the first load, forwarded to `Table`. Defaults to the current `pagination.pageSize`, falling back to the managed page size when no pagination is rendered; pass a value to override it. |
 | actionRef | `Ref<ProTableActions>` | - | Exposes `reload()`, `clearSelection()`, `getFilters()`, `setFilters()`, `removeFilter(name)`, and `resetFilters()`. |
-| columnVisibility | `Record<string, boolean>` | - | Controlled column visibility, mapping column id to visibility, where **a missing key means visible**. It follows the `rowSelection` and `sorting` contract: supplying it takes control and requires `onColumnVisibilityChange`, omitting it keeps internal state. Column ids come from `ColumnDef.id`, falling back to `accessorKey`. Columns carrying `meta.lockVisible` stay visible, so writing `false` for them has no effect. |
+| columnVisibility | `Record<string, boolean>` | - | Controlled column visibility, mapping column id to visibility, where **a missing key means visible**. Supplying it takes control and requires `onColumnVisibilityChange`; omitting it delegates to `ConfigProvider.proTable` when a `persistenceKey` resolves, otherwise keeps internal state. Column ids come from `ColumnDef.id`, falling back to `accessorKey`. Columns carrying `meta.lockVisible` stay visible, so writing `false` for them has no effect. |
+| persistenceKey | `string \| false` | - | Persistence identifier paired with `ConfigProvider.proTable`: pass a string for an explicit table key, omit to fall back to `ConfigProvider.proTable.defaultPersistenceKey`, or pass `false` to opt out of persistence. |
 | rootClassName | `string` | - | Outer container class, distinct from the Table `className`. Root element exposes `data-slot="pro-table"` and reads `--hl-pro-table-pad` / `--hl-pro-table-gap` (both default to `1rem`) for global theme spacing overrides. |
 
 ## Events
@@ -60,7 +61,8 @@ Inherited Table events include sorting, selection, expansion, and column-filter 
 |------|------|------|
 | onReload | `() => void` | Called from the toolbar reload control. |
 | onRequestError | `(error: unknown) => void` | Managed request failure handler; defaults to `console.error`, resets loading, and preserves previous data. |
-| onColumnVisibilityChange | `(next: Record<string, boolean>) => void` | Column-visibility change. It reports **the complete next map**, not a patch, so it can be written straight to local storage or PATCHed back to the server. |
+| onColumnVisibilityChange | `(next: Record<string, boolean>) => void` | Column-visibility change (including `{}` when Reset is clicked in the popover). Reports **the complete next map**, not a patch, so it can be written straight to local storage or PATCHed back to the server. |
+| onDensityChange | `(next: TableDensity) => void` | Fired when cycling row density from the toolbar; pairs with `density` for single-table control, or omit `density` and bridge globally via `ConfigProvider.proTable`. |
 
 ## Slots
 

@@ -291,6 +291,7 @@ export type { AccessContextValue } from "./access/use-access";
 // 全局配置 / i18n（基础设施·不进组件画廊）
 export { ConfigProvider } from "./config/config-provider";
 export type { ConfigProviderProps } from "./config/config-provider";
+export type { ProTableConfig } from "./config/pro-table-config-context";
 export { useLocale, zhCN, enUS } from "./config/locale";
 export type { Locale } from "./config/locale";
 

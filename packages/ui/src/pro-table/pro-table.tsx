@@ -5,6 +5,7 @@ import { Columns3, Maximize, Minimize, RefreshCw, Rows2, Rows3, Rows4 } from "..
 import { Button } from "../button/button";
 import { Checkbox } from "../checkbox/checkbox";
 import { useLocaleValue } from "../config/locale-context";
+import { useProTableConfig } from "../config/pro-table-config-context";
 import { FilterChip, FilterChipGroup } from "../filter-chip/filter-chip";
 import { cn } from "../lib/cn";
 import { warnOnce } from "../lib/warn-once";
@@ -55,6 +56,7 @@ function toProSort(s: SortingState): ProTableSort | null {
 }
 
 const EMPTY_PARAMS: Record<string, unknown> = {};
+const EMPTY_VISIBILITY: Record<string, boolean> = {};
 
 // params 浅比较（键集合 + Object.is 逐值）。undefined 视同 {}。
 // 只比第一层：这正是「内联对象字面量不触发重查、但嵌套对象换引用会触发」的边界。
@@ -84,6 +86,8 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     loading: loadingProp,
     pagination: paginationProp,
     density: densityProp,
+    onDensityChange,
+    persistenceKey,
     rootClassName,
     className,
     // 托管模式
@@ -120,6 +124,7 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     fullscreen: "全屏",
     exitFullscreen: "退出全屏",
     columnsTitle: "列展示",
+    resetColumns: "重置",
     selected: (n) => `已选 ${n} 项`,
     clearSelection: "清空",
     pageSize: (n) => `${n} 条/页`,
@@ -141,15 +146,62 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
           ...(typeof toolbar === "object" ? toolbar : {}),
         };
 
-  const [density, setDensity] = useState<Density>(densityProp ?? "default");
+  const proTableConfig = useProTableConfig();
+  const controlledTableDensity = densityProp != null && onDensityChange != null;
+  const controlledGlobalDensity =
+    densityProp == null &&
+    proTableConfig?.density != null &&
+    proTableConfig?.onDensityChange != null;
+  const [internalDensity, setInternalDensity] = useState<Density>(
+    densityProp ?? proTableConfig?.density ?? "default",
+  );
+  const density: Density = controlledTableDensity
+    ? densityProp
+    : controlledGlobalDensity
+    ? proTableConfig!.density!
+    : internalDensity;
   const [fullscreen, setFullscreen] = useState(false);
 
-  // —— 列显隐（#236）——
-  // 受控/非受控与 rowSelection 同一判据：传了 columnVisibility 就是消费方接管。
+  const usingAutoPersistenceKey =
+    persistenceKey === undefined && Boolean(proTableConfig?.defaultPersistenceKey);
+  const resolvedPersistenceKey =
+    persistenceKey === false
+      ? undefined
+      : persistenceKey || proTableConfig?.defaultPersistenceKey || undefined;
+
+  useEffect(() => {
+    if (!usingAutoPersistenceKey || !resolvedPersistenceKey) return;
+    const map = proTableConfig?.__mountedAutoKeys;
+    if (!map) return;
+    const nextCount = (map.get(resolvedPersistenceKey) ?? 0) + 1;
+    map.set(resolvedPersistenceKey, nextCount);
+    if (nextCount > 1) {
+      warnOnce(
+        `pro-table/duplicate-auto-persistence-key:${resolvedPersistenceKey}`,
+        `[hulian] ProTable：同一页面内有 ${nextCount} 张表格隐式共用了默认 persistenceKey "${resolvedPersistenceKey}"，列显隐偏好会互相覆盖。请为同页多表显式传不同的 persistenceKey（或对临时表传 persistenceKey={false}）。`,
+      );
+    }
+    return () => {
+      const curr = map.get(resolvedPersistenceKey) ?? 1;
+      if (curr <= 1) map.delete(resolvedPersistenceKey);
+      else map.set(resolvedPersistenceKey, curr - 1);
+    };
+  }, [usingAutoPersistenceKey, resolvedPersistenceKey, proTableConfig?.__mountedAutoKeys]);
+
+  // —— 列显隐（#236）+ 全局 ConfigProvider.proTable 托管 ——
+  // 受控优先级：单表显式 columnVisibility > ConfigProvider.proTable 按 persistenceKey 托管 > 组件内部自持。
   // 映射口径是「缺省即可见」，所以落库的偏好只需要记被关掉的那几列也能还原。
   const controlledVisibility = columnVisibilityProp != null;
+  const globalControlledVisibility =
+    !controlledVisibility &&
+    resolvedPersistenceKey != null &&
+    proTableConfig?.onColumnVisibilityChange != null;
   const [internalVisibility, setInternalVisibility] = useState<Record<string, boolean>>({});
-  const columnVisibility = controlledVisibility ? columnVisibilityProp : internalVisibility;
+  const columnVisibility = controlledVisibility
+    ? columnVisibilityProp
+    : globalControlledVisibility
+    ? proTableConfig!.columnVisibilityMap?.[resolvedPersistenceKey!] ?? EMPTY_VISIBILITY
+    : internalVisibility;
   if (controlledVisibility && onColumnVisibilityChange == null) {
     // 受控但没给出口 = 列设置点不动，且和「组件坏了」长得一模一样（同 rowSelection 那条）。
     warnOnce(
@@ -158,8 +210,17 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     );
   }
   const applyVisibility = (next: Record<string, boolean>) => {
-    if (controlledVisibility) onColumnVisibilityChange?.(next);
-    else setInternalVisibility(next);
+    if (controlledVisibility) {
+      onColumnVisibilityChange?.(next);
+      return;
+    }
+    if (globalControlledVisibility) {
+      proTableConfig!.onColumnVisibilityChange!(resolvedPersistenceKey!, next);
+      onColumnVisibilityChange?.(next);
+      return;
+    }
+    setInternalVisibility(next);
+    onColumnVisibilityChange?.(next);
   };
   // 锁定列（meta.lockVisible）恒可见：锁的语义是「这列不给关」，所以一份旧的落库偏好
   // 也不能把身份列/操作列关掉 —— 否则界面上根本没有打开它的入口。
@@ -414,8 +475,28 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
     [columns, columnVisibility],
   );
 
-  const cycleDensity = () =>
-    setDensity((d) => DENSITY_ORDER[(DENSITY_ORDER.indexOf(d) + 1) % DENSITY_ORDER.length]);
+  const hasHiddenColumn = useMemo(
+    () =>
+      columns.some((c) => c.meta?.lockVisible !== true && columnVisibility[colId(c)] === false),
+    [columns, columnVisibility],
+  );
+
+  const cycleDensity = () => {
+    const next = DENSITY_ORDER[(DENSITY_ORDER.indexOf(density) + 1) % DENSITY_ORDER.length];
+    if (controlledTableDensity) {
+      onDensityChange(next);
+      return;
+    }
+    if (controlledGlobalDensity) {
+      proTableConfig!.onDensityChange!(next);
+      onDensityChange?.(next);
+      return;
+    }
+    setInternalDensity(next);
+    onDensityChange?.(next);
+  };
+
+  const resetCols = () => applyVisibility({});
 
   const toggleCol = (c: ColumnDef<TData, any>) => {
     if (isLocked(c)) return; // 锁定列的勾选框已置灰，这里是第二道闸（键盘/程序化点击）
@@ -584,7 +665,19 @@ export function ProTable<TData>(props: ProTableProps<TData>) {
                 <PopoverTrigger aria-label={t.columnSetting} className={iconBtn}>
                   <Columns3 className="size-4" />
                 </PopoverTrigger>
-                <PopoverContent title={t.columnsTitle} align="end" className="w-[min(90vw,14rem)]">
+                <PopoverContent align="end" className="w-[min(90vw,14rem)]">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-foreground">{t.columnsTitle}</span>
+                    {hasHiddenColumn && (
+                      <button
+                        type="button"
+                        onClick={resetCols}
+                        className="text-xs text-primary outline-none transition-opacity hover:opacity-80 focus-visible:underline"
+                      >
+                        {t.resetColumns}
+                      </button>
+                    )}
+                  </div>
                   <div className="flex max-h-72 flex-col gap-2 overflow-auto">
                     {columns.map((c) => {
                       const id = colId(c);
